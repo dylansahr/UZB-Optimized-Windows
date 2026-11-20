@@ -1,0 +1,6 @@
+SpringGuides.png is the original yellow spring sprite from Sonic Robo Blast 2.
+Source archive: srb2.pk3
+Sprite entry: Sprites/Springs/Vertical/SPRYD0
+Palette: PLAYPAL, first palette
+The Doom patch was converted to transparent PNG without redrawing or recoloring.
+See the SRB2 project's credits and license for the original game artwork.
