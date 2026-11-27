@@ -62,9 +62,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.spritepanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.spritetex)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// sizecaption
-			// 
 			this.sizecaption.AutoSize = true;
 			this.sizecaption.Location = new System.Drawing.Point(24, 38);
 			this.sizecaption.Name = "sizecaption";
@@ -72,9 +69,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.sizecaption.TabIndex = 16;
 			this.sizecaption.Text = "Size:";
 			this.sizecaption.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// blockingcaption
-			// 
 			this.blockingcaption.AutoSize = true;
 			this.blockingcaption.Location = new System.Drawing.Point(3, 54);
 			this.blockingcaption.Name = "blockingcaption";
@@ -82,9 +76,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.blockingcaption.TabIndex = 14;
 			this.blockingcaption.Text = "Blocking:";
 			this.blockingcaption.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// positioncaption
-			// 
 			this.positioncaption.AutoSize = true;
 			this.positioncaption.Location = new System.Drawing.Point(7, 22);
 			this.positioncaption.Name = "positioncaption";
@@ -92,9 +83,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.positioncaption.TabIndex = 4;
 			this.positioncaption.Text = "Position:";
 			this.positioncaption.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// typecaption
-			// 
 			this.typecaption.AutoSize = true;
 			this.typecaption.Location = new System.Drawing.Point(20, 5);
 			this.typecaption.Name = "typecaption";
@@ -102,36 +90,24 @@ namespace CodeImp.DoomBuilder.Controls
 			this.typecaption.TabIndex = 2;
 			this.typecaption.Text = "&Type:";
 			this.typecaption.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// sizelabel
-			// 
 			this.sizelabel.AutoSize = true;
 			this.sizelabel.Location = new System.Drawing.Point(60, 38);
 			this.sizelabel.Name = "sizelabel";
 			this.sizelabel.Size = new System.Drawing.Size(42, 13);
 			this.sizelabel.TabIndex = 17;
 			this.sizelabel.Text = "16 x 96";
-			// 
-			// blockinglabel
-			// 
 			this.blockinglabel.AutoSize = true;
 			this.blockinglabel.Location = new System.Drawing.Point(60, 54);
 			this.blockinglabel.Name = "blockinglabel";
 			this.blockinglabel.Size = new System.Drawing.Size(63, 13);
 			this.blockinglabel.TabIndex = 15;
 			this.blockinglabel.Text = "True-Height";
-			// 
-			// positionlabel
-			// 
 			this.positionlabel.AutoSize = true;
 			this.positionlabel.Location = new System.Drawing.Point(60, 22);
 			this.positionlabel.Name = "positionlabel";
 			this.positionlabel.Size = new System.Drawing.Size(38, 13);
 			this.positionlabel.TabIndex = 5;
 			this.positionlabel.Text = "Ceiling";
-			// 
-			// thingimages
-			// 
 			this.thingimages.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("thingimages.ImageStream")));
 			this.thingimages.TransparentColor = System.Drawing.SystemColors.Window;
 			this.thingimages.Images.SetKeyName(0, "thing00.png");
@@ -195,9 +171,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.thingimages.Images.SetKeyName(58, "category_open17.png");
 			this.thingimages.Images.SetKeyName(59, "category_open18.png");
 			this.thingimages.Images.SetKeyName(60, "category_open19.png");
-			// 
-			// infopanel
-			// 
 			this.infopanel.Controls.Add(this.spritepanel);
 			this.infopanel.Controls.Add(this.classname);
 			this.infopanel.Controls.Add(this.labelclassname);
@@ -213,9 +186,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.infopanel.Name = "infopanel";
 			this.infopanel.Size = new System.Drawing.Size(304, 87);
 			this.infopanel.TabIndex = 18;
-			// 
-			// spritepanel
-			// 
 			this.spritepanel.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.spritepanel.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.spritepanel.Controls.Add(this.spritetex);
@@ -224,9 +194,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.spritepanel.Name = "spritepanel";
 			this.spritepanel.Size = new System.Drawing.Size(68, 68);
 			this.spritepanel.TabIndex = 23;
-			// 
-			// classname
-			// 
 			this.classname.ActiveLinkColor = System.Drawing.SystemColors.Highlight;
 			this.classname.AutoSize = true;
 			this.classname.LinkColor = System.Drawing.SystemColors.HotTrack;
@@ -238,9 +205,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.classname.Text = "SuperTurboTurkeyPuncherPlayer";
 			this.classname.VisitedLinkColor = System.Drawing.SystemColors.HotTrack;
 			this.classname.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.classname_LinkClicked);
-			// 
-			// labelclassname
-			// 
 			this.labelclassname.AutoSize = true;
 			this.labelclassname.Location = new System.Drawing.Point(19, 70);
 			this.labelclassname.Name = "labelclassname";
@@ -248,27 +212,18 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelclassname.TabIndex = 25;
 			this.labelclassname.Text = "Class:";
 			this.labelclassname.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(3, 6);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(32, 13);
 			this.label1.TabIndex = 0;
 			this.label1.Text = "&Filter:";
-			// 
-			// tbFilter
-			// 
 			this.tbFilter.Location = new System.Drawing.Point(42, 3);
 			this.tbFilter.Name = "tbFilter";
 			this.tbFilter.Size = new System.Drawing.Size(232, 20);
 			this.tbFilter.TabIndex = 1;
 			this.tbFilter.TextChanged += new System.EventHandler(this.tbFilter_TextChanged);
 			this.tbFilter.KeyUp += new System.Windows.Forms.KeyEventHandler(this.tbFilter_KeyUp);
-			// 
-			// bClear
-			// 
 			this.bClear.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
 			this.bClear.Location = new System.Drawing.Point(277, 1);
 			this.bClear.Name = "bClear";
@@ -276,13 +231,7 @@ namespace CodeImp.DoomBuilder.Controls
 			this.bClear.TabIndex = 2;
 			this.bClear.UseVisualStyleBackColor = true;
 			this.bClear.Click += new System.EventHandler(this.bClear_Click);
-			// 
-			// updatetimer
-			// 
 			this.updatetimer.Tick += new System.EventHandler(this.updatetimer_Tick);
-			// 
-			// typelist
-			// 
 			this.typelist.HideSelection = false;
 			this.typelist.ImageIndex = 0;
 			this.typelist.ImageList = this.thingimages;
@@ -301,9 +250,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.typelist.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.typelist_KeyPress);
 			this.typelist.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.typelist_MouseDoubleClick);
 			this.typelist.MouseEnter += new System.EventHandler(this.typelist_MouseEnter);
-			// 
-			// spritetex
-			// 
 			this.spritetex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
 			this.spritetex.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.spritetex.Highlighted = false;
@@ -317,9 +263,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.spritetex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.spritetex.TabIndex = 0;
 			this.spritetex.TabStop = false;
-			// 
-			// typeid
-			// 
 			this.typeid.AllowDecimal = false;
 			this.typeid.AllowExpressions = false;
 			this.typeid.AllowNegative = true;
@@ -331,9 +274,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.typeid.Size = new System.Drawing.Size(68, 20);
 			this.typeid.TabIndex = 3;
 			this.typeid.TextChanged += new System.EventHandler(this.typeid_TextChanged);
-			// 
-			// ThingBrowserControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.typelist);

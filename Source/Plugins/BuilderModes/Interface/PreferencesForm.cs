@@ -36,34 +36,32 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Contrustor
 		public PreferencesForm()
 		{
 			InitializeComponent();
 
-			// Apply current settings to interface
 			heightbysidedef.SelectedIndex = General.Settings.ReadPluginSetting("changeheightbysidedef", 0);
 			editnewthing.Checked = General.Settings.ReadPluginSetting("editnewthing", true);
 			editnewsector.Checked = General.Settings.ReadPluginSetting("editnewsector", false);
 			additiveselect.Checked = General.Settings.ReadPluginSetting("additiveselect", false);
-			additivepaintselect.Checked = General.Settings.ReadPluginSetting("additivepaintselect", additiveselect.Checked); // Use the same settign as additive select by default
+			additivepaintselect.Checked = General.Settings.ReadPluginSetting("additivepaintselect", additiveselect.Checked);
 			stitchrange.Text = General.Settings.ReadPluginSetting("stitchrange", 20).ToString();
 			highlightrange.Text = General.Settings.ReadPluginSetting("highlightrange", 20).ToString();
 			highlightthingsrange.Text = General.Settings.ReadPluginSetting("highlightthingsrange", 10).ToString();
 			splitlinedefsrange.Text = General.Settings.ReadPluginSetting("splitlinedefsrange", 10).ToString();
 			mouseselectionthreshold.Text = General.Settings.ReadPluginSetting("mouseselectionthreshold", 2).ToString();
-			splitbehavior.SelectedIndex = (int)General.Settings.SplitLineBehavior; //mxd
+			splitbehavior.SelectedIndex = (int)General.Settings.SplitLineBehavior;
 			autoclearselection.Checked = BuilderPlug.Me.AutoClearSelection;
 			visualmodeclearselection.Checked = BuilderPlug.Me.VisualModeClearSelection;
 			autodragonpaste.Checked = BuilderPlug.Me.AutoDragOnPaste;
-			autoaligntexturesoncreate.Checked = BuilderPlug.Me.AutoAlignTextureOffsetsOnCreate; //mxd
-			dontMoveGeometryOutsideBounds.Checked = BuilderPlug.Me.DontMoveGeometryOutsideMapBoundary; //mxd
-			syncSelection.Checked = BuilderPlug.Me.SyncSelection; //mxd
-			switchviewmodes.Checked = General.Settings.SwitchViewModes; //mxd
+			autoaligntexturesoncreate.Checked = BuilderPlug.Me.AutoAlignTextureOffsetsOnCreate;
+			dontMoveGeometryOutsideBounds.Checked = BuilderPlug.Me.DontMoveGeometryOutsideMapBoundary;
+			syncSelection.Checked = BuilderPlug.Me.SyncSelection;
+			switchviewmodes.Checked = General.Settings.SwitchViewModes;
 			autodrawonedit.Checked = BuilderPlug.Me.AutoDrawOnEdit;
-			defaultbrightness.Text = General.Settings.DefaultBrightness.ToString(); //mxd
-			defaultceilheight.Text = General.Settings.DefaultCeilingHeight.ToString();//mxd
-			defaultfloorheight.Text = General.Settings.DefaultFloorHeight.ToString(); //mxd
+			defaultbrightness.Text = General.Settings.DefaultBrightness.ToString();
+			defaultceilheight.Text = General.Settings.DefaultCeilingHeight.ToString();
+			defaultfloorheight.Text = General.Settings.DefaultFloorHeight.ToString();
 			scaletexturesonslopes.SelectedIndex = General.Settings.ReadPluginSetting("scaletexturesonslopes", 0);
 			eventlinelabelvisibility.SelectedIndex = General.Settings.ReadPluginSetting("eventlinelabelvisibility", 3);
 			eventlinelabelstyle.SelectedIndex = General.Settings.ReadPluginSetting("eventlinelabelstyle", 2);
@@ -76,10 +74,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// When OK is pressed on the preferences dialog
 		public void OnAccept(PreferencesController controller)
 		{
-			// Write preferred settings
 			General.Settings.WritePluginSetting("changeheightbysidedef", heightbysidedef.SelectedIndex);
 			General.Settings.WritePluginSetting("editnewthing", editnewthing.Checked);
 			General.Settings.WritePluginSetting("editnewsector", editnewsector.Checked);
@@ -93,21 +89,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Settings.WritePluginSetting("autoclearselection", autoclearselection.Checked);
 			General.Settings.WritePluginSetting("visualmodeclearselection", visualmodeclearselection.Checked);
 			General.Settings.WritePluginSetting("autodragonpaste", autodragonpaste.Checked);
-			General.Settings.WritePluginSetting("autodrawonedit", autodrawonedit.Checked); //mxd
-			General.Settings.WritePluginSetting("autoaligntextureoffsetsoncreate", autoaligntexturesoncreate.Checked);//mxd
-			General.Settings.WritePluginSetting("dontmovegeometryoutsidemapboundary", dontMoveGeometryOutsideBounds.Checked);//mxd
-			General.Settings.WritePluginSetting("syncselection", syncSelection.Checked);//mxd
+			General.Settings.WritePluginSetting("autodrawonedit", autodrawonedit.Checked);
+			General.Settings.WritePluginSetting("autoaligntextureoffsetsoncreate", autoaligntexturesoncreate.Checked);
+			General.Settings.WritePluginSetting("dontmovegeometryoutsidemapboundary", dontMoveGeometryOutsideBounds.Checked);
+			General.Settings.WritePluginSetting("syncselection", syncSelection.Checked);
 			General.Settings.WritePluginSetting("scaletexturesonslopes", scaletexturesonslopes.SelectedIndex);
 			General.Settings.WritePluginSetting("eventlinelabelvisibility", eventlinelabelvisibility.SelectedIndex);
 			General.Settings.WritePluginSetting("eventlinelabelstyle", eventlinelabelstyle.SelectedIndex);
 			General.Settings.WritePluginSetting("useoppositesmartpivothandle", useoppositesmartpivothandle.Checked);
 			General.Settings.WritePluginSetting("selectchangedafterundoredo", selectafterundoredo.Checked);
 			General.Settings.WritePluginSetting("usebuggyfloodselect", usebuggyfloodselect.Checked);
-			General.Settings.SwitchViewModes = switchviewmodes.Checked; //mxd
-			General.Settings.SplitLineBehavior = (SplitLineBehavior)splitbehavior.SelectedIndex;//mxd
+			General.Settings.SwitchViewModes = switchviewmodes.Checked;
+			General.Settings.SplitLineBehavior = (SplitLineBehavior)splitbehavior.SelectedIndex;
 			
 
-			//default sector values
 			General.Settings.DefaultBrightness = General.Clamp(defaultbrightness.GetResult(192), 0, 255);
 			
 			int ceilHeight = defaultceilheight.GetResult(128);
@@ -118,7 +113,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Settings.DefaultFloorHeight = floorHeight;
 		}
 		
-		// When Cancel is pressed on the preferences dialog
 		public void OnCancel(PreferencesController controller)
 		{
 		}
@@ -127,16 +121,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets up the form with the preferences controller
 		public void Setup(PreferencesController controller)
 		{
-			// Add tab pages
 			foreach(TabPage p in tabs.TabPages)
 			{
 				controller.AddTab(p);
 			}
 
-			// Bind events
 			controller.OnAccept += OnAccept;
 			controller.OnCancel += OnCancel;
 		}

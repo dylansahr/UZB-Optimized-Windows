@@ -62,18 +62,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabfind.SuspendLayout();
 			this.tabreplace.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(6, 16);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(56, 13);
 			this.label1.TabIndex = 0;
 			this.label1.Text = "Find what:";
-			// 
-			// findmatchcase
-			// 
 			this.findmatchcase.AutoSize = true;
 			this.findmatchcase.Location = new System.Drawing.Point(9, 116);
 			this.findmatchcase.Name = "findmatchcase";
@@ -81,9 +75,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.findmatchcase.TabIndex = 2;
 			this.findmatchcase.Text = "Match case";
 			this.findmatchcase.UseVisualStyleBackColor = true;
-			// 
-			// findwholeword
-			// 
 			this.findwholeword.AutoSize = true;
 			this.findwholeword.Location = new System.Drawing.Point(97, 116);
 			this.findwholeword.Name = "findwholeword";
@@ -91,9 +82,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.findwholeword.TabIndex = 3;
 			this.findwholeword.Text = "Match whole word";
 			this.findwholeword.UseVisualStyleBackColor = true;
-			// 
-			// findnextbutton
-			// 
 			this.findnextbutton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.findnextbutton.Location = new System.Drawing.Point(103, 185);
 			this.findnextbutton.Name = "findnextbutton";
@@ -102,9 +90,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.findnextbutton.Text = "Find Next";
 			this.findnextbutton.UseVisualStyleBackColor = true;
 			this.findnextbutton.Click += new System.EventHandler(this.findnextbutton_Click);
-			// 
-			// replaceallbutton
-			// 
 			this.replaceallbutton.Location = new System.Drawing.Point(197, 185);
 			this.replaceallbutton.Name = "replaceallbutton";
 			this.replaceallbutton.Size = new System.Drawing.Size(88, 25);
@@ -112,9 +97,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replaceallbutton.Text = "Replace All";
 			this.replaceallbutton.UseVisualStyleBackColor = true;
 			this.replaceallbutton.Click += new System.EventHandler(this.replaceallbutton_Click);
-			// 
-			// replacebutton
-			// 
 			this.replacebutton.Location = new System.Drawing.Point(103, 185);
 			this.replacebutton.Name = "replacebutton";
 			this.replacebutton.Size = new System.Drawing.Size(88, 25);
@@ -122,9 +104,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replacebutton.Text = "Replace";
 			this.replacebutton.UseVisualStyleBackColor = true;
 			this.replacebutton.Click += new System.EventHandler(this.replacebutton_Click);
-			// 
-			// findpreviousbutton
-			// 
 			this.findpreviousbutton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.findpreviousbutton.Location = new System.Drawing.Point(197, 185);
 			this.findpreviousbutton.Name = "findpreviousbutton";
@@ -133,9 +112,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.findpreviousbutton.Text = "Find Previous";
 			this.findpreviousbutton.UseVisualStyleBackColor = true;
 			this.findpreviousbutton.Click += new System.EventHandler(this.findpreviousbutton_Click);
-			// 
-			// tabs
-			// 
 			this.tabs.Controls.Add(this.tabfind);
 			this.tabs.Controls.Add(this.tabreplace);
 			this.tabs.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -148,9 +124,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabs.Size = new System.Drawing.Size(299, 242);
 			this.tabs.TabIndex = 9;
 			this.tabs.SelectedIndexChanged += new System.EventHandler(this.tabs_SelectedIndexChanged);
-			// 
-			// tabfind
-			// 
 			this.tabfind.Controls.Add(this.bookmarkallbutton);
 			this.tabfind.Controls.Add(this.findinbox);
 			this.tabfind.Controls.Add(this.findpreviousbutton);
@@ -169,9 +142,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabfind.TabIndex = 0;
 			this.tabfind.Text = "Find";
 			this.tabfind.UseVisualStyleBackColor = true;
-			// 
-			// bookmarkallbutton
-			// 
 			this.bookmarkallbutton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.bookmarkallbutton.Location = new System.Drawing.Point(9, 185);
 			this.bookmarkallbutton.Name = "bookmarkallbutton";
@@ -180,9 +150,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.bookmarkallbutton.Text = "Find Usages";
 			this.bookmarkallbutton.UseVisualStyleBackColor = true;
 			this.bookmarkallbutton.Click += new System.EventHandler(this.bookmarkallbutton_Click);
-			// 
-			// findinbox
-			// 
 			this.findinbox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.findinbox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -194,18 +161,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.findinbox.Name = "findinbox";
 			this.findinbox.Size = new System.Drawing.Size(276, 21);
 			this.findinbox.TabIndex = 1;
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(6, 62);
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(45, 13);
 			this.label2.TabIndex = 2;
 			this.label2.Text = "Look in:";
-			// 
-			// findbox
-			// 
 			this.findbox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.findbox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
@@ -216,9 +177,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.findbox.Size = new System.Drawing.Size(276, 21);
 			this.findbox.TabIndex = 0;
 			this.findbox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.findbox_KeyDown);
-			// 
-			// tabreplace
-			// 
 			this.tabreplace.Controls.Add(this.replacebox);
 			this.tabreplace.Controls.Add(this.label5);
 			this.tabreplace.Controls.Add(this.replaceinbox);
@@ -238,9 +196,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabreplace.TabIndex = 1;
 			this.tabreplace.Text = "Replace";
 			this.tabreplace.UseVisualStyleBackColor = true;
-			// 
-			// replacebox
-			// 
 			this.replacebox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.replacebox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
@@ -251,18 +206,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replacebox.Size = new System.Drawing.Size(276, 21);
 			this.replacebox.TabIndex = 1;
 			this.replacebox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.replacebox_KeyDown);
-			// 
-			// label5
-			// 
 			this.label5.AutoSize = true;
 			this.label5.Location = new System.Drawing.Point(6, 61);
 			this.label5.Name = "label5";
 			this.label5.Size = new System.Drawing.Size(72, 13);
 			this.label5.TabIndex = 10;
 			this.label5.Text = "Replace with:";
-			// 
-			// replaceinbox
-			// 
 			this.replaceinbox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.replaceinbox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -274,18 +223,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replaceinbox.Name = "replaceinbox";
 			this.replaceinbox.Size = new System.Drawing.Size(276, 21);
 			this.replaceinbox.TabIndex = 2;
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(6, 106);
 			this.label3.Name = "label3";
 			this.label3.Size = new System.Drawing.Size(45, 13);
 			this.label3.TabIndex = 7;
 			this.label3.Text = "Look in:";
-			// 
-			// replacefindbox
-			// 
 			this.replacefindbox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.replacefindbox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
@@ -296,18 +239,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replacefindbox.Size = new System.Drawing.Size(276, 21);
 			this.replacefindbox.TabIndex = 0;
 			this.replacefindbox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.replacefindbox_KeyDown);
-			// 
-			// label4
-			// 
 			this.label4.AutoSize = true;
 			this.label4.Location = new System.Drawing.Point(6, 16);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(56, 13);
 			this.label4.TabIndex = 4;
 			this.label4.Text = "Find what:";
-			// 
-			// replacematchcase
-			// 
 			this.replacematchcase.AutoSize = true;
 			this.replacematchcase.Location = new System.Drawing.Point(9, 160);
 			this.replacematchcase.Name = "replacematchcase";
@@ -315,9 +252,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replacematchcase.TabIndex = 3;
 			this.replacematchcase.Text = "Match case";
 			this.replacematchcase.UseVisualStyleBackColor = true;
-			// 
-			// replacewholeword
-			// 
 			this.replacewholeword.AutoSize = true;
 			this.replacewholeword.Location = new System.Drawing.Point(97, 160);
 			this.replacewholeword.Name = "replacewholeword";
@@ -325,16 +259,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.replacewholeword.TabIndex = 4;
 			this.replacewholeword.Text = "Match whole word";
 			this.replacewholeword.UseVisualStyleBackColor = true;
-			// 
-			// imagelist
-			// 
 			this.imagelist.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imagelist.ImageStream")));
 			this.imagelist.TransparentColor = System.Drawing.Color.Transparent;
 			this.imagelist.Images.SetKeyName(0, "Search.png");
 			this.imagelist.Images.SetKeyName(1, "Replace.png");
-			// 
-			// ScriptFindReplaceForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(304, 247);

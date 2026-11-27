@@ -27,25 +27,20 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		public VisualSlopeHandle()
 		{
-			// Create geometry
 			ReloadResource();
 
-			// Register as source
 			General.Map.Graphics.RegisterResource(this);
 		}
 
 		public void Dispose()
 		{
-			// Not already disposed?
 			if (!isdisposed)
 			{
 				if (linegeometry != null)
 					linegeometry.Dispose();
 
-				// Unregister resource
 				General.Map.Graphics.UnregisterResource(this);
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -54,8 +49,6 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Methods
 
-		// This is called resets when the device is reset
-		// (when resized or display adapter was changed)
 		public void ReloadResource()
 		{
 			WorldVertex v0 = new WorldVertex(0.0f, -8.0f, 0.1f);
@@ -91,8 +84,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			General.Map.Graphics.SetBufferData(vertexgeometry, vertices);
 		}
 
-		// This is called before a device is reset
-		// (when resized or display adapter was changed)
 		public void UnloadResource()
 		{
 			if (linegeometry != null)

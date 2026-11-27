@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 
 namespace mxd.GZDBUpdater
 {
-	// http://stackoverflow.com/questions/1295890/windows-7-progress-bar-in-taskbar-in-c
 	public static class TaskbarProgress
 	{
 		#region ======================== TaskbarInstance
@@ -28,7 +27,6 @@ namespace mxd.GZDBUpdater
 		[InterfaceTypeAttribute(ComInterfaceType.InterfaceIsIUnknown)]
 		private interface ITaskbarList3
 		{
-			// ITaskbarList
 			[PreserveSig]
 			void HrInit();
 			[PreserveSig]
@@ -40,11 +38,9 @@ namespace mxd.GZDBUpdater
 			[PreserveSig]
 			void SetActiveAlt(IntPtr hwnd);
 
-			// ITaskbarList2
 			[PreserveSig]
 			void MarkFullscreenWindow(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool fFullscreen);
 
-			// ITaskbarList3
 			[PreserveSig]
 			void SetProgressValue(IntPtr hwnd, UInt64 ullCompleted, UInt64 ullTotal);
 			[PreserveSig]
@@ -63,7 +59,7 @@ namespace mxd.GZDBUpdater
 		#region ======================== Variables
 
 		private static ITaskbarList3 taskbarinstance;
-		private static bool taskbarsupported; //mxd. Environment.OSVersion.Version won't save us here...
+		private static bool taskbarsupported;
 		private static bool checkperformed;
 
 		#endregion
@@ -80,7 +76,6 @@ namespace mxd.GZDBUpdater
 			if(TaskBarSupported()) taskbarinstance.SetProgressValue(windowHandle, (ulong)progressValue, (ulong)progressMax);
 		}
 
-		//mxd
 		private static bool TaskBarSupported()
 		{
 			if(!checkperformed)

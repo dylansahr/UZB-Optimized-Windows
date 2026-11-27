@@ -13,8 +13,6 @@ public class VisualGeometryRegistrationTests
 		public override void PerformAutoSelection() { }
 	}
 
-	// The registration logic is independent of a GPU. Supply its empty collections
-	// directly, avoiding a graphics device or editor window in the regression test.
 	private static VisualSector EmptySector()
 	{
 		VisualSector sector = (VisualSector)RuntimeHelpers.GetUninitializedObject(typeof(VisualSector));

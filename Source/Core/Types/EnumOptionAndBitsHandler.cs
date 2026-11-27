@@ -19,12 +19,10 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Methods
 
-		// When set up for an argument
 		public override void SetupArgument(TypeHandlerAttribute attr, ArgumentInfo arginfo)
 		{
 			base.SetupArgument(attr, arginfo);
 
-			// Keep flags list reference
 			flags = arginfo.Flags;
 		}
 		

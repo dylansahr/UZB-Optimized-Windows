@@ -35,9 +35,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.keeptags = new System.Windows.Forms.RadioButton();
 			this.tagsgroup.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// tagsgroup
-			// 
 			this.tagsgroup.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.tagsgroup.Controls.Add(this.removeactions);
@@ -50,9 +47,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.tagsgroup.TabIndex = 2;
 			this.tagsgroup.TabStop = false;
 			this.tagsgroup.Text = " Tags and Actions ";
-			// 
-			// removeactions
-			// 
 			this.removeactions.AutoSize = true;
 			this.removeactions.Location = new System.Drawing.Point(30, 107);
 			this.removeactions.Name = "removeactions";
@@ -60,9 +54,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.removeactions.TabIndex = 3;
 			this.removeactions.Text = "Remove all actions";
 			this.removeactions.UseVisualStyleBackColor = true;
-			// 
-			// removetags
-			// 
 			this.removetags.AutoSize = true;
 			this.removetags.Location = new System.Drawing.Point(30, 71);
 			this.removetags.Name = "removetags";
@@ -71,9 +62,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.removetags.TabStop = true;
 			this.removetags.Text = "Remove all tags";
 			this.removetags.UseVisualStyleBackColor = true;
-			// 
-			// renumbertags
-			// 
 			this.renumbertags.AutoSize = true;
 			this.renumbertags.Location = new System.Drawing.Point(30, 47);
 			this.renumbertags.Name = "renumbertags";
@@ -82,9 +70,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.renumbertags.TabStop = true;
 			this.renumbertags.Text = "Renumber tags to resolve conflicts with existing tags";
 			this.renumbertags.UseVisualStyleBackColor = true;
-			// 
-			// keeptags
-			// 
 			this.keeptags.AutoSize = true;
 			this.keeptags.Location = new System.Drawing.Point(30, 24);
 			this.keeptags.Name = "keeptags";
@@ -93,9 +78,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.keeptags.TabStop = true;
 			this.keeptags.Text = "Keep tags the same as they were copied";
 			this.keeptags.UseVisualStyleBackColor = true;
-			// 
-			// PasteOptionsControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.tagsgroup);

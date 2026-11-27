@@ -32,7 +32,6 @@ namespace CodeImp.DoomBuilder.Compilers
 	{
 		#region ================== Variables
 		
-		// Parameters
 		protected readonly CompilerInfo info;
 		protected string parameters;
 		protected string workingdir;
@@ -40,13 +39,10 @@ namespace CodeImp.DoomBuilder.Compilers
 		protected string outputfile;
 		protected string inputfile;
 		
-		// Files
 		protected readonly DirectoryInfo tempdir;
 
-		// Errors
 		private readonly List<CompilerError> errors;
 		
-		// Disposing
 		protected bool isdisposed;
 		
 		#endregion
@@ -66,30 +62,23 @@ namespace CodeImp.DoomBuilder.Compilers
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		protected Compiler(CompilerInfo info, bool copyrequiredfiles)
 		{
-			// Initialize
 			this.info = info;
 			this.errors = new List<CompilerError>();
 
 			General.WriteLogLine("Creating compiler \"" + info.Name + "\" on interface \"" + this.GetType().Name + "\"...");
 			
-			// Create temporary directory
 			tempdir = Directory.CreateDirectory(General.MakeTempDirname());
 			workingdir = tempdir.FullName;
 
-			//mxd. ACC compiler itself is not copied to tempdir anymore, so we don't need to move it's include files
-			//but we still need tempdir to compile SCRIPTS lump.
 			if(copyrequiredfiles)
 			{
-				// Copy required files to the temp directory
 				General.WriteLogLine("Copying required files for compiler...");
 				CopyRequiredFiles();
 			}
 		}
 		
-		// Disposer
 		public virtual void Dispose()
 		{
 			if(!isdisposed)
@@ -101,7 +90,6 @@ namespace CodeImp.DoomBuilder.Compilers
 				{
 					try
 					{
-						// Remove temporary directory
 						General.WriteLogLine("Removing temporary compiler files...");
 						tempdir.Delete(true);
 						deleteerror = null;
@@ -111,19 +99,16 @@ namespace CodeImp.DoomBuilder.Compilers
 						deleteerror = e;
 					}
 
-					// Bail out when it takes too long
 					if((Clock.CurrentTime - starttime) > 2000) break;
 				}
 				while(deleteerror != null);
 				
-				// Report error if we have one
 				if(deleteerror != null)
 				{
 					General.ErrorLogger.Add(ErrorType.Error, "Unable to remove temporary compiler files. " + deleteerror.GetType().Name + ": " + deleteerror.Message);
 					General.WriteLogLine(deleteerror.StackTrace);
 				}
 				
-				// Disposed
 				isdisposed = true;
 			}
 		}
@@ -132,10 +117,8 @@ namespace CodeImp.DoomBuilder.Compilers
 		
 		#region ================== Methods
 
-		// This copies all compiler files to a given destination
 		private void CopyRequiredFiles()
 		{
-			// Copy files
 			foreach(string f in info.Files)
 			{
 				string srcfile = Path.Combine(info.Path, f);
@@ -165,30 +148,24 @@ namespace CodeImp.DoomBuilder.Compilers
 			this.errors.Add(err);
 		}
 		
-		// This creates a compiler by interface name
 		internal static Compiler Create(CompilerInfo info)
 		{
-			// Make list of assemblies to search in
 			List<Assembly> asms = General.Plugins.GetPluginAssemblies();
 			asms.Add(General.ThisAssembly);
 			
-			// Constructor arguments
 			object[] args = new object[1];
 			args[0] = info;
 			
 			try
 			{
-				// Go for all assemblies
 				foreach(Assembly a in asms) 
 				{
-					// Find the class
 					Type[] types = (Equals(a, General.ThisAssembly) ? a.GetTypes() : a.GetExportedTypes());
 
 					foreach(Type t in types)
 					{
 						if(t.IsSubclassOf(typeof(Compiler)) && (t.Name == info.ProgramInterface))
 						{
-							// Create instance
 							Compiler result = (Compiler)a.CreateInstance(t.FullName, false, BindingFlags.Default,
 							                                             null, args, CultureInfo.CurrentCulture, new object[0]);
 							return result;
@@ -196,10 +173,8 @@ namespace CodeImp.DoomBuilder.Compilers
 					}
 				}
 			}
-			// Catch errors
 			catch(TargetInvocationException e)
 			{
-				// Throw the actual exception
 				Debug.WriteLine(DateTime.Now.ToShortDateString() + " " + DateTime.Now.ToShortTimeString());
 				Debug.WriteLine(e.InnerException.Source + " throws " + e.InnerException.GetType().Name + ":");
 				Debug.WriteLine(e.InnerException.Message);
@@ -207,7 +182,6 @@ namespace CodeImp.DoomBuilder.Compilers
 				throw e.InnerException;
 			}
 
-			// No such compiler
 			return null;
 		}
 		

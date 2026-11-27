@@ -10,12 +10,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	internal class EffectLineSlope : SectorEffect
 	{
-		// Linedef that is used to create this effect
 		private readonly Linedef l;
-		private Plane storedfloor; //mxd. SectorData recreates floor/ceiling planes before updating effects
-		private Plane storedceiling; //mxd
+		private Plane storedfloor;
+		private Plane storedceiling;
 		
-		// Constructor
 		public EffectLineSlope(SectorData data, Linedef sourcelinedef) : base(data)
 		{
 			l = sourcelinedef;
@@ -28,7 +26,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(side.Other != null && side.Other.Sector != data.Sector)
 					data.AddUpdateSector(side.Other.Sector, false);
 			
-			// New effect added: This sector needs an update!
 			if(data.Mode.VisualSectorExists(data.Sector))
 			{
 				BaseVisualSector vs = (BaseVisualSector)data.Mode.GetVisualSector(data.Sector);
@@ -36,12 +33,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This makes sure we are updated with the source linedef information
 		public override void Update()
 		{
-			if(l.Front == null || l.Back == null) return; //mxd
+			if(l.Front == null || l.Back == null) return;
 			
-			// Find the vertex furthest from the line
 			Vertex foundv = null;
 			double founddist = -1.0f;
 			foreach(Sidedef sd in data.Sector.Sidedefs)
@@ -55,10 +50,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			if(foundv == null) return; //mxd
+			if(foundv == null) return;
 			bool updatesides = false;
 			
-			// Align floor with back of line
 			if((l.Args[0] == 1) && (l.Front.Sector == data.Sector))
 			{
 				Vector3D v1 = new Vector3D(l.Start.Position.x, l.Start.Position.y, l.Back.Sector.FloorHeight);
@@ -66,14 +60,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Vector3D v3 = new Vector3D(foundv.Position.x, foundv.Position.y, data.Sector.FloorHeight);
 				data.Floor.plane = (l.SideOfLine(v3) < 0.0f ? new Plane(v1, v2, v3, true) : new Plane(v2, v1, v3, true));
 
-				//mxd. Update only when actually changed
 				if(storedfloor != data.Floor.plane)
 				{
 					storedfloor = data.Floor.plane;
 					updatesides = true;
 				}
 			}
-			// Align floor with front of line
 			else if((l.Args[0] == 2) && (l.Back.Sector == data.Sector))
 			{
 				Vector3D v1 = new Vector3D(l.Start.Position.x, l.Start.Position.y, l.Front.Sector.FloorHeight);
@@ -81,7 +73,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Vector3D v3 = new Vector3D(foundv.Position.x, foundv.Position.y, data.Sector.FloorHeight);
 				data.Floor.plane = (l.SideOfLine(v3) < 0.0f ? new Plane(v1, v2, v3, true) : new Plane(v2, v1, v3, true));
 
-				//mxd. Update only when actually changed
 				if(storedfloor != data.Floor.plane)
 				{
 					storedfloor = data.Floor.plane;
@@ -89,7 +80,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Align ceiling with back of line
 			if((l.Args[1] == 1) && (l.Front.Sector == data.Sector))
 			{
 				Vector3D v1 = new Vector3D(l.Start.Position.x, l.Start.Position.y, l.Back.Sector.CeilHeight);
@@ -97,14 +87,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Vector3D v3 = new Vector3D(foundv.Position.x, foundv.Position.y, data.Sector.CeilHeight);
 				data.Ceiling.plane = (l.SideOfLine(v3) > 0.0f ? new Plane(v1, v2, v3, false) : new Plane(v2, v1, v3, false));
 
-				//mxd. Update only when actually changed
 				if(storedceiling != data.Ceiling.plane)
 				{
 					storedceiling = data.Ceiling.plane;
 					updatesides = true;
 				}
 			}
-			// Align ceiling with front of line
 			else if((l.Args[1] == 2) && (l.Back.Sector == data.Sector))
 			{
 				Vector3D v1 = new Vector3D(l.Start.Position.x, l.Start.Position.y, l.Front.Sector.CeilHeight);
@@ -112,7 +100,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Vector3D v3 = new Vector3D(foundv.Position.x, foundv.Position.y, data.Sector.CeilHeight);
 				data.Ceiling.plane = (l.SideOfLine(v3) > 0.0f ? new Plane(v1, v2, v3, false) : new Plane(v2, v1, v3, false));
 
-				//mxd. Update only when actually changed
 				if(storedceiling != data.Ceiling.plane)
 				{
 					storedceiling = data.Ceiling.plane;
@@ -120,12 +107,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd. Update outer sidedef geometry
 			if(updatesides)
 			{
 				UpdateSectorSides(data.Sector);
 
-				// Update sectors with PlaneCopySlope Effect...
 				List<SectorData> toupdate = new List<SectorData>();
 				foreach(Sector s in data.UpdateAlso.Keys)
 				{
@@ -141,22 +126,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Do it in 2 steps, because SectorData.Reset() may change SectorData.UpdateAlso collection...
 				foreach(SectorData sd in toupdate)
 				{
-					// Update PlaneCopySlope Effect...
 					sd.Reset(false);
 
-					// Update outer sides...
 					UpdateSectorSides(sd.Sector);
 				}
 
-				// Update only the visual things which are present in this sector.
 				data.Mode.UpdateVisualThingsInSector(data.Sector, false);
 			}
 		}
 
-		//mxd
 		private void UpdateSectorSides(Sector s)
 		{
 			foreach(Sidedef side in s.Sidedefs)

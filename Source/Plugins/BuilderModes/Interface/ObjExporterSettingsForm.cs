@@ -34,7 +34,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		}
 
 		private void export_Click(object sender, EventArgs e) {
-			//verify path
 			filePath = tbExportPath.Text.Trim();
 
 			if(Directory.Exists(Path.GetDirectoryName(filePath))) {

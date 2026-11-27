@@ -28,9 +28,6 @@
 #ifndef __M_FIXED__
 #define __M_FIXED__
 
-//
-// Fixed point, 32bit as 16.16.
-//
 #define FRACBITS		16
 #define FRACUNIT		(1<<FRACBITS)
 

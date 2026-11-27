@@ -34,12 +34,10 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public UniversalMapSetIO(WAD wad, MapManager manager) : base(wad, manager)
 		{
 			if((manager != null) && (manager.Config != null))
 			{
-				// Build the dictionary of UDMF fields that are managed by the UI and should not be shown in the custom UDMF field dialog
 				foreach ((MapElementType type, List<UniversalFieldInfo> data) in new[] {
 					(MapElementType.LINEDEF, General.Map.Config.LinedefFields),
 					(MapElementType.SECTOR, General.Map.Config.SectorFields),
@@ -69,8 +67,8 @@ namespace CodeImp.DoomBuilder.IO
 		public override int MaxThings { get { return int.MaxValue; } }
 		public override int MinTextureOffset { get { return int.MinValue; } }
 		public override int MaxTextureOffset { get { return int.MaxValue; } }
-		public override int VertexDecimals { get { return 5; } } // SRB2 only has integer coordinates, but this setting affects every single numeric field
-		public override string DecimalsFormat { get { return "0.00000"; } } // SRB2 only has integer coordinates, but this setting affects every single numeric field
+		public override int VertexDecimals { get { return 5; } }
+		public override string DecimalsFormat { get { return "0.00000"; } }
 		public override bool HasLinedefTag { get { return true; } }
 		public override bool HasThingTag { get { return true; } }
 		public override bool HasThingAction { get { return true; } }
@@ -93,43 +91,36 @@ namespace CodeImp.DoomBuilder.IO
 		public override int MinEffect { get { return int.MinValue; } }
 		public override int MaxBrightness { get { return int.MaxValue; } }
 		public override int MinBrightness { get { return int.MinValue; } }
-		public override int MaxThingType { get { return ushort.MaxValue; } } //mxd. Editor numbers must be in [1 .. 65535] range
-		public override int MinThingType { get { return 1; } } //mxd
-		public override float MaxCoordinate { get { return short.MaxValue; } } //mxd. UDMF maps are still bounded to -32768 .. 32767 range
-		public override float MinCoordinate { get { return short.MinValue; } } //mxd
+		public override int MaxThingType { get { return ushort.MaxValue; } }
+		public override int MinThingType { get { return 1; } }
+		public override float MaxCoordinate { get { return short.MaxValue; } }
+		public override float MinCoordinate { get { return short.MinValue; } }
 		public override int MaxThingAngle { get { return int.MaxValue; } }
 		public override int MinThingAngle { get { return int.MinValue; } }
-		public override Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get { return uifields; } } //mxd
+		public override Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get { return uifields; } }
 
 		#endregion
 
 		#region ================== Reading
 
-		// This reads a map from the file and returns a MapSet
 		public override MapSet Read(MapSet map, string mapname)
 		{
-			UniversalStreamReader udmfreader = new UniversalStreamReader(uifields); //mxd
+			UniversalStreamReader udmfreader = new UniversalStreamReader(uifields);
 
-			// Find the index where first map lump begins
 			int firstindex = wad.FindLumpIndex(mapname) + 1;
 
-			// Get the TEXTMAP lump from wad file
 			Lump lump = wad.FindLump("TEXTMAP", firstindex);
 			if(lump == null) throw new Exception("Could not find required lump TEXTMAP!");
 
-			// Read the UDMF data
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			udmfreader.SetKnownCustomTypes = false;
 			udmfreader.RestoreSharedFOFOffsets = string.Equals(manager.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase);
 			udmfreader.Read(map, lump.Stream);
 			LegacyFOFExport = udmfreader.RestoredSharedFOFOffsets;
 			FOFRestoreError = udmfreader.FOFRestoreError;
-			// Keep the compact representation on later saves, even after a
-			// successful save has cleared the one-time FOF migration flag.
 			compacttextmap = udmfreader.RestoreSharedFOFOffsets
 				&& (LegacyFOFExport || udmfreader.UsesCompactSRB2Textmap);
 
-			// Return result
 			return map;
 		}
 
@@ -137,30 +128,25 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Writing
 
-		// This writes a MapSet to the file
 		public override void Write(MapSet map, string mapname, int position)
 		{
 			UniversalStreamWriter udmfwriter = new UniversalStreamWriter();
 			udmfwriter.OmitThingFlagsForType = manager.Config.Start3DModeThingType;
 			udmfwriter.Compact = compacttextmap;
 
-			// Write map to memory stream
 			MemoryStream memstream = new MemoryStream();
 			memstream.Seek(0, SeekOrigin.Begin);
 			udmfwriter.RememberCustomTypes = true;
 			udmfwriter.Write(map, memstream, manager.Config.EngineName);
 
-			// Find insert position and remove old lump
 			int insertpos = MapManager.RemoveSpecificLump(wad, "TEXTMAP", position, MapManager.TEMP_MAP_HEADER, manager.Config.MapLumps);
 			if(insertpos == -1) insertpos = position + 1;
 			if(insertpos > wad.Lumps.Count) insertpos = wad.Lumps.Count;
 
-			// Create the lump from memory
 			Lump lump = wad.Insert("TEXTMAP", insertpos, (int)memstream.Length);
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			memstream.WriteTo(lump.Stream);
 
-			// Done
 			memstream.Dispose();
 		}
 

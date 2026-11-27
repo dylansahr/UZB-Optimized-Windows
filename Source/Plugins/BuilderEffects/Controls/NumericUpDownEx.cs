@@ -20,31 +20,25 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 	[DesignerCategory("code")]
 	public class NumericUpDownEx : NumericUpDown
 	{
-		// reference to the underlying TextBox control
 		private TextBox _textbox;
 
-		// reference to the underlying UpDownButtons control
 		private Control _upDownButtons;
 
-		/// <summary>
-		/// object creator
-		/// </summary>
+		
+
+
 		public NumericUpDownEx()
 		{
-			// extract a reference to the underlying TextBox field
 			_textbox = GetPrivateField<TextBox>(this, "upDownEdit");
 			if(_textbox == null)
 			{
 				throw new ArgumentNullException(this.GetType().FullName + ": Can't find internal TextBox field.");
 			}
-			// extract a reference to the underlying UpDownButtons field
 			_upDownButtons = GetPrivateField<Control>(this, "upDownButtons");
 			if(_upDownButtons == null)
 			{
 				throw new ArgumentNullException(this.GetType().FullName + ": Can't find internal UpDown buttons field.");
 			}
-			// add handlers (MouseEnter and MouseLeave events of NumericUpDown
-			// are not working properly)
 			_textbox.MouseEnter += _mouseEnterLeave;
 			_textbox.MouseLeave += _mouseEnterLeave;
 			_upDownButtons.MouseEnter += _mouseEnterLeave;
@@ -54,14 +48,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		}
 
 
-		/// <summary>
-		/// Extracts a reference to a private underlying field
-		/// </summary>
+		
+
+
 		protected static internal T GetPrivateField<T>(NumericUpDownEx ctrl, string fieldName) where T : Control
 		{
-			// find internal TextBox
 			FieldInfo fi = typeof(NumericUpDown).GetField(fieldName, BindingFlags.FlattenHierarchy | BindingFlags.NonPublic | BindingFlags.Instance);
-			// take some caution... they could change field name in the future!
 			if(fi == null)
 			{
 				return null;
@@ -83,9 +75,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		}
 
 
-		/// <summary>
-		/// WndProc override to kill WN_MOUSEWHEEL message
-		/// </summary>
+		
+
+
 		protected override void WndProc(ref Message m)
 		{
 			const int WM_MOUSEWHEEL = 0x20a;
@@ -95,18 +87,15 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				switch(_interceptMouseWheel)
 				{
 					case InterceptMouseWheelMode.Always:
-						// standard message
 						base.WndProc(ref m);
 						break;
 					case InterceptMouseWheelMode.WhenMouseOver:
 						if(_mouseOver)
 						{
-							// standard message
 							base.WndProc(ref m);
 						}
 						break;
 					case InterceptMouseWheelMode.Never:
-						// kill the message
 						return;
 				}
 			}
@@ -171,11 +160,11 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		public enum InterceptMouseWheelMode
 		{
-			/// <summary>MouseWheel always works (defauld behavior)</summary>
+			
 			Always,
-			/// <summary>MouseWheel works only when mouse is over the (focused) control</summary>
+			
 			WhenMouseOver,
-			/// <summary>MouseWheel never works</summary>
+			
 			Never
 		}
 
@@ -189,7 +178,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			set
 			{
 				_showUpDownButtons = value;
-				// update UpDownButtons visibility
 				UpdateUpDownButtonsVisibility();
 			}
 		}
@@ -198,16 +186,16 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		public enum ShowUpDownButtonsMode
 		{
-			/// <summary>UpDownButtons are always visible (defauld behavior)</summary>
+			
 			Always,
-			/// <summary>UpDownButtons are visible only when mouse is over the control</summary>
+			
 			WhenMouseOver
 		}
 
-		/// <summary>
-		/// If set, incrementing value will cause it to restart from Minimum 
-		/// when Maximum is reached (and viceversa).
-		/// </summary>
+		
+
+
+
 		[DefaultValue(false)]
 		[Category("Behavior")]
 		[Description("If set, incrementing value will cause it to restart from Minimum when Maximum is reached (and viceversa).")]
@@ -223,7 +211,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 #region Text selection
 
-		// select all the text on focus enter
 		protected override void OnGotFocus(EventArgs e)
 		{
 			if(_autoSelect)
@@ -234,8 +221,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		}
 
 
-		// MouseUp will kill the SelectAll made on GotFocus.
-		// Will restore it, but only if user have not made a partial text selection.
 		protected override void OnMouseUp(MouseEventArgs mevent)
 		{
 			if(_autoSelect && _textbox.SelectionLength == 0)
@@ -250,30 +235,23 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 #region Additional events
 
-		// these events will be raised correctly, when mouse enters on the textbox
 		public new event EventHandler<EventArgs> MouseEnter;
 		public new event EventHandler<EventArgs> MouseLeave;
 
-		// Events raised BEFORE value decrement(increment
 		public event CancelEventHandler BeforeValueDecrement;
 		public event CancelEventHandler BeforeValueIncrement;
 
-		// flag to track mouse position
 		private bool _mouseOver;
 
-		// this handler is called at each mouse Enter/Leave movement
 		private void _mouseEnterLeave(object sender, EventArgs e)
 		{
 			Rectangle cr = RectangleToScreen(ClientRectangle);
 			Point mp = MousePosition;
 
-			// actual state
 			bool isOver = cr.Contains(mp);
 
-			// test if status changed
 			if(_mouseOver ^ isOver)
 			{
-				// update state
 				_mouseOver = isOver;
 				if(_mouseOver)
 				{
@@ -291,7 +269,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			// update UpDownButtons visibility
 			if(_showUpDownButtons != ShowUpDownButtonsMode.Always)
 			{
 				UpdateUpDownButtonsVisibility();
@@ -304,7 +281,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 #region Value increment/decrement management
 
-		// raises the two new events
 		public override void DownButton()
 		{
 			CancelEventArgs e = new CancelEventArgs();
@@ -347,12 +323,11 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 #region UpDownButtons visibility management
 
-		/// <summary>
-		/// Show or hide the UpDownButtons, according to ShowUpDownButtons property value
-		/// </summary>
+		
+
+
 		public void UpdateUpDownButtonsVisibility()
 		{
-			// test new state
 			bool newVisible;
 			switch(_showUpDownButtons)
 			{
@@ -364,7 +339,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					break;
 			}
 
-			// assign only if needed
 			if(_upDownButtons.Visible != newVisible)
 			{
 				if(newVisible)
@@ -383,23 +357,20 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		}
 
 
-		/// <summary>
-		/// Custom textbox size management
-		/// </summary>
+		
+
+
 		protected override void OnTextBoxResize(object source, EventArgs e)
 		{
 			if(_textbox == null)
 				return;
 			if(_showUpDownButtons == ShowUpDownButtonsMode.Always)
 			{
-				// standard management
 				base.OnTextBoxResize(source, e);
 			}
 			else
 			{
-				// custom management
 
-				// change position if RTL
 				bool fixPos = this.RightToLeft == RightToLeft.Yes ^ this.UpDownAlign == LeftRightAlignment.Left;
 
 				if(_mouseOver)

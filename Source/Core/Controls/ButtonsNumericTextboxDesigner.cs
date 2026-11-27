@@ -28,7 +28,6 @@ using System.Windows.Forms.Design;
 
 namespace CodeImp.DoomBuilder.Controls
 {
-	// Designer for ButtonsNumericTextbox
 	internal class ButtonsNumericTextboxDesigner : ControlDesigner
 	{
 		public override IList SnapLines
@@ -49,7 +48,6 @@ namespace CodeImp.DoomBuilder.Controls
 					ControlDesigner boxdesigner = designer as ControlDesigner;
 					if(boxdesigner == null) { return snaplines; }
 					
-					// Add the baseline and right snap lines from the textbox
 					foreach(SnapLine line in boxdesigner.SnapLines)
 					{
 						if(line.SnapLineType == SnapLineType.Baseline)

@@ -39,9 +39,8 @@ namespace CodeImp.DoomBuilder.Config
 		private const string MODE_DISABLED_KEY = "disabled";
 		private const string MODE_ENABLED_KEY = "enabled";
 
-		// The { and } are invalid key names in a configuration so this ensures this string is unique
 		private const string MISSING_NODEBUILDER = "{missing nodebuilder}";
-		private readonly string[] LINEDEF_COLOR_PRESET_FLAGS_SEPARATOR = new[] { "^" }; //mxd
+		private readonly string[] LINEDEF_COLOR_PRESET_FLAGS_SEPARATOR = new[] { "^" };
 
 		#endregion
 		
@@ -53,16 +52,16 @@ namespace CodeImp.DoomBuilder.Config
 		private string defaultlumpname;
 		private string nodebuildersave;
 		private string nodebuildertest;
-		private string formatinterface; //mxd
-		private readonly string defaultscriptcompiler; //mxd
+		private string formatinterface;
+		private readonly string defaultscriptcompiler;
 		private DataLocationList resources;
-		private Configuration config; //mxd
-		private bool enabled; //mxd
-		private bool changed; //mxd
+		private Configuration config;
+		private bool enabled;
+		private bool changed;
 
-		private List<EngineInfo> testEngines; //mxd
-		private int currentEngineIndex; //mxd
-		private LinedefColorPreset[] linedefColorPresets; //mxd
+		private List<EngineInfo> testEngines;
+		private int currentEngineIndex;
+		private LinedefColorPreset[] linedefColorPresets;
 
 		private List<ThingsFilter> thingsfilters;
 		private List<DefinedTextureSet> texturesets;
@@ -78,14 +77,13 @@ namespace CodeImp.DoomBuilder.Config
 		public string DefaultLumpName { get { return defaultlumpname; } }
 		public string NodebuilderSave { get { return nodebuildersave; } internal set { nodebuildersave = value; } }
 		public string NodebuilderTest { get { return nodebuildertest; } internal set { nodebuildertest = value; } }
-		public string FormatInterface { get { return formatinterface; } } //mxd
-		public string DefaultScriptCompiler { get { return defaultscriptcompiler; } } //mxd
+		public string FormatInterface { get { return formatinterface; } }
+		public string DefaultScriptCompiler { get { return defaultscriptcompiler; } }
 		internal DataLocationList Resources { get { return resources; } }
-		internal Configuration Configuration { get { return config; } } //mxd
-		public bool Enabled { get { return enabled; } internal set { enabled = value; } } //mxd
-		public bool Changed { get { return changed; } internal set { changed = value; } } //mxd
+		internal Configuration Configuration { get { return config; } }
+		public bool Enabled { get { return enabled; } internal set { enabled = value; } }
+		public bool Changed { get { return changed; } internal set { changed = value; } }
 
-		//mxd
 		public string TestProgramName { get { return testEngines[currentEngineIndex].TestProgramName; } internal set { testEngines[currentEngineIndex].TestProgramName = value; } }
 		public string TestProgram { get { return testEngines[currentEngineIndex].TestProgram; } internal set { testEngines[currentEngineIndex].TestProgram = value; } }
 		public string TestParameters { get { return testEngines[currentEngineIndex].TestParameters; } internal set { testEngines[currentEngineIndex].TestParameters = value; } }
@@ -107,33 +105,27 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal ConfigurationInfo(Configuration cfg, string filename)
 		{
-			// Initialize
 			this.filename = filename;
-			this.config = cfg; //mxd
+			this.config = cfg;
 			this.settingskey = Path.GetFileNameWithoutExtension(filename).ToLower();
 			
-			// Load settings from game configuration
 			this.name = config.ReadSetting("game", "<unnamed game>");
 			this.defaultlumpname = config.ReadSetting("defaultlumpname", "");
 			
-			// Load settings from program configuration
 			this.nodebuildersave = General.Settings.ReadSetting("configurations." + settingskey + ".nodebuildersave", MISSING_NODEBUILDER);
 			this.nodebuildertest = General.Settings.ReadSetting("configurations." + settingskey + ".nodebuildertest", MISSING_NODEBUILDER);
-			this.formatinterface = config.ReadSetting("formatinterface", "").ToLowerInvariant(); //mxd
-			this.defaultscriptcompiler = cfg.ReadSetting("defaultscriptcompiler", ""); //mxd
+			this.formatinterface = config.ReadSetting("formatinterface", "").ToLowerInvariant();
+			this.defaultscriptcompiler = cfg.ReadSetting("defaultscriptcompiler", "");
 			this.resources = new DataLocationList(General.Settings.Config, "configurations." + settingskey + ".resources");
 			this.startmode = General.Settings.ReadSetting("configurations." + settingskey + ".startmode", "VerticesMode");
-			this.enabled = General.Settings.ReadSetting("configurations." + settingskey + ".enabled", config.ReadSetting("enabledbydefault", false)); //mxd
+			this.enabled = General.Settings.ReadSetting("configurations." + settingskey + ".enabled", config.ReadSetting("enabledbydefault", false));
 			
-			//mxd. Read test engines
 			testEngines = new List<EngineInfo>();
 			IDictionary list = General.Settings.ReadSetting("configurations." + settingskey + ".engines", new ListDictionary());
 			currentEngineIndex = Math.Max(0, General.Settings.ReadSetting("configurations." + settingskey + ".currentengineindex", 0));
 			
-			// No engine list found? Use old engine properties
 			if(list.Count == 0) 
 			{
 				EngineInfo info = new EngineInfo();
@@ -150,7 +142,6 @@ namespace CodeImp.DoomBuilder.Config
 			} 
 			else 
 			{
-				//read engines settings from config
 				foreach(DictionaryEntry de in list) 
 				{
 					string path = "configurations." + settingskey + ".engines." + de.Key;
@@ -169,18 +160,15 @@ namespace CodeImp.DoomBuilder.Config
 				if(currentEngineIndex >= testEngines.Count)	currentEngineIndex = 0;
 			}
 
-			//mxd. read custom linedef colors 
 			List<LinedefColorPreset> colorPresets = new List<LinedefColorPreset>();
 			list = General.Settings.ReadSetting("configurations." + settingskey + ".linedefcolorpresets", new ListDictionary());
 
-			//no presets? add "classic" ones then.
 			if(list.Count == 0) 
 			{
 				colorPresets.Add(new LinedefColorPreset("Any action", PixelColor.FromColor(System.Drawing.Color.PaleGreen), -1, 0, new List<string>(), new List<string>(), true));
 			} 
 			else 
 			{
-				//read custom linedef colors from config
 				foreach(DictionaryEntry de in list) 
 				{
 					string path = "configurations." + settingskey + ".linedefcolorpresets." + de.Key;
@@ -199,7 +187,6 @@ namespace CodeImp.DoomBuilder.Config
 			}
 			linedefColorPresets = colorPresets.ToArray();
 
-			// Make list of things filters
 			thingsfilters = new List<ThingsFilter>();
 			IDictionary cfgfilters = General.Settings.ReadSetting("configurations." + settingskey + ".thingsfilters", new Hashtable());
 			foreach(DictionaryEntry de in cfgfilters)
@@ -207,7 +194,6 @@ namespace CodeImp.DoomBuilder.Config
 				thingsfilters.Add(new ThingsFilter(General.Settings.Config, "configurations." + settingskey + ".thingsfilters." + de.Key));
 			}
 
-			// Make list of texture sets
 			texturesets = new List<DefinedTextureSet>();
 			IDictionary sets = General.Settings.ReadSetting("configurations." + settingskey + ".texturesets", new Hashtable());
 			foreach(DictionaryEntry de in sets)
@@ -215,7 +201,6 @@ namespace CodeImp.DoomBuilder.Config
 				texturesets.Add(new DefinedTextureSet(General.Settings.Config, "configurations." + settingskey + ".texturesets." + de.Key));
 			}
 			
-			// Make list of edit modes
 			this.editmodes = new Dictionary<string, bool>(StringComparer.Ordinal);
 			IDictionary modes = General.Settings.ReadSetting("configurations." + settingskey + ".editmodes", new Hashtable());
 			foreach(DictionaryEntry de in modes)
@@ -227,19 +212,12 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 		
-		// Constructor
 		private ConfigurationInfo()
 		{
 		}
 
-		//mxd. Destructor
 		~ConfigurationInfo()
 		{
-			// biwa. There have been crash reports because of null references
-			// https://github.com/jewalky/UltimateDoomBuilder/issues/251
-			// https://github.com/jewalky/UltimateDoomBuilder/issues/352
-			// https://github.com/jewalky/UltimateDoomBuilder/issues/514
-			// Can't reproduce, but add a safeguard anyway.
 			if (thingsfilters != null) foreach(ThingsFilter tf in thingsfilters) if(tf != null) tf.Dispose();
 			if (testEngines != null) foreach(EngineInfo ei in testEngines) if(ei != null) ei.Dispose();
 		}
@@ -256,35 +234,27 @@ namespace CodeImp.DoomBuilder.Config
 			return new DataLocationList(resources);
 		}
 
-		// This compares it to other ConfigurationInfo objects
 		public int CompareTo(ConfigurationInfo other)
 		{
-			// Compare
 			return String.Compare(name, other.name, StringComparison.Ordinal);
 		}
 
-		// This saves the settings to program configuration
 		internal void SaveSettings()
 		{
-			//mxd
 			General.Settings.WriteSetting("configurations." + settingskey + ".enabled", enabled);
 			if(!changed) return;
 			
-			// Write to configuration
 			General.Settings.WriteSetting("configurations." + settingskey + ".nodebuildersave", nodebuildersave);
 			General.Settings.WriteSetting("configurations." + settingskey + ".nodebuildertest", nodebuildertest);
 			
-			//mxd. Test Engines
 			General.Settings.WriteSetting("configurations." + settingskey + ".currentengineindex", currentEngineIndex);
 			SaveTestEngines();
 
-			//mxd. Custom linedef colors
 			SaveLinedefColorPresets();
 
 			General.Settings.WriteSetting("configurations." + settingskey + ".startmode", startmode);
 			resources.WriteToConfig(General.Settings.Config, "configurations." + settingskey + ".resources");
 			
-			// Write filters to configuration
 			General.Settings.DeleteSetting("configurations." + settingskey + ".thingsfilters");
 			for(int i = 0; i < thingsfilters.Count; i++)
 			{
@@ -292,15 +262,13 @@ namespace CodeImp.DoomBuilder.Config
 					"configurations." + settingskey + ".thingsfilters.filter" + i.ToString(CultureInfo.InvariantCulture));
 			}
 
-			// Write texturesets to configuration
-			General.Settings.DeleteSetting("configurations." + settingskey + ".texturesets"); //mxd
+			General.Settings.DeleteSetting("configurations." + settingskey + ".texturesets");
 			for(int i = 0; i < texturesets.Count; i++)
 			{
 				texturesets[i].WriteToConfig(General.Settings.Config,
 					"configurations." + settingskey + ".texturesets.set" + i.ToString(CultureInfo.InvariantCulture));
 			}
 			
-			// Write edit modes to configuration
 			ListDictionary modeslist = new ListDictionary();
 			int index = 0;
 			foreach(KeyValuePair<string, bool> em in editmodes)
@@ -315,10 +283,8 @@ namespace CodeImp.DoomBuilder.Config
 			General.Settings.WriteSetting("configurations." + settingskey + ".editmodes", modeslist);
 		}
 
-		//mxd
 		private void SaveTestEngines() 
 		{
-			// Fill structure
 			IDictionary resinfo = new ListDictionary();
 
 			for(int i = 0; i < testEngines.Count; i++) 
@@ -333,18 +299,14 @@ namespace CodeImp.DoomBuilder.Config
 				rlinfo.Add("testskill", testEngines[i].TestSkill);
 				rlinfo.Add("additionalparameters", testEngines[i].AdditionalParameters);
 
-				// Add structure
 				resinfo.Add("engine" + i.ToString(CultureInfo.InvariantCulture), rlinfo);
 			}
 
-			// Write to config
 			General.Settings.Config.WriteSetting("configurations." + settingskey + ".engines", resinfo);
 		}
 
-		//mxd
 		private void SaveLinedefColorPresets() 
 		{
-			// Fill structure
 			IDictionary resinfo = new ListDictionary();
 
 			for(int i = 0; i < linedefColorPresets.Length; i++) 
@@ -358,22 +320,18 @@ namespace CodeImp.DoomBuilder.Config
 				rlinfo.Add("flags", string.Join(LINEDEF_COLOR_PRESET_FLAGS_SEPARATOR[0], linedefColorPresets[i].Flags.ToArray()));
 				rlinfo.Add("restrictedflags", string.Join(LINEDEF_COLOR_PRESET_FLAGS_SEPARATOR[0], linedefColorPresets[i].RestrictedFlags.ToArray()));
 
-				// Add structure
 				resinfo.Add("preset" + i.ToString(CultureInfo.InvariantCulture), rlinfo);
 			}
 
-			// Write to config
 			General.Settings.Config.WriteSetting("configurations." + settingskey + ".linedefcolorpresets", resinfo);
 		}
 
 
-		// String representation
 		public override string ToString()
 		{
 			return name;
 		}
 
-		// This clones the object
 		internal ConfigurationInfo Clone()
 		{
 			ConfigurationInfo ci = new ConfigurationInfo();
@@ -382,10 +340,9 @@ namespace CodeImp.DoomBuilder.Config
 			ci.settingskey = this.settingskey;
 			ci.nodebuildersave = this.nodebuildersave;
 			ci.nodebuildertest = this.nodebuildertest;
-			ci.formatinterface = this.formatinterface; //mxd
+			ci.formatinterface = this.formatinterface;
 			ci.resources = new DataLocationList(this.resources);
 			
-			//mxd
 			ci.testEngines = new List<EngineInfo>();
 			foreach(EngineInfo info in testEngines) ci.testEngines.Add(new EngineInfo(info));
 			ci.currentEngineIndex = this.currentEngineIndex;
@@ -394,9 +351,9 @@ namespace CodeImp.DoomBuilder.Config
 				ci.linedefColorPresets[i] = new LinedefColorPreset(linedefColorPresets[i]);
 
 			ci.startmode = this.startmode;
-			ci.config = this.config; //mxd
-			ci.enabled = this.enabled; //mxd
-			ci.changed = this.changed; //mxd
+			ci.config = this.config;
+			ci.enabled = this.enabled;
+			ci.changed = this.changed;
 			ci.texturesets = new List<DefinedTextureSet>();
 			foreach(DefinedTextureSet s in this.texturesets) ci.texturesets.Add(s.Copy());
 			ci.thingsfilters = new List<ThingsFilter>();
@@ -405,7 +362,6 @@ namespace CodeImp.DoomBuilder.Config
 			return ci;
 		}
 		
-		// This applies settings from an object
 		internal void Apply(ConfigurationInfo ci)
 		{
 			this.name = ci.name;
@@ -413,11 +369,10 @@ namespace CodeImp.DoomBuilder.Config
 			this.settingskey = ci.settingskey;
 			this.nodebuildersave = ci.nodebuildersave;
 			this.nodebuildertest = ci.nodebuildertest;
-			this.formatinterface = ci.formatinterface; //mxd
-			this.currentEngineIndex = ci.currentEngineIndex; //mxd
+			this.formatinterface = ci.formatinterface;
+			this.currentEngineIndex = ci.currentEngineIndex;
 			this.resources = new DataLocationList(ci.resources);
 			
-			//mxd
 			this.testEngines = new List<EngineInfo>();
 			foreach(EngineInfo info in ci.testEngines) testEngines.Add(new EngineInfo(info));
 			if(this.currentEngineIndex >= testEngines.Count) this.currentEngineIndex = Math.Max(0, testEngines.Count - 1);
@@ -426,8 +381,8 @@ namespace CodeImp.DoomBuilder.Config
 				this.linedefColorPresets[i] = new LinedefColorPreset(ci.linedefColorPresets[i]);
 
 			this.startmode = ci.startmode;
-			this.config = ci.config; //mxd
-			this.enabled = ci.enabled; //mxd
+			this.config = ci.config;
+			this.enabled = ci.enabled;
 			this.changed = ci.changed;
 			this.texturesets = new List<DefinedTextureSet>();
 			foreach(DefinedTextureSet s in ci.texturesets) this.texturesets.Add(s.Copy());
@@ -436,12 +391,8 @@ namespace CodeImp.DoomBuilder.Config
 			this.editmodes = new Dictionary<string, bool>(ci.editmodes);
 		}
 		
-		// This applies the defaults
 		internal void ApplyDefaults(GameConfiguration gameconfig)
 		{
-			// Earlier optimized previews could persist experimental balanced ZDBSP
-			// profiles. SRB2 can misrender their subsectors and skyboxes even though
-			// the resulting GL node lump is readable, so migrate them automatically.
 			if(IsUnsafeSrb2NodebuilderProfile(nodebuildersave))
 			{
 				nodebuildersave = "zdbsp_udmf_normal";
@@ -453,48 +404,35 @@ namespace CodeImp.DoomBuilder.Config
 				changed = true;
 			}
 
-			// Some of the defaults can only be applied from game configuration
 			if(gameconfig != null)
 			{
-				// No nodebuildes set?
 				if(nodebuildersave == MISSING_NODEBUILDER) nodebuildersave = gameconfig.DefaultSaveCompiler;
 				if(nodebuildertest == MISSING_NODEBUILDER) nodebuildertest = gameconfig.DefaultTestCompiler;
 				
-				// No texture sets?
 				if(texturesets.Count == 0)
 				{
-					// Copy the default texture sets from the game configuration
 					foreach(DefinedTextureSet s in gameconfig.TextureSets)
 					{
-						// Add a copy to our list
 						texturesets.Add(s.Copy());
 					}
 				}
 				
-				// No things filters?
 				if(thingsfilters.Count == 0)
 				{
-					// Copy the things filters from game configuration
 					foreach(ThingsFilter f in gameconfig.ThingsFilters)
 						thingsfilters.Add(new ThingsFilter(f));
 				}
 
-				//mxd. Validate filters. Do it only for currently used ConfigInfo
 				if(General.Map != null && General.Map.ConfigSettings == this)
 				{
 					foreach(ThingsFilter f in thingsfilters) f.Validate();
 				}
 			}
 			
-			// Go for all available editing modes
 			foreach(EditModeInfo info in General.Editing.ModesInfo)
 			{
-				// Is this a mode that is optional?
 				if(info.IsOptional)
 				{
-					// Deprecated modes are kept in their plugin assemblies so old maps and
-					// settings still load, but they should no longer be enabled or offered
-					// in this maintained SRB2-focused build.
 					if(info.Attributes.IsDeprecated)
 					{
 						bool enabled;
@@ -506,7 +444,6 @@ namespace CodeImp.DoomBuilder.Config
 						continue;
 					}
 
-					// Add if not listed yet
 					if(!editmodes.ContainsKey(info.Type.FullName))
 						editmodes.Add(info.Type.FullName, info.Attributes.UseByDefault);
 				}
@@ -521,14 +458,12 @@ namespace CodeImp.DoomBuilder.Config
 				|| string.Equals(name, "zdbsp-linux_udmf_balanced_curves", StringComparison.Ordinal);
 		}
 
-		//mxd
 		internal void PasteResourcesFrom(ConfigurationInfo source) 
 		{
 			resources = new DataLocationList(source.resources);
 			changed = true;
 		}
 
-		//mxd
 		internal void PasteTestEnginesFrom(ConfigurationInfo source) 
 		{
 			currentEngineIndex = source.currentEngineIndex;
@@ -538,7 +473,6 @@ namespace CodeImp.DoomBuilder.Config
 			changed = true;
 		}
 
-		//mxd
 		internal void PasteColorPresetsFrom(ConfigurationInfo source) 
 		{
 			linedefColorPresets = new LinedefColorPreset[source.linedefColorPresets.Length];
@@ -547,7 +481,6 @@ namespace CodeImp.DoomBuilder.Config
 			changed = true;
 		}
 
-		//mxd. Not all properties should be pasted
 		internal void PasteFrom(ConfigurationInfo source) 
 		{
 			nodebuildersave = source.nodebuildersave;
@@ -572,16 +505,12 @@ namespace CodeImp.DoomBuilder.Config
 			editmodes = new Dictionary<string, bool>(source.editmodes);
 		}
 
-		//mxd. This checks if given map name can cause problems
 		internal bool ValidateMapName(string name)
 		{
-			// Get the map lump names
 			IDictionary maplumpnames = config.ReadSetting("maplumpnames", new Hashtable());
 
-			// Check if given map name overlaps with maplumpnames defined for this game configuration
 			foreach(DictionaryEntry ml in maplumpnames) 
 			{
-				// Ignore the map header (it will not be found because the name is different)
 				string lumpname = ml.Key.ToString().ToUpperInvariant();
 				if(lumpname.Contains(name)) return false;
 			}

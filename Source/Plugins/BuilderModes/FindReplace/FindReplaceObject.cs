@@ -47,10 +47,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public FindReplaceObject(object obj, string title)
 		{
-			// Initialize
 			this.obj = obj;
 			this.title = title;
 		}
@@ -59,13 +57,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// String representation
 		public override string ToString()
 		{
 			return title;
 		}
 		
-		// This adds the vertices of the object used for view area calculation
 		public void AddViewPoints(IList<Vector2D> points)
 		{
 			if(obj is Vertex)

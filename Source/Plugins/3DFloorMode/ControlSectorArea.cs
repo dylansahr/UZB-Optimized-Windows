@@ -171,18 +171,14 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				true
 			);
 
-			// Draw the borders
 			renderer.RenderRectangle(outerborder, 1.0f, bordercolor, true);
 
-			// Highlight a border if necessary
 			if (highlight >= Highlight.OuterLeft && highlight <= Highlight.OuterBottom)
 				renderer.RenderLine(lines[highlight].v1, lines[highlight].v2, 1.0f, borderhighlightcolor, true);
 			else
 			{
-				// Highlight the corners
 				switch (highlight)
 				{
-					// Outer corners
 					case Highlight.OuterTopLeft:
 						renderer.RenderLine(lines[Highlight.OuterTop].v1, lines[Highlight.OuterTop].v2, 1.0f, borderhighlightcolor, true);
 						renderer.RenderLine(lines[Highlight.OuterLeft].v1, lines[Highlight.OuterLeft].v2, 1.0f, borderhighlightcolor, true);
@@ -209,7 +205,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			double d;
 			Highlight highlight = Highlight.None;
 
-			// Find a line to highlight
 			foreach (Highlight h in (Highlight[])Enum.GetValues(typeof(Highlight)))
 			{
 				if (h >= Highlight.OuterLeft && h <= Highlight.OuterBottom)
@@ -226,7 +221,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			distance = double.MaxValue;
 
-			// Find a corner to highlight
 			foreach (Highlight h in (Highlight[])Enum.GetValues(typeof(Highlight)))
 			{
 				if (h >= Highlight.OuterTopLeft && h <= Highlight.OuterBottomRight)
@@ -264,7 +258,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					outerbottom += diff.y;
 					break;
 
-				// Outer border
 				case Highlight.OuterLeft:
 					if (newpos.x < outerright) outerleft = newpos.x;
 					break;
@@ -278,7 +271,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					if (newpos.y < outertop) outerbottom = newpos.y;
 					break;
 
-				// Outer corners
 				case Highlight.OuterTopLeft:
 					if (newpos.x < outerright) outerleft = newpos.x;
 					if (newpos.y > outerbottom) outertop = newpos.y;
@@ -315,8 +307,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						new Vector2D(x + gridsize - 1, y - gridsize + 1)
 					);
 
-					// The way our blockmap is built and queried we will always get exactly one block
-					// Try the next position of the current one is occupied by another sector
 					if (blocks[0].Sectors.Any(s => SectorInNewControlSectorSpace(x, y, s)))
 						continue;
 
@@ -343,7 +333,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			int margin = (int)((gridsize - sectorsize) / 2);
 
-			// find position for new control sector
 			for (int x = (int)outerleft; x < (int)outerright; x += (int)gridsize)
 			{
 				for (int y = (int)outertop; y > (int)outerbottom; y -= (int)gridsize)
@@ -353,8 +342,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						new Vector2D(x + gridsize - 1, y - gridsize + 1)
 					);
 
-					// The way our blockmap is built and queried we will always get exactly one block
-					// Try the next position of the current one is occupied by another sector
 					if (blocks[0].Sectors.Any(s => SectorInNewControlSectorSpace(x, y, s)))
 						continue;
 
@@ -376,19 +363,18 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			throw new NoSpaceInCSAException("No space left for control sectors");
 		}
 
-		/// <summary>
-		/// Checks if the given sector and position for the new control sector intersect in any way.
-		/// </summary>
-		/// <param name="x">Leftmost X position of the new control sector space</param>
-		/// <param name="y">Topmost Y position of the new control sector space</param>
-		/// <param name="sector">The sector to check against</param>
-		/// <returns>true if there's an intersection, false if there isn't</returns>
+		
+
+
+
+
+
+
 		private bool SectorInNewControlSectorSpace(int x, int y, Sector sector)
 		{
 			int margin = (int)((gridsize - sectorsize) / 2);
 			HashSet<Vertex> sectorvertices = new HashSet<Vertex>();
 
-			// Any of the sector's sidedef's linedef's vertices inside the new control sector's space?
 			foreach (Sidedef sd in sector.Sidedefs)
 			{
 				sectorvertices.Add(sd.Line.Start);
@@ -399,7 +385,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				if (v.Position.x >= x + margin && v.Position.x <= x + margin + sectorsize && v.Position.y <= y - margin && v.Position.y >= y - margin - sectorsize)
 					return true;
 
-			// Any of the new vertex positions in the sector?
 			Vector2D[] points = new Vector2D[]
 			{
 				new Vector2D(x + margin, y - margin),
@@ -412,7 +397,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				if (sector.Intersect(v))
 					return true;
 
-			// Any of the new lines and the sector's lines overlapping?
 			Line2D[] lines = new Line2D[]
 			{
 				new Line2D(points[0], points[1]),
@@ -455,7 +439,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return false;
 		}
 
-		// Aligns the area to the grid, expanding the area if necessary
 		private RectangleF AlignAreaToGrid(RectangleF area)
 		{
 			List<float> f = new List<float>
@@ -490,7 +473,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private BlockMap<BlockEntry> CreateBlockmap(bool ignorecontrolsectors)
 		{
-			// Make blockmap
 			RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
 			area = MapSet.IncreaseArea(area, new Vector2D(outerleft, outertop));
 			area = MapSet.IncreaseArea(area, new Vector2D(outerright, outerbottom));
@@ -502,14 +484,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			{
 				foreach (Sector s in General.Map.Map.Sectors)
 				{
-					// Managed control sectors have the custom UDMF field "user_managed_3d_floor" set to true
-					// So if the field is NOT set, add the sector to the blockmap
 					bool managed = s.Fields.GetValue("user_managed_3d_floor", false);
 
 					if (managed == false)
 						blockmap.AddSector(s);
-					else // When a tag was manually removed a control sector still might have the user_managed_3d_floor field, but not be
-					{    // recognized as a 3D floor control sector. In that case also add the sector to the blockmap
+					else
+					{
 						bool orphaned = true;
 
 						foreach(ThreeDFloor tdf in ((ThreeDFloorHelperMode)General.Editing.Mode).ThreeDFloors)
@@ -541,9 +521,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			csacfg.ShowDialog((Form)General.Interface);
 		}
 
-		// When OK is pressed on the preferences dialog
-		// Prevent inlining, otherwise there are unexpected interactions with Assembly.GetCallingAssembly
-		// See https://docs.microsoft.com/en-us/dotnet/api/system.reflection.assembly.getcallingassembly?view=netframework-4.6.1#remarks
 		[MethodImplAttribute(MethodImplOptions.NoInlining)]
 		public void SaveConfig()
 		{
@@ -565,9 +542,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			General.Map.Options.WritePluginSetting("controlsectorarea", config);
 		}
 
-		// When OK is pressed on the preferences dialog
-		// Prevent inlining, otherwise there are unexpected interactions with Assembly.GetCallingAssembly
-		// See https://docs.microsoft.com/en-us/dotnet/api/system.reflection.assembly.getcallingassembly?view=netframework-4.6.1#remarks
 		[MethodImplAttribute(MethodImplOptions.NoInlining)]
 		public void LoadConfig()
 		{
@@ -608,7 +582,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return General.Map.Map.GetNewTag();
 		}
 
-		// Turns a position into a DrawnVertex and returns it
 		private DrawnVertex SectorVertex(double x, double y)
 		{
 			DrawnVertex v = new DrawnVertex();

@@ -37,7 +37,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 			SOCParser parser = (SOCParser)zdparser;
 
-			// Parse contents of level header
 			string line = parser.ReadLine();
 			while (line != null)
 			{
@@ -77,7 +76,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 						mapinfo.Sky1 = "SKY" + tokens[1];
 						break;
 					case "objectscale":
-						mapinfo.ObjectScale = 1.0f; // SRB2 todo: add proper conversion from FRACUNIT-based values to float
+						mapinfo.ObjectScale = 1.0f;
 						break;
 					case "skyboxscale":
 						if(TryParseSkyboxScale(parser, tokens[1], out int scale))

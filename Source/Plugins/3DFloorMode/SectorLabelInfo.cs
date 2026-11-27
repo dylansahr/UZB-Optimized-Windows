@@ -40,13 +40,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			int loopcounter = 0;
 			PixelColor white = new PixelColor(255, 255, 255, 255);
 
-			// Count how many actual labels we have to create at each label position
 			foreach (PlaneType pt in Enum.GetValues(typeof(PlaneType)))
 				if ((planetypes & pt) == pt)
 					numlabels++;
 
-			// Split sectors can have multiple label positions, so we have to create
-			// numlabels labels for each position
 			TextLabel[] labels = new TextLabel[sector.Labels.Count * numlabels];
 
 			foreach (PlaneType pt in Enum.GetValues(typeof(PlaneType)))

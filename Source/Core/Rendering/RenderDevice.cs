@@ -37,11 +37,6 @@ namespace CodeImp.DoomBuilder.Rendering
 
     public class RenderDevice : IDisposable
     {
-		// Uniforms are updated many thousands of times while rendering a large map.
-		// Allocating a new managed array for every scalar/vector update creates enough
-		// short-lived garbage to cause visible collection hitches in Visual Mode. The
-		// native call copies the values synchronously, so one reusable buffer per
-		// RenderDevice is sufficient (the device and GL context are UI-thread owned).
 		private readonly float[] uniformfloatbuffer = new float[4];
 		private readonly int[] uniformintbuffer = new int[4];
 		private float[] uniformarraybuffer = new float[0];
@@ -54,12 +49,6 @@ namespace CodeImp.DoomBuilder.Rendering
 		private readonly bool[] uniformmatrixcachevalid = new bool[uniformcount];
 		private ShaderName? managedshader;
 
-		// The native renderer already ignores duplicate render-state changes, but every
-		// call still crosses the managed/native boundary. Visual Mode repeats these
-		// setters for many surfaces every frame, so remember the last requested state
-		// here as well. Resource bindings are cached by managed object identity rather
-		// than native handle; disposed objects are never treated as a cache hit, so a
-		// later resource reusing the same native address is still bound correctly.
 		private const int managedtextureunits = 10;
 		private VertexBuffer managedvertexbuffer;
 		private IndexBuffer managedindexbuffer;
@@ -113,11 +102,9 @@ namespace CodeImp.DoomBuilder.Rendering
             DeclareUniform(UniformName.lightsEnabled, "lightsEnabled", UniformType.Float);
 			DeclareUniform(UniformName.slopeHandleLength, "slopeHandleLength", UniformType.Float);
 
-			// vkdoom lights
             DeclareUniform(UniformName.lightStrengthAndLinearity, "lightStrengthAndLinearity", UniformType.Vec2fArray);
             DeclareUniform(UniformName.useLightStrength, "useLightStrength", UniformType.Float);
             
-            // volte: classic rendering
             DeclareUniform(UniformName.drawPaletted, "drawPaletted", UniformType.Int);
             DeclareUniform(UniformName.colormapSize, "colormapSize", UniformType.Vec2i);
             DeclareUniform(UniformName.doomlightlevels, "doomlightlevels", UniformType.Int);
@@ -125,19 +112,15 @@ namespace CodeImp.DoomBuilder.Rendering
 
             DeclareUniform(UniformName.skew, "skew", UniformType.Vec2f);
 
-            // 2d fsaa
             CompileShader(ShaderName.display2d_fsaa, "display2d.shader", "display2d_fsaa");
             
-            // 2d normal
             CompileShader(ShaderName.display2d_normal, "display2d.shader", "display2d_normal");
             CompileShader(ShaderName.display2d_fullbright, "display2d.shader", "display2d_fullbright");
 
-            // 2d things
             CompileShader(ShaderName.things2d_thing, "things2d.shader", "things2d_thing");
             CompileShader(ShaderName.things2d_sprite, "things2d.shader", "things2d_sprite");
             CompileShader(ShaderName.things2d_fill, "things2d.shader", "things2d_fill");
 
-            // non-fog 3d shaders
             CompileShader(ShaderName.world3d_main, "world3d.shader", "world3d_main");
             CompileShader(ShaderName.world3d_fullbright, "world3d.shader", "world3d_fullbright");
             CompileShader(ShaderName.world3d_main_highlight, "world3d.shader", "world3d_main_highlight");
@@ -146,21 +129,17 @@ namespace CodeImp.DoomBuilder.Rendering
             CompileShader(ShaderName.world3d_main_vertexcolor, "world3d.shader", "world3d_main_vertexcolor");
             CompileShader(ShaderName.world3d_constant_color, "world3d.shader", "world3d_constant_color");
             
-            // classic rendering
             CompileShader(ShaderName.world3d_classic, "world3d.shader", "world3d_classic");
             CompileShader(ShaderName.world3d_classic_highlight, "world3d.shader", "world3d_classic_highlight");
 
-			// skybox shader
 			CompileShader(ShaderName.world3d_skybox, "world3d_skybox.shader", "world3d_skybox");
 
-            // fog 3d shaders
             CompileShader(ShaderName.world3d_main_fog, "world3d.shader", "world3d_main_fog");
             CompileShader(ShaderName.world3d_main_highlight_vertexcolor, "world3d.shader", "world3d_highlight_vertexcolor");
             CompileShader(ShaderName.world3d_main_highlight_fog, "world3d.shader", "world3d_main_highlight_fog");
             CompileShader(ShaderName.world3d_main_fog_vertexcolor, "world3d.shader", "world3d_main_fog_vertexcolor");
             CompileShader(ShaderName.world3d_main_highlight_fog_vertexcolor, "world3d.shader", "world3d_main_highlight_fog_vertexcolor");
 
-			// Slope handle
 			CompileShader(ShaderName.world3d_slope_handle, "world3d.shader", "world3d_slope_handle");
 
             SetupSettings();
@@ -173,8 +152,6 @@ namespace CodeImp.DoomBuilder.Rendering
 
         void CreateDevice()
         {
-            // Grab the X11 Display handle by abusing reflection to access internal classes in the mono implementation.
-            // That's par for the course for everything in Linux, so yeah..
             IntPtr display = IntPtr.Zero;
             Type xplatui = Type.GetType("System.Windows.Forms.XplatUIX11, System.Windows.Forms");
             if (xplatui != null)
@@ -222,8 +199,6 @@ namespace CodeImp.DoomBuilder.Rendering
             RenderDevice_DeclareShader(Handle, name, name.ToString(), GetResourceText(vertResourceName), GetResourceText(fragResourceName));
         }
 
-        // Save parsed shader groups -- don't parse the same embedded source once for
-        // every shader variant or every map opened during this process.
         private static readonly Dictionary<string, ShaderGroup> precompiledGroups = new Dictionary<string, ShaderGroup>();
         public void CompileShader(ShaderName internalName, string groupName, string shaderName)
         {
@@ -242,8 +217,6 @@ namespace CodeImp.DoomBuilder.Rendering
             if (s == null)
                 throw new RenderDeviceException(string.Format("Shader {0}::{1} not found", groupName, shaderName));
 
-            /*General.WriteLogLine(string.Format("===========================================\nDBG: loading shader {0} / {1}\n\nVertex source: {2}\n\nFragment source: {3}\n\n===========================================",
-                groupName, shaderName, s.GetVertexSource(), s.GetFragmentSource()));*/
             RenderDevice_DeclareShader(Handle, internalName, internalName.ToString(), s.GetVertexSource(), s.GetFragmentSource());
         }
 
@@ -607,6 +580,19 @@ namespace CodeImp.DoomBuilder.Rendering
             ThrowIfFailed(RenderDevice_StartRendering(Handle, clear, backcolor.ToArgb(), target.Handle, usedepthbuffer));
         }
 
+        internal bool PrepareVisualDepth()
+        {
+            return RenderDevice_PrepareVisualDepth(Handle);
+        }
+
+        internal void StartVisualRendering(Color4 backcolor, bool reversedDepth, Texture target = null, bool clear = true)
+        {
+            IntPtr texture = target == null ? IntPtr.Zero : target.Handle;
+            ThrowIfFailed(reversedDepth
+                ? RenderDevice_StartVisualRendering(Handle, clear, backcolor.ToArgb(), texture)
+                : RenderDevice_StartRendering(Handle, clear, backcolor.ToArgb(), texture, true));
+        }
+
         public void FinishRendering()
         {
             ThrowIfFailed(RenderDevice_FinishRendering(Handle));
@@ -616,9 +602,6 @@ namespace CodeImp.DoomBuilder.Rendering
         {
             ThrowIfFailed(RenderDevice_Present(Handle));
 
-			// BuilderNative leaves the OpenGL context current after Present. Applying
-			// the swap interval here (instead of only during device setup) makes the
-			// VSync setting reach the actual rendering context on Windows.
 			ApplySwapInterval();
         }
 
@@ -650,7 +633,13 @@ namespace CodeImp.DoomBuilder.Rendering
 
         public void SetBufferData(VertexBuffer buffer, WorldVertex[] data)
         {
-            ThrowIfFailed(RenderDevice_SetVertexBufferData(Handle, buffer.Handle, data, data.Length * Marshal.SizeOf<WorldVertex>(), VertexFormat.World));
+            SetBufferData(buffer, data, data.Length);
+        }
+
+        internal void SetBufferData(VertexBuffer buffer, WorldVertex[] data, int length)
+        {
+            if(length < 0 || length > data.Length) throw new ArgumentOutOfRangeException(nameof(length));
+            ThrowIfFailed(RenderDevice_SetVertexBufferData(Handle, buffer.Handle, data, (long)length * WorldVertex.Stride, VertexFormat.World));
         }
 
         public void SetBufferSubdata(VertexBuffer buffer, long destOffset, FlatVertex[] data)
@@ -753,15 +742,11 @@ namespace CodeImp.DoomBuilder.Rendering
 
         public void SetupSettings()
 		{
-			// Settings can be reapplied after preferences or device state changes. Force
-			// one complete native refresh, then resume filtering duplicate calls.
 			InvalidateManagedRenderStateCache();
 
-			// A settings change is an explicit request to retry the selected VSync mode.
 			highFrameRateVSyncBypass = false;
 			appliedSwapInterval = int.MinValue;
 
-			// Setup renderstates
 			SetAlphaBlendEnable(false);
 			SetAlphaTestEnable(false);
 			SetCullMode(Cull.None);
@@ -772,10 +757,8 @@ namespace CodeImp.DoomBuilder.Rendering
 			SetZEnable(false);
 			SetZWriteEnable(false);
 			
-			// Texture addressing
 			SetSamplerState(TextureAddress.Wrap);
 			
-            //mxd. It's still nice to have anisotropic filtering when texture filtering is disabled
             TextureFilter magminfilter = (General.Settings.VisualBilinear ? TextureFilter.Linear : TextureFilter.Nearest);
             SetSamplerFilter(
                 magminfilter,
@@ -783,15 +766,11 @@ namespace CodeImp.DoomBuilder.Rendering
                 General.Settings.VisualBilinear ? MipmapFilter.Linear : MipmapFilter.Nearest,
                 General.Settings.FilterAnisotropy);
 
-            // Initialize presentations
             Presentation.Initialize();
 
             ApplySwapInterval();
 		}
 
-		// WGL defaults and driver profiles can synchronize SwapBuffers to the monitor.
-		// Make that behavior explicit so the Visual Mode FPS limiter can operate above
-		// 60 Hz when requested. Driver-forced VSync may still override this setting.
 		[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 		private delegate bool WglSwapIntervalDelegate(int interval);
 
@@ -826,15 +805,10 @@ namespace CodeImp.DoomBuilder.Rendering
 			if(Environment.OSVersion.Platform != PlatformID.Win32NT) return;
 
 			int requestedinterval = (General.Settings.VisualModeVSync && !highFrameRateVSyncBypass ? 1 : 0);
-			// Present calls this every frame so the first frame with a current GL context
-			// can apply VSync. Once applied (or rejected), avoid even the WGL context query.
 			if(appliedSwapInterval == requestedinterval || failedSwapInterval == requestedinterval) return;
 
 			try
 			{
-				// wglGetProcAddress only returns extension entry points for a current
-				// context. SetupSettings can run before BuilderNative makes it current,
-				// so leave the request pending for the first Present call in that case.
 				if(wglGetCurrentContext() == IntPtr.Zero) return;
 
 				if(wglSwapInterval == null)
@@ -954,6 +928,12 @@ namespace CodeImp.DoomBuilder.Rendering
         static extern bool RenderDevice_StartRendering(IntPtr handle, bool clear, int backcolor, IntPtr target, bool usedepthbuffer);
 
         [DllImport("BuilderNative", CallingConvention = CallingConvention.Cdecl)]
+        static extern bool RenderDevice_PrepareVisualDepth(IntPtr handle);
+
+        [DllImport("BuilderNative", CallingConvention = CallingConvention.Cdecl)]
+        static extern bool RenderDevice_StartVisualRendering(IntPtr handle, bool clear, int backcolor, IntPtr target);
+
+        [DllImport("BuilderNative", CallingConvention = CallingConvention.Cdecl)]
         static extern bool RenderDevice_FinishRendering(IntPtr handle);
 
         [DllImport("BuilderNative", CallingConvention = CallingConvention.Cdecl)]
@@ -995,33 +975,27 @@ namespace CodeImp.DoomBuilder.Rendering
         [DllImport("BuilderNative", CallingConvention = CallingConvention.Cdecl)]
         protected static extern bool RenderDevice_SetCubePixels(IntPtr handle, IntPtr texture, CubeMapFace face, IntPtr data);
 
-        //mxd. Anisotropic filtering steps
         public static readonly List<float> AF_STEPS = new List<float> { 1.0f, 2.0f, 4.0f, 8.0f, 16.0f };
 
-        //mxd. Antialiasing steps
         public static readonly List<int> AA_STEPS = new List<int> { 0, 2, 4, 8 };
 
         internal RenderTargetControl RenderTarget { get; private set; }
 
-		// This makes a Vector3 from Vector3D
 		public static Vector3f V3(Vector3D v3d)
 		{
 			return new Vector3f((float)v3d.x, (float)v3d.y, (float)v3d.z);
 		}
 
-		// This makes a Vector3D from Vector3
 		public static Vector3D V3D(Vector3f v3)
 		{
 			return new Vector3D(v3.X, v3.Y, v3.Z);
 		}
 
-		// This makes a Vector2 from Vector2D
 		public static Vector2f V2(Vector2D v2d)
 		{
 			return new Vector2f((float)v2d.x, (float)v2d.y);
 		}
 
-		// This makes a Vector2D from Vector2
 		public static Vector2D V2D(Vector2f v2)
 		{
 			return new Vector2D(v2.X, v2.Y);

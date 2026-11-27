@@ -40,7 +40,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Events
 
-		// Select or deselect
 		public virtual void OnSelectEnd()
 		{
 			if (this.selected)
@@ -65,7 +64,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		public void OnEditEnd()
 		{
-			// We can only have one pivot handle, so remove it from all first
 			foreach (KeyValuePair<Sector, List<VisualSlope>> kvp in mode.AllSlopeHandles)
 			{
 				foreach (VisualSlope handle in kvp.Value)
@@ -101,10 +99,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		public abstract void OnChangeTargetHeight(int amount);
 
-		// Return texture name
 		public string GetTextureName() { return ""; }
 
-		// Unused
 		public void OnSelectBegin() { }
 		public void OnEditBegin() { }
 		public void OnChangeTargetBrightness(bool up, bool local) { }
@@ -122,13 +118,13 @@ namespace CodeImp.DoomBuilder.VisualModes
 		public void OnProcess(long deltatime) { }
 		public void OnTextureFloodfill() { }
 		public void OnInsert() { }
-		public void OnTextureFit(FitTextureOptions options) { } //mxd
+		public void OnTextureFit(FitTextureOptions options) { }
 		public void ApplyTexture(string texture) { }
 		public void ApplyUpperUnpegged(bool set) { }
 		public void ApplyLowerUnpegged(bool set) { }
 		public void ApplyLineFlag(string flag, string name) { }
-		public void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { } //mxd
-		public virtual void OnPaintSelectEnd() { } // biwa
+		public void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { }
+		public virtual void OnPaintSelectEnd() { }
 		public void OnChangeScale(int x, int y) { }
 		public void OnResetTextureOffset() { }
 		public void OnResetLocalTextureOffset() { }

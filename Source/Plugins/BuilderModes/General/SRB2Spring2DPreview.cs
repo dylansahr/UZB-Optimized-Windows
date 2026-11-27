@@ -66,8 +66,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				previews.Clear();
 				pending.Clear();
 				lines.Clear();
-				// Filtering and preview gravity affect paths, not sector bounds. Retain
-				// the spatial lookup for those changes, but rebuild it after map edits.
 				if(mapchanged && blockmap != null)
 				{
 					blockmap.Dispose();

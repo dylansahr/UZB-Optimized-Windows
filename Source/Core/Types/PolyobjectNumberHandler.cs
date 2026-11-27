@@ -15,7 +15,6 @@ namespace CodeImp.DoomBuilder.Types
 
 		protected override EnumList CreateEnumList()
 		{
-			// Collect polyobjects
 			HashSet<int> ponums = new HashSet<int>();
 			EnumList polist = new EnumList();
 
@@ -26,11 +25,9 @@ namespace CodeImp.DoomBuilder.Types
 				ponums.Add(t.AngleDoom);
 			}
 
-			// Now sort them in descending order
 			List<int> ponumslist = new List<int>(ponums);
 			ponumslist.Sort((a, b) => -1 * a.CompareTo(b));
 
-			// Create enum items
 			foreach(int ponum in ponumslist)
 				polist.Add(new EnumItem(ponum.ToString(), ponum.ToString()));
 

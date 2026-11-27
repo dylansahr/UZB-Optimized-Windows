@@ -42,13 +42,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultLineNotSingleSided(Linedef l)
 		{
-			// Initialize
 			line = l;
 			viewobjects.Add(l);
-			hidden = l.IgnoredErrorChecks.Contains(this.GetType()); //mxd
+			hidden = l.IgnoredErrorChecks.Contains(this.GetType());
 			description = "This linedef is marked as single-sided, but has both a front and a back sidedef. Click 'Make Double-Sided' button to flag the line as double-sided." +
 							   " Or click 'Remove Sidedef' button to remove the sidedef on the back side (making the line really single-sided).";
 		}
@@ -57,7 +55,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -66,13 +63,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(line.IgnoredErrorChecks.Contains(t)) line.IgnoredErrorChecks.Remove(t);
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Linedef " + line.Index + " is marked single-sided but has two sides";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(line, General.Colors.Selection);
@@ -80,7 +75,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(line.End, ColorCollection.VERTICES);
 		}
 		
-		// Fix by flipping linedefs
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Linedef flags change");
@@ -89,7 +83,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 		
-		// Fix by creating a sidedef
 		public override bool Button2Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Remove back sidedef");

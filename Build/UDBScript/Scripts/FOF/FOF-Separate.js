@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -165,8 +164,6 @@ selectedElements.forEach(({ sector, tag: originalTag }) => {
 
         fofLine.front.middleTexture = originalFofLine.front.middleTexture;
 
-        // if (tagToSectors.has(originalTag))
-        //     fixSlopes(sector, fofSector, tagToSectors.get(originalTag)[0]);
 
         fofSector.floorSelected = true;
         fofSector.ceilingSelected = true;

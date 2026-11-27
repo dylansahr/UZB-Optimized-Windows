@@ -56,7 +56,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Properties
 		private string name;
 		private int type;
 		private object defaultvalue;
@@ -81,39 +80,31 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal UniversalFieldInfo(string path, string name, string configname, Configuration cfg, IDictionary<string, EnumList> enums)
 		{
 			string setting = "universalfields." + path + "." + name;
 
-			// Initialize
 			this.name = name.ToLowerInvariant();
 			associations = new Dictionary<string, UDMFFieldAssociation>();
 
-			// Read type
 			type = cfg.ReadSetting(setting + ".type", int.MinValue);
 			defaultvalue = cfg.ReadSettingObject(setting + ".default", null);
 			thingtypespecific = cfg.ReadSetting(setting + ".thingtypespecific", false);
 			managed = cfg.ReadSetting(setting + ".managed", true);
 
-			// Read enum
 			object enumsetting = cfg.ReadSettingObject(setting + ".enum", null);
 			if (enumsetting != null)
 			{
-				// Reference to existing enums list?
 				if (enumsetting is string)
 				{
-					// Link to it
 					enumlist = enums[enumsetting.ToString()];
 				}
 				else if (enumsetting is IDictionary)
 				{
-					// Make list
 					enumlist = new EnumList(enumsetting as IDictionary);
 				}
 			}
 
-			//mxd. Check type
 			if (this.type == int.MinValue)
 			{
 				General.ErrorLogger.Add(ErrorType.Warning, "No type is defined for universal field \"" + name + "\" defined in \"" + configname + "\". Integer type will be used.");
@@ -134,10 +125,8 @@ namespace CodeImp.DoomBuilder.Config
 				if(this.defaultvalue == null) this.defaultvalue = "";
 			}
 
-			//mxd. Default value is missing? Get it from typehandler
 			if(this.defaultvalue == null) this.defaultvalue = th.GetDefaultValue();
 
-			// Read associations
 			IDictionary assocdict = cfg.ReadSetting(setting + ".associations", new Hashtable());
 			foreach (DictionaryEntry section in assocdict)
 			{
@@ -160,7 +149,6 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -175,13 +163,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This presents the item as string
 		public override string ToString()
 		{
 			return name;
 		}
 
-		// This compares against another field
 		public int CompareTo(UniversalFieldInfo other)
 		{
 			return string.Compare(this.name, other.name);

@@ -64,26 +64,26 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		#region ================== Methods
 
-		/// <summary>
-		/// Stops the timer, pausing the script's runtime constraint
-		/// </summary>
+		
+
+
 		public void StopTimer()
 		{
 			stopwatch.Stop();
 		}
 
-		/// <summary>
-		/// Resumes the timer, resuming the script's runtime constraint
-		/// </summary>
+		
+
+
 		public void ResumeTimer()
 		{
 			stopwatch.Start();
 		}
 
-		/// <summary>
-		/// Shows a message box with an "OK" button
-		/// </summary>
-		/// <param name="message">Message to show</param>
+		
+
+
+
 		public void ShowMessage(object message)
 		{
 			BuilderPlug.Me.ScriptRunnerForm.InvokePaused(new Action(() => {
@@ -100,11 +100,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}));
 		}
 
-		/// <summary>
-		/// Shows a message box with an "Yes" and "No" button
-		/// </summary>
-		/// <param name="message">Message to show</param>
-		/// <returns>true if "Yes" was clicked, false if "No" was clicked</returns>
+		
+
+
+
+
 		public bool ShowMessageYesNo(object message)
 		{
 			return (bool)BuilderPlug.Me.ScriptRunnerForm.InvokePaused(new Func<bool>(() =>
@@ -124,10 +124,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}));
 		}
 
-		/// <summary>
-		/// Exist the script prematurely without undoing its changes.
-		/// </summary>
-		/// <param name="s"></param>
+		
+
+
+
 		private void ExitScript(string s = null)
 		{
 			if (string.IsNullOrEmpty(s))
@@ -136,10 +136,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			throw new ExitScriptException(s);
 		}
 
-		/// <summary>
-		/// Exist the script prematurely with undoing its changes.
-		/// </summary>
-		/// <param name="s"></param>
+		
+
+
+
 		private void DieScript(string s = null)
 		{
 			if (string.IsNullOrEmpty(s))
@@ -153,12 +153,12 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return new ScriptRuntimeException(message);
 		}
 
-		/// <summary>
-		/// Imports the code of all script library files in a single string
-		/// </summary>
-		/// <param name="engine">Scripting engine to load the code into</param>
-		/// <param name="errortext">Errors that occured while loading the library code</param>
-		/// <returns>true if there were no errors, false if there were errors</returns>
+		
+
+
+
+
+
 		private bool ImportLibraryCode(Engine engine, out string errortext)
 		{
 			string path = Path.Combine(General.AppPath, "UDBScript", "Libraries");
@@ -186,7 +186,7 @@ namespace CodeImp.DoomBuilder.UDBScript
 						sef.ShowDialog();
 					}
 					else
-						General.Interface.DisplayStatus(StatusType.Warning, e.Message); // We get here if "throw" is used in a script
+						General.Interface.DisplayStatus(StatusType.Warning, e.Message);
 
 					return false;
 				}
@@ -195,10 +195,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return true;
 		}
 
-		/// <summary>
-		/// Handles the different exceptions we're expecting, and withdraws the undo snapshot if necessary.
-		/// </summary>
-		/// <param name="e">The exception to handle</param>
+		
+
+
+
 		public void HandleExceptions(Exception e)
 		{
 			bool abort = false;
@@ -221,7 +221,7 @@ namespace CodeImp.DoomBuilder.UDBScript
 					sef.ShowDialog();
 				}
 				else
-					General.Interface.DisplayStatus(StatusType.Warning, jse.Message); // We get here if "throw" is used in a script
+					General.Interface.DisplayStatus(StatusType.Warning, jse.Message);
 
 				abort = true;
 			}
@@ -241,7 +241,7 @@ namespace CodeImp.DoomBuilder.UDBScript
 			{
 				abort = true;
 			}
-			else // Catch anything else we didn't think about
+			else
 			{
 				UDBScriptErrorForm sef = new UDBScriptErrorForm(e.Message, string.Empty, e.StackTrace);
 				sef.ShowDialog();
@@ -253,11 +253,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 				General.Map.UndoRedo.WithdrawUndo();
 		}
 
-		/// <summary>
-		/// Makes sure that only properties for the currect feature version are available to scripts.
-		/// </summary>
-		/// <param name="info">MemberInfo about the property that's being accessed</param>
-		/// <returns>true if property can be accessed, false otherwise</returns>
+		
+
+
+
+
 		private bool MemberFilter(MemberInfo info)
 		{
 			if (info.Name == nameof(GetType))
@@ -269,38 +269,15 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return true;
 		}
 
-		/*
-		private JsValue GetObjectMember(Engine engine, object target, string memberName)
-		{
-			Type t = target.GetType();
-			MethodInfo mi = t.GetMethod(memberName);
-			if (mi != null)
-			{
-				var attr = mi.GetCustomAttribute<UDBScriptSettingsAttribute>(false);
-				if (attr != null && scriptinfo.Version < attr.MinVersion)
-					throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException($"{t.Name} requires UDBScript version {attr.MinVersion} or higher.");
 
-			}
-			if (t.GetCustomAttribute(typeof(UDBScriptSettingsAttribute)) is UDBScriptSettingsAttribute sa)
-			{
-				if (scriptinfo.Version < sa.MinVersion)
-					throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException($"{t.Name} requires UDBScript version {sa.MinVersion} or higher.");
-			}
+		
 
-			return null;
-		}
-		*/
 
-		/// <summary>
-		/// Sets everything up for running the script. This has to be done on the UI thread.
-		/// </summary>
-		/// <param name="cancellationtoken">Cancellation token to cancel the running script</param>
+
 		public void PreRun(CancellationToken cancellationtoken, IProgress<int> progress, IProgress<string> status, IProgress<string> log)
 		{
 			string importlibraryerrors;
 
-			// If the script requires a higher version of UDBScript than this version ask the user if they want
-			// to execute it anyways. Remember the choice for this session if "yes" was selected.
 			if (scriptinfo.Version > BuilderPlug.UDB_SCRIPT_VERSION && !scriptinfo.IgnoreVersion)
 			{
 				if (MessageBox.Show("The script requires a higher version of the feature set than this version of UDBScript supports. Executing this script might fail\n\nRequired feature version: " + scriptinfo.Version + "\nUDBScript feature version: " + BuilderPlug.UDB_SCRIPT_VERSION + "\n\nExecute anyway?", "UDBScript feature version too low", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
@@ -309,41 +286,24 @@ namespace CodeImp.DoomBuilder.UDBScript
 				scriptinfo.IgnoreVersion = true;
 			}
 
-			// Make sure the option value gets saved if an option is currently being edited
 			BuilderPlug.Me.EndOptionEdit();
 			General.Interface.Focus();
 
-			// Set engine options
 			Options options = new Options();
 			options.CancellationToken(cancellationtoken);
 			options.AllowOperatorOverloading();
 
 			options.SetTypeResolver(new TypeResolver
 			{
-				MemberFilter = MemberFilter// member => member.Name != nameof(GetType)
+				MemberFilter = MemberFilter
 			});
 
-			//options.SetMemberAccessor(GetObjectMember);
 
-			/*
-			options.SetWrapObjectHandler((eng, obj) =>
-			{
-				var wrapper = new ObjectWrapper(eng, obj);
-				if (wrapper.IsArrayLike || obj is BlockMapQueryResult)
-				{
-					wrapper.SetPrototypeOf(eng.Realm.Intrinsics.Array.PrototypeObject);
-				}
-				return wrapper;
-			});
-			*/
 
 			options.CatchClrExceptions(e => e is ScriptRuntimeException || e is CantConvertToVectorException);
 
-			// Create the script engine
 			engine = new Engine(options);
 
-			// Scripts with API version smaller than 4 will use the old global objects, starting from API
-			// version 4 the new global "UDB" object
 			if (scriptinfo.Version < 4)
 			{
 				engine.SetValue("showMessage", new Action<object>(ShowMessage));
@@ -361,8 +321,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 				engine.SetValue("UniValue", TypeReference.CreateTypeReference(engine, typeof(UniValue)));
 				engine.SetValue("Data", TypeReference.CreateTypeReference(engine, typeof(DataWrapper)));
 
-				// These can not be directly instanciated and don't have static method, but it's required to
-				// for example use "instanceof" in scripts
 				engine.SetValue("Linedef", TypeReference.CreateTypeReference(engine, typeof(LinedefWrapper)));
 				engine.SetValue("Sector", TypeReference.CreateTypeReference(engine, typeof(SectorWrapper)));
 				engine.SetValue("Sidedef", TypeReference.CreateTypeReference(engine, typeof(SidedefWrapper)));
@@ -378,11 +336,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 			engine.SetValue("log", new Action<object>(Console.WriteLine));
 #endif
 
-			// Import all library files into the current engine
 			if (ImportLibraryCode(engine, out importlibraryerrors) == false)
 				return;
 
-			// Tell the mode that a script is about to be run
 			General.Editing.Mode.OnScriptRunBegin();
 
 			General.Map.UndoRedo.CreateUndo("Run script " + scriptinfo.Name);
@@ -390,45 +346,36 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 			General.Map.Map.IsSafeToAccess = false;
 
-			// Disable all processing. Has to be done as many times as it was enabled.
-			// Save old value since after running the script we need to enable it as many times
 			oldprocessingcount = General.Interface.ProcessingCount;
 			for (int i = 0; i < oldprocessingcount; i++)
 				General.Interface.DisableProcessing();
 		}
 
-		/// <summary>
-		/// Runs the script
-		/// </summary>
+		
+
+
 		public void Run()
 		{
-			//engine.SetValue("ProgressInfo", new ProgressInfo(progress, status, log));
-			// Read the current script file
 			string script = File.ReadAllText(scriptinfo.ScriptFile);
 
-			// Run the script file
 			stopwatch.Reset();
 			stopwatch.Start();
 			engine.Execute(script, scriptinfo.ScriptFile.Remove(0, General.AppPath.Length));
 			stopwatch.Stop();
 		}
 
-		/// <summary>
-		/// Cleanups and updates after the script stopped running. Has to be called from the UI thread.
-		/// </summary>
+		
+
+
 		public void PostRun()
 		{
 			General.Map.Map.IsSafeToAccess = true;
 
-			// Do some updates
 			General.Map.Map.Update();
 			General.Map.ThingsFilter.Update();
-			//General.Interface.RedrawDisplay();
 
-			// Tell the mode that running the script ended
 			General.Editing.Mode.OnScriptRunEnd();
 
-			// Enable processing again, if required
 			for (int i = 0; i < oldprocessingcount; i++)
 				General.Interface.EnableProcessing();
 		}

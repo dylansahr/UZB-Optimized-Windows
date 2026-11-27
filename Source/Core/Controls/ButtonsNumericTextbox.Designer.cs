@@ -33,9 +33,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.textbox = new CodeImp.DoomBuilder.Controls.NumericTextbox();
 			this.SuspendLayout();
-			// 
-			// buttons
-			// 
 			this.buttons.LargeChange = 10000;
 			this.buttons.Location = new System.Drawing.Point(163, 0);
 			this.buttons.Maximum = 10000;
@@ -44,9 +41,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttons.Size = new System.Drawing.Size(18, 24);
 			this.buttons.TabIndex = 1;
 			this.buttons.ValueChanged += new System.EventHandler(this.buttons_ValueChanged);
-			// 
-			// textbox
-			// 
 			this.textbox.AllowDecimal = false;
 			this.textbox.AllowNegative = false;
 			this.textbox.AllowRelative = false;
@@ -58,9 +52,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.textbox.TabIndex = 0;
 			this.textbox.TextChanged += new System.EventHandler(this.textbox_TextChanged);
 			this.textbox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.textbox_KeyDown);
-			// 
-			// ButtonsNumericTextbox
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.buttons);

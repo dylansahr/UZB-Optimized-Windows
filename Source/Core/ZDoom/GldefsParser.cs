@@ -53,8 +53,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Variables
 
-		private readonly Dictionary<string, DynamicLightData> lightsbyname; //LightName, light definition
-		private readonly Dictionary<string, string> objects; //ClassName, LightName
+		private readonly Dictionary<string, DynamicLightData> lightsbyname;
+		private readonly Dictionary<string, string> objects;
 		private readonly Dictionary<long, GlowingFlatData> glowingflats;
 		private readonly Dictionary<string, SkyboxInfo> skyboxes;
 		private readonly HashSet<string> parsedlumps;
@@ -76,14 +76,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public GldefsParser() 
 		{
-			// Syntax
 			whitespace = "\n \t\r\u00A0";
 			specialtokens = ",{}\n";
 			
 			parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			lightsbyname = new Dictionary<string, DynamicLightData>(StringComparer.OrdinalIgnoreCase); //LightName, Light params
-			objects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); //ClassName, LightName
-			glowingflats = new Dictionary<long, GlowingFlatData>(); // Texture name hash, Glowing Flat Data
+			lightsbyname = new Dictionary<string, DynamicLightData>(StringComparer.OrdinalIgnoreCase);
+			objects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			glowingflats = new Dictionary<long, GlowingFlatData>();
 			skyboxes = new Dictionary<string, SkyboxInfo>(StringComparer.OrdinalIgnoreCase);
 		}
 
@@ -93,17 +92,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public override bool Parse(TextResourceData data, bool clearerrors) 
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Keep local data
 			Stream localstream = datastream;
 			string localsourcename = sourcename;
 			int localsourcelumpindex = sourcelumpindex;
@@ -111,7 +107,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			DataLocation locallocation = datalocation;
 			string localtextresourcepath = textresourcepath;
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true)) 
 			{
 				string token = ReadToken().ToLowerInvariant();
@@ -139,7 +134,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					case "#include":
 						if(!ParseInclude(clearerrors)) return false;
 
-						// Set our buffers back to continue parsing
 						datastream = localstream;
 						datareader = localreader;
 						sourcename = localsourcename;
@@ -151,13 +145,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 					case "$gzdb_skip": return !this.HasError;
 					
 					default:
-						// Unknown structure!
 						SkipStructure();
 						break;
 				}
 			}
 
-			// All done
 			return !this.HasError;
 		}
 
@@ -165,7 +157,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
             DynamicLightData light = new DynamicLightData(new GZGeneral.LightData(GldefsLightType.GLDEFS_TO_GZDOOM_LIGHT_TYPE[lighttype], GZGeneral.LightRenderStyle.NORMAL));
 
-			// Find classname
 			SkipWhitespace(true);
 			string lightname = StripQuotes(ReadToken());
 
@@ -175,14 +166,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Now find opening brace
 			if(!NextTokenIs("{", false))
 			{
 				ReportError("Expected opening brace");
 				return false;
 			}
 
-			// Read gldefs light structure
 			while(SkipWhitespace(true))
 			{
 				string token = ReadToken().ToLowerInvariant();
@@ -195,7 +184,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken();
 						if(!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out light.Color.Red))
 						{
-							// Not numeric!
 							ReportError("Expected Red color value, but got \"" + token + "\"");
 							return false;
 						}
@@ -204,7 +192,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken();
 						if(!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out light.Color.Green))
 						{
-							// Not numeric!
 							ReportError("Expected Green color value, but got \"" + token + "\"");
 							return false;
 						}
@@ -213,12 +200,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken();
 						if(!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out light.Color.Blue))
 						{
-							// Not numeric!
 							ReportError("Expected Blue color value, but got \"" + token + "\"");
 							return false;
 						}
 
-						// Check the value
 						if(light.Color.Red == 0.0f && light.Color.Green == 0.0f && light.Color.Blue == 0.0f)
 						{
 							LogWarning("\"" + lightname + "\" light Color value is " 
@@ -228,12 +213,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 						else if(light.Color.Red > 1.0f || light.Color.Green > 1.0f || light.Color.Blue > 1.0f ||
 								light.Color.Red < 0.0f || light.Color.Green < 0.0f || light.Color.Blue < 0.0f)
 						{
-							// Clamp values
 							light.Color.Red = General.Clamp(light.Color.Red, 0.0f, 1.0f);
 							light.Color.Green = General.Clamp(light.Color.Green, 0.0f, 1.0f);
 							light.Color.Blue = General.Clamp(light.Color.Blue, 0.0f, 1.0f);
 
-							// Notify user
 							LogWarning("\"" + lightname + "\" light Color value was clamped. Color values must be in [0.0 .. 1.0] range");
 						}
 					break;
@@ -246,7 +229,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							token = ReadToken();
 							if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out light.PrimaryRadius))
 							{
-								// Not numeric!
 								ReportError("Expected Size value, but got \"" + token + "\"");
 								return false;
 							}
@@ -272,7 +254,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken();
 						if(!ReadSignedFloat(token, ref light.Offset.X))
 						{
-							// Not numeric!
 							ReportError("Expected Offset X value, but got \"" + token + "\"");
 							return false;
 						}
@@ -281,7 +262,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken();
 						if(!ReadSignedFloat(token, ref light.Offset.Z))
 						{
-							// Not numeric!
 							ReportError("Expected Offset Y value, but got \"" + token + "\"");
 							return false;
 						}
@@ -290,7 +270,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken();
 						if(!ReadSignedFloat(token, ref light.Offset.Y))
 						{
-							// Not numeric!
 							ReportError("Expected Offset Z value, but got \"" + token + "\"");
 							return false;
 						}
@@ -304,7 +283,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						int i;
 						if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out i))
 						{
-							// Not numeric!
 							ReportError("expected Subtractive value, but got \"" + token + "\"");
 							return false;
 						}
@@ -321,7 +299,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         int i;
                         if (!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out i))
                         {
-                            // Not numeric!
                             ReportError("expected Attenuate value, but got \"" + token + "\"");
                             return false;
                         }
@@ -338,7 +315,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						int i;
 						if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out i))
 						{
-							// Not numeric!
 							ReportError("Expected DontLightSelf value, but got \"" + token + "\"");
 							return false;
 						}
@@ -356,7 +332,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							float interval = 0f;
 							if(!ReadSignedFloat(token, ref interval))
 							{
-								// Not numeric!
 								ReportError("Expected Interval value, but got \"" + token + "\"");
 								return false;
 							}
@@ -367,14 +342,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 								return false;
 							}
 
-							//I wrote logic for dynamic lights animation first, so here I modify gldefs settings to fit in existing logic
 							if(lighttype == GldefsLightType.PULSE)
 							{
-								light.Interval = (int)(interval * 35); //measured in tics (35 per second) in PointLightPulse, measured in seconds in gldefs' PulseLight
+								light.Interval = (int)(interval * 35);
 							}
-							else //FLICKER2. Seems like PointLightFlickerRandom to me
+							else
 							{
-								light.Interval = (int)(interval * 350); //0.1 is one second for FlickerLight2
+								light.Interval = (int)(interval * 350);
 							}
 						}
 						else
@@ -392,7 +366,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							token = ReadToken();
 							if(!ReadSignedInt(token, ref light.SecondaryRadius))
 							{
-								// Not numeric!
 								ReportError("Expected SecondarySize value, but got \"" + token + "\"");
 								return false;
 							}
@@ -421,19 +394,16 @@ namespace CodeImp.DoomBuilder.ZDoom
 							float chance = 0f;
 							if(!ReadSignedFloat(token, ref chance))
 							{
-								// Not numeric!
 								ReportError("Expected Chance value, but got \"" + token + "\"");
 								return false;
 							}
 
-							// Check range
 							if(chance > 1.0f || chance < 0.0f)
 							{
 								ReportError("Chance must be in [0.0 .. 1.0] range, but is " + chance);
 								return false;
 							}
 
-							// Transforming from 0.0 .. 1.0 to 0 .. 359 to fit in existing logic
 							light.Interval = (int)(chance * 359.0f);
 						}
 						else
@@ -452,20 +422,16 @@ namespace CodeImp.DoomBuilder.ZDoom
 							float scale = 0f;
 							if(!ReadSignedFloat(token, ref scale))
 							{
-								// Not numeric!
 								ReportError("Expected Scale value, but got \"" + token + "\"");
 								return false;
 							}
 
-							// Check range
 							if(scale > 1.0f || scale < 0.0f)
 							{
 								ReportError("Scale must be in [0.0 .. 1.0] range, but is " + scale);
 								return false;
 							}
 
-							//sector light doesn't have animation, so we will store it's size in Interval
-							//transforming from 0.0 .. 1.0 to 0 .. 10 to preserve value.
 							light.Interval = (int)(scale * 10.0f);
 						}
 						else
@@ -479,7 +445,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					{
 						bool skip = (light.Color.Red == 0.0f && light.Color.Green == 0.0f && light.Color.Blue == 0.0f);
 
-						// Light-type specific checks
 						if(light.Type.LightModifier == GZGeneral.LightModifier.NORMAL && light.PrimaryRadius == 0)
 						{
 							LogWarning("\"" + lightname + "\" light Size is 0. It won't be shown in GZDoom");
@@ -495,16 +460,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 							}
 						}
 
-						// Add to the collection?
 						if(!skip) lightsbyname[lightname] = light;
 
-						// Break out of this parsing loop
 						return true;
 					}
 				}
 			}
 
-			// All done here
 			return true;
 		}
 
@@ -512,7 +474,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			SkipWhitespace(true);
 
-			// Read object class
 			string objectclass = StripQuotes(ReadToken());
 
 			if(string.IsNullOrEmpty(objectclass))
@@ -521,11 +482,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Check if actor exists
 			if(General.Map.Data.GetZDoomActor(objectclass) == null)
 				LogWarning("DECORATE class \"" + objectclass + "\" does not exist");
 
-			// Now find opening brace
 			if(!NextTokenIs("{", false))
 			{
 				ReportError("Expected opening brace");
@@ -536,7 +495,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			bool foundlight = false;
 			bool foundframe = false;
 
-			// Read frames structure
 			while(SkipWhitespace(true))
 			{
 				string token = ReadToken().ToLowerInvariant();
@@ -545,15 +503,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 				if(!foundlight && !foundframe && token == "frame")
 				{
 					SkipWhitespace(true);
-					token = ReadToken().ToLowerInvariant(); // Should be frame name
+					token = ReadToken().ToLowerInvariant();
 
-					// Use this frame if it's 4 characters long or it's the first frame
 					foundframe = (token.Length == 4 || (token.Length > 4 && token[4] == 'a'));
 				}
-				else if(!foundlight && foundframe && token == "light") // Just use first light and be done with it
+				else if(!foundlight && foundframe && token == "light")
 				{
 					SkipWhitespace(true);
-					token = StripQuotes(ReadToken()); // Should be light name
+					token = StripQuotes(ReadToken());
 
 					if(!string.IsNullOrEmpty(token))
 					{
@@ -561,34 +518,31 @@ namespace CodeImp.DoomBuilder.ZDoom
 						foundlight = true;
 					}
 				}
-				else if(token == "{") // Continue in this loop until object structure ends
+				else if(token == "{")
 				{
 					bracescount++;
 				}
 				else if(token == "}")
 				{
-					if(--bracescount < 1) break; // This was Cave Johnson. And we are done here.
+					if(--bracescount < 1) break;
 				}
 			}
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseGlowingFlats()
 		{
-			// Next sould be opening brace
 			if(!NextTokenIs("{", false))
 			{
 				ReportError("Expected opening brace");
 				return false;
 			}
 
-			// Parse inner blocks
 			while(SkipWhitespace(true))
 			{
 				string token = ReadToken().ToLowerInvariant();
-				if(token == "}") break; // End of Glow structure
+				if(token == "}") break;
 				
 				switch(token)
 				{
@@ -606,7 +560,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							if(string.IsNullOrEmpty(token)) continue;
 							if(token == "}") break;
 
-							// Add glow data. Hash the name exactly as given. 
 							long flatnamehash = Lump.MakeLongName(token, true);
 							glowingflats[flatnamehash] = new GlowingFlatData
 														 {
@@ -631,14 +584,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return false;
 						}
 
-						// Now we should find a comma
 						if(!NextTokenIs(",", false))
 						{
 							ReportError("Expected a comma");
 							return false;
 						}
 
-						// Next is color
 						SkipWhitespace(true);
 						token = ReadToken(false);
 
@@ -648,13 +599,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return false;
 						}
 
-						// The glow data is valid at thispoint. Hash the name exactly as given. 
 						long texturehash = Lump.MakeLongName(texturename, true);
 
-						// Now we can find a comma
 						if(!NextTokenIs(",", false))
 						{
-							// Add glow data
 							glowingflats[texturehash] = new GlowingFlatData
 							                            {
 								                            Height = glowheight * 2,
@@ -664,20 +612,16 @@ namespace CodeImp.DoomBuilder.ZDoom
 							continue;
 						}
 
-						// Can be glow height
 						SkipWhitespace(true);
 						token = ReadToken();
 
 						int h;
 						if(int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out h))
 						{
-							// Can't pass glowheight directly cause TryParse will unconditionally set it to 0
 							glowheight = h;
 
-							// Now we can find a comma
 							if(!NextTokenIs(",", false))
 							{
-								// Add glow data
 								glowingflats[texturehash] = new GlowingFlatData
 								                            {
 									                            Height = glowheight * 2,
@@ -687,19 +631,16 @@ namespace CodeImp.DoomBuilder.ZDoom
 								continue;
 							}
 
-							// Read the flag
 							SkipWhitespace(true);
 							token = ReadToken().ToLowerInvariant();
 						}
 
-						// Next must be "fullbright" flag
 						if(token != "fullbright")
 						{
 							ReportError("Expected \"fullbright\" flag, but got \"" + token + "\"");
 							return false;
 						}
 
-						// Add glow data
 						glowingflats[texturehash] = new GlowingFlatData
 						                            {
 							                            Height = glowheight * 2,
@@ -712,7 +653,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// All done here
 			return true;
 		}
 
@@ -732,7 +672,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 			SkyboxInfo info = new SkyboxInfo(name.ToUpperInvariant()); 
 
-			// FlipTop / opening brace
 			SkipWhitespace(true);
 			string token = ReadToken();
 			if(token.ToLowerInvariant() == "fliptop")
@@ -746,7 +685,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Read skybox texture names
 			while(SkipWhitespace(true))
 			{
 				token = ReadToken();
@@ -754,48 +692,36 @@ namespace CodeImp.DoomBuilder.ZDoom
 				info.Textures.Add(token);
 			}
 
-			// Sanity check. Should have 3 or 6 textrues
 			if(info.Textures.Count != 3 && info.Textures.Count != 6)
 			{
 				ReportError("Expected 3 or 6 skybox textures");
 				return false;
 			}
 
-			// Add to collection
 			skyboxes[name] = info;
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseInclude(bool clearerrors)
 		{
-			//INFO: GZDoom GLDEFS include paths can't be relative ("../glstuff.txt") 
-			//or absolute ("d:/project/glstuff.txt") 
-			//or have backward slashes ("info\glstuff.txt")
-			//include paths are relative to the first parsed entry, not the current one 
-			//also include paths may or may not be quoted
 			SkipWhitespace(true);
-			string includelump = StripQuotes(ReadToken(false)); // Don't skip newline
+			string includelump = StripQuotes(ReadToken(false));
 
-			// Sanity checks
 			if(string.IsNullOrEmpty(includelump))
 			{
 				ReportError("Expected file name to include");
 				return false;
 			}
 
-			// Check invalid path chars
 			if(!CheckInvalidPathChars(includelump)) return false;
 
-			// Absolute paths are not supported...
 			if(Path.IsPathRooted(includelump))
 			{
 				ReportError("Absolute include paths are not supported by GZDoom");
 				return false;
 			}
 
-			// Relative paths are not supported
 			if(includelump.StartsWith(RELATIVE_PATH_MARKER) || includelump.StartsWith(CURRENT_FOLDER_PATH_MARKER) ||
 			   includelump.StartsWith(ALT_RELATIVE_PATH_MARKER) || includelump.StartsWith(ALT_CURRENT_FOLDER_PATH_MARKER))
 			{
@@ -803,27 +729,22 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Backward slashes are not supported
 			if(includelump.Contains("\\"))
 			{
 				ReportError("Only forward slashes are supported by GZDoom");
 				return false;
 			}
 
-			// Already parsed?
 			if(parsedlumps.Contains(includelump))
 			{
 				ReportError("Already parsed \"" + includelump + "\". Check your #include directives");
 				return false;
 			}
 
-			// Add to collection
 			parsedlumps.Add(includelump);
 
-			// Callback to parse this file
 			if(OnInclude != null) OnInclude(this, includelump, clearerrors);
 
-			// All done here
 			return !this.HasError;
 		}
 

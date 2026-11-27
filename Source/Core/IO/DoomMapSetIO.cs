@@ -36,7 +36,6 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public DoomMapSetIO(WAD wad, MapManager manager) : base(wad, manager)
 		{
 		}
@@ -82,159 +81,119 @@ namespace CodeImp.DoomBuilder.IO
 		public override float MinCoordinate { get { return short.MinValue; } }
 		public override int MaxThingAngle { get { return short.MaxValue; } }
 		public override int MinThingAngle { get { return short.MinValue; } }
-		public override Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get { return uifields; } } //mxd
+		public override Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get { return uifields; } }
 		
 		#endregion
 
 		#region ================== Reading
 
-		// This reads a map from the file and returns a MapSet
 		public override MapSet Read(MapSet map, string mapname)
 		{
-			// Find the index where first map lump begins
 			int firstindex = wad.FindLumpIndex(mapname) + 1;
 
-			// Read vertices
 			Dictionary<int, Vertex> vertexlink = ReadVertices(map, firstindex);
 
-			// Read sectors
 			Dictionary<int, Sector> sectorlink = ReadSectors(map, firstindex);
 
-			// Read linedefs and sidedefs
 			ReadLinedefs(map, firstindex, vertexlink, sectorlink);
 
-			// Read things
 			ReadThings(map, firstindex);
 			
-			// Remove unused vertices
 			map.RemoveUnusedVertices();
 			
-			// Return result;
 			return map;
 		}
 
-		// This reads the THINGS from WAD file
 		private void ReadThings(MapSet map, int firstindex)
 		{
-			// Get the lump from wad file
 			Lump lump = wad.FindLump("THINGS", firstindex);
 			if(lump == null) throw new Exception("Could not find required lump THINGS!");
 			
-			// Prepare to read the items
 			MemoryStream mem = new MemoryStream(lump.Stream.ReadAllBytes());
 			int num = (int)lump.Stream.Length / 10;
 			BinaryReader reader = new BinaryReader(mem);
 
-			// Sanity check against the defined maximum
 			if (num > General.Map.FormatInterface.MaxThings)
 			{
 				General.ErrorLogger.Add(ErrorType.Warning, "There are " + num + " thing entries in the THINGS lump, exceeding the limit of " + General.Map.FormatInterface.MaxThings + " entries. Things after this limit will be ignored");
 				num = General.Map.FormatInterface.MaxThings;
 			}
 
-			// Read items from the lump
 			map.SetCapacity(0, 0, 0, 0, map.Things.Count + num);
 			for(int i = 0; i < num; i++)
 			{
-				// Read properties from stream
 				int x = reader.ReadInt16();
 				int y = reader.ReadInt16();
 				int angle = reader.ReadInt16();
 				int type = reader.ReadInt16();
 				ushort flags = reader.ReadUInt16();
 				
-				// Make string flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				foreach(KeyValuePair<string, string> f in manager.Config.ThingFlags)
 				{
 					if (int.TryParse(f.Key, out int fnum)) stringflags[f.Key] = ((flags & fnum) == fnum);
 				}
 				
-				// Create new item
 				Thing t = map.CreateThing();
 				t.Update(type, x, y, 0, angle, 0, 0, 1.0f, 1.0f, stringflags, flags, 0, 0, new int[Thing.NUM_ARGS]);
 			}
 
-			// Done
 			mem.Dispose();
 		}
 
-		// This reads the VERTICES from WAD file
-		// Returns a lookup table with indices
 		private Dictionary<int, Vertex> ReadVertices(MapSet map, int firstindex)
 		{
-			// Get the lump from wad file
 			Lump lump = wad.FindLump("VERTEXES", firstindex);
 			if(lump == null) throw new Exception("Could not find required lump VERTEXES!");
 
-			// Prepare to read the items
 			MemoryStream mem = new MemoryStream(lump.Stream.ReadAllBytes());
 			int num = (int)lump.Stream.Length / 4;
 			BinaryReader reader = new BinaryReader(mem);
 
-			// There are some maps that have more than 65536 vertices, for example MAP32 of https://www.doomworld.com/forum/topic/106186-frog_and_toadwad-12-maps/
-			// Vertices after this limit should not be read, as they can't be referenced by linedefs anyway, and cause massive slowdowns while loading (likely due to
-			// CreateVertex not creating vertices past the limit and trying to play a warning sound)
-			// Also see https://github.com/jewalky/UltimateDoomBuilder/issues/552
 			if (num > General.Map.FormatInterface.MaxVertices)
 			{
 				General.ErrorLogger.Add(ErrorType.Warning, "There are " + num + " vertex entries in the VERTEXES lump, exceeding the limit of " + General.Map.FormatInterface.MaxVertices + " entries. Vertices after this limit will be ignored");
 				num = General.Map.FormatInterface.MaxVertices;
 			}
 
-			// Create lookup table
 			Dictionary<int, Vertex> link = new Dictionary<int, Vertex>(num);
 
-			// Read items from the lump
 			map.SetCapacity(map.Vertices.Count + num, 0, 0, 0, 0);
 			for(int i = 0; i < num; i++)
 			{
-				// Read properties from stream
 				int x = reader.ReadInt16();
 				int y = reader.ReadInt16();
 
-				// Create new item
 				Vertex v = map.CreateVertex(new Vector2D(x, y));
 				
-				// Add it to the lookup table
 				link.Add(i, v);
 			}
 
-			// Done
 			mem.Dispose();
 
-			// Return lookup table
 			return link;
 		}
 
-		// This reads the SECTORS from WAD file
-		// Returns a lookup table with indices
 		private Dictionary<int, Sector> ReadSectors(MapSet map, int firstindex)
 		{
-			// Get the lump from wad file
 			Lump lump = wad.FindLump("SECTORS", firstindex);
 			if(lump == null) throw new Exception("Could not find required lump SECTORS!");
 
-			// Prepare to read the items
 			MemoryStream mem = new MemoryStream(lump.Stream.ReadAllBytes());
 			int num = (int)lump.Stream.Length / 26;
 			BinaryReader reader = new BinaryReader(mem);
 
-			// Sanity check against the defined maximum
 			if (num > General.Map.FormatInterface.MaxSectors)
 			{
 				General.ErrorLogger.Add(ErrorType.Warning, "There are " + num + " sector entries in the SECTORS lump, exceeding the limit of " + General.Map.FormatInterface.MaxSectors + " entries. Sectors after this limit will be ignored");
 				num = General.Map.FormatInterface.MaxSectors;
 			}
 
-			// Create lookup table
 			Dictionary<int, Sector> link = new Dictionary<int, Sector>(num);
 
-			// Read items from the lump
 			map.SetCapacity(0, 0, 0, map.Sectors.Count + num, 0);
 			for(int i = 0; i < num; i++)
 			{
-				// Read properties from stream
 				int hfloor = reader.ReadInt16();
 				int hceil = reader.ReadInt16();
 				string tfloor = Lump.MakeNormalName(reader.ReadBytes(8), WAD.ENCODING);
@@ -243,34 +202,26 @@ namespace CodeImp.DoomBuilder.IO
 				int special = reader.ReadUInt16();
 				int tag = reader.ReadUInt16();
 				
-				// Create new item
 				Sector s = map.CreateSector();
 				s.Update(hfloor, hceil, tfloor, tceil, special, tag, bright);
 
-				// Add it to the lookup table
 				link.Add(i, s);
 			}
 
-			// Done
 			mem.Dispose();
 
-			// Return lookup table
 			return link;
 		}
 		
-		// This reads the LINEDEFS and SIDEDEFS from WAD file
 		private void ReadLinedefs(MapSet map, int firstindex,
 			Dictionary<int, Vertex> vertexlink, Dictionary<int, Sector> sectorlink)
 		{
-			// Get the linedefs lump from wad file
 			Lump linedefslump = wad.FindLump("LINEDEFS", firstindex);
 			if(linedefslump == null) throw new Exception("Could not find required lump LINEDEFS!");
 
-			// Get the sidedefs lump from wad file
 			Lump sidedefslump = wad.FindLump("SIDEDEFS", firstindex);
 			if(sidedefslump == null) throw new Exception("Could not find required lump SIDEDEFS!");
 
-			// Prepare to read the items
 			MemoryStream linedefsmem = new MemoryStream(linedefslump.Stream.ReadAllBytes());
 			MemoryStream sidedefsmem = new MemoryStream(sidedefslump.Stream.ReadAllBytes());
 			int num = (int)linedefslump.Stream.Length / 14;
@@ -278,7 +229,6 @@ namespace CodeImp.DoomBuilder.IO
 			BinaryReader readline = new BinaryReader(linedefsmem);
 			BinaryReader readside = new BinaryReader(sidedefsmem);
 
-			// Sanity check against the defined maximum
 			if (num > General.Map.FormatInterface.MaxLinedefs)
 			{
 				General.ErrorLogger.Add(ErrorType.Warning, "There are " + num + " linedef entries in the LINEDEFS lump, exceeding the limit of " + General.Map.FormatInterface.MaxLinedefs + " entries. Linedefs after this limit will be ignored");
@@ -291,11 +241,9 @@ namespace CodeImp.DoomBuilder.IO
 				numsides = General.Map.FormatInterface.MaxSidedefs;
 			}
 
-			// Read items from the lump
 			map.SetCapacity(0, map.Linedefs.Count + num, map.Sidedefs.Count + numsides, 0, 0);
 			for(int i = 0; i < num; i++)
 			{
-				// Read properties from stream
 				int v1 = readline.ReadUInt16();
 				int v2 = readline.ReadUInt16();
 				ushort flags = readline.ReadUInt16();
@@ -304,7 +252,6 @@ namespace CodeImp.DoomBuilder.IO
 				int s1 = readline.ReadUInt16();
 				int s2 = readline.ReadUInt16();
 
-				// Make string flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				foreach(string f in manager.Config.SortedLinedefFlags)
 				{
@@ -312,10 +259,8 @@ namespace CodeImp.DoomBuilder.IO
 					if(int.TryParse(f, out fnum)) stringflags[f] = ((flags & fnum) == fnum);
 				}
 
-				// Create new linedef
 				if(vertexlink.ContainsKey(v1) && vertexlink.ContainsKey(v2))
 				{
-					// Check if not zero-length
 					if(Vector2D.ManhattanDistance(vertexlink[v1].Position, vertexlink[v2].Position) > 0.0001f)
 					{
 						Linedef l = map.CreateLinedef(vertexlink[v1], vertexlink[v2]);
@@ -326,10 +271,8 @@ namespace CodeImp.DoomBuilder.IO
 						int offsetx, offsety, sc;
 						Sidedef s;
 
-						// Line has a front side?
 						if(s1 != ushort.MaxValue)
 						{
-							// Read front sidedef
 							if((s1 * 30L) <= (sidedefsmem.Length - 30L))
 							{
 								sidedefsmem.Seek(s1 * 30, SeekOrigin.Begin);
@@ -340,7 +283,6 @@ namespace CodeImp.DoomBuilder.IO
 								tmid = Lump.MakeNormalName(readside.ReadBytes(8), WAD.ENCODING);
 								sc = readside.ReadUInt16();
 
-								// Create front sidedef
 								if(sectorlink.ContainsKey(sc))
 								{
 									s = map.CreateSidedef(l, true, sectorlink[sc]);
@@ -357,10 +299,8 @@ namespace CodeImp.DoomBuilder.IO
 							}
 						}
 
-						// Line has a back side?
 						if(s2 != ushort.MaxValue)
 						{
-							// Read back sidedef
 							if((s2 * 30L) <= (sidedefsmem.Length - 30L))
 							{
 								sidedefsmem.Seek(s2 * 30, SeekOrigin.Begin);
@@ -371,7 +311,6 @@ namespace CodeImp.DoomBuilder.IO
 								tmid = Lump.MakeNormalName(readside.ReadBytes(8), WAD.ENCODING);
 								sc = readside.ReadUInt16();
 
-								// Create back sidedef
 								if(sectorlink.ContainsKey(sc))
 								{
 									s = map.CreateSidedef(l, false, sectorlink[sc]);
@@ -399,7 +338,6 @@ namespace CodeImp.DoomBuilder.IO
 				}
 			}
 
-			// Done
 			linedefsmem.Dispose();
 			sidedefsmem.Dispose();
 		}
@@ -408,20 +346,16 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Writing
 
-		// This writes a MapSet to the file
 		public override void Write(MapSet map, string mapname, int position)
 		{
 			Dictionary<Vertex, int> vertexids = new Dictionary<Vertex,int>();
 			Dictionary<Sidedef, int> sidedefids = new Dictionary<Sidedef,int>();
 			Dictionary<Sector, int> sectorids = new Dictionary<Sector,int>();
 			
-			// First index everything
 			foreach(Vertex v in map.Vertices) vertexids.Add(v, vertexids.Count);
 			foreach(Sidedef sd in map.Sidedefs) sidedefids.Add(sd, sidedefids.Count);
 			foreach(Sector s in map.Sectors) sectorids.Add(s, sectorids.Count);
 			
-			// Write lumps to wad (note the backwards order because they
-			// are all inserted at position+1 when not found)
 			WriteSectors(map, position, manager.Config.MapLumps);
 			WriteVertices(map, position, manager.Config.MapLumps);
 			WriteSidedefs(map, position, manager.Config.MapLumps, sectorids);
@@ -429,19 +363,15 @@ namespace CodeImp.DoomBuilder.IO
 			WriteThings(map, position, manager.Config.MapLumps);
 		}
 
-		// This writes the THINGS to WAD file
 		private void WriteThings(MapSet map, int position, Dictionary<string, MapLumpInfo> maplumps)
 		{
-			// Create memory to write to
 			MemoryStream mem = new MemoryStream();
 			BinaryWriter writer = new BinaryWriter(mem, WAD.ENCODING);
 			
-			// Go for all things
 			foreach(Thing t in map.Things)
 			{
 				t.UpdateRawFlagsFromFlags();
 
-				// Write properties to stream
 				writer.Write((Int16)t.Position.x);
 				writer.Write((Int16)t.Position.y);
 				writer.Write((Int16)t.AngleDoom);
@@ -449,96 +379,76 @@ namespace CodeImp.DoomBuilder.IO
 				writer.Write(t.RawFlags);
 			}
 			
-			// Find insert position and remove old lump
 			int insertpos = MapManager.RemoveSpecificLump(wad, "THINGS", position, MapManager.TEMP_MAP_HEADER, maplumps);
 			if(insertpos == -1) insertpos = position + 1;
 			if(insertpos > wad.Lumps.Count) insertpos = wad.Lumps.Count;
 			
-			// Create the lump from memory
 			Lump lump = wad.Insert("THINGS", insertpos, (int)mem.Length);
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			mem.WriteTo(lump.Stream);
 			mem.Flush();
 		}
 
-		// This writes the VERTEXES to WAD file
 		private void WriteVertices(MapSet map, int position, Dictionary<string, MapLumpInfo> maplumps)
 		{
-			// Create memory to write to
 			MemoryStream mem = new MemoryStream();
 			BinaryWriter writer = new BinaryWriter(mem, WAD.ENCODING);
 
-			// Go for all vertices
 			foreach(Vertex v in map.Vertices)
 			{
-				// Write properties to stream
 				writer.Write((Int16)(int)Math.Round(v.Position.x));
 				writer.Write((Int16)(int)Math.Round(v.Position.y));
 			}
 
-			// Find insert position and remove old lump
 			int insertpos = MapManager.RemoveSpecificLump(wad, "VERTEXES", position, MapManager.TEMP_MAP_HEADER, maplumps);
 			if(insertpos == -1) insertpos = position + 1;
 			if(insertpos > wad.Lumps.Count) insertpos = wad.Lumps.Count;
 
-			// Create the lump from memory
 			Lump lump = wad.Insert("VERTEXES", insertpos, (int)mem.Length);
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			mem.WriteTo(lump.Stream);
 			mem.Flush();
 		}
 
-		// This writes the LINEDEFS to WAD file
 		private void WriteLinedefs(MapSet map, int position, Dictionary<string, MapLumpInfo> maplumps, IDictionary<Sidedef, int> sidedefids, IDictionary<Vertex, int> vertexids)
 		{
-			// Create memory to write to
 			MemoryStream mem = new MemoryStream();
 			BinaryWriter writer = new BinaryWriter(mem, WAD.ENCODING);
 
-			// Go for all lines
 			foreach(Linedef l in map.Linedefs)
 			{
 				l.UpdateRawFlagsFromFlags();
 
-				// Write properties to stream
 				writer.Write((UInt16)vertexids[l.Start]);
 				writer.Write((UInt16)vertexids[l.End]);
 				writer.Write(l.RawFlags);
 				writer.Write((UInt16)l.Action);
 				writer.Write((UInt16)l.Tag);
 
-				// Front sidedef
 				ushort sid = (l.Front == null ? ushort.MaxValue : (UInt16)sidedefids[l.Front]);
 				writer.Write(sid);
 
-				// Back sidedef
 				sid = (l.Back == null ? ushort.MaxValue : (UInt16)sidedefids[l.Back]);
 				writer.Write(sid);
 			}
 
-			// Find insert position and remove old lump
 			int insertpos = MapManager.RemoveSpecificLump(wad, "LINEDEFS", position, MapManager.TEMP_MAP_HEADER, maplumps);
 			if(insertpos == -1) insertpos = position + 1;
 			if(insertpos > wad.Lumps.Count) insertpos = wad.Lumps.Count;
 
-			// Create the lump from memory
 			Lump lump = wad.Insert("LINEDEFS", insertpos, (int)mem.Length);
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			mem.WriteTo(lump.Stream);
 			mem.Flush();
 		}
 
-		// This writes the SIDEDEFS to WAD file
 		private void WriteSidedefs(MapSet map, int position, Dictionary<string, MapLumpInfo> maplumps, IDictionary<Sector, int> sectorids)
 		{
-			// Create memory to write to
 			MemoryStream mem = new MemoryStream();
 			BinaryWriter writer = new BinaryWriter(mem, WAD.ENCODING);
 
-			// Go for all sidedefs
 			foreach(Sidedef sd in map.Sidedefs)
 			{
-				// Write properties to stream
 				writer.Write((Int16)sd.OffsetX);
 				writer.Write((Int16)sd.OffsetY);
 				writer.Write(Lump.MakeFixedName(sd.HighTexture, WAD.ENCODING));
@@ -547,29 +457,23 @@ namespace CodeImp.DoomBuilder.IO
 				writer.Write((UInt16)sectorids[sd.Sector]);
 			}
 
-			// Find insert position and remove old lump
 			int insertpos = MapManager.RemoveSpecificLump(wad, "SIDEDEFS", position, MapManager.TEMP_MAP_HEADER, maplumps);
 			if(insertpos == -1) insertpos = position + 1;
 			if(insertpos > wad.Lumps.Count) insertpos = wad.Lumps.Count;
 
-			// Create the lump from memory
 			Lump lump = wad.Insert("SIDEDEFS", insertpos, (int)mem.Length);
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			mem.WriteTo(lump.Stream);
 			mem.Flush();
 		}
 
-		// This writes the SECTORS to WAD file
 		private void WriteSectors(MapSet map, int position, Dictionary<string, MapLumpInfo> maplumps)
 		{
-			// Create memory to write to
 			MemoryStream mem = new MemoryStream();
 			BinaryWriter writer = new BinaryWriter(mem, WAD.ENCODING);
 
-			// Go for all sectors
 			foreach(Sector s in map.Sectors)
 			{
-				// Write properties to stream
 				writer.Write((Int16)s.FloorHeight);
 				writer.Write((Int16)s.CeilHeight);
 				writer.Write(Lump.MakeFixedName(s.FloorTexture, WAD.ENCODING));
@@ -579,12 +483,10 @@ namespace CodeImp.DoomBuilder.IO
 				writer.Write((UInt16)s.Tag);
 			}
 
-			// Find insert position and remove old lump
 			int insertpos = MapManager.RemoveSpecificLump(wad, "SECTORS", position, MapManager.TEMP_MAP_HEADER, maplumps);
 			if(insertpos == -1) insertpos = position + 1;
 			if(insertpos > wad.Lumps.Count) insertpos = wad.Lumps.Count;
 
-			// Create the lump from memory
 			Lump lump = wad.Insert("SECTORS", insertpos, (int)mem.Length);
 			lump.Stream.Seek(0, SeekOrigin.Begin);
 			mem.WriteTo(lump.Stream);

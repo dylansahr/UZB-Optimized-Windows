@@ -47,7 +47,6 @@ namespace CodeImp.DoomBuilder.Controls
 					throw new NotImplementedException("Unsupported ItemType");
 			}
 
-			// Calculate name width
 			this.groupnamewidth = (int)Math.Ceiling(General.Interface.MeasureString(this.groupname, SystemFonts.MessageBoxFont, 10000, StringFormat.GenericTypographic).Width);
 		}
 

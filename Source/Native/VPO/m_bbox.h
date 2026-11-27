@@ -33,14 +33,13 @@
 #include "m_fixed.h"
 
 
-// Bounding box coordinate storage.
 enum
 {
     BOXTOP,
     BOXBOTTOM,
     BOXLEFT,
     BOXRIGHT
-};	// bbox coordinates
+};
 
 
 #endif

@@ -45,18 +45,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.vertexinfo.SuspendLayout();
 			this.panelOffsets.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// label1
-			// 
 			label1.AutoSize = true;
 			label1.Location = new System.Drawing.Point(35, 28);
 			label1.Name = "label1";
 			label1.Size = new System.Drawing.Size(47, 13);
 			label1.TabIndex = 2;
 			label1.Text = "Position:";
-			// 
-			// vertexinfo
-			// 
 			this.vertexinfo.Controls.Add(this.panelOffsets);
 			this.vertexinfo.Controls.Add(this.position);
 			this.vertexinfo.Controls.Add(label1);
@@ -66,9 +60,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.vertexinfo.TabIndex = 0;
 			this.vertexinfo.TabStop = false;
 			this.vertexinfo.Text = " Vertex ";
-			// 
-			// panelOffsets
-			// 
 			this.panelOffsets.Controls.Add(this.zfloor);
 			this.panelOffsets.Controls.Add(this.labelzceiling);
 			this.panelOffsets.Controls.Add(this.zceiling);
@@ -77,54 +68,36 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelOffsets.Name = "panelOffsets";
 			this.panelOffsets.Size = new System.Drawing.Size(151, 46);
 			this.panelOffsets.TabIndex = 1;
-			// 
-			// zfloor
-			// 
 			this.zfloor.AutoSize = true;
 			this.zfloor.Location = new System.Drawing.Point(86, 26);
 			this.zfloor.Name = "zfloor";
 			this.zfloor.Size = new System.Drawing.Size(28, 13);
 			this.zfloor.TabIndex = 7;
 			this.zfloor.Text = "-512";
-			// 
-			// labelzceiling
-			// 
 			this.labelzceiling.AutoSize = true;
 			this.labelzceiling.Location = new System.Drawing.Point(5, 3);
 			this.labelzceiling.Name = "labelzceiling";
 			this.labelzceiling.Size = new System.Drawing.Size(70, 13);
 			this.labelzceiling.TabIndex = 4;
 			this.labelzceiling.Text = "Ceiling offset:";
-			// 
-			// zceiling
-			// 
 			this.zceiling.AutoSize = true;
 			this.zceiling.Location = new System.Drawing.Point(86, 3);
 			this.zceiling.Name = "zceiling";
 			this.zceiling.Size = new System.Drawing.Size(28, 13);
 			this.zceiling.TabIndex = 6;
 			this.zceiling.Text = "-512";
-			// 
-			// labelzfloor
-			// 
 			this.labelzfloor.AutoSize = true;
 			this.labelzfloor.Location = new System.Drawing.Point(12, 26);
 			this.labelzfloor.Name = "labelzfloor";
 			this.labelzfloor.Size = new System.Drawing.Size(62, 13);
 			this.labelzfloor.TabIndex = 5;
 			this.labelzfloor.Text = "Floor offset:";
-			// 
-			// position
-			// 
 			this.position.AutoSize = true;
 			this.position.Location = new System.Drawing.Point(92, 28);
 			this.position.Name = "position";
 			this.position.Size = new System.Drawing.Size(25, 13);
 			this.position.TabIndex = 3;
 			this.position.Text = "0, 0";
-			// 
-			// VertexInfoPanel
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.vertexinfo);

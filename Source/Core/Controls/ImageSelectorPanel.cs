@@ -13,7 +13,6 @@ using CodeImp.DoomBuilder.Data;
 
 namespace CodeImp.DoomBuilder.Controls
 {
-	//mxd. Based on (but heavily reworked since) TextureListPanel from Sledge (https://github.com/LogicAndTrick/sledge)
 	internal class ImageSelectorPanel : Panel
 	{
 		#region ================== Constants
@@ -40,16 +39,13 @@ namespace CodeImp.DoomBuilder.Controls
             }
         }
 
-		//mxd. Tooltips
 		private ToolTip tooltip;
 		private Point lasttooltippos;
 		private const int tooltipreshowdistance = 48;
 
-		//mxd. Textures cache
-		private static Dictionary<int, Dictionary<long, Image>> texturecache = new Dictionary<int, Dictionary<long, Image>>(); // <imagesize, < texture longname, preview image>>
-        private static Dictionary<int, Dictionary<long, Image>> flatcache  = new Dictionary<int, Dictionary<long, Image>>(); // <imagesize, < texture longname, preview image>>
+		private static Dictionary<int, Dictionary<long, Image>> texturecache = new Dictionary<int, Dictionary<long, Image>>();
+        private static Dictionary<int, Dictionary<long, Image>> flatcache  = new Dictionary<int, Dictionary<long, Image>>();
 
-        // Selection
         private bool allowselection;
 		private bool allowmultipleselection;
 		private bool centeritem;
@@ -63,11 +59,6 @@ namespace CodeImp.DoomBuilder.Controls
 		public delegate void ItemSelectedEventHandler(object sender, ImageBrowserItem item);
 		public delegate void SelectionChangedEventHandler(object sender, List<ImageBrowserItem> selection);
 
-		/*public event ItemSelectedEventHandler ItemSelected;
-		private void OnItemSelected(ImageBrowserItem item)
-		{
-			if(ItemSelected != null) ItemSelected(this, item);
-		}*/
 
 		public event SelectionChangedEventHandler SelectionChanged;
 		private void OnSelectionChanged(List<ImageBrowserItem> selection)
@@ -153,7 +144,7 @@ namespace CodeImp.DoomBuilder.Controls
 		public List<ImageBrowserItem> Items { get { return items; } }
 		public List<ImageBrowserItem> SelectedItems { get { return selection; } }
 		public string Title { get { return title; } set { title = value; } }
-        public string ContentType { get { return contenttype; } set { contenttype = value; } } // why do encapsulation when it's not needed?
+        public string ContentType { get { return contenttype; } set { contenttype = value; } }
 
 		#endregion
 
@@ -167,7 +158,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 			scrollbar = new VScrollBar { Dock = DockStyle.Right };
 			scrollbar.ValueChanged += (sender, e) => Refresh();
-			tooltip = new ToolTip(); //mxd
+			tooltip = new ToolTip();
 			items = new List<ImageBrowserItem>();
 			selection = new List<ImageBrowserItem>();
 			imagesize = 128;
@@ -187,7 +178,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Add/Remove/Get Textures
 
-		//mxd. Clears the list without redrawing it
 		public void Clear()
 		{
 			selection.Clear();
@@ -196,7 +186,6 @@ namespace CodeImp.DoomBuilder.Controls
 			rectangles.Clear();
 		}
 
-		//mxd
 		public void ClearSelection()
 		{
 			selection.Clear();
@@ -246,8 +235,8 @@ namespace CodeImp.DoomBuilder.Controls
 			if(items.Count > 0)
 			{
 				selection.AddRange(items);
-				ScrollToItem(items[0]); //mxd
-				Refresh(); //mxd
+				ScrollToItem(items[0]);
+				Refresh();
 			}
 			OnSelectionChanged(selection);
 		}
@@ -264,7 +253,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 			Rectangle rec = rectangles[index];
 
-			//mxd. Already visible?
 			int ymin = scrollbar.Value - titleheight;
 			int ymax = ymin + this.ClientRectangle.Height + titleheight;
 			if(rec.Top - 3 >= ymin && rec.Bottom + 3 <= ymax) return;
@@ -286,31 +274,25 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="item">The item to jump back and forth between</param>
 		public void JumpBetweenItems(ImageBrowserItem item)
 		{
-			// The item has to exist twice, once in the used textures at the top and in the pile, so get the indexes
 			int index1 = items.IndexOf(item);
 			int index2 = items.LastIndexOf(item);
 			
-			// Item only exists once, so stop here
 			if (index1 == index2)
 				return;
 
 			Rectangle rect1 = rectangles[index1];
 			Rectangle rect2 = rectangles[index2];
 
-			// Get the distance to the two images. Count from the center of the currently scrolled to position and take the bottom
-			// of the first image and the top of the second image
 			int distance1 = Math.Abs(rect1.Bottom - (scrollbar.Value + ClientRectangle.Height / 2));
 			int distance2 = Math.Abs(rect2.Top - (scrollbar.Value + ClientRectangle.Height / 2));
 
 			int yscroll;
 
-			// Get the y position we want to scroll to
 			if(centeritem)
 				yscroll = (distance1 > distance2 ? (rect1.Top + rect1.Height / 2) : (rect2.Top + rect2.Height / 2)) - ClientRectangle.Height / 2;
 			else
 				yscroll = distance1 > distance2 ? rect1.Top : rect2.Top;
 
-			// The desired y position might be outside of the range we can scroll to, so clamp the value
 			scrollbar.Value = Math.Max(0, Math.Min(yscroll, scrollbar.Maximum - ClientRectangle.Height));
 			Refresh();
 		}
@@ -332,17 +314,14 @@ namespace CodeImp.DoomBuilder.Controls
 			switch(dir)
 			{
 				case SearchDirectionHint.Right:
-					// Just select the next item
 					if(targetindex < items.Count - 1) SetSelectedItem(items[targetindex + 1]);
 					break;
 
 				case SearchDirectionHint.Left:
-					// Just select the previous item
 					if(targetindex > 0) SetSelectedItem(items[targetindex - 1]);
 					break;
 
 				case SearchDirectionHint.Up:
-					// Skip current row...
 					index = targetindex - 1;
 					if(index < 0) break;
 					while(index > 0)
@@ -351,7 +330,6 @@ namespace CodeImp.DoomBuilder.Controls
 						index--;
 					}
 
-					// Check upper row for best match
 					tx = rect.X + rect.Width / 2;
 					cx = int.MaxValue;
 					cy = rectangles[index].Y;
@@ -368,12 +346,10 @@ namespace CodeImp.DoomBuilder.Controls
 						index--;
 					}
 
-					// Select item
 					if(newindex != int.MaxValue) SetSelectedItem(items[newindex]);
 					break;
 
 				case SearchDirectionHint.Down:
-					// Skip current row...
 					index = targetindex + 1;
 					if(index > rectangles.Count - 1) break;
 					while(index < rectangles.Count - 1)
@@ -382,7 +358,6 @@ namespace CodeImp.DoomBuilder.Controls
 						index++;
 					}
 
-					// Check upper row for best match
 					tx = rect.X + rect.Width / 2;
 					cx = int.MaxValue;
 					cy = rectangles[index].Y;
@@ -399,7 +374,6 @@ namespace CodeImp.DoomBuilder.Controls
 						index++;
 					}
 
-					// Select item
 					if(newindex != int.MaxValue) SetSelectedItem(items[newindex]);
 					break;
 			}
@@ -408,9 +382,6 @@ namespace CodeImp.DoomBuilder.Controls
 		protected override void OnMouseDoubleClick(MouseEventArgs e)
 		{
 			base.OnMouseDoubleClick(e);
-			//TODO: testing this on Windows, it looks like General.Interface.CtrlState and 
-			//  General.Interface.ShiftState are always false, because as the main window
-			//  doesn't have focus and won't update these states
 			if(General.Interface.CtrlState || General.Interface.ShiftState || selection.Count != 1)
 				return;
 
@@ -461,7 +432,6 @@ namespace CodeImp.DoomBuilder.Controls
 			Refresh();
 		}
 
-		//mxd
 		protected override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
@@ -518,7 +488,6 @@ namespace CodeImp.DoomBuilder.Controls
 			ScrollByAmount(scrollbar.SmallChange * (e.Delta / -120));
 		}
 
-		//mxd. Otherwise arrow keys won't be handled by OnKeyDown
 		protected override bool IsInputKey(Keys keyData)
 		{
 			switch(keyData)
@@ -535,7 +504,6 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			switch(e.KeyCode)
 			{
-				//mxd. Cursor keys
 				case Keys.Left: SelectNextItem(SearchDirectionHint.Left); break;
 				case Keys.Right: SelectNextItem(SearchDirectionHint.Right); break;
 				case Keys.Up: SelectNextItem(SearchDirectionHint.Up); break;
@@ -561,7 +529,6 @@ namespace CodeImp.DoomBuilder.Controls
 			base.OnResize(e);
 			UpdateRectangles();
 
-			//mxd
 			if(selection.Count > 0) ScrollToItem(selection[0]);
 		}
 
@@ -582,18 +549,13 @@ namespace CodeImp.DoomBuilder.Controls
 			{
 				if (classicview)
 				{
-					// new row, also provide space for category name.
 					cx = 0;
-					cy += SystemFonts.MessageBoxFont.Height + 6 + my + 16 /* ((ti != firstItem) ? 16 : 0) */;
+					cy += SystemFonts.MessageBoxFont.Height + 6 + my + 16  ;
 					my = 0;
 				}
 
 				foreach (var ti in ibig.Items)
 				{
-					// Layout must not enqueue every thumbnail in a large "All" set.
-					// Painting below requests previews only for rows inside the viewport.
-					// Use the configured square size (or a stable placeholder for native-size
-					// mode) until a preview that was requested on screen is ready.
 					int previewwidth = imagesize;
 					int previewheight = imagesize;
 					if(imagesize == 0)
@@ -614,13 +576,11 @@ namespace CodeImp.DoomBuilder.Controls
 					int rw = w - cx;
 					int wid = Math.Max(previewwidth, ti.EstimatedTextureNameWidth) + padhorz + padhorz;
 					int hei = previewheight + padvert + padvert + font;
-					// if we draw height below, add another font
 					if (General.Settings.ShowTextureSizes && General.Settings.TextureSizesBelow && ti.ItemType == ImageBrowserItemType.IMAGE)
 						hei += font;
 
 					if (rw < wid)
 					{
-						// New row
 						cx = 0;
 						cy += my;
 						my = 0;
@@ -669,7 +629,6 @@ namespace CodeImp.DoomBuilder.Controls
 
             if (background)
             {
-                // Draw group name bg
                 Color bgcolor = (blackbrowsers ? Color.Gray : SystemColors.Control);
                 using (Brush bg = new SolidBrush(Color.FromArgb(192, bgcolor)))
                 {
@@ -678,12 +637,10 @@ namespace CodeImp.DoomBuilder.Controls
             }
             else
             {
-                // Draw underline
                 Color underlinecolor = blackbrowsers ? Color.FromArgb(0x7FFFFFFF) : Color.FromArgb((SystemColors.ControlText.ToArgb()&0xFFFFFF)|0x7F000000);
                 g.DrawLine(new Pen(underlinecolor), rec.Left, rec.Bottom, rec.Right - 2, rec.Bottom);
             }
 
-            // Draw group name
             Brush fgbrush = (blackbrowsers ? Brushes.White : SystemBrushes.ControlText);
             Font bf = new Font(SystemFonts.MessageBoxFont, FontStyle.Bold);
             g.DrawString(text, bf, fgbrush, rec.X, rec.Y);
@@ -691,7 +648,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void DrawTextures(Graphics g)
 		{
-            // Draw items
             int scrollwidth = (scrollbar.Visible ? scrollbar.Width : 0);
 
             if (items.Count > 0)
@@ -700,7 +656,7 @@ namespace CodeImp.DoomBuilder.Controls
 				int height = ClientRectangle.Height;
 				int i = 0;
 
-                ImageBrowserItemType currentType = ImageBrowserItemType.IMAGE; // initialized to random value
+                ImageBrowserItemType currentType = ImageBrowserItemType.IMAGE;
                 bool currentUsedInMap = false;
 
                 ImageBrowserItem.SetBrushes(classicview, rectangles[0].X, rectangles[0].Y - y, rectangles[0].Width, rectangles[0].Height);
@@ -709,7 +665,6 @@ namespace CodeImp.DoomBuilder.Controls
 				{
 					if (classicview)
 					{
-						// draw corresponding title right above this item.
 						string hdrname = ibig.Title + ":";
 						DrawTextureHeader(g, hdrname, new Rectangle(2, rectangles[i].Y - (SystemFonts.MessageBoxFont.Height + 6) - y, ClientRectangle.Width - scrollwidth - 4, SystemFonts.MessageBoxFont.Height), false);
 						currentType = items[i].ItemType;
@@ -728,7 +683,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Draw title on top of items
 			if(!string.IsNullOrEmpty(title) && !classicview)
 			{
                 DrawTextureHeader(g, title, new Rectangle(2, 2, ClientRectangle.Width - scrollwidth - 4, SystemFonts.MessageBoxFont.Height), true);
@@ -739,7 +693,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Image Caching
 
-        // [ZZ] used during resource reload.
         public static void ClearCachedPreviews()
         {
             foreach (Dictionary<long, Image> imgdict in texturecache.Values)
@@ -759,13 +712,10 @@ namespace CodeImp.DoomBuilder.Controls
 
 			if(!cache.ContainsKey(imagesize)) cache.Add(imagesize, new Dictionary<long, Image>());
 
-			// Generate preview?
-            // [ZZ] how does this work when texture images change?
 			if(!cache[imagesize].ContainsKey(item.Icon.LongName))
 			{
 				Image img = item.Icon.GetPreview();
 				
-				// Determine preview size
 				float scalex, scaley;
 				if(item.ItemType == ImageBrowserItemType.IMAGE)
 				{
@@ -774,7 +724,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else
 				{
-					// Don't upscale folder icons
 					scalex = (imagesize == 0 ? 1.0f : ((img.Width > imagesize) ? (imagesize / (float)img.Width) : 1.0f));
 					scaley = (imagesize == 0 ? 1.0f : ((img.Height > imagesize) ? (imagesize / (float)img.Height) : 1.0f));
 				}
@@ -785,7 +734,6 @@ namespace CodeImp.DoomBuilder.Controls
 				if(previewwidth < 1) previewwidth = 1;
 				if(previewheight < 1) previewheight = 1;
 
-				// Make new image
 				Bitmap preview = new Bitmap(previewwidth, previewheight, PixelFormat.Format32bppArgb);
 				using(Graphics g = Graphics.FromImage(preview))
 				{
@@ -799,7 +747,6 @@ namespace CodeImp.DoomBuilder.Controls
                 cache[imagesize][item.Icon.LongName] = preview;
 			}
 
-			// Get preview
 			return cache[imagesize][item.Icon.LongName];
 		}
 

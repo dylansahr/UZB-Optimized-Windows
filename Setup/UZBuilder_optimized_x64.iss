@@ -1,12 +1,9 @@
-; Public installer for the customized 64-bit Ultimate Zone Builder build.
-; Build with build_optimized_installer.ps1 so PackageDir, PreviewNumber, and
-; OutputDir are supplied consistently.
 
 #define public Dependency_NoExampleSetup
 #include "CodeDependencies.iss"
 
 #ifndef PreviewNumber
-  #define PreviewNumber "140"
+  #define PreviewNumber "142"
 #endif
 
 #ifndef PackageDir
@@ -77,9 +74,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; Ship the tested package, but omit debug symbols, logs, source-control files,
-; and machine-specific caches. UZB recreates its cache on first use.
-Source: "*"; DestDir: "{app}"; Excludes: "*.pdb,UZBuilder.log,UZBCrash.txt,Updater.exe,Updater.ini,.gitignore,ResourceIndexCache\*,Restore\*"; Flags: ignoreversion recursesubdirs
+Source: "*"; DestDir: "{app}"; Excludes: "*.pdb,UZBuilder.log,UZBCrash.txt,Updater.exe,Updater.ini,.gitignore,BuilderNative.exp,BuilderNative.lib,ScintillaNET.xml,ResourceIndexCache\*,Restore\*"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{group}\Ultimate Zone Builder Optimized"; Filename: "{app}\Builder.exe"; WorkingDir: "{app}"; IconFilename: "{app}\UZB.ico"; AppUserModelID: "{#ProductAppUserModelId}"
@@ -87,15 +82,13 @@ Name: "{group}\{cm:UninstallProgram,Ultimate Zone Builder Optimized}"; Filename:
 Name: "{autodesktop}\Ultimate Zone Builder Optimized"; Filename: "{app}\Builder.exe"; WorkingDir: "{app}"; IconFilename: "{app}\UZB.ico"; AppUserModelID: "{#ProductAppUserModelId}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Builder.exe"; WorkingDir: "{app}"; Description: "Launch {#ProductName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Builder.exe"; WorkingDir: "{app}"; Description: "Launch {#ProductName}"; Flags: nowait postinstall skipifsilent; Check: not IsInAppUpdate
+Filename: "{app}\Builder.exe"; WorkingDir: "{app}"; Flags: nowait runasoriginaluser; Check: RelaunchAfterUpdate
 
 [Registry]
 Root: HKCU; Subkey: "Software\Ultimate Zone Builder"; ValueType: string; ValueName: "Location"; ValueData: "{app}"; Flags: uninsdeletevalue
 
 [InstallDelete]
-; Preview packages made by overlaying an older portable build could retain
-; compiler tools at the application root and a second flat BCC definition.
-; The canonical copies are all below {app}\Compilers in current packages.
 Type: filesandordirs; Name: "{app}\BCC"
 Type: filesandordirs; Name: "{app}\Hexen"
 Type: filesandordirs; Name: "{app}\Nodebuilders"
@@ -107,14 +100,52 @@ Type: files; Name: "{app}\Compilers\bcc.cfg"
 Type: files; Name: "{app}\Compilers\bcc.exe"
 Type: files; Name: "{app}\Compilers\std.acs"
 Type: files; Name: "{app}\Compilers\zcommon.bcs"
+Type: files; Name: "{app}\BuilderNative.exp"
+Type: files; Name: "{app}\BuilderNative.lib"
+Type: files; Name: "{app}\ScintillaNET.xml"
 
 [UninstallDelete]
-; Only delete files UZB generates inside its installation directory. Never
-; recursively remove the whole directory, because users may keep add-ons there.
 Type: files; Name: "{app}\UZBuilder.log"
 Type: filesandordirs; Name: "{app}\ResourceIndexCache"
 
 [Code]
+function OpenUpdateProcess(Access: Cardinal; InheritHandle: Integer; ProcessId: Cardinal): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForUpdateProcess(Handle: THandle; Milliseconds: Cardinal): Cardinal;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseUpdateProcess(Handle: THandle): Integer;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function IsInAppUpdate(): Boolean;
+begin
+  Result := StrToIntDef(ExpandConstant('{param:UZBUPDATEPID|0}'), 0) > 0;
+end;
+
+function RelaunchAfterUpdate(): Boolean;
+begin
+  Result := IsInAppUpdate() and (ExpandConstant('{param:UZBRESTART|0}') = '1');
+end;
+
+function InitializeSetup(): Boolean;
+var
+  EditorId: Integer;
+  EditorHandle: THandle;
+begin
+  Result := True;
+  EditorId := StrToIntDef(ExpandConstant('{param:UZBUPDATEPID|0}'), 0);
+  if EditorId <= 0 then Exit;
+
+  EditorHandle := OpenUpdateProcess($00100000, 0, EditorId);
+  if EditorHandle = 0 then Exit;
+  try
+    Result := WaitForUpdateProcess(EditorHandle, 15000) = 0;
+  finally
+    CloseUpdateProcess(EditorHandle);
+  end;
+  if not Result then
+    SuppressibleMsgBox('UZB is still closing. Open the editor again to retry the update.', mbError, MB_OK, IDOK);
+end;
+
 procedure InitializeWizard();
 begin
   Dependency_AddDotNet47;

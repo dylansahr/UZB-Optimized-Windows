@@ -29,7 +29,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultUnusedThing(Thing t, string details) 
 		{
-			// Initialize
 			this.thing = t;
 			this.details = details;
 			this.viewobjects.Add(t);
@@ -41,7 +40,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -50,19 +48,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(thing.IgnoredErrorChecks.Contains(t)) thing.IgnoredErrorChecks.Remove(t);
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString() 
 		{
 			return "Thing " + thing.Index + " (" + General.Map.Data.GetThingInfo(thing.Type).Title + ") is unused. " + details;
 		}
 
-		// Rendering
 		public override void  RenderOverlaySelection(IRenderer2D renderer) 
 		{
 			renderer.RenderThing(thing, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 		}
 		
-		// This removes the thing
 		public override bool Button1Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Delete thing");
@@ -72,7 +67,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		// This sets default flags
 		public override bool Button2Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Set default thing flags");

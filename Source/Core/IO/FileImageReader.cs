@@ -35,14 +35,9 @@ namespace CodeImp.DoomBuilder.IO
 
             using (BinaryReader reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true))
             {
-                int manufacturer = reader.ReadByte(); // 10=ZSoft
+                int manufacturer = reader.ReadByte();
                 int version = reader.ReadByte();
-                // 0=PC Paintbrush v2.5
-                // 2=PC Paintbrush v2.8 w palette information
-                // 3=PC Paintbrush v2.8 w/o palette information
-                // 4=PC Paintbrush/Windows
-                // 5=PC Paintbrush v3.0+
-                int encoding = reader.ReadByte(); // 1 = RLE, none other known
+                int encoding = reader.ReadByte();
                 int bitsPerComponent = reader.ReadByte();
                 int leftMargin = reader.ReadUInt16();
                 int topMargin = reader.ReadUInt16();
@@ -50,14 +45,14 @@ namespace CodeImp.DoomBuilder.IO
                 int bottomMargin = reader.ReadUInt16();
                 int dpiX = reader.ReadUInt16();
                 int dpiY = reader.ReadUInt16();
-                byte[] egaPalette = reader.ReadBytes(48); // 16 RGB triplets
-                reader.ReadByte(); // reserved
+                byte[] egaPalette = reader.ReadBytes(48);
+                reader.ReadByte();
                 int numColorPlanes = reader.ReadByte();
-                int planePitch = reader.ReadUInt16(); // always even
-                int paletteInfo = reader.ReadUInt16(); // 1=color/bw palette, 2=grayscale image
+                int planePitch = reader.ReadUInt16();
+                int paletteInfo = reader.ReadUInt16();
                 int screenwidth = reader.ReadUInt16();
                 int screenheight = reader.ReadUInt16();
-                reader.ReadBytes(54); // reserved
+                reader.ReadBytes(54);
 
                 int width = rightMargin - leftMargin + 1;
                 int height = bottomMargin - topMargin + 1;
@@ -75,7 +70,7 @@ namespace CodeImp.DoomBuilder.IO
                 while (pos < scanlines.Length)
                 {
                     byte value = reader.ReadByte();
-                    if ((value & 0xc0) == 0xc0) // two last bits
+                    if ((value & 0xc0) == 0xc0)
                     {
                         byte length = (byte)(value & 0x3f);
                         value = reader.ReadByte();
@@ -94,7 +89,7 @@ namespace CodeImp.DoomBuilder.IO
                 byte[] imageData = new byte[width * height * 4];
                 int destpitch = width * 4;
 
-                if (bitsPerComponent == 4 && numColorPlanes == 1 && paletteInfo < 2) // 16 colors from a palette
+                if (bitsPerComponent == 4 && numColorPlanes == 1 && paletteInfo < 2)
                 {
                     for (int y = 0; y < height; y++)
                     {
@@ -111,7 +106,7 @@ namespace CodeImp.DoomBuilder.IO
                         }
                     }
                 }
-                else if (bitsPerComponent == 4 && numColorPlanes == 4 && paletteInfo == 2) // 4096 colors with 16 levels of transparency
+                else if (bitsPerComponent == 4 && numColorPlanes == 4 && paletteInfo == 2)
                 {
                     for (int y = 0; y < height; y++)
                     {
@@ -132,12 +127,12 @@ namespace CodeImp.DoomBuilder.IO
                         }
                     }
                 }
-                else if (bitsPerComponent == 8 && numColorPlanes == 1 && paletteInfo < 2) // 256 colors from a palette
+                else if (bitsPerComponent == 8 && numColorPlanes == 1 && paletteInfo < 2)
                 {
                     if (version == 5)
                     {
-                        vgaPaletteID = reader.ReadByte(); // 0x0c
-                        vgaPalette = reader.ReadBytes(768); // 256 RGB triplets
+                        vgaPaletteID = reader.ReadByte();
+                        vgaPalette = reader.ReadBytes(768);
                     }
                     else
                     {
@@ -157,7 +152,7 @@ namespace CodeImp.DoomBuilder.IO
                         }
                     }
                 }
-                else if (bitsPerComponent == 8 && numColorPlanes == 1 && paletteInfo == 2) // 256 shades of gray
+                else if (bitsPerComponent == 8 && numColorPlanes == 1 && paletteInfo == 2)
                 {
                     for (int y = 0; y < height; y++)
                     {
@@ -172,7 +167,7 @@ namespace CodeImp.DoomBuilder.IO
                         }
                     }
                 }
-                else if (bitsPerComponent == 8 && numColorPlanes == 3) // 24 true color
+                else if (bitsPerComponent == 8 && numColorPlanes == 3)
                 {
                     for (int y = 0; y < height; y++)
                     {
@@ -187,7 +182,7 @@ namespace CodeImp.DoomBuilder.IO
                         }
                     }
                 }
-                else if (bitsPerComponent == 8 && numColorPlanes == 4) // 24 true color with alpha channel
+                else if (bitsPerComponent == 8 && numColorPlanes == 4)
                 {
                     for (int y = 0; y < height; y++)
                     {
@@ -283,7 +278,7 @@ namespace CodeImp.DoomBuilder.IO
 
         void read_image_data(BinaryReader reader)
         {
-            if (image_type == 9 || image_type == 10 || image_type == 11) // RLE compressed
+            if (image_type == 9 || image_type == 10 || image_type == 11)
             {
                 image_data = new byte[bytes_per_pixel_entry * image_width * image_height];
 
@@ -304,7 +299,7 @@ namespace CodeImp.DoomBuilder.IO
 
                     if (rle_packet)
                     {
-                        if (bytes_per_pixel_entry > input_available && pixels_left >= count) // Check for buffer overruns
+                        if (bytes_per_pixel_entry > input_available && pixels_left >= count)
                             break;
 
                         for (int i = 0; i < count; i++)
@@ -317,7 +312,7 @@ namespace CodeImp.DoomBuilder.IO
                     }
                     else
                     {
-                        if (count * bytes_per_pixel_entry >= input_available && pixels_left >= count) // Check for buffer overruns
+                        if (count * bytes_per_pixel_entry >= input_available && pixels_left >= count)
                             break;
 
                         for (int j = 0; j < count * bytes_per_pixel_entry; j++)
@@ -362,7 +357,7 @@ namespace CodeImp.DoomBuilder.IO
                         palette[i * 4 + 3] = 255;
                     }
                 }
-                else if (colormap_entry_size == 16) // 5,5,5,1
+                else if (colormap_entry_size == 16)
                 {
                     for (int i = 0; i < colormap_length; i++)
                     {
@@ -384,23 +379,20 @@ namespace CodeImp.DoomBuilder.IO
 
         byte[] decode_image()
         {
-            // single color-map index for Pseudo-Color
-            // Attribute, Red, Green and Blue ordered data for True-Color
-            // independent color-map indices for Direct-Color
 
-            if (image_type == 0) // no image data
+            if (image_type == 0)
             {
                 return new byte[image_width * image_height * 4];
             }
-            else if (image_type == 1 || image_type == 9) // color-mapped
+            else if (image_type == 1 || image_type == 9)
             {
                 return decode_color_mapped();
             }
-            else if (image_type == 2 || image_type == 10) // true-color
+            else if (image_type == 2 || image_type == 10)
             {
                 return decode_true_color();
             }
-            else if (image_type == 3 || image_type == 11) // black-and-white
+            else if (image_type == 3 || image_type == 11)
             {
                 return decode_grayscale();
             }
@@ -590,10 +582,8 @@ namespace CodeImp.DoomBuilder.IO
                 stream.Position = 8;
                 using (BinaryReader reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true))
                 {
-                    // Read chunks untill we encounter either "grAb" or "IDAT"
                     while (reader.BaseStream.Position < reader.BaseStream.Length)
                     {
-                        // Big Endian!
                         int chunklength = ToInt32BigEndian(reader.ReadBytes(4));
                         string chunkname = new string(reader.ReadChars(4));
 
@@ -609,7 +599,6 @@ namespace CodeImp.DoomBuilder.IO
                         }
                         else
                         {
-                            // Skip the rest of the chunk
                             reader.BaseStream.Position += chunklength + 4;
                         }
                     }
@@ -622,7 +611,6 @@ namespace CodeImp.DoomBuilder.IO
             return (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
         }
 
-        // This wraps a stream but makes Close/Dispose do nothing. That prevents.net's Image.FromStream from closing it as we want to fall back to other image loaders.
         class NoCloseStream : Stream
         {
             Stream stream;

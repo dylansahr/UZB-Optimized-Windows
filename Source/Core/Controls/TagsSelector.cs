@@ -24,11 +24,11 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Variables
 
-		private List<int> usedtags; // Tags already used in the map
+		private List<int> usedtags;
 		private List<TagInfo> infos;
-		private List<List<int>> tagspermapelement; // One list per each map element
-		private List<int> rangemodes;  // 0 - none, 1 - positive (>=), -1 - negative (<=)
-		private List<int> offsetmodes; // 0 - none, 1 - positive (++), -1 - negative (--)
+		private List<List<int>> tagspermapelement;
+		private List<int> rangemodes;
+		private List<int> offsetmodes;
 		private UniversalType elementtype;
 		private const string TAGS_SEPARATOR = ", ";
 		private int curtagindex;
@@ -43,7 +43,15 @@ namespace CodeImp.DoomBuilder.Controls
 		public TagsSelector()
 		{
 			InitializeComponent();
+			tagpicker.KeyDown += tagpicker_KeyDown;
             Reset();
+		}
+
+		private void tagpicker_KeyDown(object sender, KeyEventArgs e)
+		{
+			if(e.KeyData != (Keys.Control | Keys.A)) return;
+			tagpicker.SelectAll();
+			e.SuppressKeyPress = true;
 		}
 
 		#endregion
@@ -66,7 +74,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void SetValues(ICollection<IMultiTaggedMapElement> elements)
 		{
-			// Initial setup
 			IMultiTaggedMapElement first = General.GetByIndex(elements, 0);
 			if(first is Linedef)
 				Setup(UniversalType.LinedefTag);
@@ -75,7 +82,6 @@ namespace CodeImp.DoomBuilder.Controls
 			else
 				throw new NotSupportedException(first + " doesn't support 'moreids' property!");
 
-			// Create tags collection
 			int maxtagscount = 0;
 			foreach(IMultiTaggedMapElement me in elements)
 			{
@@ -83,24 +89,20 @@ namespace CodeImp.DoomBuilder.Controls
 				if(me.Tags.Count > maxtagscount) maxtagscount = me.Tags.Count;
 			}
 			
-			// Make all lists the same length
 			foreach(List<int> l in tagspermapelement)
 			{
 				if(l.Count < maxtagscount)
 					for(int i = l.Count; i < maxtagscount; i++) l.Add(int.MaxValue);
 			}
 
-			// Update collections
 			List<int> tags = GetDisplayTags();
 
-			// Initialize modifier modes
 			for(int i = 0; i < tags.Count; i++)
 			{
 				rangemodes.Add(0);
 				offsetmodes.Add(0);
 			}
 
-			// Update controls
 			UpdateTagPicker(tags[0]);
 			UpdateTagsList(tags);
 			removetag.Enabled = (tags.Count > 1);
@@ -112,7 +114,6 @@ namespace CodeImp.DoomBuilder.Controls
 			elementtype = mapelementtype;
 			HashSet<int> usedtagset = new HashSet<int>();
 
-			// Collect used tags from appropriate element type...
 			switch(elementtype)
 			{
 				case UniversalType.SectorTag:
@@ -141,13 +142,11 @@ namespace CodeImp.DoomBuilder.Controls
 					break;
 			}
 
-			// Now sort them in descending order
 			usedtags.Sort((a, b) => -1 * a.CompareTo(b));
 
-			// Create tag infos
 			foreach(int tag in usedtags)
 			{
-				if(General.Map.Options.TagLabels.ContainsKey(tag)) // Tag labels
+				if(General.Map.Options.TagLabels.ContainsKey(tag))
 					infos.Add(new TagInfo(tag, General.Map.Options.TagLabels[tag]));
 				else
 					infos.Add(new TagInfo(tag, string.Empty));
@@ -183,12 +182,11 @@ namespace CodeImp.DoomBuilder.Controls
 			int offset = 0;
 			foreach(IMultiTaggedMapElement me in elements)
 			{
-				// Create resulting tags list for this map element
 				List<int> tags = tagspermapelement[offset];
 				HashSet<int> newtags = new HashSet<int>();
 				for(int i = 0; i < tags.Count; i++)
 				{
-					if(tags[i] == int.MaxValue) continue; // int.MaxValue is there only for padding
+					if(tags[i] == int.MaxValue) continue;
 					if(tags[i] == int.MinValue && me.Tags.Count > i)
 					{
 						if(me.Tags[i] != 0 && !newtags.Contains(me.Tags[i])) newtags.Add(me.Tags[i]);
@@ -209,10 +207,8 @@ namespace CodeImp.DoomBuilder.Controls
 
 				if(newtags.Count == 0) newtags.Add(0);
 
-				// Apply it
 				me.Tags = new List<int>(newtags);
 
-				// We are making progress...
 				offset++;
 			}
 		}
@@ -263,13 +259,7 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <summary>Returns the first tag currently shown by the editor.</summary>
 		public bool TryGetFirstTag(out int tag)
 		{
-			tag = 0;
-			if(tagspermapelement.Count == 0) return false;
-
-			List<int> displaytags = GetDisplayTags();
-			if(displaytags.Count == 0 || displaytags[0] <= 0) return false;
-			tag = displaytags[0];
-			return true;
+			return TryGetFirstTagIncludingZero(out tag) && tag > 0;
 		}
 
 		/// <summary>
@@ -279,13 +269,26 @@ namespace CodeImp.DoomBuilder.Controls
 		public bool TryGetFirstTagIncludingZero(out int tag)
 		{
 			tag = 0;
-			if(tagspermapelement.Count == 0) return false;
-
-			List<int> displaytags = GetDisplayTags();
-			if(displaytags.Count == 0 || displaytags[0] == int.MinValue
-				|| displaytags[0] == int.MaxValue) return false;
-			tag = displaytags[0];
+			if(tagspermapelement.Count == 0 || tagspermapelement[0].Count == 0
+				|| rangemodes[0] != 0 || offsetmodes[0] != 0) return false;
+			int first = tagspermapelement[0][0];
+			if(first == int.MinValue || first == int.MaxValue) return false;
+			foreach(List<int> tags in tagspermapelement)
+				if(tags.Count == 0 || tags[0] != first) return false;
+			tag = first;
 			return true;
+		}
+
+		internal Func<IEnumerable<int>> EnteredActionTags { get; set; }
+
+		private List<int> GetPendingTags()
+		{
+			var result = new HashSet<int>();
+			foreach(List<int> tags in tagspermapelement)
+				foreach(int tag in tags)
+					if(tag > 0 && tag != int.MaxValue) result.Add(tag);
+			if(EnteredActionTags != null) result.UnionWith(EnteredActionTags());
+			return new List<int>(result);
 		}
 
 		private void RaiseValueChanged()
@@ -293,12 +296,10 @@ namespace CodeImp.DoomBuilder.Controls
 			if(OnValueChanged != null) OnValueChanged(this, EventArgs.Empty);
 		}
 
-		// Creates a single tag collection to display. int.MinValue means "mixed tag"
 		private List<int> GetDisplayTags()
 		{
 			List<int> tags = new List<int>(tagspermapelement[0].Count);
 
-			// Padding values should stay in tagspermapelement
 			foreach(int tag in tagspermapelement[0])
 			{
 				tags.Add(tag == int.MaxValue ? int.MinValue : tag);
@@ -306,7 +307,6 @@ namespace CodeImp.DoomBuilder.Controls
 			
 			for(int i = 1; i < tagspermapelement.Count; i++)
 			{
-				// Check mixed values
 				for(int c = 0; c < tagspermapelement[i].Count; c++)
 				{
 					if(tagspermapelement[i][c] != tags[c])
@@ -323,18 +323,15 @@ namespace CodeImp.DoomBuilder.Controls
 			int displaytagslen = 0;
             tagslist.Links.Clear();
 
-            // Gather tags into a single string collection
             for (int i = 0; i < tags.Count; i++)
 			{
 				displaytags[i] = (tags[i] == int.MinValue ? "???" : tags[i].ToString());
 
-				// Add modify mode markers
 				if(offsetmodes[i] == -1) displaytags[i] = "--" + displaytags[i];
 				else if(offsetmodes[i] == 1) displaytags[i] = "++" + displaytags[i];
 				else if(rangemodes[i] == -1) displaytags[i] = "<=" + displaytags[i];
 				else if(rangemodes[i] == 1) displaytags[i] = ">=" + displaytags[i];
 
-				// Add selection indictor
 				if(curtagindex == i) displaytags[i] = "[" + displaytags[i] + "]";
 				else displaytags[i] = " " + displaytags[i] + " ";
 
@@ -343,10 +340,8 @@ namespace CodeImp.DoomBuilder.Controls
 				displaytagslen += displaytags[i].Length;
 			}
 
-			// Create label text
 			tagslist.Text = string.Join(TAGS_SEPARATOR, displaytags);
 
-			// Update current tag label
 			curtaglabel.SetLeftExpandText("Tag " + (curtagindex + 1) + ":");
 		}
 
@@ -387,14 +382,16 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void newtag_Click(object sender, EventArgs e)
 		{
+			int tag = General.Map.Map.GetNewTag(GetPendingTags());
 			tagpicker.SelectedIndex = -1;
-			tagpicker.Text = General.Map.Map.GetNewTag().ToString();
+			tagpicker.Text = tag.ToString();
 		}
 
 		private void unusedtag_Click(object sender, EventArgs e)
 		{
+			int tag = General.Map.Map.GetNewTag(elementtype, GetPendingTags());
 			tagpicker.SelectedIndex = -1;
-			tagpicker.Text = General.Map.Map.GetNewTag(elementtype).ToString();
+			tagpicker.Text = tag.ToString();
 		}
 
 		private void clear_Click(object sender, EventArgs e)
@@ -407,7 +404,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void addtag_Click(object sender, EventArgs e)
 		{
-			// When an item has no tags, act like "New Tag" button
 			List<int> tags = GetDisplayTags();
 			if(tags.Count == 1 && tags[0] == 0)
 			{
@@ -416,19 +412,16 @@ namespace CodeImp.DoomBuilder.Controls
 				return;
 			}
 			
-			int nt = General.Map.Map.GetNewTag(tags);
+			int nt = General.Map.Map.GetNewTag(GetPendingTags());
 			
-			// Add to displayed tags list
 			tags.Add(nt);
 
-			// Add to real tag lists
 			foreach(List<int> l in tagspermapelement) l.Add(nt);
 
 			rangemodes.Add(0);
 			offsetmodes.Add(0);
 			curtagindex = tags.Count - 1;
 
-			// Update controls
 			blockupdate = true;
 			tagpicker.Text = nt.ToString();
 			blockupdate = false;
@@ -444,17 +437,14 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			List<int> tags = GetDisplayTags();
 
-			// Remove from displayed tags list
 			tags.RemoveAt(curtagindex);
 
-			// Remove from real tag lists
 			foreach(List<int> l in tagspermapelement) l.RemoveAt(curtagindex);
 
 			rangemodes.RemoveAt(curtagindex);
 			offsetmodes.RemoveAt(curtagindex);
 			if(curtagindex >= tags.Count) curtagindex = tags.Count - 1;
 
-			// Update controls
 			UpdateTagPicker(tags[curtagindex]);
 
 			removetag.Enabled = (tags.Count > 1);
@@ -466,15 +456,12 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			curtagindex = 0;
 
-			// Clear real tag lists
 			for(int i = 0; i < tagspermapelement.Count; i++)
 				tagspermapelement[i] = new List<int> { 0 };
 
-			// Clear collections
 			rangemodes = new List<int> { 0 };
 			offsetmodes = new List<int> { 0 };
 
-			// Update controls
 			blockupdate = true;
 			tagpicker.Text = "0";
 			blockupdate = false;
@@ -490,7 +477,6 @@ namespace CodeImp.DoomBuilder.Controls
 			curtagindex = data.Index;
 			curtaglabel.SetLeftExpandText("Tag " + (curtagindex + 1) + ":");
 
-			// Update interface
 			UpdateTagPicker(data.Tag);
 			UpdateTagsList(GetDisplayTags());
 
@@ -505,32 +491,18 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void tagpicker_TextChanged(object sender, EventArgs e)
 		{
-			if(blockupdate) return;
-
-			clear.Enabled = (tagpicker.Text.Trim() != "0");
-			List<int> tags = GetDisplayTags();
-			if(tagpicker.SelectedItem != null)
-			{
-				TagInfo info = (TagInfo)tagpicker.SelectedItem;
-				
-				// Set displayed tag
-				tags[curtagindex] = info.Tag;
-
-				// Apply to real tags
-				foreach(List<int> l in tagspermapelement) l[curtagindex] = info.Tag;
-
-				UpdateTagsList(tags);
-				RaiseValueChanged();
-				return;
-			}
+			if(blockupdate || tagspermapelement.Count == 0) return;
 
 			string text = tagpicker.Text.Trim();
+			clear.Enabled = (text != "0");
+			List<int> tags = GetDisplayTags();
+
+			if(tagpicker.SelectedItem is TagInfo info && text == info.Label)
+				text = info.Tag.ToString();
 			if(string.IsNullOrEmpty(text))
 			{
-				// Set displayed tag
 				tags[curtagindex] = int.MinValue;
 
-				// Apply to real tags
 				foreach(List<int> l in tagspermapelement) l[curtagindex] = int.MinValue;
 
 				UpdateTagsList(tags);
@@ -538,27 +510,26 @@ namespace CodeImp.DoomBuilder.Controls
 				return;
 			}
 
-			// Incremental?
 			int rangemode = 0;
 			int offsetmode = 0;
 			if(text.Length > 2)
 			{
-				if(text.StartsWith(">=")) // Range up
+				if(text.StartsWith(">="))
 				{
 					rangemode = 1;
 					text = text.Substring(2, text.Length - 2);
 				}
-				else if(text.StartsWith("<=")) // Range down
+				else if(text.StartsWith("<="))
 				{
 					rangemode = -1;
 					text = text.Substring(2, text.Length - 2);
 				}
-				else if(text.StartsWith("++")) // Relative up
+				else if(text.StartsWith("++"))
 				{
 					offsetmode = 1;
 					text = text.Substring(2, text.Length - 2);
 				}
-				else if(text.StartsWith("--")) // Relative down
+				else if(text.StartsWith("--"))
 				{
 					offsetmode = -1;
 					text = text.Substring(2, text.Length - 2);
@@ -568,17 +539,14 @@ namespace CodeImp.DoomBuilder.Controls
 			int tag;
 			if(int.TryParse(text, out tag))
 			{
-				// Validate entered tag
 				if((tag < General.Map.FormatInterface.MinTag) || (tag > General.Map.FormatInterface.MaxTag))
 				{
 					General.ShowWarningMessage("Sector tag must be between " + General.Map.FormatInterface.MinTag + " and " + General.Map.FormatInterface.MaxTag + ".", MessageBoxButtons.OK);
 					return;
 				}
 
-				// Set displayed tag
 				tags[curtagindex] = tag;
 
-				// Apply to real tags
 				foreach(List<int> l in tagspermapelement) l[curtagindex] = tag;
 
 				rangemodes[curtagindex] = rangemode;
@@ -588,7 +556,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		//mxd. Because anchor-based alignment fails when using high-Dpi settings...
 		private void TagsSelector_Resize(object sender, EventArgs e)
 		{
 			clear.Left = this.Width - clear.Width - clear.Margin.Right;
@@ -600,7 +567,6 @@ namespace CodeImp.DoomBuilder.Controls
 			addtag.Left = removetag.Left - addtag.Margin.Right - addtag.Width;
 		}
 
-		//mxd
 		private void buttons_ValueChanged(object sender, EventArgs e)
 		{
 			if(buttons.Value == 0) return;
@@ -608,7 +574,6 @@ namespace CodeImp.DoomBuilder.Controls
 			int tag = 0;
 			bool valid = false;
 
-			// Get current tag
 			if(tagpicker.SelectedItem != null)
 			{
 				TagInfo info = (TagInfo) tagpicker.SelectedItem;
@@ -622,10 +587,8 @@ namespace CodeImp.DoomBuilder.Controls
 					valid = true;
 			}
 
-			// Increment it
 			if(valid) tag = General.Clamp(tag + (buttons.Value < 0 ? 1 : -1), General.Map.FormatInterface.MinTag, General.Map.FormatInterface.MaxTag);
 
-			// Apply it
 			tagpicker.SelectedIndex = -1;
 			tagpicker.Text = tag.ToString();
 			buttons.Value = 0;

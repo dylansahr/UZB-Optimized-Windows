@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 4`;
 
@@ -31,7 +30,6 @@ copytexture
 }
 `;
 
-// Get the selected things
 let selected = UDB.Map.getSelectedSectors();
 
 if (selected.length == 0)

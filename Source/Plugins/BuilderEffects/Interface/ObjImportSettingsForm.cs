@@ -25,7 +25,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		internal float ObjScale { get { return (float)nudScale.Value; } }
 		internal bool UseVertexHeights { get { return slopessupported && cbusevertexheight.Checked; } }
 
-		//todo: floor/ceiling textures? height offsets? ceiling extra height?
 
 		#endregion
 
@@ -33,7 +32,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			InitializeComponent();
 
-			//restore settings
 			axis = (ImportObjAsTerrainMode.UpAxis)General.Settings.ReadPluginSetting("objexportupaxis", 0);
 			nudScale.Value = (decimal)General.Settings.ReadPluginSetting("objexportscale", 1.0f);
 			slopessupported = (General.Map.UDMF || General.Map.Data.GetThingInfoEx(ImportObjAsTerrainMode.VERTEX_HEIGHT_THING_TYPE) != null);
@@ -73,7 +71,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 			axis = (axisy.Checked ? ImportObjAsTerrainMode.UpAxis.Y : (axisz.Checked ? ImportObjAsTerrainMode.UpAxis.Z : ImportObjAsTerrainMode.UpAxis.X));
 
-			//save settings
 			General.Settings.WritePluginSetting("objexportupaxis", (int)axis);
 			General.Settings.WritePluginSetting("objexportscale", (float)nudScale.Value);
 			if(slopessupported) General.Settings.WritePluginSetting("objusevertexheights", cbusevertexheight.Checked);

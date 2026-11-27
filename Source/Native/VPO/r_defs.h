@@ -27,33 +27,20 @@
 #define __R_DEFS__
 
 
-// Silhouette, needed for clipping Segs (mainly)
-// and sprites representing things.
 #define SIL_NONE		0
 #define SIL_BOTTOM		1
 #define SIL_TOP			2
 #define SIL_BOTH		3
 
-// andrewj: increased for Visplane Explorer (was 256)
 #define MAXDRAWSEGS		1024
 
 
 #define skyflatnum  2
 
 
-//extern fixed_t Map_bbox[4];
 
 
-//
-// INTERNAL MAP TYPES
-//  used by play and refresh
-//
 
-//
-// Your plain vanilla vertex.
-// Note: transformed values not buffered locally,
-//       like some DOOM-alikes ("wt", "WebView") did.
-//
 typedef struct
 {
 	fixed_t	x;
@@ -62,14 +49,9 @@ typedef struct
 } vertex_t;
 
 
-// Forward of LineDefs, for Sectors.
 struct line_s;
 
 
-//
-// The SECTORS record, at runtime.
-// Stores things/mobjs.
-//
 typedef	struct
 {
 	fixed_t	floorheight;
@@ -81,54 +63,36 @@ typedef	struct
 	short	special;
 	short	tag;
 
-	// 0 = untraversed, 1,2 = sndlines -1
 	int		soundtraversed;
 
-	// if == validcount, already checked
 	int		validcount;
 
-	// thinker_t for reversable actions
 	void*	specialdata;
 
 	int			linecount;
-	struct line_s**	lines;	// [linecount] size
+	struct line_s**	lines;
 
-	// andrewj: added these two field for Visplane Explorer.
-	//          is_door is normally 0,
-	//          can be +1 for a door (ceiling goes up)
-	//          or -1 for a lowering floor (e.g. MAP12 of DOOM 2)
 	int	is_door; 
 	fixed_t  alt_height;
 
 } sector_t;
 
 
-//
-// The SideDef.
-//
 typedef struct
 {
-	// add this to the calculated texture column
 	fixed_t	textureoffset;
 
-	// add this to the calculated texture top
 	fixed_t	rowoffset;
 
-	// Texture indices.
-	// We do not maintain names here. 
 	short	toptexture;
 	short	bottomtexture;
 	short	midtexture;
 
-	// Sector the SideDef is facing.
 	sector_t*	sector;
 
 } side_t;
 
 
-//
-// Move clipping aid for LineDefs.
-//
 typedef enum
 {
 	ST_HORIZONTAL,
@@ -141,53 +105,33 @@ typedef enum
 
 typedef struct line_s
 {
-	// Vertices, from v1 to v2.
 	vertex_t*	v1;
 	vertex_t*	v2;
 
-	// Precalculated v2 - v1 for side checking.
 	fixed_t	dx;
 	fixed_t	dy;
 
-	// Animation related.
 	short	flags;
 	short	special;
 	short	tag;
 
-	// Visual appearance: SideDefs.
-	//  sidenum[1] will be -1 if one sided
 	short	sidenum[2];			
 
-	// Neat. Another bounding box, for the extent
-	//  of the LineDef.
 	fixed_t	bbox[4];
 
-	// To aid move clipping.
 	slopetype_t	slopetype;
 
-	// Front and back sector.
-	// Note: redundant? Can be retrieved from SideDefs.
 	sector_t*	frontsector;
 	sector_t*	backsector;
 
-	// if == validcount, already checked
 	int		validcount;
 
-	// thinker_t for reversable actions
 	void*	specialdata;		
 
-	// andrewj: added the following Hexen stuff
 	unsigned char args[5];
 } line_t;
 
 
-//
-// A SubSector.
-// References a Sector.
-// Basically, this is a list of LineSegs,
-//  indicating the visible walls that define
-//  (all or some) sides of a convex BSP leaf.
-//
 typedef struct subsector_s
 {
 	sector_t*	sector;
@@ -198,9 +142,6 @@ typedef struct subsector_s
 } subsector_t;
 
 
-//
-// The LineSeg.
-//
 typedef struct
 {
 	vertex_t*	v1;
@@ -213,38 +154,26 @@ typedef struct
 	side_t*	sidedef;
 	line_t*	linedef;
 
-	// Sector references.
-	// Could be retrieved from linedef, too.
-	// backsector is NULL for one sided lines
 	sector_t*	frontsector;
 	sector_t*	backsector;
 
 } seg_t;
 
 
-//
-// BSP node.
-//
 typedef struct
 {
-	// Partition line.
 	fixed_t	x;
 	fixed_t	y;
 	fixed_t	dx;
 	fixed_t	dy;
 
-	// Bounding box for each child.
 	fixed_t	bbox[2][4];
 
-	// If NF_SUBSECTOR its a subsector.
 	unsigned short children[2];
 
 } node_t;
 
 
-//
-// OTHER TYPES
-//
 
 
 typedef struct drawseg_s
@@ -257,17 +186,12 @@ typedef struct drawseg_s
 	fixed_t		scale2;
 	fixed_t		scalestep;
 
-	// 0=none, 1=bottom, 2=top, 3=both
 	int			silhouette;
 
-	// do not clip sprites above this
 	fixed_t		bsilheight;
 
-	// do not clip sprites below this
 	fixed_t		tsilheight;
 
-	// Pointers to lists for sprite clipping,
-	//  all three adjusted so [x1] is first value.
 	short*		sprtopclip;		
 	short*		sprbottomclip;	
 	short*		maskedtexturecol;
@@ -275,9 +199,6 @@ typedef struct drawseg_s
 } drawseg_t;
 
 
-//
-// Now what is a visplane, anyway?
-// 
 typedef struct
 {
 	fixed_t		height;
@@ -286,23 +207,16 @@ typedef struct
 	int			minx;
 	int			maxx;
 
-	// leave pads for [minx-1]/[maxx+1]
 
 	byte		pad1;
-	// Here lies the rub for all
-	//  dynamic resize/change of resolution.
 	byte		top[SCREENWIDTH];
 	byte		pad2;
 	byte		pad3;
-	// See above.
 	byte		bottom[SCREENWIDTH];
 	byte		pad4;
 
 } visplane_t;
 
 
-#endif  /* __R_DEFS__ */
+#endif
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab
-// Emacs style mode select   -*- C++ -*- 

@@ -27,7 +27,6 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		#region ================== Variables
 
-		//private bool setup;
 		private int value;
 
 		#endregion
@@ -40,7 +39,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		// Constructor
 		public AngleForm()
 		{
 			InitializeComponent();
@@ -50,20 +48,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Close
 			DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
 			this.value = angle.Value;
 			
-			// Done
 			DialogResult = DialogResult.OK;
 			this.Close();
 		}
@@ -72,17 +66,12 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Methods
 
-		// Setup from EnumList
 		public void Setup(int value)
 		{
-			//setup = true;
 			this.value = value;
 			angle.Value = value;
-			//setup = false;
 		}
 		
-		// This shows the dialog
-		// Returns the flags or the same flags when cancelled
 		public static int ShowDialog(IWin32Window owner, int value)
 		{
 			int result = value;

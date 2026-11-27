@@ -56,10 +56,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 		private List<Vector2D[]> curves;
 		private int segmentsCount;
 
-		// Options
-		private bool snaptogrid; // SHIFT to toggle
+		private bool snaptogrid;
 
-		//tools form
 		private BridgeModeForm form;
 
 		#endregion
@@ -68,7 +66,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 		public BridgeMode() 
 		{
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -76,14 +73,12 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 		#region ================== Methods
 
-		// Engaging
 		public override void OnEngage() 
 		{
 			base.OnEngage();
 
 			renderer.SetPresentation(Presentation.Standard);
 			
-			//check selection
 			ICollection<Linedef> selection = General.Map.Map.GetSelectedLinedefs(true);
 
 			List<Line> lines = new List<Line>();
@@ -93,14 +88,12 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				lines.Add(l);
 			}
 
-			//do we have valid selection?
 			if(!Setup(lines)) 
 			{
 				FinishDraw();
 				return;
 			}
 
-			//show form
 			form = new BridgeModeForm();
 			form.OnCancelClick += form_OnCancelClick;
 			form.OnOkClick += form_OnOkClick;
@@ -113,12 +106,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			Update();
 		}
 
-		// When select button is pressed
 		protected override void OnSelectBegin() 
 		{
 			base.OnSelectBegin();
 
-			//check if control handle is selected
 			for(int i = 0; i < 4; i++) 
 			{
 				if(mousemappos.x <= controlHandles[i].Position.x + GRIP_SIZE 
@@ -134,7 +125,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			curControlHandle = -1;
 		}
 
-		// When select button is released
 		protected override void OnSelectEnd() 
 		{
 			base.OnSelectEnd();
@@ -142,11 +132,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			curControlHandle = -1;
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e) 
 		{
 			base.OnMouseMove(e);
-			if(panning) return; //mxd. Skip all this jass while panning
+			if(panning) return;
 
 			if(curControlHandle != -1) 
 			{
@@ -157,9 +146,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				if(form.MirrorMode) 
 				{
 					Vector2D pos = handle.RelativePosition;
-					//handle angle
 					double angle = Math.Atan2(-pos.y, -pos.x) + Angle2D.PIHALF;
-					//angle of line, connecting handles ControlledPoints
 					double dirAngle = -Math.Atan2(handle.Pair.ControlledPoint.y - handle.ControlledPoint.y, handle.Pair.ControlledPoint.x - handle.ControlledPoint.x);
 					double length = Math.Sqrt(Math.Pow(Math.Abs(pos.x), 2.0) + Math.Pow(Math.Abs(pos.y), 2.0));
 					double mirroredAngle = angle + dirAngle * 2.0;
@@ -174,17 +161,14 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			}
 		}
 
-		// Accepted
 		public override void OnAccept() 
 		{
 			Cursor.Current = Cursors.AppStarting;
 			General.Settings.FindDefaultDrawSettings();
 
-			//get vertices
 			List<List<Vector2D[]>> shapes = GetShapes();
 			List<List<List<DrawnVertex>>> drawShapes = new List<List<List<DrawnVertex>>>();
 
-			//set stitch range
 			float stitchrange = BuilderPlug.Me.StitchRange;
 			BuilderPlug.Me.StitchRange = 0.1f;
 
@@ -201,42 +185,31 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				drawShapes.Add(shapesRow);
 			}
 
-			//restore stitch range
 			BuilderPlug.Me.StitchRange = stitchrange;
 
-			//draw lines
 			if(drawShapes.Count > 0) 
 			{
-				// Make undo for the draw
 				General.Map.UndoRedo.CreateUndo("Bridge ("+form.Subdivisions+" subdivisions)");
 
 				List<List<SectorProperties>> sectorProps = new List<List<SectorProperties>>();
 				List<List<HashSet<Sector>>> newSectors = new List<List<HashSet<Sector>>>();
 				
-				//create sector properties collection
-				//sector row
 				for(int i = 0; i < drawShapes.Count; i++) 
 				{
 					sectorProps.Add(new List<SectorProperties>());
 					
-					//sector in row
 					for(int c = 0; c < drawShapes[i].Count; c++)
 						sectorProps[i].Add(GetSectorProperties(i, c));
 				}
 
-				// Make the drawing
-				//sector row
 				for(int i = 0; i < drawShapes.Count; i++) 
 				{
 					newSectors.Add(new List<HashSet<Sector>>());
 
-					//sector in row
 					for(int c = 0; c < drawShapes[i].Count; c++) 
 					{
 						if(!Tools.DrawLines(drawShapes[i][c], false, true)) 
 						{
-							// Drawing failed
-							// NOTE: I have to call this twice, because the first time only cancels this volatile mode
 							General.Interface.DisplayStatus(StatusType.Warning, "Failed to create a Bezier Path...");
 							General.Map.UndoRedo.WithdrawUndo();
 							General.Map.UndoRedo.WithdrawUndo();
@@ -246,7 +219,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 						HashSet<Sector> newsectors = General.Map.Map.GetUnselectedSectorsFromLinedefs(General.Map.Map.GetMarkedLinedefs(true));
 						newSectors[i].Add(newsectors);
 
-						//set floor/ceiling heights and brightness
 						foreach(Sector s in newsectors)
 						{
 							SectorProperties sp = sectorProps[i][c];
@@ -257,11 +229,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 					}
 				}
 
-				//apply textures
-				//sector row
 				for(int i = 0; i < newSectors.Count; i++) 
 				{
-					//sector in row
 					for(int c = 0; c < newSectors[i].Count; c++) 
 					{
 						foreach(Sector s in newSectors[i][c]) 
@@ -277,11 +246,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 					}
 				}
 
-				//apply textures to front/back sides of shape
-				//sector row
 				for(int i = 0; i < newSectors.Count; i++) 
 				{
-					//first/last sector in row
 					for(int c = 0; c < newSectors[i].Count; c += newSectors[i].Count-1) 
 					{
 						foreach(Sector s in newSectors[i][c]) 
@@ -302,65 +268,49 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 				General.Interface.DisplayStatus(StatusType.Action, "Created a Bridge with " + form.Subdivisions + " subdivisions.");
 
-				// Snap to map format accuracy
 				General.Map.Map.SnapAllToAccuracy();
 
-				// Clear selection
 				General.Map.Map.ClearAllSelected();
 
-				// Update cached values
 				General.Map.Map.Update();
 
-				// Update the used textures
 				General.Map.Data.UpdateUsedTextures();
 
-				// Map is changed
 				General.Map.IsChanged = true;
 			}
 
-			//close form
 			if(form != null) form.Close();
 
-			// Done
 			Cursor.Current = Cursors.Default;
 
-			// Return to original mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Cancelled
 		public override void OnCancel() 
 		{
-			// Cancel base class
 			base.OnCancel();
 
-			//close form
 			if(form != null) form.Dispose();
 
-			// Return to original mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// When a key is released
 		public override void OnKeyUp(KeyEventArgs e) 
 		{
 			base.OnKeyUp(e);
 			if(snaptogrid != (General.Interface.ShiftState ^ General.Interface.SnapToGrid)) Update();
 		}
 
-		// When a key is pressed
 		public override void OnKeyDown(KeyEventArgs e) 
 		{
 			base.OnKeyDown(e);
 			if(snaptogrid != (General.Interface.ShiftState ^ General.Interface.SnapToGrid)) Update();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay() 
 		{
 			renderer.RedrawSurface();
 
-			// Render lines
 			if(renderer.StartPlotter(true)) 
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -368,7 +318,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true)) 
 			{
 				renderer.RenderThingSet(General.Map.Map.Things, General.Settings.ActiveThingsAlpha);
@@ -376,7 +325,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				renderer.Finish();
 			}
 
-			// Normal update
 			Update();
 		}
 
@@ -389,12 +337,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 		#region ================== Setup/Update/Utility
 
-		//this checks if initial data is valid
 		private bool Setup(List<Line> lines) 
 		{
 			if(!SetupPointGroups(lines)) return false;
 
-			//setup control handles
 			Vector2D center1 = CurveTools.GetPointOnLine(pointGroup1[0], pointGroup1[segmentsCount - 1], 0.5f);
 			Vector2D center2 = CurveTools.GetPointOnLine(pointGroup2[0], pointGroup2[segmentsCount - 1], 0.5f);
 
@@ -413,7 +359,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 			controlHandles = new[] {ch1, ch2, ch3, ch4};
 
-			//setup relative segments lengths
 			relLenGroup1 = GetRelativeLengths(pointGroup1);
 			relLenGroup2 = GetRelativeLengths(pointGroup2);
 
@@ -428,7 +373,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				
 				PixelColor linesColor = snaptogrid ? General.Colors.Selection : General.Colors.Highlight;
 				
-				//draw curves
 				curves = new List<Vector2D[]>();
 
 				for(int i = 0; i < segmentsCount; i++) 
@@ -441,7 +385,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 						renderer.RenderLine(curves[i][c - 1], curves[i][c], LINE_THICKNESS, linesColor, true);
 				}
 
-				//draw connecting lines
 				if(form.Subdivisions > 1) 
 				{
 					for(int i = 1; i < segmentsCount; i++) 
@@ -453,7 +396,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 					}
 				}
 
-				//draw vertices
 				float vsize = (renderer.VertexSize + 1.0f) / renderer.Scale;
 
 				foreach(Vector2D[] points in curves)
@@ -464,13 +406,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 					}
 				}
 
-				//draw handle lines
 				renderer.RenderLine(pointGroup1[0], controlHandles[0].Position, LINE_THICKNESS, handleColor, true);
 				renderer.RenderLine(pointGroup2[0], controlHandles[1].Position, LINE_THICKNESS, handleColor, true);
 				renderer.RenderLine(pointGroup1[segmentsCount - 1], controlHandles[2].Position, LINE_THICKNESS, handleColor, true);
 				renderer.RenderLine(pointGroup2[segmentsCount - 1], controlHandles[3].Position, LINE_THICKNESS, handleColor, true);
 
-				//draw handles
 				float gripsize = GRIP_SIZE / renderer.Scale;
 
 				for(int i = 0; i < 4; i++) 
@@ -494,14 +434,12 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			sp.FloorHeight = IntepolateValue(sectorProps1[lineIndex].FloorHeight, sectorProps2[lineIndex].FloorHeight, delta, form.FloorAlignMode);
 			sp.CeilingHeight = IntepolateValue(sectorProps1[lineIndex].CeilingHeight, sectorProps2[lineIndex].CeilingHeight, delta, form.CeilingAlignMode);
 
-			//textures
 			sp.LowTexture = sectorProps1[lineIndex].LowTexture != "-" ? sectorProps1[lineIndex].LowTexture : sectorProps2[lineIndex].LowTexture;
 			sp.HighTexture = sectorProps1[lineIndex].HighTexture != "-" ? sectorProps1[lineIndex].HighTexture : sectorProps2[lineIndex].HighTexture;
 
 			return sp;
 		}
 
-		//this returns a list of shapes to draw
 		private List<List<Vector2D[]>> GetShapes() 
 		{
 			List<List<Vector2D[]>> shapes = new List<List<Vector2D[]>>();
@@ -528,17 +466,14 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 		#region ================== Point ops
 
-		//this returns an array of linedef lengths relative to total segment length
 		private double[] GetRelativeLengths(Vector2D[] pointGroup) 
 		{
 			double[] relLenGroup = new double[pointGroup.Length];
 			relLenGroup[0] = 0.0f;
 
-			//get length and angle of line, which defines the shape
 			double length = Vector2D.Distance(pointGroup[0], pointGroup[segmentsCount - 1]);
 			double angle = Math.Atan2(pointGroup[0].y - pointGroup[segmentsCount - 1].y, pointGroup[0].x - pointGroup[segmentsCount - 1].x);
 
-			//get relative length of every line
 			for(int i = 1; i < pointGroup.Length - 1; i++) 
 			{
 				Vector2D p0 = pointGroup[i - 1];
@@ -554,7 +489,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			return relLenGroup;
 		}
 
-		//this returns relative handle location
 		private static Vector2D GetHandleLocation(Vector2D start, Vector2D end, Vector2D direction) 
 		{
 			double angle = -Math.Atan2(start.y - end.y, start.x - end.x);
@@ -567,8 +501,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			return new Vector2D(Math.Sin(angle) * length, Math.Cos(angle) * length);
 		}
 
-//LINE DRAWING
-		//returns true if 2 lines intersect
 		private static bool LinesIntersect(Line line1, Line line2) 
 		{
 			double zn = (line2.End.y - line2.Start.y) * (line1.End.x - line1.Start.x) - (line2.End.x - line2.Start.x) * (line1.End.y - line1.Start.y);
@@ -583,21 +515,18 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 		#region ================== Line sorting
 
-		//this gets two arrays of connected points from given lines. Returns true if all went well.
 		private bool SetupPointGroups(List<Line> linesList) 
 		{
-			//find prev/next lines for each line
 			for(int i = 0; i < linesList.Count; i++) 
 			{
 				Line curLine = linesList[i];
 
 				for(int c = 0; c < linesList.Count; c++) 
 				{
-					if(c != i) //don't wanna play with ourselves :)
+					if(c != i)
 					{
 						Line line = linesList[c];
 
-						//check start and end points
 						if(curLine.Start == line.Start) 
 						{
 							line.Invert();
@@ -623,14 +552,12 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			List<List<Vector2D>> pointGroups = new List<List<Vector2D>>();
 			List<List<Line>> sortedLines = new List<List<Line>>();
 
-			//now find start lines
 			for(int i = 0; i < linesList.Count; i++) 
 			{
 				Line curLine = linesList[i];
 
-				if(curLine.Previous == null) //found start
+				if(curLine.Previous == null)
 				{ 
-					//collect points
 					Line l = curLine;
 					List<Vector2D> points = new List<Vector2D>();
 					List<Line> lines = new List<Line>();
@@ -659,7 +586,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				return false;
 			}
 
-			//check if lines from first group intersect with lines from second group
 			foreach(Line l1 in sortedLines[0]) 
 			{
 				foreach(Line l2 in sortedLines[1]) 
@@ -672,10 +598,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				}
 			}
 
-			//both groups count should match at this point
 			segmentsCount = pointGroups[0].Count;
 
-			//collect sector properties
 			sectorProps1 = new SectorProperties[sortedLines[0].Count];
 			for(int i = 0; i < sortedLines[0].Count; i++ ) 
 			{
@@ -687,7 +611,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				sectorProps2[i] = sortedLines[1][i].SectorProperties;
 			}
 
-			//check if we need to reverse one of point groups
 			Line line1 = new Line(pointGroups[0][0], pointGroups[1][0]);
 			Line line2 = new Line(pointGroups[0][segmentsCount - 1], pointGroups[1][segmentsCount - 1]);
 
@@ -697,7 +620,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				Array.Reverse(sectorProps1);
 			}
 
-			//fill point groups
 			pointGroup1 = new Vector2D[segmentsCount];
 			pointGroup2 = new Vector2D[segmentsCount];
 
@@ -764,7 +686,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 			Array.Reverse(pointGroup1);
 			Array.Reverse(sectorProps1);
 			
-			//swap handles position
 			Vector2D p = controlHandles[0].Position;
 			controlHandles[0].Position = controlHandles[2].Position;
 			controlHandles[2].Position = p;
@@ -776,11 +697,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 
 		#region ================== Actions
 
-		// Finish drawing
 		[BeginAction("finishdraw")]
 		private void FinishDraw() 
 		{
-			// Accept the changes
 			General.Editing.AcceptMode();
 		}
 
@@ -813,7 +732,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 	internal class ControlHandle
 	{
 		public Vector2D Position;
-		public Vector2D ControlledPoint; //point, to which this handle is assigned
+		public Vector2D ControlledPoint;
 		public Vector2D RelativePosition 
 		{
 			get 
@@ -825,7 +744,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.ClassicModes
 				Position = new Vector2D(ControlledPoint.x + value.x, ControlledPoint.y + value.y);
 			}
 		}
-		public ControlHandle Pair; //second handle, to which this handle is paired
+		public ControlHandle Pair;
 	}
 
 	internal class Line 

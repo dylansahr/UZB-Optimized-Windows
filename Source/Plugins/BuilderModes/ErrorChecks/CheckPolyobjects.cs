@@ -21,7 +21,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Properties
 
-		// Only possible in Hexen/UDMF map formats
 		public override bool SkipCheck { get { return (!General.Map.UDMF && !General.Map.HEXEN); } }
 
 		#endregion
@@ -30,7 +29,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public CheckPolyobjects() 
 		{
-			// Total progress is somewhat done when all linedefs and things are checked
 			SetTotalProgress((General.Map.Map.Linedefs.Count + General.Map.Map.Things.Count) / PROGRESS_STEP);
 		}
 
@@ -38,7 +36,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This runs the check
 		public override void Run() 
 		{
 			int progress = 0;
@@ -46,10 +43,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			const string Polyobj_StartLine = "Polyobj_StartLine";
 			const string Polyobj_ExplicitLine = "Polyobj_ExplicitLine";
 
-			// <Polyobj_Action, <Polyobj_number, Lines using this number>>
 			Dictionary<string, Dictionary<int, List<Linedef>>> polyobjlines = new Dictionary<string, Dictionary<int, List<Linedef>>>();
 
-			// All polyobject-related actions
 			HashSet<string> allactions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 			{
 				Polyobj_StartLine, Polyobj_ExplicitLine, 
@@ -66,7 +61,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Dictionary<int, List<Thing>> anchors = new Dictionary<int, List<Thing>>();
 			Dictionary<int, List<Thing>> startspots = new Dictionary<int, List<Thing>>();
 
-			// Collect Linedefs...
 			foreach(Linedef l in General.Map.Map.Linedefs)
 			{
 				if(l.Action > 0 && General.Map.Config.LinedefActions.ContainsKey(l.Action) && allactions.Contains(General.Map.Config.LinedefActions[l.Action].Id))
@@ -76,7 +70,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(!polyobjlines.ContainsKey(id))
 						polyobjlines.Add(id, new Dictionary<int, List<Linedef>>());
 
-					// Polyobj number is always the first arg
 					if(!polyobjlines[id].ContainsKey(l.Args[0]))
 						polyobjlines[id].Add(l.Args[0], new List<Linedef>());
 
@@ -86,7 +79,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				UpdateProgress(ref progress, ref stepprogress);
 			}
 
-			// Collect Things...
 			foreach(Thing t in General.Map.Map.Things)
 			{
 				ThingTypeInfo info = General.Map.Data.GetThingInfoEx(t.Type);
@@ -109,8 +101,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				UpdateProgress(ref progress, ref stepprogress);
 			}
 
-			// Check Linedefs. These can connect 1 - multiple (except Polyobj_StartLine)
-			// Polyobject number is always arg0.
 			foreach(KeyValuePair<string, Dictionary<int, List<Linedef>>> group in polyobjlines)
 			{
 				foreach(KeyValuePair<int, List<Linedef>> linesbytype in group.Value)
@@ -120,20 +110,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Check Linedefs with Polyobj_StartLine action. These must connect 1 - 1.
-			// Polyobject number is arg0, Mirror polyobject number is arg1
 			if(polyobjlines.ContainsKey(Polyobj_StartLine))
 			{
 				foreach(KeyValuePair<int, List<Linedef>> linesbytype in polyobjlines[Polyobj_StartLine])
 				{
-					// Should be only one Polyobj_StartLine per Polyobject number
 					if(linesbytype.Value.Count > 1)
 						SubmitResult(new ResultInvalidPolyobjectLines(linesbytype.Value, "Several \"" + Polyobj_StartLine + "\" actions have the same Polyobject Number assigned (" + linesbytype.Key + "). They won't function correctly ingame."));
 
-					// Check if Mirror Polyobject Number exists
 					foreach(Linedef linedef in linesbytype.Value)
 					{
-						// The value of 0 can mean either "No mirror polyobj" or "Polyobj 0" here...
 						if(linedef.Args[1] > 0)
 						{
 							if(!startspots.ContainsKey(linedef.Args[1]))
@@ -145,16 +130,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Check Linedefs with Polyobj_ExplicitLine action. These can connect 1 - multiple.
-			// Polyobject number is arg0, Mirror polyobject number is arg2
 			if(polyobjlines.ContainsKey(Polyobj_ExplicitLine))
 			{
 				foreach(KeyValuePair<int, List<Linedef>> linesbytype in polyobjlines[Polyobj_ExplicitLine])
 				{
-					// Check if Mirror Polyobject Number exists
 					foreach(Linedef linedef in linesbytype.Value)
 					{
-						// The value of 0 can mean either "No mirror polyobj" or "Polyobj 0" here...
 						if(linedef.Args[2] > 0)
 						{
 							if(!startspots.ContainsKey(linedef.Args[2]))
@@ -166,7 +147,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Check Polyobject Anchors. These must connect 1 - 1.
 			foreach(KeyValuePair<int, List<Thing>> group in anchors)
 			{
 				if(!startspots.ContainsKey(group.Key))
@@ -176,7 +156,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					SubmitResult(new ResultInvalidPolyobjectThings(group.Value, "Several Polyobject Anchors target the same Polyobject Start Spot (" + group.Key + "). They won't function correctly ingame."));
 			}
 
-			// Check Polyobject Start Spots. These must connect 1 - 1.
 			foreach(KeyValuePair<int, List<Thing>> group in startspots)
 			{
 				if(!anchors.ContainsKey(group.Key))
@@ -189,11 +168,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void UpdateProgress(ref int progress, ref int stepprogress)
 		{
-			// Handle thread interruption
 			try { Thread.Sleep(0); }
 			catch(ThreadInterruptedException) { return; }
 
-			// We are making progress!
 			if((++progress / PROGRESS_STEP) > stepprogress)
 			{
 				stepprogress = (progress / PROGRESS_STEP);

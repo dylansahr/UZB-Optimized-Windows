@@ -73,11 +73,9 @@ namespace CodeImp.DoomBuilder
 		{
 			this.target = target;
 
-			// Calculate zoom area
 			List<Vector2D> points = new List<Vector2D>();
 			RectangleF area = MapSet.CreateEmptyArea();
 
-			// Add all points to a list
 			if(target is Vertex)
 			{
 				points.Add((target as Vertex).Position);
@@ -121,11 +119,9 @@ namespace CodeImp.DoomBuilder
 				General.Fail("Unknown object given to zoom in on.");
 			}
 
-			// Make a view area from the points
 			foreach(Vector2D p in points)
 				area = MapSet.IncreaseArea(area, p);
 
-			// Make the area square, using the largest side
 			if(area.Width > area.Height)
 			{
 				float delta = area.Width - area.Height;
@@ -139,24 +135,19 @@ namespace CodeImp.DoomBuilder
 				area.Width += delta;
 			}
 
-			// Add padding
 			area.Inflate(100f, 100f);
 
-			// Store
 			this.zoomarea = area;
 		}
 
 		internal override void ShowSource()
 		{
-			// Switch to appropriate mode...
 			if(General.Editing.Mode.GetType().Name != targetmodename)
 			{
-				// Leave any volatile mode
 				General.Editing.CancelVolatileMode();
 				General.Editing.ChangeMode(targetmodename);
 			}
 
-			// Select map element if it still exists
 			if(target != null && !target.IsDisposed)
 			{
 				General.Map.Map.ClearAllSelected();
@@ -189,7 +180,6 @@ namespace CodeImp.DoomBuilder
 				}
 			}
 
-			// Show area
 			ClassicMode editmode = (General.Editing.Mode as ClassicMode);
 			editmode.CenterOnArea(zoomarea, 0.6f);
 		}
@@ -232,13 +222,10 @@ namespace CodeImp.DoomBuilder
 
 		internal override void ShowSource()
 		{
-			// Only when a map is loaded
 			if(General.Map == null || General.Map.Data == null) return;
 
-			// Show Script Editor
 			General.Map.ShowScriptEditor();
 
-			// Show in ScriptEditor
 			General.Map.ScriptEditor.DisplayError(this);
 		}
 
@@ -253,43 +240,6 @@ namespace CodeImp.DoomBuilder
 
 	#region ================== TextFileErrorItem (mxd)
 
-	/*public class TextFileErrorItem : ErrorItem
-	{
-		private string filepathname;
-		private ScriptType scripttype;
-		private int linenumber;
-
-		public string Filename { get { return filepathname; } }
-		public ScriptType ScriptType { get { return scripttype; } }
-		public int LineNumber { get { return linenumber; } }
-
-		internal override bool IsShowable { get { return true; } }
-
-		public TextFileErrorItem(ErrorType type, ScriptType scripttype, string filepathname, int linenumber, string description)
-			: base(type, description)
-		{
-			this.filepathname = filepathname;
-			this.scripttype = scripttype;
-			this.linenumber = linenumber;
-		}
-
-		internal override void ShowSource()
-		{
-			// Only when a map is loaded
-			if(General.Map == null || General.Map.Data == null) return;
-
-			// Show Script Editor
-			General.Map.ShowScriptEditor();
-
-			// Show in ScriptEditor
-			General.Map.ScriptEditor.DisplayError(this);
-		}
-
-		protected override Image GetIcon()
-		{
-			return (type == ErrorType.Error ? Properties.Resources.ErrorLargeText : Properties.Resources.WarningLargeText);
-		}
-	}*/
 
 	#endregion
 

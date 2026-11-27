@@ -35,10 +35,8 @@ namespace CodeImp.DoomBuilder.Data
 
         #region ================== Constructor / Disposer
 
-        // Constructor
         public FileImage(string name, string filepathname, bool asflat)
         {
-            // Initialize
             this.texturenamespace = TextureNamespace.FLAT;
 
             if (asflat)
@@ -56,14 +54,11 @@ namespace CodeImp.DoomBuilder.Data
 
             SetName(name, filepathname);
 
-            // We have no destructor
             GC.SuppressFinalize(this);
         }
 
-        // Constructor
         public FileImage(string name, string filepathname, bool asflat, float scalex, float scaley)
         {
-            // Initialize
             this.scale.x = scalex;
             this.scale.y = scaley;
             texturenamespace = TextureNamespace.FLAT;
@@ -72,18 +67,15 @@ namespace CodeImp.DoomBuilder.Data
 
             SetName(name, filepathname);
 
-            // We have no destructor
             GC.SuppressFinalize(this);
         }
 
-        //mxd. Constructor for loading internal images
         internal FileImage(string name, string filepathname)
         {
             probableformat = ImageDataFormat.DOOMPICTURE;
 
             SetName(name, filepathname, true, 1);
 
-            // We have no destructor
             GC.SuppressFinalize(this);
         }
 
@@ -91,19 +83,11 @@ namespace CodeImp.DoomBuilder.Data
 
         #region ================== Methods
 
-        //mxd: name is relative path to the image ("\Textures\sometexture.png")
-        //mxd: filepathname is absolute path to the image ("D:\Doom\MyCoolProject\Textures\sometexture.png")
-        //mxd: also, zdoom uses '/' as directory separator char.
-        //mxd: and doesn't recognize long texture names in a root folder / pk3/7 root
-        //[ZZ] and doesn't work with flats in Doom format (added SetName call to post-load to validate this)
-		// biwa. It works (again?) with Doom flat format
         private void SetName(string name, string filepathname)
         {
-			//SetName(name, filepathname, General.Map.Config.UseLongTextureNames, (probableformat == ImageDataFormat.DOOMFLAT) ? -1 : 0);
 			SetName(name, filepathname, General.Map.Config.UseLongTextureNames, 0);
 		}
 
-        // prevent long texture names by forcelongtexturename=-1
         private void SetName(string name, string filepathname, bool uselongtexturenames, int forcelongtexturename)
         {
             name = name.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -136,13 +120,11 @@ namespace CodeImp.DoomBuilder.Data
             this.longname = Lump.MakeLongName(this.name, uselongtexturenames);
             this.filepathname = filepathname;
 
-			InvalidateNamesWidth(); // biwa
+			InvalidateNamesWidth();
         }
 
-        // This loads the image
         protected override LocalLoadResult LocalLoadImage()
         {
-            // Load file data
             Bitmap bitmap = null;
             string error = null;
 
@@ -158,10 +140,8 @@ namespace CodeImp.DoomBuilder.Data
 
             if (filedata != null)
             {
-                // Get a reader for the data
                 bitmap = ImageDataFormat.TryLoadImage(filedata, probableformat, General.Map.Data.Palette, out offsetx, out offsety);
 
-                // Not loaded?
                 if (bitmap == null)
                 {
                     error = "Image file \"" + filepathname + "\" data format could not be read, while loading image \"" + this.Name + "\". Is this a valid picture file at all?";

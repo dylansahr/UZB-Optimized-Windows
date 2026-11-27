@@ -2126,5 +2126,5 @@ const angle_t tantoangle[2049] =
 };
 
 
-} // namespace vpo
+}
 

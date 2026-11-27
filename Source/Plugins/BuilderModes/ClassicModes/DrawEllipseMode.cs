@@ -12,9 +12,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Draw Ellipse Mode",
 			  SwitchAction = "drawellipsemode",
-			  ButtonImage = "DrawEllipseMode.png", //mxd	
-			  ButtonOrder = int.MinValue + 4, //mxd
-			  ButtonGroup = "000_drawing", //mxd
+			  ButtonImage = "DrawEllipseMode.png",
+			  ButtonOrder = int.MinValue + 4,
+			  ButtonGroup = "000_drawing",
 			  AllowCopyPaste = false,
 			  Volatile = true,
 			  Optional = false)]
@@ -23,11 +23,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		#region ================== Variables
 		
-		// Interface
 		private DrawEllipseOptionsPanel panel;
 
-		// Drawing
-		private double angle; // in radians
+		private double angle;
 
 		#endregion
 
@@ -49,14 +47,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			minpointscount = 3;
 			alwaysrendershapehints = true;
 
-			// Load stored settings
 			subdivisions = General.Clamp(General.Settings.ReadPluginSetting("drawellipsemode.subdivisions", 8), minsubdivisions, maxsubdivisions);
 			bevelwidth = General.Settings.ReadPluginSetting("drawellipsemode.bevelwidth", 0);
 			int angledeg = General.Settings.ReadPluginSetting("drawellipsemode.angle", 0);
 			angle = Angle2D.DegToRad(angledeg);
 			currentbevelwidth = bevelwidth;
 
-			//Add options docker
 			panel = new DrawEllipseOptionsPanel();
 			panel.MaxSubdivisions = maxsubdivisions;
 			panel.MinSubdivisions = minsubdivisions;
@@ -71,7 +67,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			panel.OnRadialDrawingChanged += OnRadialDrawingChanged;
 			panel.OnPlaceThingsAtVerticesChanged += OnPlaceThingsAtVerticesChanged;
 
-			// Needs to be set after adding the OnContinuousDrawingChanged event...
 			panel.ContinuousDrawing = General.Settings.ReadPluginSetting("drawellipsemode.continuousdrawing", false);
 			panel.ShowGuidelines = General.Settings.ReadPluginSetting("drawellipsemode.showguidelines", false);
 			panel.RadialDrawing = General.Settings.ReadPluginSetting("drawellipsemode.radialdrawing", false);
@@ -85,7 +80,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		override protected void RemoveInterface() 
 		{
-			// Store settings
 			General.Settings.WritePluginSetting("drawellipsemode.subdivisions", subdivisions);
 			General.Settings.WritePluginSetting("drawellipsemode.bevelwidth", bevelwidth);
 			General.Settings.WritePluginSetting("drawellipsemode.angle", panel.Angle);
@@ -95,7 +89,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Settings.WritePluginSetting("drawellipsemode.placethingsatvertices", panel.PlaceThingsAtVertices);
 
 
-			// Remove the buttons
 			panel.Unregister();
 		}
 
@@ -105,15 +98,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		override protected Vector2D[] GetShape(Vector2D pStart, Vector2D pEnd) 
 		{
-			// No shape
 			if(pEnd.x == pStart.x && pEnd.y == pStart.y) return new Vector2D[0];
 
-			// Line
 			if(pEnd.x == pStart.x || pEnd.y == pStart.y) return new[] { pStart, pEnd };
 
-			// Got shape
 			if(subdivisions < 6)
-				currentbevelwidth = 0; // Works strange otherwise
+				currentbevelwidth = 0;
 			else if(bevelwidth < 0) 
 				currentbevelwidth = -Math.Min(Math.Abs(bevelwidth), Math.Min(width, height) / 2) + 1;
 			else 
@@ -147,16 +137,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				curAngle += angleStep;
 			}
 
-			// Add final point
 			shape[subdivisions] = shape[0];
 
-			// Now fit it inside the bounding box
 			double minx = double.MaxValue;
 			double miny = double.MaxValue;
 			double maxx = double.MinValue;
 			double maxy = double.MinValue;
 
-			// Calculate shape extents
 			foreach(Vector2D v in shape)
 			{
 				if(v.x < minx) minx = v.x;
@@ -165,7 +152,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(v.y > maxy) maxy = v.y;
 			}
 
-			// Calculate scalers
 			double scalerx = 1.0;
 			double scalery = 1.0;
 			
@@ -174,7 +160,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(miny != pStart.y)
 				scalery = (pEnd.y - pStart.y) / (maxy - miny);
 
-			// Apply scalers
 			if(scalerx != 1.0f || scalery != 1.0f)
 			{
 				for(int i = 0; i < shape.Length; i++)
@@ -184,7 +169,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Calculate shape extents again...
 			minx = double.MaxValue;
 			miny = double.MaxValue;
 			foreach(Vector2D v in shape)
@@ -193,16 +177,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(v.y < miny) miny = v.y;
 			}
 
-			// Calculate shape offset...
 			Vector2D offset = new Vector2D();
 			if(minx != pStart.x) offset.x = pStart.x - minx;
 			if(miny != pStart.y) offset.y = pStart.y - miny;
 
-			// Apply offset...
 			if(offset.x != 0.0 || offset.y != 0.0)
 				for(int i = 0; i < shape.Length; i++) shape[i] += offset;
 
-			// Done
 			return shape;
 		}
 
@@ -222,7 +203,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public override void OnAccept()
 		{
-			switch(points.Count - 1) // Last point matches the first one
+			switch(points.Count - 1)
 			{
 				case 3:  undoname = "Triangle draw"; shapename = "triangle"; break;
 				case 4:  undoname = "Rhombus draw"; shapename = "rhombus"; break;

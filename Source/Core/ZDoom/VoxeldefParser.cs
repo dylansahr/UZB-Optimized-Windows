@@ -16,39 +16,36 @@ namespace CodeImp.DoomBuilder.ZDoom
 	{
 		internal override ScriptType ScriptType { get { return ScriptType.VOXELDEF; } }
 		
-		private Dictionary<string, ModelData> entries; //sprite name, entry
+		private Dictionary<string, ModelData> entries;
 		internal Dictionary<string, ModelData> Entries { get { return entries; } }
 
 		public override bool Parse(TextResourceData data, bool clearerrors) 
 		{
 			entries = new Dictionary<string, ModelData>(StringComparer.Ordinal);
 			
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
 			List<string> spriteNames = new List<string>();
 			string modelName = string.Empty;
 			string prevToken = string.Empty;
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true)) 
 			{
 				string token = ReadToken().ToLowerInvariant();
 				if(string.IsNullOrEmpty(token)) continue;
 
-				if(token == ",") //previous token was a sprite name
+				if(token == ",")
 				{ 
 					if(!string.IsNullOrEmpty(prevToken) && !spriteNames.Contains(prevToken)) spriteNames.Add(prevToken);
 					prevToken = StripQuotes(token).ToUpperInvariant();
 				} 
-				else if(token == "=") //next token should be a voxel model name
+				else if(token == "=")
 				{ 
 					if(!string.IsNullOrEmpty(prevToken) && !spriteNames.Contains(prevToken)) spriteNames.Add(prevToken);
 
@@ -63,7 +60,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 					modelName = StripQuotes(token).ToUpperInvariant();
 				} 
-				else if(token == "{") //read the settings
+				else if(token == "{")
 				{
 					ModelData mde = new ModelData { IsVoxel = true };
 					float scale = 1.0f;
@@ -73,7 +70,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken().ToLowerInvariant();
 						if(string.IsNullOrEmpty(token)) continue;
 
-						if(token == "}") //store data
+						if(token == "}")
 						{ 
 							if(!string.IsNullOrEmpty(modelName) && spriteNames.Count > 0) 
 							{
@@ -82,11 +79,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 								foreach(string s in spriteNames)
 								{
-									//TODO: is this the proper behaviour?
 									entries[s] = mde;
 								}
 
-								//reset local data
 								modelName = string.Empty;
 								prevToken = string.Empty;
 								spriteNames.Clear();
@@ -105,7 +100,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							token = ReadToken();
 							if(!ReadSignedFloat(token, ref mde.AngleOffset))
 							{
-								// Not numeric!
 								ReportError("Expected AngleOffset value, but got \"" + token + "\"");
 								return false;
 							}
@@ -117,7 +111,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							token = ReadToken();
 							if(!ReadSignedFloat(token, ref scale)) 
 							{
-								// Not numeric!
 								ReportError("Expected Scale value, but got \"" + token + "\"");
 								return false;
 							}

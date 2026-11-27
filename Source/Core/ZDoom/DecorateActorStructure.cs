@@ -17,12 +17,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         internal DecorateActorStructure(ZDTextParser zdparser, DecorateCategoryInfo catinfo)
         {
-            this.catinfo = catinfo; //mxd
+            this.catinfo = catinfo;
 
             parser = (DecorateParser)zdparser;
-            bool done = false; //mxd
+            bool done = false;
 
-            // First next token is the class name
             parser.SkipWhitespace(true);
             classname = parser.StripTokenQuotes(parser.ReadToken(ACTOR_CLASS_SPECIAL_TOKENS));
 
@@ -32,14 +31,12 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return;
             }
 
-            //mxd. Fail on duplicates // [ZZ] archived +zscript
             if (parser.GetArchivedActorByName(classname) != null)
             {
                 parser.ReportError("Actor \"" + classname + "\" is double-defined");
                 return;
             }
 
-            // Parse tokens before entering the actor scope
             while (parser.SkipWhitespace(true))
             {
                 string token = parser.ReadToken();
@@ -50,7 +47,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     switch (token)
                     {
                         case ":":
-                            // The next token must be the class to inherit from
                             parser.SkipWhitespace(true);
                             inheritclass = parser.StripTokenQuotes(parser.ReadToken());
                             if (string.IsNullOrEmpty(inheritclass))
@@ -59,12 +55,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                                 return;
                             }
 
-                            // Find the actor to inherit from
                             baseclass = parser.GetArchivedActorByName(inheritclass);
                             break;
 
                         case "replaces":
-                            // The next token must be the class to replace
                             parser.SkipWhitespace(true);
                             replaceclass = parser.StripTokenQuotes(parser.ReadToken());
                             if (string.IsNullOrEmpty(replaceclass))
@@ -75,42 +69,31 @@ namespace CodeImp.DoomBuilder.ZDoom
                             break;
 
                         case "native":
-                            // Igore this token
                             break;
 
                         case "{":
-                            // Actor scope begins here,
-                            // break out of this parse loop
                             done = true;
                             break;
 
                         case "-":
-                            // This could be a negative doomednum (but our parser sees the - as separate token)
-                            // So read whatever is after this token and ignore it (negative doomednum indicates no doomednum)
                             parser.ReadToken();
                             break;
 
                         default:
-                            //mxd. Property begins with $? Then the whole line is a single value
                             if (token.StartsWith("$"))
                             {
-                                // This is for editor-only properties such as $sprite and $category
                                 props[token] = new List<string> { (parser.SkipWhitespace(false) ? parser.ReadLine() : "") };
                                 continue;
                             }
 
-                            if (!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out doomednum)) // Check if numeric
+                            if (!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out doomednum))
                             {
-                                // Not numeric!
                                 parser.ReportError("Expected editor number or start of actor scope while parsing \"" + classname + "\"");
                                 return;
                             }
 
-                            //mxd. Range check
-                            // Only check In a map is opened, otherwise we run into problems with the resource checker
                             if (General.Map != null && ((doomednum < General.Map.FormatInterface.MinThingType) || (doomednum > General.Map.FormatInterface.MaxThingType)))
                             {
-                                // Out of bounds!
                                 parser.ReportError("Actor \"" + classname + "\" has invalid editor number. Editor number must be between "
                                     + General.Map.FormatInterface.MinThingType + " and " + General.Map.FormatInterface.MaxThingType);
                                 return;
@@ -118,7 +101,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                             break;
                     }
 
-                    if (done) break; //mxd
+                    if (done) break;
                 }
                 else
                 {
@@ -127,9 +110,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // Now parse the contents of actor structure
             string previoustoken = "";
-            done = false; //mxd
+            done = false;
             while (parser.SkipWhitespace(true))
             {
                 string token = parser.ReadToken();
@@ -139,13 +121,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                 {
                     case "+":
                     case "-":
-                        // Next token is a flag (option) to set or remove
                         bool flagvalue = (token == "+");
                         parser.SkipWhitespace(true);
                         string flagname = parser.ReadToken();
                         if (!string.IsNullOrEmpty(flagname))
                         {
-                            // Add the flag with its value
                             flagname = flagname.ToLowerInvariant();
                             flags[flagname] = flagvalue;
                         }
@@ -158,7 +138,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                     case "action":
                     case "native":
-                        // We don't need this, ignore up to the first next ;
                         while (parser.SkipWhitespace(true))
                         {
                             string t = parser.ReadToken();
@@ -171,32 +150,25 @@ namespace CodeImp.DoomBuilder.ZDoom
                         break;
 
                     case "states":
-                        // Skip cast type if there is one
                         if (!SkipCastTypes())
                             return;
 
 						if (!parser.NextTokenIs("{", true))
 							return;
 
-                        // Now parse actor states until we reach the end of the states structure
                         while (parser.SkipWhitespace(true))
                         {
                             string statetoken = parser.ReadToken();
                             if (!string.IsNullOrEmpty(statetoken))
                             {
-                                // End of scope?
                                 if (statetoken == "}")
                                 {
-                                    // Done with the states,
-                                    // break out of this parse loop
                                     break;
                                 }
-                                // State label?
                                 else if (statetoken == ":")
                                 {
                                     if (!string.IsNullOrEmpty(previoustoken))
                                     {
-                                        // Parse actor state
                                         StateStructure st = new DecorateStateStructure(this, parser);
                                         if (parser.HasError) return;
                                         states[previoustoken.ToLowerInvariant()] = st;
@@ -209,7 +181,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                                 }
                                 else
                                 {
-                                    // Keep token
                                     previoustoken = statetoken;
                                 }
                             }
@@ -221,11 +192,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                         }
                         break;
 
-                    case "var": //mxd
-                                // Type
+                    case "var":
                         parser.SkipWhitespace(true);
                         string typestr = parser.ReadToken().ToUpperInvariant();
-                        UniversalType type = UniversalType.EnumOption; // There is no Unknown type, so let's use something impossiburu...
+                        UniversalType type = UniversalType.EnumOption;
                         switch (typestr)
                         {
                             case "INT": type = UniversalType.Integer; break;
@@ -233,7 +203,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                             default: parser.LogWarning("Unknown user variable type"); break;
                         }
 
-                        // Name
                         parser.SkipWhitespace(true);
                         string name = parser.ReadToken();
                         if (string.IsNullOrEmpty(name))
@@ -257,10 +226,9 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return;
                         }
 
-                        // Rest
                         parser.SkipWhitespace(true);
                         string next = parser.ReadToken();
-                        if (next == "[") // that's User Array. Let's skip it...
+                        if (next == "[")
                         {
                             int arrlen = -1;
                             if (!parser.ReadSignedInt(ref arrlen))
@@ -285,26 +253,21 @@ namespace CodeImp.DoomBuilder.ZDoom
                         }
                         else
                         {
-                            // Add to collection
                             uservars.Add(name, type);
                         }
                         break;
 
                     case "}":
-                        //mxd. Get user vars from the BaseClass, if we have one
                         if (!skipsuper && baseclass != null && baseclass.uservars.Count > 0)
                         {
                             foreach (var group in baseclass.uservars)
                                 uservars.Add(group.Key, group.Value);
                         }
 
-                        // Actor scope ends here, break out of this parse loop
                         done = true;
                         break;
 
-                    // Monster property?
                     case "monster":
-                        // This sets certain flags we are interested in
                         flags["shootable"] = true;
                         flags["countkill"] = true;
                         flags["solid"] = true;
@@ -315,9 +278,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                         flags["ismonster"] = true;
                         break;
 
-                    // Projectile property?
                     case "projectile":
-                        // This sets certain flags we are interested in
                         flags["noblockmap"] = true;
                         flags["nogravity"] = true;
                         flags["dropoff"] = true;
@@ -327,15 +288,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                         flags["noteleport"] = true;
                         break;
 
-                    // Clearflags property?
                     case "clearflags":
-                        // Clear all flags
                         flags.Clear();
                         break;
 
-                    // Game property?
                     case "game":
-                        // Include all tokens on the same line
                         List<string> games = new List<string>();
                         while (parser.SkipWhitespace(false))
                         {
@@ -346,23 +303,19 @@ namespace CodeImp.DoomBuilder.ZDoom
                                 return;
                             }
                             if (v == "\n") break;
-                            if (v == "}") return; //mxd
+                            if (v == "}") return;
                             if (v != ",") games.Add(v.ToLowerInvariant());
                         }
                         props[token] = games;
                         break;
 
-                    // Property
                     default:
-                        // Property begins with $? Then the whole line is a single value
                         if (token.StartsWith("$"))
                         {
-                            // This is for editor-only properties such as $sprite and $category
                             props[token] = new List<string> { (parser.SkipWhitespace(false) ? parser.ReadLine() : "") };
                         }
                         else
                         {
-                            // Next tokens up until the next newline are values
                             List<string> values = new List<string>();
                             while (parser.SkipWhitespace(false))
                             {
@@ -373,11 +326,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                                     return;
                                 }
                                 if (v == "\n") break;
-                                if (v == "}") return; //mxd
+                                if (v == "}") return;
                                 if (v != ",") values.Add(v);
                             }
 
-                            //mxd. Translate scale to xscale and yscale
                             if (token == "scale")
                             {
                                 props["xscale"] = values;
@@ -391,22 +343,17 @@ namespace CodeImp.DoomBuilder.ZDoom
                         break;
                 }
 
-                if (done) break; //mxd
+                if (done) break;
 
-                // Keep token
                 previoustoken = token;
             }
 
-            // parsing done, process thing arguments
             ParseCustomArguments();
 
-            // Only check if a map is opened. Otherwise we run into problems with the resource checker
             if (General.Map != null)
             {
-                //mxd. Check if baseclass is valid
                 if (inheritclass.ToLowerInvariant() != "actor" && doomednum > -1)
                 {
-                    //check if this class inherits from a class defined in game configuration
                     Dictionary<int, ThingTypeInfo> things = General.Map.Config.GetThingTypes();
                     string inheritclasscheck = inheritclass.ToLowerInvariant();
 
@@ -414,21 +361,17 @@ namespace CodeImp.DoomBuilder.ZDoom
                     {
                         if (!string.IsNullOrEmpty(ti.Value.ClassName) && ti.Value.ClassName.ToLowerInvariant() == inheritclasscheck)
                         {
-                            //states
-                            // [ZZ] allow internal prefix here. it can inherit MapSpot, light, or other internal stuff.
                             if (states.Count == 0 && !string.IsNullOrEmpty(ti.Value.Sprite))
                                 states.Add("spawn", new StateStructure(ti.Value.Sprite.StartsWith(DataManager.INTERNAL_PREFIX) ? ti.Value.Sprite : ti.Value.Sprite.Substring(0, 5)));
 
                             if (baseclass == null)
                             {
-                                //flags
                                 if (ti.Value.Hangs && !flags.ContainsKey("spawnceiling"))
                                     flags["spawnceiling"] = true;
 
                                 if (ti.Value.Blocking > 0 && !flags.ContainsKey("solid"))
                                     flags["solid"] = true;
 
-                                //properties
                                 if (!props.ContainsKey("height"))
                                     props["height"] = new List<string> { ti.Value.Height.ToString() };
 
@@ -436,14 +379,12 @@ namespace CodeImp.DoomBuilder.ZDoom
                                     props["radius"] = new List<string> { ti.Value.Radius.ToString() };
                             }
 
-                            // [ZZ] inherit arguments from game configuration
-                            //      
                             if (!props.ContainsKey("$clearargs"))
                             {
                                 for (int i = 0; i < 5; i++)
                                 {
                                     if (args[i] != null)
-                                        continue; // don't touch it if we already have overrides
+                                        continue;
 
                                     ArgumentInfo arg = ti.Value.Args[i];
                                     if (arg != null && arg.Used)
@@ -467,12 +408,8 @@ namespace CodeImp.DoomBuilder.ZDoom
         /// <returns>true if there was nothing to skip or if skippen succeeded, false if it failed</returns>
 		private bool SkipCastTypes()
 		{
-            // Alloed casts, see https://zdoom.org/wiki/Converting_DECORATE_code_to_ZScript#Cast_types
             string[] allowedcasts = { "actor", "overlay", "weapon", "item" };
 
-            // Skip cast types, which can be defined like this:
-            //   States(Actor, Item)
-            // See https://github.com/UltimateDoomBuilder/UltimateDoomBuilder/issues/977
             if (parser.NextTokenIs("(", false))
             {
                 while (parser.SkipWhitespace(true))
@@ -487,30 +424,23 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                     parser.SkipWhitespace(true);
 
-                    // Get next token
                     token = parser.ReadToken();
 
-                    // End of cast type?
                     if(token == ")")
                         return true;
 
-                    // More cast types coming?
                     if (token == ",")
                         continue;
 
-                    // No comma or brace after a cast type, so report an error and return
                     parser.ReportError($"Expected \",\", or \")\", got {token}");
                     return false;
                 }
             }
             else
             {
-                // We get here if there was no cast type
                 return true;
             }
 
-            // We should never get here, since we'll return in the parsing loop,
-            // but we need to make the compiler happy
             return false;
         }
 

@@ -34,39 +34,32 @@ namespace CodeImp.DoomBuilder.ZDoom
 	{
 		#region ================== Constants
 		
-		private readonly string[] SPRITE_CHECK_STATES = { "idle", "see", "inactive", "spawn" }; //mxd
-		internal const string ACTOR_CLASS_SPECIAL_TOKENS = ":{}\n;,"; //mxd
+		private readonly string[] SPRITE_CHECK_STATES = { "idle", "see", "inactive", "spawn" };
+		internal const string ACTOR_CLASS_SPECIAL_TOKENS = ":{}\n;,";
 
         #endregion
 
         #region ================== Variables
 
-        // Declaration
         internal string classname;
         internal string inheritclass;
         internal string replaceclass;
         internal int doomednum = -1;
 
-        // Inheriting
         internal ActorStructure baseclass;
         internal bool skipsuper;
 
-        // Flags
         internal Dictionary<string, bool> flags;
 
-        // Properties
         internal Dictionary<string, List<string>> props;
-        internal Dictionary<string, UniversalType> uservars; //mxd
-        internal Dictionary<string, object> uservar_defaults; // [ZZ] should correspond to UniversalType
+        internal Dictionary<string, UniversalType> uservars;
+        internal Dictionary<string, object> uservar_defaults;
 
-        //mxd. Categories
         internal DecorateCategoryInfo catinfo;
 
-        // [ZZ] direct ArgumentInfos (from game configuration), or own ArgumentInfos (from props)
         internal ArgumentInfo[] args = new ArgumentInfo[Thing.NUM_ARGS];
 		internal ArgumentInfo[] stringargs = new ArgumentInfo[Thing.NUM_STRING_ARGS];
 
-		// States
 		internal Dictionary<string, StateStructure> states;
 		
 		#endregion
@@ -80,25 +73,22 @@ namespace CodeImp.DoomBuilder.ZDoom
 		public string ReplacesClass { get { return replaceclass; } }
 		public ActorStructure BaseClass { get { return baseclass; } }
 		internal int DoomEdNum { get { return doomednum; } set { doomednum = value; } }
-		public Dictionary<string, UniversalType> UserVars { get { return uservars; } } //mxd
-        public Dictionary<string, object> UserVarDefaults { get { return uservar_defaults; } } // [ZZ]
-		internal DecorateCategoryInfo CategoryInfo { get { return catinfo; } } //mxd
+		public Dictionary<string, UniversalType> UserVars { get { return uservars; } }
+        public Dictionary<string, object> UserVarDefaults { get { return uservar_defaults; } }
+		internal DecorateCategoryInfo CategoryInfo { get { return catinfo; } }
 
 		#endregion
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		internal ActorStructure()
 		{
-			// Initialize
 			flags = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 			props = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 			states = new Dictionary<string, StateStructure>(StringComparer.OrdinalIgnoreCase);
-			uservars = new Dictionary<string, UniversalType>(StringComparer.OrdinalIgnoreCase);//mxd
-            uservar_defaults = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);// [ZZ]
+			uservars = new Dictionary<string, UniversalType>(StringComparer.OrdinalIgnoreCase);
+            uservar_defaults = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
 			
-			// Always define a game property, but default to 0 values
 			props["game"] = new List<string>();
 			
 			inheritclass = "actor";
@@ -107,7 +97,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			skipsuper = false;
 		}
 		
-		// Disposer
 		public void Dispose()
 		{
 			baseclass = null;
@@ -155,7 +144,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 		/// <summary>
 		/// This returns a specific value of a specific property as a string. Returns an empty string when the propery does not have the specified value.
 		/// </summary>
-		public string GetPropertyValueString(string propname, int valueindex) { return GetPropertyValueString(propname, valueindex, true); } //mxd. Added "stripquotes" parameter
+		public string GetPropertyValueString(string propname, int valueindex) { return GetPropertyValueString(propname, valueindex, true); }
 		public string GetPropertyValueString(string propname, int valueindex, bool stripquotes)
 		{
 			if(props.ContainsKey(propname) && (props[propname].Count > valueindex))
@@ -172,7 +161,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			string str = GetPropertyValueString(propname, valueindex, false);
 
-			//mxd. It can be negative...
 			if(str == "-" && props.Count > valueindex + 1)
 				str += GetPropertyValueString(propname, valueindex + 1, false);
 			
@@ -189,7 +177,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			string str = GetPropertyValueString(propname, valueindex, false);
 
-			//mxd. It can be negative...
 			if(str == "-" && props.Count > valueindex + 1)
 				str += GetPropertyValueString(propname, valueindex + 1, false);
 
@@ -266,8 +253,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		/// </summary>
 		public bool HasState(string statename)
 		{
-            // [ZZ] we should NOT pick up any states from Actor. (except Spawn, as the very default state)
-            //      for the greater good. (otherwise POL5 from GenericCrush is displayed for actors without frames, preferred before TNT1)
             if (classname.ToLowerInvariant() == "actor" && statename.ToLowerInvariant() != "spawn")
                 return false;
 
@@ -281,8 +266,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		/// </summary>
 		public StateStructure GetState(string statename)
 		{
-            // [ZZ] we should NOT pick up any states from Actor. (except Spawn, as the very default state)
-            //      for the greater good. (otherwise POL5 from GenericCrush is displayed for actors without frames, preferred before TNT1)
             if (classname.ToLowerInvariant() == "actor" && statename.ToLowerInvariant() != "spawn")
                 return null;
 
@@ -296,8 +279,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		/// </summary>
 		public Dictionary<string, StateStructure> GetAllStates()
 		{
-            // [ZZ] we should NOT pick up any states from Actor. (except Spawn, as the very default state)
-            //      for the greater good. (otherwise POL5 from GenericCrush is displayed for actors without frames, preferred before TNT1)
             if (classname.ToLowerInvariant() == "actor")
             {
                 Dictionary<string, StateStructure> list2 = new Dictionary<string, StateStructure>(StringComparer.OrdinalIgnoreCase);
@@ -323,10 +304,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 		/// </summary>
 		public bool CheckActorSupported()
 		{
-			// Only check if a map is opened. Otherwise we run into problems with the resource checker
 			if (General.Map != null)
 			{
-				// Check if we want to include this actor
 				string includegames = General.Map.Config.DecorateGames.ToLowerInvariant();
 				bool includeactor = (props["game"].Count == 0);
 				foreach (string g in props["game"])
@@ -345,23 +324,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 		/// </summary>
 		public StateStructure.FrameInfo FindSuitableSprite()
 		{
-			// Info: actual sprites are resolved in ThingTypeInfo.SetupSpriteFrame() - mxd
-			// Sprite forced?
 			if(HasPropertyWithValue("$sprite"))
 			{
-				string sprite = GetPropertyValueString("$sprite", 0, true); //mxd
+				string sprite = GetPropertyValueString("$sprite", 0, true);
 
-				//mxd. Valid when internal or exists
 				if(sprite.StartsWith(DataManager.INTERNAL_PREFIX, StringComparison.OrdinalIgnoreCase) || General.Map.Data.GetSpriteExists(sprite))
 					return new StateStructure.FrameInfo { Sprite = sprite };
 
-				//mxd. Bitch and moan
 				General.ErrorLogger.Add(ErrorType.Warning, "DECORATE warning in " + classname + ":" + doomednum + ". The sprite \"" + sprite + "\" assigned by the \"$sprite\" property does not exist.");
 			}
 
             StateStructure.FrameInfo firstNonTntInfo = null;
             StateStructure.FrameInfo firstInfo = null;
-            // Pick the first we can find (including and not including TNT1)
             Dictionary<string, StateStructure> list = GetAllStates();
             foreach (StateStructure s in list.Values)
             {
@@ -375,7 +349,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     break;
             }
 
-            //mxd. Try to get a suitable sprite from our hardcoded states list
             StateStructure.FrameInfo lastNonTntInfo = null;
             StateStructure.FrameInfo lastInfo = null;
             foreach (string state in SPRITE_CHECK_STATES)
@@ -384,7 +357,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 				StateStructure s = GetState(state);
 				StateStructure.FrameInfo info = s.GetSprite(0);
-                //if(!string.IsNullOrEmpty(info.Sprite)) return info;
                 if (string.IsNullOrEmpty(info.Sprite)) continue;
 
                 if (!info.IsEmpty()) lastNonTntInfo = info;
@@ -394,12 +366,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                     break;
 			}
 
-            // [ZZ] return whatever is there by priority. try to pick non-TNT1 frames.
             StateStructure.FrameInfo[] infos = new StateStructure.FrameInfo[] { lastNonTntInfo, lastInfo, firstNonTntInfo, firstInfo };
             foreach (StateStructure.FrameInfo info in infos)
                 if (info != null) return info;
 			
-			//mxd. No dice...
 			return null;
 		}
 
@@ -427,7 +397,6 @@ namespace CodeImp.DoomBuilder.ZDoom
         {
             if (args[idx] != null)
                 return args[idx];
-            // if we have $clearargs, don't inherit anything!
             if (props.ContainsKey("$clearargs"))
                 return null;
             if (baseclass != null)
@@ -438,7 +407,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			if (stringargs[idx] != null)
 				return stringargs[idx];
-			// if we have $clearargs, don't inherit anything!
 			if (props.ContainsKey("$clearargs"))
 				return null;
 			if (baseclass != null)

@@ -33,14 +33,12 @@ namespace CodeImp.DoomBuilder.Controls
 			lastsectors = sectors;
 			lastthings = things;
 
-			// Update statistics
 			verticescount.Text = vertices.ToString();
 			linedefscount.Text = linedefs.ToString();
 			sidedefscount.Text = sidedefs.ToString();
 			sectorscount.Text = sectors.ToString();
 			thingscount.Text = things.ToString();
 
-			// Exceeding them limits?
 			verticescount.ForeColor = (General.Map.Map.Vertices.Count > General.Map.FormatInterface.MaxVertices ? Color.Red : SystemColors.GrayText);
 			linedefscount.ForeColor = (General.Map.Map.Linedefs.Count > General.Map.FormatInterface.MaxLinedefs ? Color.Red : SystemColors.GrayText);
 			sidedefscount.ForeColor = (General.Map.Map.Sidedefs.Count > General.Map.FormatInterface.MaxSidedefs ? Color.Red : SystemColors.GrayText);

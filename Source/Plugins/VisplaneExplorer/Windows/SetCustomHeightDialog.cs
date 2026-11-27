@@ -37,7 +37,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
 
         #endregion
 
-        // Redraw the display using a user-entered view height. Blank input resets to the default.
         private void apply_Clicked(object sender, EventArgs e)
         {
             customheight = input.GetResult(0);
@@ -48,7 +47,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
             this.Close();
         }
 
-        // Auto-focus on the view height input when the dialog pops up.
         private void Dialog_Shown(object sender, EventArgs e)
         {
             input.Focus();

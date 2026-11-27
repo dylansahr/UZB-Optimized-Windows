@@ -33,9 +33,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panel = new System.Windows.Forms.Panel();
 			this.dialog = new System.Windows.Forms.ColorDialog();
 			this.SuspendLayout();
-			// 
-			// label
-			// 
 			this.label.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -45,9 +42,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.label.TabIndex = 0;
 			this.label.Text = "Color name:";
 			this.label.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// panel
-			// 
 			this.panel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.panel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
@@ -58,13 +52,7 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panel.Size = new System.Drawing.Size(32, 19);
 			this.panel.TabIndex = 1;
 			this.panel.Click += new System.EventHandler(this.panel_Click);
-			// 
-			// dialog
-			// 
 			this.dialog.FullOpen = true;
-			// 
-			// ColorControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackColor = System.Drawing.Color.Transparent;

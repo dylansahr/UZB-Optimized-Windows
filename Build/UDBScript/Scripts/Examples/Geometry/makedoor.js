@@ -1,4 +1,3 @@
-/// <reference path="../../../udbscript.d.ts" />
 
 `#version 4`;
 
@@ -38,7 +37,7 @@ sectors.forEach(s => {
     s.ceilingTexture = UDB.ScriptOptions.ceilingtexture;
 
     s.getSidedefs().forEach(sd => {
-        if(sd.other == null) // 1-sided lines
+        if(sd.other == null)
         {
             sd.middleTexture = UDB.ScriptOptions.doortrack;
 
@@ -47,33 +46,30 @@ sectors.forEach(s => {
             else
                 sd.line.flags['16'] = true;
         }
-        else // 2-sided lines
+        else
         {
-            // If the sidedef is on the front of the linedef we need to flip the linedef
-            // so that the line can be activated properly
             if(sd.isFront)
                 sd.line.flip();
 
             sd.other.upperTexture = UDB.ScriptOptions.doortexture;
 
-            // Set the action
             if(UDB.Map.isDoom)
                 sd.line.action = 1;
             else
             {
                 sd.line.action = 12;
-                sd.line.args[0] = 0; // Tag
-                sd.line.args[1] = 16; // Speed
-                sd.line.args[2] = 150; // Close delay
-                sd.line.args[3] = 0; // Light tag
+                sd.line.args[0] = 0;
+                sd.line.args[1] = 16;
+                sd.line.args[2] = 150;
+                sd.line.args[3] = 0;
                 
                 if(UDB.Map.isHexen)
                 {
-                    sd.line.activate = 1024; // Player presses use
-                    sd.line.flags['512'] = true; // Can be used repeatedly
-                    sd.line.flags['8192'] = true; // Can be activated by monsters
+                    sd.line.activate = 1024;
+                    sd.line.flags['512'] = true;
+                    sd.line.flags['8192'] = true;
                 }
-                else // UDMF
+                else
                 {
                     sd.line.flags.repeatspecial = true;
                     sd.line.flags.playeruse = true;

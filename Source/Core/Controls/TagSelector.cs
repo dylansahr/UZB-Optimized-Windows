@@ -37,8 +37,8 @@ namespace CodeImp.DoomBuilder.Controls
 		private bool valid;
 		private int tag;
 		private UniversalType elementtype;
-		private int rangemode; //0 - none, 1 - positive (>=), -1 - negative (<=)
-		private int offsetmode; //0 - none, 1 - positive (++), -1 - negative (--)
+		private int rangemode;
+		private int offsetmode;
 
 		#endregion
 
@@ -59,7 +59,6 @@ namespace CodeImp.DoomBuilder.Controls
 			infos = new List<TagInfo>();
 			this.elementtype = mapelementtype;
 
-			//collect used tags from appropriate element type...
 			switch(elementtype)
 			{
 				case UniversalType.SectorTag:
@@ -99,13 +98,11 @@ namespace CodeImp.DoomBuilder.Controls
 					break;
 			}
 
-			//now sort them in descending order
 			tags.Sort((a, b) => -1 * a.CompareTo(b));
 
-			//create tag infos
 			foreach(int tag in tags)
 			{
-				if(General.Map.Options.TagLabels.ContainsKey(tag)) //tag labels
+				if(General.Map.Options.TagLabels.ContainsKey(tag))
 					infos.Add(new TagInfo(tag, General.Map.Options.TagLabels[tag]));
 				else
 					infos.Add(new TagInfo(tag, string.Empty));
@@ -168,7 +165,6 @@ namespace CodeImp.DoomBuilder.Controls
 				return;
 			}
 
-			//check text
 			string text = cbTagPicker.Text.Trim().ToLowerInvariant();
 			if(string.IsNullOrEmpty(text)) 
 			{
@@ -176,25 +172,24 @@ namespace CodeImp.DoomBuilder.Controls
 				return;
 			}
 
-			//incremental?
 			if(text.Length > 2)
 			{
-				if(text.StartsWith(">=")) //range up
+				if(text.StartsWith(">="))
 				{ 
 					rangemode = 1;
 					text = text.Substring(2, text.Length - 2);
 				} 
-				else if(text.StartsWith("<=")) //range down
+				else if(text.StartsWith("<="))
 				{ 
 					rangemode = -1;
 					text = text.Substring(2, text.Length - 2);
 				} 
-				else if(text.StartsWith("++")) //relative up
+				else if(text.StartsWith("++"))
 				{ 
 					offsetmode = 1;
 					text = text.Substring(2, text.Length - 2);
 				} 
-				else if(text.StartsWith("--")) //relative down
+				else if(text.StartsWith("--"))
 				{ 
 					offsetmode = -1;
 					text = text.Substring(2, text.Length - 2);
@@ -203,7 +198,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 			if(!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out tag)) 
 			{
-				//maybe it's user-pasted label?
 				foreach(TagInfo info in infos) 
 				{
 					if(info.Label.ToLowerInvariant().Contains(text)) 
@@ -216,7 +210,6 @@ namespace CodeImp.DoomBuilder.Controls
 				
 				tag = General.Map.Map.GetNewTag();
 
-				//create new tag label
 				if(General.Map.Options.TagLabels.ContainsKey(tag))
 					General.Map.Options.TagLabels[tag] = cbTagPicker.Text.Trim();
 				else
@@ -232,7 +225,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void newTag_Click(object sender, EventArgs e) 
 		{
-			//todo: check tag labels?
 			tag = General.Map.Map.GetNewTag();
 			cbTagPicker.SelectedIndex = -1;
 			cbTagPicker.Text = tag.ToString();
@@ -255,7 +247,6 @@ namespace CodeImp.DoomBuilder.Controls
 			valid = true;
 		}
 
-		//mxd. Because anchor-based alignment fails when using high-Dpi settings...
 		private void TagSelector_Resize(object sender, EventArgs e)
 		{
 			clear.Left = this.Width - clear.Width - clear.Margin.Right;
@@ -265,7 +256,6 @@ namespace CodeImp.DoomBuilder.Controls
 			cbTagPicker.Width = buttons.Left - cbTagPicker.Margin.Right - cbTagPicker.Left;
 		}
 
-		//mxd
 		private void buttons_ValueChanged(object sender, EventArgs e)
 		{
 			if(buttons.Value == 0) return;

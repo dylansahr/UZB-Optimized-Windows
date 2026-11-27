@@ -79,7 +79,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 		/// <param name="baseframe">The base Dehacked frame</param>
 		internal void Process(Dictionary<int, string> definedsprites, DehackedFrame baseframe)
 		{
-			// Copy all missing properties of the base frame
 			if(baseframe != null)
 			{
 				foreach (string key in baseframe.Props.Keys)

@@ -39,7 +39,6 @@ extern int		rw_stopx;
 
 extern boolean		segtextured;
 
-// false if the back side is the same plane
 extern boolean		markfloor;		
 extern boolean		markceiling;
 
@@ -49,7 +48,6 @@ extern drawseg_t	drawsegs[MAXDRAWSEGS+10];
 extern drawseg_t*	ds_p;
 
 
-// BSP?
 void R_ClearClipSegs (void);
 void R_ClearDrawSegs (void);
 

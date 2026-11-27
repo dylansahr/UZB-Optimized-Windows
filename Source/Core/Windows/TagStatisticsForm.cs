@@ -25,7 +25,6 @@ namespace CodeImp.DoomBuilder.Windows
 			InitializeComponent();
 			CodeImp.DoomBuilder.General.ApplyDataGridViewFix(dataGridView);
 
-			//apply window size and location
 			if(!size.IsEmpty && !location.IsEmpty)
 			{
 				this.StartPosition = FormStartPosition.Manual;
@@ -42,13 +41,11 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void Setup() 
 		{
-			//collect all tags
 			HashSet<int> tags = new HashSet<int>();
 			Dictionary<int, int> sectorsCountByTag = new Dictionary<int, int>();
 			Dictionary<int, int> linedefsCountByTag = new Dictionary<int, int>();
 			Dictionary<int, int> thingsCountByTag = new Dictionary<int, int>();
 
-			//collect used tags from sectors...
 			foreach(Sector s in General.Map.Map.Sectors) 
 			{
 				if(s.Tag == 0) continue;
@@ -60,7 +57,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//...and linedefs...
 			if(General.Map.FormatInterface.HasLinedefTag) 
 			{
 				foreach(Linedef l in General.Map.Map.Linedefs) 
@@ -79,7 +75,6 @@ namespace CodeImp.DoomBuilder.Windows
 				Linedefs.Visible = false;
 			}
 
-			//...and things...
 			if(General.Map.FormatInterface.HasThingTag) 
 			{
 				foreach(Thing t in General.Map.Map.Things) 
@@ -96,7 +91,6 @@ namespace CodeImp.DoomBuilder.Windows
 				Things.Visible = false;
 			}
 
-			//create rows
 			dataGridView.Rows.Clear();
 			foreach(int tag in tags) 
 			{
@@ -172,10 +166,8 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			RectangleF area = MapSet.CreateEmptyArea();
 			
-			// Make a view area from the points
 			foreach(Vector2D p in points) area = MapSet.IncreaseArea(area, p);
 
-			// Make the area square, using the largest side
 			if(area.Width > area.Height) 
 			{
 				float delta = area.Width - area.Height;
@@ -189,10 +181,8 @@ namespace CodeImp.DoomBuilder.Windows
 				area.Width += delta;
 			}
 
-			// Add padding
 			area.Inflate(100f, 100f);
 
-			// Zoom to area
 			ClassicMode mode = General.Editing.Mode as ClassicMode;
 			if(mode != null) mode.CenterOnArea(area, 0.6f);
 		}
@@ -203,7 +193,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void apply_Click(object sender, EventArgs e) 
 		{
-			// Refill TagLabels with table data
 			dataGridView.Sort(TagColumn, ListSortDirection.Ascending);
 			General.Map.Options.TagLabels.Clear();
 
@@ -226,14 +215,12 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(e.ColumnIndex < 2 || e.RowIndex == -1) return;
 			
-			//select 
 			if(e.Button == MouseButtons.Left) 
 			{
 				int tag = (int)dataGridView.Rows[e.RowIndex].Cells[0].Value;
 
-				if(e.ColumnIndex == 2) //sectors
+				if(e.ColumnIndex == 2)
 				{
-					// Deselect everything
 					General.Map.Map.ClearAllSelected();
 					
 					List<Sector> list = GetSectorsWithTag(tag, (int)dataGridView.Rows[e.RowIndex].Cells[2].Value);
@@ -261,9 +248,8 @@ namespace CodeImp.DoomBuilder.Windows
 						General.Interface.RedrawDisplay();
 					}
 				} 
-				else if(e.ColumnIndex == 3) //linedefs
+				else if(e.ColumnIndex == 3)
 				{
-					// Deselect everything
 					General.Map.Map.ClearAllSelected();
 					
 					List<Linedef> list = GetLinedefsWithTag(tag, (int)dataGridView.Rows[e.RowIndex].Cells[3].Value);
@@ -286,9 +272,8 @@ namespace CodeImp.DoomBuilder.Windows
 						General.Interface.RedrawDisplay();
 					}
 				} 
-				else if(e.ColumnIndex == 4) //things
+				else if(e.ColumnIndex == 4)
 				{
-					// Deselect everything
 					General.Map.Map.ClearAllSelected();
 					
 					List<Thing> list = GetThingsWithTag(tag, (int)dataGridView.Rows[e.RowIndex].Cells[4].Value);
@@ -317,12 +302,12 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 			} 
-			else if(e.Button == MouseButtons.Right) //open properties window
+			else if(e.Button == MouseButtons.Right)
 			{
 				dataGridView.Rows[e.RowIndex].Cells[e.ColumnIndex].Selected = true;
 				int tag = (int)dataGridView.Rows[e.RowIndex].Cells[0].Value;
 
-				if(e.ColumnIndex == 2) //sectors
+				if(e.ColumnIndex == 2)
 				{ 
 					List<Sector> list = GetSectorsWithTag(tag, (int)dataGridView.Rows[e.RowIndex].Cells[2].Value);
 					if(list.Count > 0) 
@@ -332,7 +317,7 @@ namespace CodeImp.DoomBuilder.Windows
 						Setup();
 					}
 				} 
-				else if(e.ColumnIndex == 3) //linedefs
+				else if(e.ColumnIndex == 3)
 				{ 
 					List<Linedef> list = GetLinedefsWithTag(tag, (int)dataGridView.Rows[e.RowIndex].Cells[3].Value);
 					if(list.Count > 0) 
@@ -342,7 +327,7 @@ namespace CodeImp.DoomBuilder.Windows
 						Setup();
 					}
 				} 
-				else if(e.ColumnIndex == 4) //things
+				else if(e.ColumnIndex == 4)
 				{ 
 					List<Thing> list = GetThingsWithTag(tag, (int)dataGridView.Rows[e.RowIndex].Cells[4].Value);
 					if(list.Count > 0) 

@@ -39,7 +39,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			public int SectorHeight;
 			public int ZOffset;
 			public int SafeDistance;
-			public int OffsetAngle; //position jitter angle, not Thing angle!
+			public int OffsetAngle;
 			public float JitterRotation;
 			public float JitterPitch;
 			public float JitterRoll;
@@ -58,11 +58,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 			InitializeComponent();
 
-			//have thing height?
 			heightJitterAmount.Enabled = General.Map.FormatInterface.HasThingHeight;
 			bUpdateHeight.Enabled = General.Map.FormatInterface.HasThingHeight;
 
-			//disable pitch/roll/scale?
 			if(!General.Map.UDMF) 
 			{
 				pitchAmount.Enabled = false;
@@ -76,7 +74,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				cbNegativeRoll.Enabled = false;
 			}
 
-			//get selection
 			selection = new List<Thing>();
 
 			if(editingModeName == "BaseVisualMode") 
@@ -90,10 +87,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				foreach(Thing t in list) selection.Add(t);
 			}
 
-			//update window header
 			this.Text = "Randomize " + selection.Count + (selection.Count > 1 ? " things" : " thing");
 
-			//store intial properties
 			thingData = new List<ThingData>();
 
 			foreach(Thing t in selection)
@@ -136,11 +131,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			positionJitterAmount.Maximum = MaxSafeDistance;
 			heightJitterAmount.Maximum = MaxSafeHeightDistance;
 
-			//create undo
 			General.Map.UndoRedo.ClearAllRedos();
 			General.Map.UndoRedo.CreateUndo("Randomize " + selection.Count + (selection.Count > 1 ? " things" : " thing"));
 
-			//update controls
 			UpdateOffsetAngles();
 			UpdateHeights();
 			UpdateRotationAngles();
@@ -148,7 +141,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			UpdateRollAngles();
 			UpdateScale();
 
-			//apply settings
 			cbRelativeScale.Checked = relativeScale;
 			cbRelativePitch.Checked = relativePitch;
 			cbRelativeRoll.Checked = relativeRoll;
@@ -156,14 +148,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			cbNegativeRoll.Checked = allowNegativeRoll;
 			
 
-			//add event listeners
 			cbRelativeScale.CheckedChanged += cbRelativeScale_CheckedChanged;
 			cbRelativePitch.CheckedChanged += cbRelativePitch_CheckedChanged;
 			cbRelativeRoll.CheckedChanged += cbRelativeRoll_CheckedChanged;
 			cbNegativePitch.CheckedChanged += cbNegativePitch_CheckedChanged;
 			cbNegativeRoll.CheckedChanged += cbNegativeRoll_CheckedChanged;
 
-			//tricky way to actually store undo information...
 			foreach(Thing t in selection) t.Move(t.Position);
 		}
 
@@ -192,7 +182,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				selection[i].Rotate(newangle % 360);
 			}
 
-			// Update view
 			if(editingModeName == "ThingsMode") General.Interface.RedrawDisplay();
 		}
 
@@ -213,7 +202,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				selection[i].SetPitch(p);
 			}
 
-			//update view
 			if(editingModeName == "ThingsMode") General.Interface.RedrawDisplay();
 		}
 
@@ -234,7 +222,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				selection[i].SetRoll(r);
 			}
 
-			//update view
 			if(editingModeName == "ThingsMode") General.Interface.RedrawDisplay();
 		}
 
@@ -254,7 +241,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			ApplyScale((float)minScale.Value, (float)maxScale.Value);
 
-			//update view
 			if(editingModeName == "ThingsMode") General.Interface.RedrawDisplay();
 		}
 
@@ -284,7 +270,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void UpdateGeometry() 
 		{
-			// Update what must be updated
 			if(editingModeName == "BaseVisualMode") 
 			{
 				VisualMode vm = ((VisualMode)General.Editing.Mode);
@@ -300,7 +285,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			} 
 			else 
 			{
-				//update view
 				General.Interface.RedrawDisplay();
 			}
 		}
@@ -373,17 +357,14 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void bApply_Click(object sender, EventArgs e) 
 		{
-			// Store settings
 			relativePitch = cbRelativePitch.Checked;
 			relativeRoll = cbRelativeRoll.Checked;
 			relativeScale = cbRelativeScale.Checked;
 			allowNegativePitch = cbNegativePitch.Checked;
 			allowNegativeRoll = cbNegativeRoll.Checked;
 
-			// Update
 			foreach(Thing t in selection) t.DetermineSector();
 
-			// Clear selection
 			General.Actions.InvokeAction("builder_clearselection");
 
 			this.DialogResult = DialogResult.OK;
@@ -399,7 +380,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		private void JitterThingsForm_FormClosing(object sender, FormClosingEventArgs e) 
 		{
 			if(this.DialogResult == DialogResult.Cancel)
-				General.Map.UndoRedo.WithdrawUndo(); //undo changes
+				General.Map.UndoRedo.WithdrawUndo();
 		}
 
 		private void positionJitterAmount_OnValueChanged(object sender, EventArgs e) 
@@ -502,7 +483,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		#endregion
 
-		//HALP!
 		private void JitterThingsForm_HelpRequested(object sender, HelpEventArgs hlpevent) 
 		{
 			General.ShowHelp("gzdb/features/all_modes/jitter.html");

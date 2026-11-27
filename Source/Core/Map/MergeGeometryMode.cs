@@ -1,6 +1,6 @@
 ﻿namespace CodeImp.DoomBuilder.Map
 {
-	public enum MergeGeometryMode //mxd
+	public enum MergeGeometryMode
 	{
 		CLASSIC,
 		MERGE,

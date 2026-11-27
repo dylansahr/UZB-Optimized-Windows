@@ -26,17 +26,14 @@ namespace CodeImp.DoomBuilder.Plugins
 		
 		#region ================== Variables
 
-		// Internals
 		private Plugin plugin;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
 		
 		#region ================== Properties
 		
-		// Internals
 		internal Plugin Plugin { get { return plugin; } set { plugin = value; } }
 		
 		/// <summary>
@@ -60,7 +57,7 @@ namespace CodeImp.DoomBuilder.Plugins
 		/// <summary>
 		/// Set to true to indicate that plugin revision number must match the main module revision number.
 		/// </summary>
-		public virtual bool StrictRevisionMatching { get { return false; } } //mxd
+		public virtual bool StrictRevisionMatching { get { return false; } }
 		
 		#endregion
 
@@ -77,9 +74,7 @@ namespace CodeImp.DoomBuilder.Plugins
 		/// </summary>
 		public Plug()
 		{
-			// Initialize
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -88,13 +83,10 @@ namespace CodeImp.DoomBuilder.Plugins
 		/// </summary>
 		public virtual void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				plugin = null;
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -135,6 +127,9 @@ namespace CodeImp.DoomBuilder.Plugins
 		/// Occurs before a map is opened.
 		/// </summary>
 		public virtual void OnMapOpenBegin() { }
+
+		/// <summary>Runs this plugin's enabled checks on the saved map loaded by the batch worker.</summary>
+		public virtual int OnBatchMapCheck(Action<string, string> reportIssue, Action<string, string> reportFailure) { return 0; }
 
 		/// <summary>
 		/// Occurs after a map is opened.
@@ -314,7 +309,6 @@ namespace CodeImp.DoomBuilder.Plugins
 		/// </summary>
 		public virtual void OnMapNodesRebuilt() { }
 
-		// Interface events
 		public virtual void OnEditMouseClick(MouseEventArgs e) { }
 		public virtual void OnEditMouseDoubleClick(MouseEventArgs e) { }
 		public virtual void OnEditMouseDown(MouseEventArgs e) { }
@@ -326,12 +320,10 @@ namespace CodeImp.DoomBuilder.Plugins
 		public virtual void OnEditKeyUp(KeyEventArgs e) { }
 		public virtual void OnEditMouseInput(Vector2D delta) { }
 
-		// Rendering events
 		public virtual void OnEditRedrawDisplayBegin() { }
 		public virtual void OnEditRedrawDisplayEnd() { }
 		public virtual void OnPresentDisplayBegin() { }
 
-		//mxd. Highlight events
 		public virtual void OnHighlightSector(Sector s) { }
 		public virtual void OnHighlightLinedef(Linedef l) { }
 		public virtual void OnHighlightThing(Thing t) { }

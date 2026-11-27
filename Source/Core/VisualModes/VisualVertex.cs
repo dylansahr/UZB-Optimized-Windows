@@ -39,10 +39,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 	public abstract class VisualVertex : IVisualPickable
 	{
-		//Constants
 		public const float DEFAULT_SIZE = 6.0f;
 		
-		//Variables
 		protected readonly Vertex vertex;
 		private Matrix position;
 		protected bool selected;
@@ -50,7 +48,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		protected readonly bool ceilingVertex;
 		protected bool haveOffset;
 
-		//Properties
 		internal Matrix Position { get { return position; } }
 		public Vertex Vertex { get { return vertex; } }
 		public bool Selected { get { return selected; } set { selected = value; } }

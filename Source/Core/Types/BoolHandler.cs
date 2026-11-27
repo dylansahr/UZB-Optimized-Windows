@@ -46,10 +46,8 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Constructor
 
-		// When set up for an argument
 		public BoolHandler() : base()
 		{
-			// Make enums
 			list = new EnumList();
 			list.Add(new EnumItem("true", "True"));
 			list.Add(new EnumItem("false", "False"));
@@ -61,20 +59,16 @@ namespace CodeImp.DoomBuilder.Types
 
 		public override void SetValue(object value)
 		{
-			// null?
 			if(value == null)
 			{
 				this.value = false;
 			}
-			// Compatible type?
 			else if((value is int) || (value is float) || (value is bool))
 			{
 				this.value = Convert.ToBoolean(value);
 			}
-			// string?
 			else if(value is string)
 			{
-				// Try parsing as string
 				if(value.ToString().ToLowerInvariant().StartsWith("t"))
 					this.value = true;
 				else
@@ -101,7 +95,6 @@ namespace CodeImp.DoomBuilder.Types
 			return this.value.ToString();
 		}
 
-		// This returns an enum list
 		public override EnumList GetEnumList()
 		{
 			return list;

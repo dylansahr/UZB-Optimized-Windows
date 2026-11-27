@@ -41,19 +41,17 @@ namespace CodeImp.DoomBuilder.Data
 	{
 		#region ================== Variables
 
-		private readonly List<TexturePatch> patches; //mxd
-		private readonly bool optional; //mxd
-		private readonly bool nulltexture; //mxd
+		private readonly List<TexturePatch> patches;
+		private readonly bool optional;
+		private readonly bool nulltexture;
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public TEXTURESImage(string name, string virtualpath, int width, int height, int offsetx, int offsety, float scalex, float scaley, 
 			bool worldpanning, TextureNamespace texturenamespace, bool optional, bool nulltexture)
 		{
-			// Initialize
 			this.width = width;
 			this.height = height;
 			this.offsetx = offsetx;
@@ -61,16 +59,14 @@ namespace CodeImp.DoomBuilder.Data
 			this.scale.x = scalex;
 			this.scale.y = scaley;
 			this.worldpanning = worldpanning;
-			this.optional = optional; //mxd
-			this.nulltexture = nulltexture; //mxd
+			this.optional = optional;
+			this.nulltexture = nulltexture;
 			this.patches = new List<TexturePatch>(1);
 			this.texturenamespace = texturenamespace;
 
-			//mxd
 			SetName(name);
 			this.virtualname = "[TEXTURES]" + Path.AltDirectorySeparatorChar + (!string.IsNullOrEmpty(virtualpath) ? virtualpath + Path.AltDirectorySeparatorChar : "") + this.name;
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -78,7 +74,6 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		//mxd
 		protected override void SetName(string name) 
 		{
 			if(!General.Map.Config.UseLongTextureNames) 
@@ -96,21 +91,17 @@ namespace CodeImp.DoomBuilder.Data
 				this.shortname = this.shortname.Substring(0, DataManager.CLASIC_IMAGE_NAME_LENGTH);
 			}
 
-			InvalidateNamesWidth(); // biwa
+			InvalidateNamesWidth();
 		}
 
-		// This adds a patch to the texture
 		public void AddPatch(TexturePatch patch)
 		{
-			// Add it
 			patches.Add(patch);
-			if(patch.LumpName == Name) hasPatchWithSameName = true; //mxd
+			if(patch.LumpName == Name) hasPatchWithSameName = true;
 		}
 		
-		// This loads the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
-			// Checks
 			if(width == 0 || height == 0) return new LocalLoadResult(null);
 
 			Graphics g = null;
@@ -118,7 +109,6 @@ namespace CodeImp.DoomBuilder.Data
             Bitmap bitmap = null;
             List<LogMessage> messages = new List<LogMessage>();
 
-			// Create texture bitmap
 			try
 			{
 				if(bitmap != null) bitmap.Dispose();
@@ -131,39 +121,32 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			catch(Exception e)
 			{
-				// Unable to make bitmap
 				messages.Add(new LogMessage(ErrorType.Error, "Unable to load texture image \"" + this.Name + "\". " + e.GetType().Name + ": " + e.Message));
 			}
 
-			int missingpatches = 0; //mxd
-			if(patches.Count == 0) //mxd
+			int missingpatches = 0;
+			if(patches.Count == 0)
 			{
-				//mxd. Empty image will suffice here, I suppose...
 				if(nulltexture)
 				{
                     return new LocalLoadResult(bitmap, messages);
 				}
 
-                // No patches!
                 messages.Add(new LogMessage(ErrorType.Error, "No patches are defined for texture \"" + this.Name + "\""));
 			}
 			else if(!messages.Any(x => x.Type == ErrorType.Error))
 			{
-				// Go for all patches
 				foreach(TexturePatch p in patches)
 				{
-					//mxd. Some patches (like "TNT1A0") should be skipped
 					if(p.Skip) continue;
 						
-					// Get the patch data stream
-					string patchlocation = string.Empty; //mxd
+					string patchlocation = string.Empty;
 					Stream patchdata = General.Map.Data.GetPatchData(p.LumpName, p.HasLongName, ref patchlocation);
 					if(patchdata != null)
 					{
-						// Copy patch data to memory
 						byte[] membytes = new byte[(int)patchdata.Length];
 
-						lock(patchdata) //mxd
+						lock(patchdata)
 						{
 							patchdata.Seek(0, SeekOrigin.Begin);
 							patchdata.Read(membytes, 0, (int)patchdata.Length);
@@ -175,7 +158,6 @@ namespace CodeImp.DoomBuilder.Data
 						Bitmap patchbmp = ImageDataFormat.TryLoadImage(mem, ImageDataFormat.DOOMPICTURE, General.Map.Data.Palette);
 						if(patchbmp == null)
 						{
-							//mxd. Probably that's a flat?..
 							if(General.Map.Config.MixTexturesFlats) 
 							{
 								patchbmp = ImageDataFormat.TryLoadImage(mem, ImageDataFormat.DOOMFLAT, General.Map.Data.Palette);
@@ -183,41 +165,32 @@ namespace CodeImp.DoomBuilder.Data
 
 							if(patchbmp == null) 
 							{
-								// Data is in an unknown format!
 								if(!nulltexture) messages.Add(new LogMessage(optional ? ErrorType.Warning : ErrorType.Error, "Patch lump \"" + Path.Combine(patchlocation, p.LumpName) + "\" data format could not be read, while loading texture \"" + this.Name + "\""));
-								missingpatches++; //mxd
+								missingpatches++;
 							}
 						}
 
 						if(patchbmp != null) 
 						{
-							//mxd. Apply transformations from TexturePatch 
 							patchbmp = TransformPatch(bitmap, p, patchbmp);
 
-							// Draw the patch on the texture image
 							Rectangle tgtrect = new Rectangle(p.X, p.Y, patchbmp.Size.Width, patchbmp.Size.Height);
 							g.DrawImageUnscaledAndClipped(patchbmp, tgtrect);
 							patchbmp.Dispose();
 						}
 
-						// Done
 						mem.Dispose();
 					}
 					else
 					{
-						//mxd. ZDoom can use any known graphic as patch
 						if(General.Map.Config.MixTexturesFlats)
 						{
 							ImageData img = General.Map.Data.GetTextureImage(p.LumpName);
 							if(!(img is UnknownImage) && img != this)
 							{
-								//mxd. Apply transformations from TexturePatch. We don't want to modify the original bitmap here, so make a copy
-								// biwa. Make sure to get the image without color correction, as the final texture would be too bright if the patch
-								// is also a texture
 								Bitmap bmp = new Bitmap(img.LocalGetBitmap(false));
 								Bitmap patchbmp = TransformPatch(bitmap, p, bmp);
 
-								// Draw the patch on the texture image
 								Rectangle tgtrect = new Rectangle(p.X, p.Y, patchbmp.Size.Width, patchbmp.Size.Height);
 								g.DrawImageUnscaledAndClipped(patchbmp, tgtrect);
 								patchbmp.Dispose();
@@ -226,15 +199,13 @@ namespace CodeImp.DoomBuilder.Data
 							}
 						}
 							
-						// Missing a patch lump!
 						if(!nulltexture) messages.Add(new LogMessage(optional ? ErrorType.Warning : ErrorType.Error, "Missing patch lump \"" + p.LumpName + "\" while loading texture \"" + this.Name + "\""));
-						missingpatches++; //mxd
+						missingpatches++;
 					}
 				}
 			}
 				
-			// Dispose bitmap if load failed
-			if(!nulltexture && (bitmap != null) && (messages.Any(x => x.Type == ErrorType.Error) || missingpatches >= patches.Count)) //mxd. We can still display texture if at least one of the patches was loaded
+			if(!nulltexture && (bitmap != null) && (messages.Any(x => x.Type == ErrorType.Error) || missingpatches >= patches.Count))
 			{
 				bitmap.Dispose();
 				bitmap = null;
@@ -243,10 +214,8 @@ namespace CodeImp.DoomBuilder.Data
             return new LocalLoadResult(bitmap, messages);
         }
 
-        //mxd
         private Bitmap TransformPatch(Bitmap bitmap, TexturePatch p, Bitmap patchbmp)
 		{
-			//mxd. Flip
 			if(p.FlipX || p.FlipY)
 			{
 				RotateFlipType flip;
@@ -256,7 +225,6 @@ namespace CodeImp.DoomBuilder.Data
 				patchbmp.RotateFlip(flip);
 			}
 
-			//mxd. Then rotate. I do it this way because RotateFlip function rotates THEN flips, and GZDoom does it the other way around.
 			if(p.Rotate != 0)
 			{
 				RotateFlipType rotate;
@@ -269,7 +237,6 @@ namespace CodeImp.DoomBuilder.Data
 				patchbmp.RotateFlip(rotate);
 			}
 
-			// Adjust patch alpha, apply tint or blend
 			if(p.BlendStyle != TexturePathBlendStyle.NONE || p.RenderStyle != TexturePathRenderStyle.COPY)
 			{
 				BitmapData bmpdata = null;
@@ -287,9 +254,8 @@ namespace CodeImp.DoomBuilder.Data
 				{
 					PixelColor* pixels = (PixelColor*)(bmpdata.Scan0.ToPointer());
 					int numpixels = bmpdata.Width * bmpdata.Height;
-					int patchalpha = (int)Math.Round(General.Clamp(p.Alpha, 0f, 1f) * 255); //convert alpha to [0-255] range
+					int patchalpha = (int)Math.Round(General.Clamp(p.Alpha, 0f, 1f) * 255);
 
-					//mxd. Blend/Tint support
 					if(p.BlendStyle == TexturePathBlendStyle.BLEND)
 					{
 						for(PixelColor* cp = pixels + numpixels - 1; cp >= pixels; cp--)
@@ -301,7 +267,7 @@ namespace CodeImp.DoomBuilder.Data
 					}
 					else if(p.BlendStyle == TexturePathBlendStyle.TINT)
 					{
-						float tintammount = p.BlendColor.a * PixelColor.BYTE_TO_FLOAT;// -0.1f;
+						float tintammount = p.BlendColor.a * PixelColor.BYTE_TO_FLOAT;
 
 						if(tintammount > 0)
 						{
@@ -319,16 +285,13 @@ namespace CodeImp.DoomBuilder.Data
 						}
 					}
 
-					//mxd. Apply RenderStyle
 					if(p.RenderStyle == TexturePathRenderStyle.BLEND)
 					{
 						for(PixelColor* cp = pixels + numpixels - 1; cp >= pixels; cp--)
 							cp->a = (byte)((cp->a * patchalpha) * PixelColor.BYTE_TO_FLOAT);
 					}
-					//mxd. We need a copy of underlying part of texture for these styles
 					else if(p.RenderStyle != TexturePathRenderStyle.COPY)
 					{
-						// Copy portion of texture
 						int lockWidth = (p.X + patchbmp.Size.Width > bitmap.Width) ? bitmap.Width - p.X : patchbmp.Size.Width;
 						int lockHeight = (p.Y + patchbmp.Size.Height > bitmap.Height) ? bitmap.Height - p.Y : patchbmp.Size.Height;
 
@@ -336,7 +299,6 @@ namespace CodeImp.DoomBuilder.Data
 						using(Graphics sg = Graphics.FromImage(source))
 							sg.DrawImageUnscaled(bitmap, new Rectangle(-p.X, -p.Y, lockWidth, lockHeight));
 
-						// Lock texture
 						BitmapData texturebmpdata = null;
 
 						try

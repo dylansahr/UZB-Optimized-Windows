@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -119,9 +118,6 @@ fofLine.args[1] = 255;
 fofSector.ceilingTexture = sectors[0].floorTexture;
 fofLine.front.middleTexture = sectors[0].floorTexture;
 fofSector.floorTexture = sectors[0].floorTexture;
-// fofSector.ceilingTexture = UDB.ScriptOptions.topTexture;
-// fofLine.front.middleTexture = UDB.ScriptOptions.sideTexture;
-// fofSector.floorTexture = UDB.ScriptOptions.bottomTexture;
 
 setReasonableDefaultHeights(sectors[0], fofSector);
 

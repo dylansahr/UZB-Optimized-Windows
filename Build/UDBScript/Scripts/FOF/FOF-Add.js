@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -88,17 +87,11 @@ const queryOptions = () => {
     const options = new UDB.QueryOptions();
 
     options.addOption('type', 'Type', 11, UDB.ScriptOptions.type, typeEnum);
-    // options.addOption('topTexture', 'Top texture', 6, UDB.ScriptOptions.topTexture);
-    // options.addOption('sideTexture', 'Side texture', 6, UDB.ScriptOptions.sideTexture);
-    // options.addOption('bottomTexture', 'Bottom texture', 6, UDB.ScriptOptions.bottomTexture);
 
     if (!options.query())
         UDB.exit();
 
     UDB.ScriptOptions.type = options.options.type;
-    // UDB.ScriptOptions.topTexture = options.options.topTexture;
-    // UDB.ScriptOptions.sideTexture = options.options.sideTexture;
-    // UDB.ScriptOptions.bottomTexture = options.options.bottomTexture;
 };
 
 const setReasonableDefaultHeights = (baseElement, fofSector) => {
@@ -220,9 +213,6 @@ visualSelection.forEach((element, i) => {
         fofLine.front.middleTexture = texture;
         fofSector.floorTexture = texture;
     }
-    // fofSector.ceilingTexture = UDB.ScriptOptions.topTexture;
-    // fofLine.front.middleTexture = UDB.ScriptOptions.sideTexture;
-    // fofSector.floorTexture = UDB.ScriptOptions.bottomTexture;
 
     setReasonableDefaultHeights(element, fofSector);
 

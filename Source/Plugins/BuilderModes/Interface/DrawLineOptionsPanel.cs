@@ -23,7 +23,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.BeginToolbarUpdate();
 
 #if MONO_WINFORMS
-			// Mono fix
 			toolStrip1.Items.Clear();
 #endif
 

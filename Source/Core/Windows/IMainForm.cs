@@ -30,7 +30,6 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	public interface IMainForm : IWin32Window
 	{
-		// Properties
 		bool AltState { get; }
 		bool CtrlState { get; }
 		bool ShiftState { get; }
@@ -40,33 +39,34 @@ namespace CodeImp.DoomBuilder.Windows
 		bool MouseExclusive { get; }
 		MouseButtons MouseButtons { get; }
 		bool IsActiveWindow { get; }
-		string ActiveDockerTabName { get; } //mxd
+		string ActiveDockerTabName { get; }
 		RenderTargetControl Display { get; }
 		int ProcessingCount { get; }
 
-		//mxd. Events
 		event EventHandler OnEditFormValuesChanged;
 		
-		// Methods
 		void DisplayReady();
 		void DisplayStatus(StatusType type, string message);
 		void DisplayStatus(StatusInfo newstatus);
 		void RedrawDisplay();
 		DialogResult ShowEditVertices(ICollection<Vertex> vertices);
-		DialogResult ShowEditVertices(ICollection<Vertex> vertices, bool allowPositionChange); //mxd
+		DialogResult ShowEditVertices(ICollection<Vertex> vertices, bool allowPositionChange);
 		DialogResult ShowEditLinedefs(ICollection<Linedef> lines);
-		DialogResult ShowEditLinedefs(ICollection<Linedef> lines, bool selectfront, bool selectback); //mxd
+		DialogResult ShowEditLinedefs(ICollection<Linedef> lines, bool selectfront, bool selectback);
+		DialogResult ShowEditLinedefs(ICollection<Linedef> lines, bool selectfront, bool selectback,
+			string lowerPeggingHint, SRB2WallPegging? pegging);
 		DialogResult ShowEditSectors(ICollection<Sector> sectors);
 		DialogResult ShowEditThings(ICollection<Thing> things);
 		void ShowLinedefInfo(Linedef l);
-		void ShowLinedefInfo(Linedef l, Sidedef highlightside); //mxd
+		void ShowLinedefInfo(Linedef l, Sidedef highlightside);
+		void ShowLinedefInfo(Linedef l, Sidedef highlightside, SRB2WallPegging? pegging);
 		void ShowSectorInfo(Sector s);
-		void ShowSectorInfo(Sector s, bool highlightceiling, bool highlightfloor); //mxd
+		void ShowSectorInfo(Sector s, bool highlightceiling, bool highlightfloor);
 		void ShowThingInfo(Thing t);
 		void ShowVertexInfo(Vertex v);
 		void HideInfo();
-		void ShowHints(string hints); //mxd
-		void ClearHints(); //mxd
+		void ShowHints(string hints);
+		void ClearHints();
 		void RefreshInfo();
 		void UpdateCoordinates(Vector2D coords);
 		bool Focus();
@@ -78,8 +78,8 @@ namespace CodeImp.DoomBuilder.Windows
 		void ResumeExclusiveMouseInput();
 		void SetCursor(Cursor cursor);
 		void MessageBeep(MessageBeepType type);
-		SizeF MeasureString(string text, Font font); //mxd
-		SizeF MeasureString(string text, Font font, int width, StringFormat format); //mxd
+		SizeF MeasureString(string text, Font font);
+		SizeF MeasureString(string text, Font font, int width, StringFormat format);
 
 		/// <summary>
 		/// This moves the focus to the editing display.
@@ -197,12 +197,12 @@ namespace CodeImp.DoomBuilder.Windows
 		/// <summary>
 		/// This suspends layouts of all toolbars, which can have buttons added/removed using AddButton() / RemoveButton().
 		/// </summary>
-		void BeginToolbarUpdate(); //mxd
+		void BeginToolbarUpdate();
 
 		/// <summary>
 		/// This resumes layouts of all toolbars, which can have buttons added/removed using AddButton() / RemoveButton().
 		/// </summary>
-		void EndToolbarUpdate(); //mxd
+		void EndToolbarUpdate();
 		
 		/// <summary>
 		/// This adds a docker to the side panel.
@@ -212,7 +212,7 @@ namespace CodeImp.DoomBuilder.Windows
 		/// <summary>
 		/// This adds a docker to the side panel and plays notify animation when the control is collapsed
 		/// </summary>
-		void AddDocker(Docker d, bool notify); //mxd
+		void AddDocker(Docker d, bool notify);
 		
 		/// <summary>
 		/// This removes a docker from the side panel.

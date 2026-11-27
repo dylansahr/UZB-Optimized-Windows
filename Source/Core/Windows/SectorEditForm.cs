@@ -30,19 +30,19 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		#region ================== Events
 
-		public event EventHandler OnValuesChanged; //mxd
+		public event EventHandler OnValuesChanged;
 
 		#endregion
 
 		#region ================== Variables
 
 		private ICollection<Sector> sectors;
-		private List<SectorProperties> sectorprops; //mxd
-		private bool preventchanges; //mxd
-		private bool undocreated; //mxd
+		private List<SectorProperties> sectorprops;
+		private bool preventchanges;
+		private bool undocreated;
 		private bool oldmapischanged;
 
-		private struct SectorProperties //mxd
+		private struct SectorProperties
 		{
 			public readonly int Brightness;
 			public readonly int FloorHeight;
@@ -64,21 +64,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		// Constructor
 		public SectorEditForm()
 		{
-			// Initialize
 			InitializeComponent();
 
-			// Fill effects list
-			effect.GeneralizedOptions = General.Map.Config.GenEffectOptions; //mxd
+			effect.GeneralizedOptions = General.Map.Config.GenEffectOptions;
 			effect.AddInfo(General.Map.Config.SortedSectorEffects.ToArray());
 
-			// Initialize image selectors
 			floortex.Initialize();
 			ceilingtex.Initialize();
 
-			// Set steps for brightness field
 			brightness.StepValues = General.Map.Config.BrightnessLevels;
 		}
 
@@ -86,109 +81,83 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Methods
 
-		// This sets up the form to edit the given sectors
 		public void Setup(ICollection<Sector> sectors)
 		{
-			preventchanges = true; //mxd
+			preventchanges = true;
 			oldmapischanged = General.Map.IsChanged;
 			undocreated = false;
-            // Keep this list
             this.sectors = sectors;
 			if(sectors.Count > 1) this.Text = "Edit Sectors (" + sectors.Count + ")";
-			sectorprops = new List<SectorProperties>(); //mxd
+			sectorprops = new List<SectorProperties>();
 
-			//mxd. Set default height offset
 			heightoffset.Text = "0";
 
-			////////////////////////////////////////////////////////////////////////
-			// Set all options to the first sector properties
-			////////////////////////////////////////////////////////////////////////
 
-			// Get first sector
 			Sector sc = General.GetByIndex(sectors, 0);
 
-			// Effects
 			effect.Value = sc.Effect;
 			brightness.Text = sc.Brightness.ToString();
 
-			// Floor/ceiling
 			floorheight.Text = sc.FloorHeight.ToString();
 			ceilingheight.Text = sc.CeilHeight.ToString();
 			floortex.TextureName = sc.FloorTexture;
 			ceilingtex.TextureName = sc.CeilTexture;
 
-			// Action
-			tagSelector.Setup(UniversalType.SectorTag); //mxd
-			tagSelector.SetTag(sc.Tag);//mxd
+			tagSelector.Setup(UniversalType.SectorTag);
+			tagSelector.SetTag(sc.Tag);
 			
-			////////////////////////////////////////////////////////////////////////
-			// Now go for all sectors and change the options when a setting is different
-			////////////////////////////////////////////////////////////////////////
 
-			// Go for all sectors
 			foreach(Sector s in sectors)
 			{
-				// Effects
 				if(s.Effect != effect.Value) effect.Empty = true;
 				if(s.Brightness.ToString() != brightness.Text) brightness.Text = "";
 
-				// Floor/Ceiling
 				if(s.FloorHeight.ToString() != floorheight.Text) floorheight.Text = "";
 				if(s.CeilHeight.ToString() != ceilingheight.Text) ceilingheight.Text = "";
 				if(s.FloorTexture != floortex.TextureName) 
 				{
-					floortex.MultipleTextures = true; //mxd
+					floortex.MultipleTextures = true;
 					floortex.TextureName = "";
 				}
 				if(s.CeilTexture != ceilingtex.TextureName) 
 				{
-					ceilingtex.MultipleTextures = true; //mxd
+					ceilingtex.MultipleTextures = true;
 					ceilingtex.TextureName = "";
 				}
 
-				// Action
-				if(s.Tag != sc.Tag)	tagSelector.ClearTag(); //mxd
+				if(s.Tag != sc.Tag)	tagSelector.ClearTag();
 
-				//mxd. Store initial properties
 				sectorprops.Add(new SectorProperties(s));
 			}
 
-			// Show sector height
 			UpdateSectorHeight();
 
-			preventchanges = false; //mxd
+			preventchanges = false;
 		}
 
-		//mxd
 		private void MakeUndo() 
 		{
 			if(undocreated) return;
 			undocreated = true;
 
-			//mxd. Make undo
 			General.Map.UndoRedo.CreateUndo("Edit " + (sectors.Count > 1 ? sectors.Count + " sectors" : "sector"));
 		}
 
-		// This updates the sector height field
 		private void UpdateSectorHeight()
 		{
 			int delta = 0;
-			int index = -1; //mxd
-			int i = 0; //mxd
+			int index = -1;
+			int i = 0;
 			
-			// Check all selected sectors
 			foreach(Sector s in sectors) 
 			{
 				if(index == -1) 
 				{
-					// First sector in list
 					delta = s.CeilHeight - s.FloorHeight;
-					index = i; //mxd
+					index = i;
 				} 
 				else if(delta != (s.CeilHeight - s.FloorHeight)) 
 				{
-					// We can't show heights because the delta
-					// heights for the sectors is different
 					index = -1;
 					break;
 				}
@@ -198,8 +167,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 			if(index > -1) 
 			{
-				int fh = floorheight.GetResult(sectorprops[index].FloorHeight); //mxd
-				int ch = ceilingheight.GetResult(sectorprops[index].CeilHeight); //mxd
+				int fh = floorheight.GetResult(sectorprops[index].FloorHeight);
+				int ch = ceilingheight.GetResult(sectorprops[index].CeilHeight);
 				int height = ch - fh;
 				sectorheight.Text = height.ToString();
 				sectorheight.Visible = true;
@@ -212,13 +181,12 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void UpdateCeilingHeight() 
 		{
 			int i = 0;
 			int offset;
 
-			if(heightoffset.Text == "++" || heightoffset.Text == "--") // Raise or lower by sector height
+			if(heightoffset.Text == "++" || heightoffset.Text == "--")
 			{
 				int sign = (heightoffset.Text == "++" ? 1 : -1);
 				foreach(Sector s in sectors)
@@ -230,24 +198,20 @@ namespace CodeImp.DoomBuilder.Windows
 			} 
 			else
 			{
-				// Reset increment steps, otherwise it's just keep counting and counting
 				heightoffset.ResetIncrementStep();
 
-				//restore values
 				if (string.IsNullOrEmpty(ceilingheight.Text)) 
 				{
 					foreach (Sector s in sectors)
 					{
-						// To get the steps for ---/+++ into effect the offset has to be retrieved again for each sector
 						offset = heightoffset.GetResult(0);
 						s.CeilHeight = sectorprops[i++].CeilHeight + offset;
 					}
 				} 
-				else //update values
+				else
 				{
 					foreach (Sector s in sectors)
 					{
-						// To get the steps for ---/+++ into effect the offset has to be retrieved again for each sector
 						offset = heightoffset.GetResult(0);
 						s.CeilHeight = ceilingheight.GetResult(sectorprops[i++].CeilHeight) + offset;
 					}
@@ -255,7 +219,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void UpdateFloorHeight() 
 		{
 			int i = 0;
@@ -263,7 +226,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 			if(heightoffset.Text == "++" || heightoffset.Text == "--")
 			{
-				// Raise or lower by sector height
 				int sign = (heightoffset.Text == "++" ? 1 : -1);
 				foreach(Sector s in sectors)
 				{
@@ -274,24 +236,20 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 			else
 			{
-				// Reset increment steps, otherwise it's just keep counting and counting
 				heightoffset.ResetIncrementStep();
 
-				//restore values
 				if (string.IsNullOrEmpty(floorheight.Text))
 				{
 					foreach (Sector s in sectors)
 					{
-						// To get the steps for ---/+++ into effect the offset has to be retrieved again for each sector
 						offset = heightoffset.GetResult(0);
 						s.FloorHeight = sectorprops[i++].FloorHeight + offset;
 					}
 				}
-				else //update values
+				else
 				{
 					foreach (Sector s in sectors)
 					{
-						// To get the steps for ---/+++ into effect the offset has to be retrieved again for each sector
 						offset = heightoffset.GetResult(0);
 						s.FloorHeight = floorheight.GetResult(sectorprops[i++].FloorHeight) + offset;
 					}
@@ -303,73 +261,57 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			//mxd. Apply "Static" properties
-			// Verify the tag
-			tagSelector.ValidateTag(); //mxd
+			tagSelector.ValidateTag();
 			if((tagSelector.GetTag(0) < General.Map.FormatInterface.MinTag) || (tagSelector.GetTag(0) > General.Map.FormatInterface.MaxTag)) 
 			{
 				General.ShowWarningMessage("Sector tag must be between " + General.Map.FormatInterface.MinTag + " and " + General.Map.FormatInterface.MaxTag + ".", MessageBoxButtons.OK);
 				return;
 			}
 
-			// Verify the effect
 			if((effect.Value < General.Map.FormatInterface.MinEffect) || (effect.Value > General.Map.FormatInterface.MaxEffect)) 
 			{
 				General.ShowWarningMessage("Sector effect must be between " + General.Map.FormatInterface.MinEffect + " and " + General.Map.FormatInterface.MaxEffect + ".", MessageBoxButtons.OK);
 				return;
 			}
 
-			MakeUndo(); //mxd
+			MakeUndo();
 
-			// Go for all sectors
-			int tagoffset = 0; //mxd
+			int tagoffset = 0;
 			foreach(Sector s in sectors) 
 			{
-				// Effects
 				if(!effect.Empty) s.Effect = effect.Value;
 
-				// Action
-				s.Tag = General.Clamp(tagSelector.GetSmartTag(s.Tag, tagoffset++), General.Map.FormatInterface.MinTag, General.Map.FormatInterface.MaxTag); //mxd
+				s.Tag = General.Clamp(tagSelector.GetSmartTag(s.Tag, tagoffset++), General.Map.FormatInterface.MinTag, General.Map.FormatInterface.MaxTag);
 			}
 
-			// Done
 			General.Map.IsChanged = true;
-			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty); //mxd
+			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			//mxd. perform undo
 			if (undocreated)
 			{
 				General.Map.UndoRedo.WithdrawUndo();
 
-				// Changing certain properties of the sector, like floor/ceiling textures will set General.Map.IsChanged to true.
-				// But if cancel is pressed and the changes are discarded, and the map was not changed before, we have to force
-				// General.Map.IsChanged back to false
 				if (General.Map.IsChanged && oldmapischanged == false)
 					General.Map.ForceMapIsChangedFalse();
 			}
 			
-			// And be gone
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
 
-		// Browse Effect clicked
 		private void browseeffect_Click(object sender, EventArgs e)
 		{
 			effect.Value = EffectBrowserForm.BrowseEffect(this, effect.Value);
 		}
 
-		// Help
 		private void SectorEditForm_HelpRequested(object sender, HelpEventArgs hlpevent) 
 		{
 			General.ShowHelp("w_sectoredit.html");
@@ -380,11 +322,10 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== mxd. Realtime Events
 
-		// Ceiling height changes
 		private void ceilingheight_TextChanged(object sender, EventArgs e)
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			UpdateCeilingHeight();
 			UpdateSectorHeight();
@@ -393,11 +334,10 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		// Floor height changes
 		private void floorheight_TextChanged(object sender, EventArgs e)
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			UpdateFloorHeight();
 			UpdateSectorHeight();
@@ -406,11 +346,10 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		// Height offset changes
 		private void heightoffset_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			UpdateFloorHeight();
 			UpdateCeilingHeight();
@@ -423,21 +362,19 @@ namespace CodeImp.DoomBuilder.Windows
 		private void floortex_OnValueChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
-			//restore values
 			if(string.IsNullOrEmpty(floortex.TextureName)) 
 			{
 				int i = 0;
 				foreach(Sector s in sectors) s.SetFloorTexture(sectorprops[i++].FloorTexture);
 			
 			} 
-			else //update values
+			else
 			{
 				foreach(Sector s in sectors) s.SetFloorTexture(floortex.GetResult(s.FloorTexture));
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -447,21 +384,19 @@ namespace CodeImp.DoomBuilder.Windows
 		private void ceilingtex_OnValueChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
-			//restore values
 			if(string.IsNullOrEmpty(ceilingtex.TextureName)) 
 			{
 				int i = 0;
 				foreach(Sector s in sectors) s.SetCeilTexture(sectorprops[i++].CeilTexture);
 			
 			} 
-			else //update values
+			else
 			{
 				foreach(Sector s in sectors) s.SetCeilTexture(ceilingtex.GetResult(s.CeilTexture));
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -471,16 +406,15 @@ namespace CodeImp.DoomBuilder.Windows
 		private void brightness_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			//restore values
 			if(string.IsNullOrEmpty(brightness.Text)) 
 			{
 				foreach(Sector s in sectors) s.Brightness = sectorprops[i++].Brightness;
 			
 			} 
-			else //update values
+			else
 			{
 				foreach(Sector s in sectors)
 					s.Brightness = General.Clamp(brightness.GetResult(sectorprops[i++].Brightness), General.Map.FormatInterface.MinBrightness, General.Map.FormatInterface.MaxBrightness);

@@ -1,5 +1,3 @@
-// A bunch of functions that I've built up
-// They come in handy :>
 
 #define PLAYERMAX 64
 #define TEAMCOUNT 8
@@ -218,7 +216,7 @@ function int adjustBottom(int tmin, int tmax, int i)
 {
     if (tmin > tmax)
     {
-        tmax ^= tmin; tmin ^= tmax; tmax ^= tmin;  // XOR swap
+        tmax ^= tmin; tmin ^= tmax; tmax ^= tmin;
     }
 
     if (i < tmin) { tmin = i; }
@@ -262,16 +260,14 @@ function int adjustShort(int tmin, int tmax, int i)
 }
 
 
-// Taken from http://zdoom.org/wiki/sqrt
 
 function int sqrt_i(int number)
 {
     if (number <= 3) { return number > 0; }
 
-    int oldAns = number >> 1,                     // initial guess
-        newAns = (oldAns + (number / oldAns)) >> 1; // first iteration
+    int oldAns = number >> 1,
+        newAns = (oldAns + (number / oldAns)) >> 1;
 
-    // main iterative method
     while (newAns < oldAns)
     {
         oldAns = newAns;
@@ -346,7 +342,6 @@ function int quadNeg(int a, int b, int c)
     return b1;
 }
 
-// All the arguments are to be fixed-point
 function int quad(int a, int b, int c, int y)
 {
     return FixedMul(a, FixedMul(y, y)) + FixedMul(b, y) + c + y;
@@ -381,7 +376,6 @@ function int leftShort(int packed) { return packed >> 16; }
 function int rightShort(int packed) { return (packed << 16) >> 16; }
 
 
-// This stuff only works with StrParam
 
 function int cleanString(int string)
 {
@@ -424,10 +418,10 @@ function int cvarFromString(int prefix, int newname)
         c = cond(i >= prelen, GetChar(newname, i-prelen), GetChar(prefix, i));
 
         if (
-            (c > 64 && c < 91)  // is uppercase letter
-         || (c > 90 && c < 123) // is lowercase letter
-         || (c > 47 && c < 58)  // is number
-         || c == 95             // _
+            (c > 64 && c < 91)
+         || (c > 90 && c < 123)
+         || (c > 47 && c < 58)
+         || c == 95
          )
         {
             ret = StrParam(s:ret, c:c);
@@ -556,14 +550,13 @@ function int strcmp(int str1, int str2)
 }
 
 
-// End StrParam
 
 function int unusedTID(int start, int end)
 {
     int ret = start - 1;
     int tidNum;
 
-    if (start > end) { start ^= end; end ^= start; start ^= end; }  // good ol' XOR swap
+    if (start > end) { start ^= end; end ^= start; start ^= end; }
     
     while (ret++ != end)
     {

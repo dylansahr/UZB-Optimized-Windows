@@ -2,15 +2,15 @@
 {
 	partial class FitTexturesForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing) {
 			if(disposing && (components != null)) {
 				components.Dispose();
@@ -20,10 +20,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() {
 			this.labelhorizrepeat = new System.Windows.Forms.Label();
 			this.labelhorizrepeat.AutoSize = true;
@@ -51,18 +51,12 @@
 			this.repeatgroup.SuspendLayout();
 			this.groupBox2.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// labelhorizrepeat
-			// 
 			this.labelhorizrepeat.Location = new System.Drawing.Point(14, 24);
 			this.labelhorizrepeat.Name = "labelhorizrepeat";
 			this.labelhorizrepeat.Size = new System.Drawing.Size(64, 13);
 			this.labelhorizrepeat.TabIndex = 0;
 			this.labelhorizrepeat.Text = "Horizontal:";
 			this.labelhorizrepeat.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// repeatgroup
-			// 
 			this.repeatgroup.Controls.Add(this.vertrepeat);
 			this.repeatgroup.Controls.Add(this.horizrepeat);
 			this.repeatgroup.Controls.Add(this.cbautoheight);
@@ -77,9 +71,6 @@
 			this.repeatgroup.TabIndex = 1;
 			this.repeatgroup.TabStop = false;
 			this.repeatgroup.Text = " Texture Repeating ";
-			// 
-			// vertrepeat
-			// 
 			this.vertrepeat.AllowDecimal = true;
 			this.vertrepeat.AllowExpressions = false;
 			this.vertrepeat.AllowNegative = true;
@@ -96,9 +87,6 @@
 			this.vertrepeat.StepValues = null;
 			this.vertrepeat.TabIndex = 16;
 			this.vertrepeat.WhenTextChanged += new System.EventHandler(this.vertrepeat_ValueChanged);
-			// 
-			// horizrepeat
-			// 
 			this.horizrepeat.AllowDecimal = true;
 			this.horizrepeat.AllowExpressions = false;
 			this.horizrepeat.AllowNegative = true;
@@ -115,9 +103,6 @@
 			this.horizrepeat.StepValues = null;
 			this.horizrepeat.TabIndex = 15;
 			this.horizrepeat.WhenTextChanged += new System.EventHandler(this.horizrepeat_ValueChanged);
-			// 
-			// cbautoheight
-			// 
 			this.cbautoheight.AutoSize = true;
 			this.cbautoheight.Location = new System.Drawing.Point(180, 51);
 			this.cbautoheight.Name = "cbautoheight";
@@ -126,9 +111,6 @@
 			this.cbautoheight.Text = "Auto";
 			this.cbautoheight.UseVisualStyleBackColor = true;
 			this.cbautoheight.CheckedChanged += new System.EventHandler(this.cb_CheckedChanged);
-			// 
-			// cbautowidth
-			// 
 			this.cbautowidth.AutoSize = true;
 			this.cbautowidth.Location = new System.Drawing.Point(180, 24);
 			this.cbautowidth.Name = "cbautowidth";
@@ -137,9 +119,6 @@
 			this.cbautowidth.Text = "Auto";
 			this.cbautowidth.UseVisualStyleBackColor = true;
 			this.cbautowidth.CheckedChanged += new System.EventHandler(this.cb_CheckedChanged);
-			// 
-			// resetvert
-			// 
 			this.resetvert.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Reset;
 			this.resetvert.Location = new System.Drawing.Point(150, 46);
 			this.resetvert.Name = "resetvert";
@@ -147,9 +126,6 @@
 			this.resetvert.TabIndex = 5;
 			this.resetvert.UseVisualStyleBackColor = true;
 			this.resetvert.Click += new System.EventHandler(this.resetvert_Click);
-			// 
-			// resethoriz
-			// 
 			this.resethoriz.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Reset;
 			this.resethoriz.Location = new System.Drawing.Point(150, 20);
 			this.resethoriz.Name = "resethoriz";
@@ -157,18 +133,12 @@
 			this.resethoriz.TabIndex = 4;
 			this.resethoriz.UseVisualStyleBackColor = true;
 			this.resethoriz.Click += new System.EventHandler(this.resethoriz_Click);
-			// 
-			// labelvertrepeat
-			// 
 			this.labelvertrepeat.Location = new System.Drawing.Point(15, 50);
 			this.labelvertrepeat.Name = "labelvertrepeat";
 			this.labelvertrepeat.Size = new System.Drawing.Size(64, 13);
 			this.labelvertrepeat.TabIndex = 1;
 			this.labelvertrepeat.Text = "Vertical:";
 			this.labelvertrepeat.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// cbfitwidth
-			// 
 			this.cbfitwidth.AutoSize = true;
 			this.cbfitwidth.Location = new System.Drawing.Point(10, 19);
 			this.cbfitwidth.Name = "cbfitwidth";
@@ -177,9 +147,6 @@
 			this.cbfitwidth.Text = "Fit width";
 			this.cbfitwidth.UseVisualStyleBackColor = true;
 			this.cbfitwidth.CheckedChanged += new System.EventHandler(this.cb_CheckedChanged);
-			// 
-			// accept
-			// 
 			this.accept.Anchor = System.Windows.Forms.AnchorStyles.None;
 			this.accept.Location = new System.Drawing.Point(51, 204);
 			this.accept.Name = "accept";
@@ -188,9 +155,6 @@
 			this.accept.Text = "Apply";
 			this.accept.UseVisualStyleBackColor = true;
 			this.accept.Click += new System.EventHandler(this.accept_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = System.Windows.Forms.AnchorStyles.None;
 			this.cancel.Location = new System.Drawing.Point(145, 204);
 			this.cancel.Name = "cancel";
@@ -199,9 +163,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// cbfitheight
-			// 
 			this.cbfitheight.AutoSize = true;
 			this.cbfitheight.Location = new System.Drawing.Point(10, 44);
 			this.cbfitheight.Name = "cbfitheight";
@@ -210,9 +171,6 @@
 			this.cbfitheight.Text = "Fit height";
 			this.cbfitheight.UseVisualStyleBackColor = true;
 			this.cbfitheight.CheckedChanged += new System.EventHandler(this.cb_CheckedChanged);
-			// 
-			// cbfitconnected
-			// 
 			this.cbfitconnected.AutoSize = true;
 			this.cbfitconnected.Location = new System.Drawing.Point(10, 69);
 			this.cbfitconnected.Name = "cbfitconnected";
@@ -221,9 +179,6 @@
 			this.cbfitconnected.Text = "Fit across connected surfaces";
 			this.cbfitconnected.UseVisualStyleBackColor = true;
 			this.cbfitconnected.CheckedChanged += new System.EventHandler(this.cb_CheckedChanged);
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.patternheight);
 			this.groupBox2.Controls.Add(this.patternwidth);
 			this.groupBox2.Controls.Add(this.labelpatternheight);
@@ -237,9 +192,6 @@
 			this.groupBox2.TabIndex = 10;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Options ";
-			// 
-			// patternheight
-			// 
 			this.patternheight.AllowDecimal = true;
 			this.patternheight.AllowExpressions = false;
 			this.patternheight.AllowNegative = false;
@@ -256,9 +208,6 @@
 			this.patternheight.StepValues = null;
 			this.patternheight.TabIndex = 18;
 			this.patternheight.WhenTextChanged += new System.EventHandler(this.patternsize_ValueChanged);
-			// 
-			// patternwidth
-			// 
 			this.patternwidth.AllowDecimal = true;
 			this.patternwidth.AllowExpressions = false;
 			this.patternwidth.AllowNegative = false;
@@ -275,27 +224,18 @@
 			this.patternwidth.StepValues = null;
 			this.patternwidth.TabIndex = 17;
 			this.patternwidth.WhenTextChanged += new System.EventHandler(this.patternsize_ValueChanged);
-			// 
-			// labelpatternheight
-			// 
 			this.labelpatternheight.AutoSize = true;
 			this.labelpatternheight.Location = new System.Drawing.Point(98, 45);
 			this.labelpatternheight.Name = "labelpatternheight";
 			this.labelpatternheight.Size = new System.Drawing.Size(76, 13);
 			this.labelpatternheight.TabIndex = 11;
 			this.labelpatternheight.Text = "Pattern height:";
-			// 
-			// labelpatternwidth
-			// 
 			this.labelpatternwidth.AutoSize = true;
 			this.labelpatternwidth.Location = new System.Drawing.Point(102, 20);
 			this.labelpatternwidth.Name = "labelpatternwidth";
 			this.labelpatternwidth.Size = new System.Drawing.Size(72, 13);
 			this.labelpatternwidth.TabIndex = 10;
 			this.labelpatternwidth.Text = "Pattern width:";
-			// 
-			// FitTexturesForm
-			// 
 			this.AcceptButton = this.accept;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

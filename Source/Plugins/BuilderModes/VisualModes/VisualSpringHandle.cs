@@ -5,7 +5,6 @@ using CodeImp.DoomBuilder.VisualModes;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	// A visual-mode editing handle, never a map thing or serialized geometry.
 	internal sealed class VisualSpringHandle : NullVisualEventReceiver, IVisualPickable
 	{
 		private readonly BaseVisualMode mode;

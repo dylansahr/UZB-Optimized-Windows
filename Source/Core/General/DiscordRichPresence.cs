@@ -9,9 +9,6 @@ using System.Threading;
 
 namespace CodeImp.DoomBuilder
 {
-	// Discord's local IPC connection runs entirely off the UI thread. Discord is
-	// optional: a missing/closed client or an unset application id has no effect
-	// on editing, startup, or shutdown.
 	internal sealed class DiscordRichPresence : IDisposable
 	{
 		private sealed class Activity
@@ -107,7 +104,7 @@ namespace CodeImp.DoomBuilder
 					}
 
 					WriteFrame(pipe, 1, BuildActivityJson(current));
-					ReadFrame(pipe, 1500); // Consume Discord's acknowledgement.
+					ReadFrame(pipe, 1500);
 					sent = current.Signature;
 				}
 				catch
@@ -132,7 +129,7 @@ namespace CodeImp.DoomBuilder
 						PipeDirection.InOut, PipeOptions.Asynchronous);
 					candidate.Connect(100);
 					WriteFrame(candidate, 0, "{\"v\":1,\"client_id\":\"" + Escape(applicationid) + "\"}");
-					ReadFrame(candidate, 1500); // READY
+					ReadFrame(candidate, 1500);
 					return candidate;
 				}
 				catch

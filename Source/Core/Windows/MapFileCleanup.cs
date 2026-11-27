@@ -4,7 +4,6 @@ using System.Drawing;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
-using CodeImp.DoomBuilder.Controls;
 using Microsoft.VisualBasic.FileIO;
 
 namespace CodeImp.DoomBuilder.Windows
@@ -15,7 +14,7 @@ namespace CodeImp.DoomBuilder.Windows
 		internal enum FileKinds { Backups = 1, Settings = 2, Both = Backups | Settings }
 
 		private static readonly Regex BatchBackupName = new Regex(
-			@"\.(wad|pk3)\.before-batch-(nodes|edit)-\d{8}-\d{6}(-\d+)?\.bak$",
+			@"\.(wad|pk3)\.before-batch-(nodes|edit|udmf)-\d{8}-\d{6}(-\d+)?\.bak$",
 			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
 		internal static void Show(Form owner, bool settings)
@@ -32,34 +31,39 @@ namespace CodeImp.DoomBuilder.Windows
 				: settings ? "Delete Map Settings (.dbs)" : "Delete Map Backups";
 			string openwad = General.Map == null ? null : General.Map.FilePathName;
 			string protectedsettings = General.Map == null ? null : General.Map.SettingsFilePath;
-			FolderSelectDialog select = new FolderSelectDialog
+			string folder;
+			using(var picker = new RecentFoldersForm(title, new RecentFolderHistory("mapcleanup.folders"),
+				string.IsNullOrEmpty(openwad) ? null : Path.GetDirectoryName(openwad),
+				"&Scan Folder", "Choose a mod folder to scan, including its subfolders"))
 			{
-				Title = "Choose a mod folder to scan, including its subfolders",
-				InitialDirectory = string.IsNullOrEmpty(openwad) ? null : Path.GetDirectoryName(openwad)
-			};
-			if(!select.ShowDialog(owner.Handle)) return;
+				if(picker.ShowDialog(owner) != DialogResult.OK) return;
+				folder = picker.SelectedFolder;
+			}
 
 			try
 			{
-				string folder = Path.GetFullPath(select.FileName);
 				List<string> files = FindMatchingFiles(folder, kinds, protectedsettings);
 				if(files.Count == 0)
 				{
-					MessageBox.Show(owner, "No matching files were found in " + folder, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+					string prefix = kinds == FileKinds.Both ? "No .bak or .dbs files found in " : "No matching files were found in ";
+					MessageBox.Show(owner, prefix + folder, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
 					return;
 				}
-				if(!Confirm(owner, title, folder, files, settings)) return;
+				DialogResult choice = PreviewFiles(owner, title, folder, files, settings);
+				if(choice != DialogResult.OK && choice != DialogResult.Yes) return;
+				bool permanent = choice == DialogResult.Yes;
 
 				var errors = new List<string>();
-				int recycled = 0;
+				int removed = 0;
 				foreach(string file in files)
 				{
 					try
 					{
 						if(!IsOrdinaryFileInFolder(folder, file) || !Matches(file, kinds, protectedsettings))
 							throw new IOException("The file or its folder changed since the preview.");
-						FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
-						recycled++;
+						if(permanent) File.Delete(file);
+						else FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+						removed++;
 					}
 					catch(OperationCanceledException) { break; }
 					catch(Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -68,7 +72,9 @@ namespace CodeImp.DoomBuilder.Windows
 						General.WriteLogLine("Map file cleanup skipped " + errors[errors.Count - 1]);
 					}
 				}
-				string message = "Sent " + recycled + " of " + files.Count + " files to the Recycle Bin.";
+				string count = removed + (removed == 1 ? " file" : " files");
+				string message = permanent ? "Deleted " + count + "." : "Sent " + count + " to the Recycle Bin.";
+				if(removed + errors.Count < files.Count) message += "\r\n\r\nCleanup stopped before all files were processed.";
 				if(errors.Count > 0) message += "\r\n\r\n" + errors.Count + " could not be removed.\r\n" + errors[0];
 				MessageBox.Show(owner, message, title, MessageBoxButtons.OK,
 					errors.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
@@ -133,7 +139,7 @@ namespace CodeImp.DoomBuilder.Windows
 			return false;
 		}
 
-		private static bool Confirm(Form owner, string title, string folder, List<string> files, bool settings)
+		private static DialogResult PreviewFiles(Form owner, string title, string folder, List<string> files, bool settings)
 		{
 			using(Form preview = new Form())
 			{
@@ -153,15 +159,23 @@ namespace CodeImp.DoomBuilder.Windows
 				foreach(string file in files) list.Items.Add(file.Substring(root.Length));
 				var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 38, FlowDirection = FlowDirection.RightToLeft };
 				var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
-				var remove = new Button { Text = "Move to Recycle Bin", AutoSize = true, DialogResult = DialogResult.OK };
+				var recycle = new Button { Text = "Move to Recycle Bin", AutoSize = true, DialogResult = DialogResult.OK };
+				var delete = new Button { Text = "Delete All", AutoSize = true };
+				delete.Click += (s, e) =>
+				{
+					if(MessageBox.Show(preview, "Permanently delete all " + files.Count + " listed files? This cannot be undone.",
+						title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+						preview.DialogResult = DialogResult.Yes;
+				};
 				buttons.Controls.Add(cancel);
-				buttons.Controls.Add(remove);
+				buttons.Controls.Add(recycle);
+				buttons.Controls.Add(delete);
 				preview.Controls.Add(list);
 				preview.Controls.Add(buttons);
 				preview.Controls.Add(heading);
 				preview.CancelButton = cancel;
 				preview.ActiveControl = cancel;
-				return preview.ShowDialog(owner) == DialogResult.OK;
+				return preview.ShowDialog(owner);
 			}
 		}
 	}

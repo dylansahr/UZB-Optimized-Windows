@@ -28,7 +28,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultInvalidPolyobjectLines(List<Linedef> lines, string details) 
 		{
-			// Initialize
 			this.lines = lines;
 			this.hidden = true;
 			foreach(Linedef l in lines)
@@ -55,7 +54,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -72,13 +70,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return linesinfo;
 		}
 
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			foreach(Linedef l in lines)

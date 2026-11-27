@@ -18,7 +18,7 @@
 
 using System;
 using System.IO;
-using CodeImp.DoomBuilder.GZBuilder.Data; //mxd
+using CodeImp.DoomBuilder.GZBuilder.Data;
 
 #endregion
 
@@ -31,11 +31,10 @@ namespace CodeImp.DoomBuilder.Editing
 		private MemoryStream recstream;
 		private string filename;
 		private string description;
-		private readonly int ticketid;			// For safe withdrawing
+		private readonly int ticketid;
 		private volatile bool storeondisk;
 		private volatile bool isondisk;
 		private bool isdisposed;
-		//private Dictionary<string, MemoryStream> customdata;
 		
 		#endregion
 
@@ -50,7 +49,6 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal UndoSnapshot(string description, MemoryStream recstream, int ticketid)
 		{
 			if(recstream == null) General.Fail("Argument cannot be null!");
@@ -60,7 +58,6 @@ namespace CodeImp.DoomBuilder.Editing
 			this.filename = null;
 		}
 
-		// Constructor
 		internal UndoSnapshot(UndoSnapshot info, MemoryStream recstream)
 		{
 			if(recstream == null) General.Fail("Argument cannot be null!");
@@ -70,7 +67,6 @@ namespace CodeImp.DoomBuilder.Editing
 			this.filename = null;
 		}
 
-		// Disposer
 		public void Dispose()
 		{
 			lock(this)
@@ -87,20 +83,16 @@ namespace CodeImp.DoomBuilder.Editing
 		
 		#region ================== Methods
 
-		// This returns the map data
 		internal MemoryStream GetStream()
 		{
 			lock(this)
 			{
-				// Restore into memory if needed
 				if(isondisk) RestoreFromFile();
 				
-				// Return the buffer
 				return recstream;
 			}
 		}
 		
-		// This moves the snapshot from memory to harddisk
 		internal void WriteToFile()
 		{
 			lock(this)
@@ -109,24 +101,19 @@ namespace CodeImp.DoomBuilder.Editing
 				if(isondisk) return;
 				isondisk = true;
 				
-				// Compress data
 				recstream.Seek(0, SeekOrigin.Begin);
-				MemoryStream outstream = SharpCompressHelper.CompressStream(recstream); //mxd
+				MemoryStream outstream = SharpCompressHelper.CompressStream(recstream);
 
-				// Make temporary file
 				filename = General.MakeTempFilename(General.Map.TempPath, "snapshot");
 
-				// Write data to file
 				File.WriteAllBytes(filename, outstream.ToArray());
 
-				// Remove data from memory
 				recstream.Dispose();
 				recstream = null;
 				outstream.Dispose();
 			}
 		}
 
-		// This loads the snapshot from harddisk into memory
 		internal void RestoreFromFile()
 		{
 			lock(this)
@@ -135,14 +122,11 @@ namespace CodeImp.DoomBuilder.Editing
 				if(!isondisk) return;
 				isondisk = false;
 
-				// Read the file data
 				MemoryStream instream = new MemoryStream(File.ReadAllBytes(filename));
 				
-				// Decompress data
-				MemoryStream outstream = SharpCompressHelper.DecompressStream(instream); //mxd
+				MemoryStream outstream = SharpCompressHelper.DecompressStream(instream);
 				recstream = new MemoryStream(outstream.ToArray());
 				
-				// Clean up
 				instream.Dispose();
 				File.Delete(filename);
 				filename = null;

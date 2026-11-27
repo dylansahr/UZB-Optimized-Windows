@@ -33,14 +33,6 @@ using CodeImp.DoomBuilder.Rendering;
 
 namespace CodeImp.DoomBuilder.SoundPropagationMode
 {
-	//
-	// MANDATORY: The plug!
-	// This is an important class to the Doom Builder core. Every plugin must
-	// have exactly 1 class that inherits from Plug. When the plugin is loaded,
-	// this class is instantiated and used to receive events from the core.
-	// Make sure the class is public, because only public classes can be seen
-	// by the core.
-	//
 
 	internal class ToastMessages
 	{
@@ -51,17 +43,15 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 	{
 		#region ================== Constants
 
-		internal const int SOUND_ENVIROMNEMT_THING_TYPE = 9048; //mxd
-		internal const float LINE_LENGTH_SCALER = 0.001f; //mxd
+		internal const int SOUND_ENVIROMNEMT_THING_TYPE = 9048;
+		internal const float LINE_LENGTH_SCALER = 0.001f;
 
 		#endregion
 
 		#region ================== Variables
 
-		// Interface
 		private MenusForm menusform;
 
-		// Colors
 		private PixelColor highlightcolor;
 		private PixelColor level1color;
 		private PixelColor level2color;
@@ -69,7 +59,7 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		private PixelColor nosoundcolor;
 
 		private List<PixelColor> distinctcolors;
-		private List<Bitmap> distincticons; //mxd 
+		private List<Bitmap> distincticons;
 		private List<SoundEnvironment> soundenvironments;
 		private List<Linedef> blockinglinedefs;
 		private FlatVertex[] overlayGeometry;
@@ -80,12 +70,22 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 		#region ================== Properties
 
-		// Interface
-		public MenusForm MenusForm { get { return menusform; } }
-		internal List<Bitmap> DistinctIcons { get { return distincticons; } } //mxd
-		internal List<PixelColor> DistinctColors { get { return distinctcolors; } } //mxd
+		public MenusForm MenusForm { get { return menusform ?? (menusform = new MenusForm()); } }
+		internal List<Bitmap> DistinctIcons
+		{
+			get
+			{
+				if(distincticons == null)
+				{
+					distincticons = new List<Bitmap>(distinctcolors.Count);
+					foreach(PixelColor color in distinctcolors)
+						distincticons.Add(MakeTintedImage(Properties.Resources.Status0, color));
+				}
+				return distincticons;
+			}
+		}
+		internal List<PixelColor> DistinctColors { get { return distinctcolors; } }
 
-		// Colors
 		public PixelColor HighlightColor { get { return highlightcolor; } set { highlightcolor = value; } }
 		public PixelColor Level1Color { get { return level1color; } set { level1color = value; } }
 		public PixelColor Level2Color { get { return level2color; } set { level2color = value; } }
@@ -100,18 +100,12 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 		#endregion
 
- 		// Static instance. We can't use a real static class, because BuilderPlug must
-		// be instantiated by the core, so we keep a static reference. (this technique
-		// should be familiar to object-oriented programmers)
 		private static BuilderPlug me;
 
-		// Static property to access the BuilderPlug
 		public static BuilderPlug Me { get { return me; } }
 
-      	// This plugin relies on some functionality that wasn't there in older versions
 		public override int MinimumRevision { get { return 2201; } }
 
-		// This event is called when the plugin is initialized
 		public override void OnInitialize()
 		{
 			base.OnInitialize();
@@ -150,34 +144,16 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				PixelColor.FromInt(0x8dd3c7),
 			};
 
-			//mxd. Create coloured icons
-			distincticons = new List<Bitmap>(distinctcolors.Count);
-			foreach(PixelColor color in distinctcolors)
-			{
-				distincticons.Add(MakeTintedImage(Properties.Resources.Status0, color));
-			}
-
 			soundenvironments = new List<SoundEnvironment>();
 			blockinglinedefs = new List<Linedef>();
 			soundenvironmentisupdated = false;
 			dataisdirty = true;
 
-			// This binds the methods in this class that have the BeginAction
-			// and EndAction attributes with their actions. Without this, the
-			// attributes are useless. Note that in classes derived from EditMode
-			// this is not needed, because they are bound automatically when the
-			// editing mode is engaged.
             General.Actions.BindMethods(this);
 
-			menusform = new MenusForm();
 
-  			// TODO: Add DB2 version check so that old DB2 versions won't crash
-			// General.ErrorLogger.Add(ErrorType.Error, "zomg!");
-
-			// Keep a static reference
             me = this;
 
-			// Register toasts
 			General.ToastManager.RegisterToast(ToastMessages.SOUNDPROPAGATIONMODE, "Sound propagation mode", "Toasts related to sound propagation mode");
 		}
 
@@ -205,20 +181,17 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			ResetData();
 		}
 
-		// This is called when the plugin is terminated
 		public override void Dispose()
 		{
 			base.Dispose();
 
-			//mxd
-			foreach(Bitmap b in distincticons) b.Dispose();
+			if(distincticons != null)
+				foreach(Bitmap b in distincticons) b.Dispose();
+			menusform?.Dispose();
 
-			// This must be called to remove bound methods for actions.
             General.Actions.UnbindMethods(this);
         }
 
-		// Resets all data. This will trigger both rediscovering sound environments and recalculating
-		// sound propagation domains
 		private void ResetData()
 		{
 			dataisdirty = true;
@@ -239,21 +212,15 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 			soundenvironments.Clear();
 			blockinglinedefs.Clear();
-			SoundEnvironmentMode.SoundEnvironmentPanel.BeginUpdate(); //mxd
+			SoundEnvironmentMode.SoundEnvironmentPanel.BeginUpdate();
 
-			// Keep track of all the sectors in the map. Sectors that belong to a sound environment
-			// will be removed from the list, so in the end only sectors that don't belong to any
-			// sound environment will be in this list
 			foreach(Sector s in General.Map.Map.Sectors) allsectors.Add(s);
 
 			List<Thing> soundenvironmenthings = GetSoundEnvironmentThings(General.Map.Map.Sectors);
 			int numthings = soundenvironmenthings.Count;
 
-			// Assign each thing a color and a number, so each sound environment will always have the same color
-			// and id, no matter in what order they are discovered
 			for(int i = 0; i < soundenvironmenthings.Count; i++)
 			{
-				//mxd. Make sure same environments use the same color
 				int seid = (Math.Abs(soundenvironmenthings[i].Args[0])%256 << 8) + Math.Abs(soundenvironmenthings[i].Args[1])%256;
 				secolor[soundenvironmenthings[i]] = distinctcolors[seid % distinctcolors.Count];
 				senumber.Add(soundenvironmenthings[i], i + 1);
@@ -261,14 +228,12 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 			while(soundenvironmenthings.Count > 0)
 			{
-				// Sort things by distance to center of the screen, so that sound environments the user want to look at will (hopefully) be discovered first
 				Vector2D center = General.Map.Renderer2D.DisplayToMap(new Vector2D(General.Interface.Display.Width / 2f, General.Interface.Display.Height / 2f));
 				soundenvironmenthings = soundenvironmenthings.OrderBy(o => Math.Abs(Vector2D.Distance(center, o.Position))).ToList();
 
 				Thing thing = soundenvironmenthings[0];
 				if(thing.Sector == null) thing.DetermineSector();
 
-				// Ignore things that are outside the map
 				if(thing.Sector == null)
 				{
 					soundenvironmenthings.Remove(thing);
@@ -277,8 +242,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 				SoundEnvironment environment = new SoundEnvironment();
 
-				// Add initial sector. Additional adjacant sectors will be added later
-				// as they are discovered
 				sectorstocheck.Add(thing.Sector);
 
 				while(sectorstocheck.Count > 0)
@@ -291,7 +254,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					sectorstocheck.Remove(sector);
 					allsectors.Remove(sector);
 
-					// Find adjacant sectors and add them to the list of sectors to check if necessary
 					foreach(Sidedef sd in sector.Sidedefs)
 					{
 						if(LinedefBlocksSoundEnvironment(sd.Line))
@@ -308,7 +270,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 							sectorstocheck.Add(oppositesector);
 					}
 
-					// Cancel processing if it was requested
 					if (worker.CancellationPending)
 					{
 						e.Cancel = true;
@@ -316,22 +277,17 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				// Get all things that are in the current sound environment...
 				environment.Things = GetSoundEnvironmentThings(environment.Sectors);
 
-				// ... and remove them from the list of sound environment things to check, because we know that
-				// they already belong to a sound environment
 				foreach(Thing t in environment.Things)
 				{
 					if(soundenvironmenthings.Contains(t)) soundenvironmenthings.Remove(t);
 				}
 
-				// Set color and id of the sound environment
 				environment.Color = secolor[environment.Things[0]];
 				environment.ID = senumber[environment.Things[0]];
 
-				// Create the data for the overlay geometry
-				List<FlatVertex> severtslist = new List<FlatVertex>(environment.Sectors.Count * 3); //mxd
+				List<FlatVertex> severtslist = new List<FlatVertex>(environment.Sectors.Count * 3);
 				int environmentcolor = environment.Color.WithAlpha(128).ToInt();
 				foreach (Sector s in environment.Sectors)
 				{
@@ -340,9 +296,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					for (int j = 0; j < fv.Length; j++) fv[j].c = environmentcolor;
 
 					vertsList.AddRange(fv);
-					severtslist.AddRange(fv); //mxd
+					severtslist.AddRange(fv);
 
-					// Get all Linedefs that will block sound environments
 					foreach(Sidedef sd in s.Sidedefs)
 					{
 						if(!LinedefBlocksSoundEnvironment(sd.Line)) continue;
@@ -353,10 +308,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				//mxd. Store sector environment verts
 				environment.SectorsGeometry = severtslist.ToArray();
 
-				// Update the overlay geometry with the newly added sectors
 				if(overlayGeometry == null)
 				{
 					overlayGeometry = vertsList.ToArray();
@@ -372,7 +325,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				environment.Things = environment.Things.OrderBy(o => o.Index).ToList();
 				environment.Linedefs = environment.Linedefs.OrderBy(o => o.Index).ToList();
 
-				//mxd. Find the first non-dormant thing
 				Thing activeenv = null;
 				foreach(Thing t in environment.Things) 
 				{
@@ -383,7 +335,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				//mxd. Update environment name
 				if(activeenv != null) 
 				{
 					foreach(KeyValuePair<string, KeyValuePair<int, int>> group in General.Map.Data.Reverbs) 
@@ -395,14 +346,12 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 						}
 					}
 
-					//mxd. No suitable name found?..
 					if(environment.Name == SoundEnvironment.DEFAULT_NAME)
 					{
 						environment.Name += " (" + activeenv.Args[0] + " " + activeenv.Args[1] + ")";
 					}
 				}
 
-				//mxd. Still no suitable name?..
 				if(environment.Name == SoundEnvironment.DEFAULT_NAME) environment.Name += " " + environment.ID;
 
 				lock(soundenvironments)
@@ -410,12 +359,9 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					soundenvironments.Add(environment);
 				}
 
-				// Tell the worker that discovering a sound environment is finished. This will update the tree view, and also
-				// redraw the interface, so the sectors of this sound environment are colored
 				worker.ReportProgress((int)((1.0f - (soundenvironmenthings.Count / (float)numthings)) * 100), environment);
 			}
 
-			// Create overlay geometry for sectors that don't belong to a sound environment
 			int nosoundcolorwithalpha = NoSoundColor.WithAlpha(128).ToInt();
 			foreach (Sector s in allsectors)
 			{
@@ -438,7 +384,7 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			}
 
 			soundenvironmentisupdated = true;
-			SoundEnvironmentMode.SoundEnvironmentPanel.EndUpdate(); //mxd
+			SoundEnvironmentMode.SoundEnvironmentPanel.EndUpdate();
 		}
 
 		private static List<Thing> GetSoundEnvironmentThings(ICollection<Sector> sectors)
@@ -447,7 +393,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 			foreach(Thing thing in General.Map.Map.Things)
 			{
-				// SoundEnvironment thing, see http://zdoom.org/wiki/Classes:SoundEnvironment
 				if(thing.Type != SOUND_ENVIROMNEMT_THING_TYPE) continue;
 				if(thing.Sector == null) thing.DetermineSector();
 				if(thing.Sector != null && sectors.Contains(thing.Sector)) things.Add(thing);
@@ -458,26 +403,21 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 		private static bool LinedefBlocksSoundEnvironment(Linedef linedef)
 		{
-			if(General.Map.UDMF) return linedef.IsFlagSet(SoundEnvironmentMode.ZoneBoundaryFlag); //mxd. Fancier this way :)
+			if(General.Map.UDMF) return linedef.IsFlagSet(SoundEnvironmentMode.ZoneBoundaryFlag);
 			
-			// In Hexen format the line must have action 121 (Line_SetIdentification) and bit 1 of
-			// the second argument set (see http://zdoom.org/wiki/Line_SetIdentification)
-			return (linedef.Action == 121 && (linedef.Args[1] & 1) == 1); //mxd. Fancier this way :)
+			return (linedef.Action == 121 && (linedef.Args[1] & 1) == 1);
 		}
 
-		//mxd
 		internal static bool ThingDormant(Thing thing) 
 		{
 			return thing.IsFlagSet(General.Map.UDMF ? "dormant" : "14");
 		}
 
-		//mxd
 		internal static void SetThingDormant(Thing thing, bool dormant) 
 		{
 			thing.SetFlag(General.Map.UDMF ? "dormant" : "14", dormant);
 		}
 
-		//mxd. Based on http://www.getcodesamples.com/src/792A0BB0/6CD40E7B 
 		private static Bitmap MakeTintedImage(Bitmap source, PixelColor tint) 
 		{
 			BitmapData sourcedata = source.LockBits(new Rectangle(0, 0, source.Width, source.Height),
@@ -487,7 +427,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			Marshal.Copy(sourcedata.Scan0, pixelBuffer, 0, pixelBuffer.Length);
 			source.UnlockBits(sourcedata);
 
-			//Translate tint color to 0.0-1.0 range
 			float redtint = tint.r / 256.0f;
 			float greentint = tint.g / 256.0f; 
 			float bluetint = tint.b / 256.0f;

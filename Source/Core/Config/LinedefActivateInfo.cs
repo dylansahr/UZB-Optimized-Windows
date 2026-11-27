@@ -30,7 +30,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Properties
 		private int intkey;
 		private string key;
 		private string title;
@@ -49,18 +48,14 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal LinedefActivateInfo(string key, string title, bool istrigger)
 		{
-			// Initialize
 			this.key = key;
 			this.title = title;
 			this.istrigger = istrigger;
 			
-			// Try parsing key as int for comparison
 			if(!int.TryParse(key, out intkey)) intkey = 0;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -68,13 +63,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This presents the item as string
 		public override string ToString()
 		{
 			return title;
 		}
 
-		// This compares against another activate info
 		public int CompareTo(LinedefActivateInfo other)
 		{
 			if(this.intkey < other.intkey) return -1;

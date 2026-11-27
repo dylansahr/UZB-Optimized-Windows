@@ -30,7 +30,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Properties
 		private int index;
 		private string title;
 		private bool isknown;
@@ -50,16 +49,13 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal SectorEffectInfo(int index, string title, bool isknown, bool isgeneralized)
 		{
-			// Initialize
 			this.index = index;
 			this.title = title;
 			this.isknown = isknown;
 			this.isgeneralized = isgeneralized;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -67,13 +63,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This presents the item as string
 		public override string ToString()
 		{
 			return index + " - " + title;
 		}
 
-		// This compares against another action info
 		public int CompareTo(SectorEffectInfo other)
 		{
 			if(this.index < other.index) return -1;

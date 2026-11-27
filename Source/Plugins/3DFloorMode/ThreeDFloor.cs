@@ -100,7 +100,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		public  ThreeDFloor(Sector sector) : this(sector, General.Map.Map.Sectors)
 		{
-			// Nothing extra do do here
 		}
 
 		public ThreeDFloor(Sector sector, IEnumerable<Sector> potentialsectors)
@@ -146,22 +145,17 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			Linedef line = null;
 
-			// try to find an line without an action
 			foreach (Sidedef sd in sector.Sidedefs)
 			{
 				if (sd.Line.Action == 0 && sd.Line.Tag == 0 && line == null)
 					line = sd.Line;
 
-				// if a line of the control sector already has the tag
-				// nothing has to be done
 				if (sd.Line.Args[0] == tag)
 				{
 					return;
 				}
 			}
 
-			// no lines without an action, so a line has to get split
-			// find the longest line to split
 			if (line == null)
 			{
 				line = sector.Sidedefs.First().Line;
@@ -172,7 +166,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						line = sd.Line;
 				}
 
-				// Lines may not have a length of less than 1 after splitting
 				if (line.Length / 2 < 1)
 					throw new Exception("Can't split more lines in Sector " + line.Front.Sector.Index.ToString() + ".");
 
@@ -217,8 +210,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				if (sd.Line.Action >= 100 && sd.Line.Action < 300)
 				{
-					// We need to update the linedef's args, but we can't do it directly because otherwise their state will not be saved for the undo snapshot,
-					// so we're using the linedef's update method
 					sd.Line.Update(sd.Line.GetFlags(), sd.Line.RawFlags, sd.Line.Activate, sd.Line.Tags, sd.Line.Action, new int[] { sd.Line.Args[0], type, flags, alpha, sd.Line.Args[4] });
 				}
 			}
@@ -240,19 +231,15 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			newtag = -1;
 
-			// We need 5 vertices to draw the control sector
 			if(alldrawnvertices.Count < 5)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Could not draw new sector: not enough vertices");
 				return false;
 			}
 
-			// Get the first 5 vertices in the list and also remove them from the list, so that creating further
-			// control sectors won't use them
 			List<DrawnVertex> drawnvertices = alldrawnvertices.GetRange(0, 5);
 			alldrawnvertices.RemoveRange(0, 5);
 
-			// drawnvertices = BuilderPlug.Me.ControlSectorArea.GetNewControlSectorVertices();
 
 			if (Tools.DrawLines(drawnvertices) == false)
 			{
@@ -285,7 +272,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			sector.Fields["comment"] = new UniValue(UniversalType.String, "[!]DO NOT DELETE! This sector is managed by the 3D floor plugin.");
 
-			// With multiple tag support in UDMF only one tag is needed, so bind it right away
 			if (General.Map.UDMF == true && General.Map.Config.SectorMultiTag)
 			{
 				if (isnew || forcenewtag)
@@ -331,33 +317,26 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			General.Map.Map.BeginAddRemove();
 
-			// Get all the linedefs
 			List<Linedef> lines = new List<Linedef>(sector.Sidedefs.Count);
 			foreach (Sidedef side in sector.Sidedefs) lines.Add(side.Line);
 
 
-			// Dispose the sector
 			sector.Dispose();
 
-			// Check all the lines
 			for (int i = lines.Count - 1; i >= 0; i--)
 			{
-				// If the line has become orphaned, remove it
 				if ((lines[i].Front == null) && (lines[i].Back == null))
 				{
-					// Remove line
 					lines[i].Dispose();
 				}
 				else
 				{
-					// If the line only has a back side left, flip the line and sides
 					if ((lines[i].Front == null) && (lines[i].Back != null))
 					{
 						lines[i].FlipVertices();
 						lines[i].FlipSidedefs();
 					}
 
-					// Check textures.
 					if (lines[i].Front.MiddleRequired() && (lines[i].Front.MiddleTexture.Length == 0 || lines[i].Front.MiddleTexture == "-"))
 					{
 						if (lines[i].Front.HighTexture.Length > 0 && lines[i].Front.HighTexture != "-")
@@ -370,10 +349,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						}
 					}
 
-					// Do we still need high/low textures?
 					lines[i].Front.RemoveUnneededTextures(false);
 
-					// Update sided flags
 					lines[i].ApplySidedFlags();
 				}
 			}

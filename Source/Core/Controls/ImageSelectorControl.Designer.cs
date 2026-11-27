@@ -39,9 +39,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.preview.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.imagebox)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// preview
-			// 
 			this.preview.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.preview.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
 			this.preview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -52,9 +49,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.preview.Name = "preview";
 			this.preview.Size = new System.Drawing.Size(68, 60);
 			this.preview.TabIndex = 1;
-			// 
-			// togglefullname
-			// 
 			this.togglefullname.BackColor = System.Drawing.Color.Transparent;
 			this.togglefullname.Image = global::CodeImp.DoomBuilder.Properties.Resources.Collapse;
 			this.togglefullname.Location = new System.Drawing.Point(43, 35);
@@ -64,9 +58,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.togglefullname.UseVisualStyleBackColor = false;
 			this.togglefullname.Visible = false;
 			this.togglefullname.Click += new System.EventHandler(this.togglefullname_Click);
-			// 
-			// labelSize
-			// 
 			this.labelSize.AutoSize = true;
 			this.labelSize.BackColor = System.Drawing.SystemColors.ControlText;
 			this.labelSize.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -78,9 +69,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelSize.TabIndex = 0;
 			this.labelSize.Text = "128x128";
 			this.labelSize.Visible = false;
-			// 
-			// imagebox
-			// 
 			this.imagebox.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
 			this.imagebox.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
 			this.imagebox.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -99,13 +87,7 @@ namespace CodeImp.DoomBuilder.Controls
 			this.imagebox.Click += new System.EventHandler(this.preview_Click);
 			this.imagebox.MouseDown += new System.Windows.Forms.MouseEventHandler(this.preview_MouseDown);
 			this.imagebox.MouseEnter += new System.EventHandler(this.preview_MouseEnter);
-			// 
-			// timer
-			// 
 			this.timer.Tick += new System.EventHandler(this.timer_Tick);
-			// 
-			// name
-			// 
 			this.name.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
 			this.name.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
 			this.name.Location = new System.Drawing.Point(0, 64);
@@ -114,9 +96,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.name.Size = new System.Drawing.Size(68, 20);
 			this.name.TabIndex = 2;
 			this.name.TextChanged += new System.EventHandler(this.name_TextChanged);
-			// 
-			// ImageSelectorControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.name);

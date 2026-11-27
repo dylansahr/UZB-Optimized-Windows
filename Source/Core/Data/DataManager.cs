@@ -50,36 +50,33 @@ namespace CodeImp.DoomBuilder.Data
 		#region ================== Constants
 		
 		public const string INTERNAL_PREFIX = "internal:";
-		public const int CLASIC_IMAGE_NAME_LENGTH = 8; //mxd
-		private const int MAX_SKYTEXTURE_SIZE = 2048; //mxd
-		internal static readonly char[] CATEGORY_SPLITTER = { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }; //mxd
+		public const int CLASIC_IMAGE_NAME_LENGTH = 8;
+		private const int MAX_SKYTEXTURE_SIZE = 2048;
+		internal static readonly char[] CATEGORY_SPLITTER = { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar };
 
-		private long UNKNOWN_THING; //mxd
-		private long MISSING_THING; //mxd
+		private long UNKNOWN_THING;
+		private long MISSING_THING;
 		
 		#endregion
 
 		#region ================== Variables
 		
-		// Data containers
 		private List<DataReader> containers;
 		private DataReader currentreader;
 		
-		// Palette
 		private Playpal palette;
 		private ColorMap mainColormap;
 
-		// Textures, Flats and Sprites
 		private Dictionary<long, ImageData> textures;
-		private Dictionary<long, long> texturenamesshorttofull; //mxd
+		private Dictionary<long, long> texturenamesshorttofull;
 		private List<string> texturenames;
 		private Dictionary<long, ImageData> flats;
 		private HashSet<ImageData> usedtextureimages;
 		private HashSet<ImageData> usedflatimages;
 		private MapSet usedtexturemap;
 		private long usedtexturechangeversion = -1;
-		private Dictionary<long, long> flatnamesshorttofull; //mxd
-		private Dictionary<long, long> flatnamesfulltoshort; //mxd
+		private Dictionary<long, long> flatnamesshorttofull;
+		private Dictionary<long, long> flatnamesfulltoshort;
 		private List<string> flatnames;
 		private Dictionary<long, ImageData> sprites;
 		private List<MatchingTextureSet> texturesets;
@@ -88,26 +85,23 @@ namespace CodeImp.DoomBuilder.Data
 		private AllTextureSet walltextureset;
 		private AllTextureSet flattextureset;
 
-		//mxd 
-		private Dictionary<int, ModelData> modeldefentries; //Thing.Type, Model entry
-		private Dictionary<int, DynamicLightData> gldefsentries; //Thing.Type, Light entry
+		private Dictionary<int, ModelData> modeldefentries;
+		private Dictionary<int, DynamicLightData> gldefsentries;
 		private MapInfo mapinfo;
-		private Dictionary<string, KeyValuePair<int, int>> reverbs; //<name, <arg1, arg2> 
-		private Dictionary<long, GlowingFlatData> glowingflats; // Texture name hash, Glowing Flat Data
+		private Dictionary<string, KeyValuePair<int, int>> reverbs;
+		private Dictionary<long, GlowingFlatData> glowingflats;
 		private Dictionary<string, SkyboxInfo> skyboxes; 
 		private string[] soundsequences;
 		private string[] terrainnames; 
 		private string[] damagetypes;
-		private Dictionary<string, PixelColor> knowncolors; // Colors parsed from X11R6RGB lump. Color names are lowercase without spaces
-		private CvarsCollection cvars; // Variables parsed from CVARINFO
-		private Dictionary<int, PixelColor> lockcolors; // Lock colors defined in LOCKDEFS
-		private Dictionary<int, int> lockableactions; // <Action number, arg referenceing "keys" enum number>
+		private Dictionary<string, PixelColor> knowncolors;
+		private CvarsCollection cvars;
+		private Dictionary<int, PixelColor> lockcolors;
+		private Dictionary<int, int> lockableactions;
 		private Dictionary<int, AmbientSoundInfo> ambientsounds;
 
-		//mxd. Text resources
 		private Dictionary<ScriptType, HashSet<ScriptResource>> scriptresources;
 
-        // Background loading
 		private readonly object syncobject = new object();
 		private Queue<ImageData> imageque;
 		private Queue<ImageData> priorityimageque;
@@ -119,37 +113,30 @@ namespace CodeImp.DoomBuilder.Data
 		private bool backgroundloaderstopping;
 		private long imageloadcompletionversion;
 		private Thread[] backgroundloader;
-		// Save operations can be re-entered (for example after a locked-file retry).
-		// Keep resource suspension idempotent so an autosave or retry can never
-		// suspend an already suspended archive and leave the data manager unusable.
 		private bool resourcessuspended;
+		private readonly bool analysisOnly;
 		private int visualtextureuploadbudget = -1;
 		private long visualtextureuploadpixelbudget = -1;
 		private int visualtextureuploadsstarted;
 		
-		// Special images
 		private ImageData missingtexture3d;
 		private ImageData unknowntexture3d;
-		private UnknownImage unknownimage; //mxd
+		private UnknownImage unknownimage;
 		private ImageData hourglass3d;
 		private ImageData crosshair;
 		private ImageData crosshairbusy;
-		private Dictionary<string, long> internalspriteslookup; //mxd
+		private Dictionary<string, long> internalspriteslookup;
 		private ImageData whitetexture;
-		private ImageData blacktexture; //mxd
-		private ImageData thingtexture; //mxd
+		private ImageData blacktexture;
+		private ImageData thingtexture;
 
-		//mxd. Texture Browser images
 		private ImageData foldertexture;
 		private ImageData folderuptexture;
 
-		//mxd. Sky textures
-		private CubeTexture skybox; // GZDoom skybox
+		private CubeTexture skybox;
 
-		//mxd. Comment icons
 		private ImageData[] commenttextures;
 		
-		// Things combined with things created from Decorate
 		private DecorateParser decorate;
         private ZScriptParser zscript;
 		private LuaParser lua;
@@ -158,17 +145,14 @@ namespace CodeImp.DoomBuilder.Data
 		private List<ThingCategory> thingcategories;
 		private Dictionary<int, ThingTypeInfo> thingtypes;
 
-		// Dehacked
 		private DehackedParser dehacked;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
 
 		#region ================== Properties
 
-		//mxd
 		internal Dictionary<int, ModelData> ModeldefEntries { get { return modeldefentries; } }
 		internal Dictionary<int, DynamicLightData> GldefsEntries { get { return gldefsentries; } }
 		public MapInfo MapInfo { get { return mapinfo; } }
@@ -184,7 +168,6 @@ namespace CodeImp.DoomBuilder.Data
 		public Dictionary<int, int> LockableActions { get { return lockableactions; } }
 		public Dictionary<int, AmbientSoundInfo> AmbientSounds { get { return ambientsounds; } }
 
-		//mxd
 		internal IEnumerable<DataReader> Containers { get { return containers; } }
 
 		public Playpal Palette { get { return palette; } }
@@ -203,12 +186,12 @@ namespace CodeImp.DoomBuilder.Data
         public Texture LoadingTexture { get; private set; }
         public Texture FailedTexture { get; private set; }
         public ImageData WhiteTexture { get { return whitetexture; } }
-		public ImageData BlackTexture { get { return blacktexture; } } //mxd
-		public ImageData ThingTexture { get { return thingtexture; } } //mxd
-		internal ImageData FolderTexture { get { return foldertexture; } } //mxd
-		internal ImageData FolderUpTexture { get { return folderuptexture; } } //mxd
-		public ImageData[] CommentTextures { get { return commenttextures; } } //mxd
-		internal CubeTexture SkyBox { get { return skybox; } } //mxd
+		public ImageData BlackTexture { get { return blacktexture; } }
+		public ImageData ThingTexture { get { return thingtexture; } }
+		internal ImageData FolderTexture { get { return foldertexture; } }
+		internal ImageData FolderUpTexture { get { return folderuptexture; } }
+		public ImageData[] CommentTextures { get { return commenttextures; } }
+		internal CubeTexture SkyBox { get { return skybox; } }
 		public long ImageLoadCompletionVersion { get { return imageloadcompletionversion; } }
 		public List<ThingCategory> ThingCategories { get { return thingcategories; } }
 		public ICollection<ThingTypeInfo> ThingTypes { get { return thingtypes.Values; } }
@@ -255,22 +238,22 @@ namespace CodeImp.DoomBuilder.Data
 
         #region ================== Constructor / Disposer
 
-        // Constructor
-        internal DataManager()
+        internal DataManager(bool analysisOnly = false)
 		{
-            FailedTexture = new Texture(General.Map.Graphics, Properties.Resources.Failed);
-            LoadingTexture = new Texture(General.Map.Graphics, Properties.Resources.Hourglass);
+			this.analysisOnly = analysisOnly;
+			if(!analysisOnly)
+			{
+				FailedTexture = new Texture(General.Map.Graphics, Properties.Resources.Failed);
+				LoadingTexture = new Texture(General.Map.Graphics, Properties.Resources.Hourglass);
+			}
 
-            // Load special images (mxd: the rest is loaded in LoadInternalTextures())
             whitetexture = new ResourceImage("CodeImp.DoomBuilder.Resources.White.png") { UseColorCorrection = false };
-			blacktexture = new ResourceImage("CodeImp.DoomBuilder.Resources.Black.png") { UseColorCorrection = false }; //mxd
-			unknownimage = new UnknownImage(); //mxd. There should be only one!
+			blacktexture = new ResourceImage("CodeImp.DoomBuilder.Resources.Black.png") { UseColorCorrection = false };
+			unknownimage = new UnknownImage();
 
-			//mxd. Textures browser images
 			foldertexture = new ResourceImage("CodeImp.DoomBuilder.Resources.Folder96.png") { UseColorCorrection = false };
 			folderuptexture = new ResourceImage("CodeImp.DoomBuilder.Resources.Folder96Up.png") { UseColorCorrection = false };
 
-			//mxd. Create comment icons
 			commenttextures = new ImageData[]
 			                  {
 				                  new ResourceImage("CodeImp.DoomBuilder.Resources.CommentRegular.png") { UseColorCorrection = false },
@@ -281,49 +264,45 @@ namespace CodeImp.DoomBuilder.Data
 			                  };
 		}
 		
-		// Disposer
 		internal void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				Unload();
-				missingtexture3d.Dispose();
+				missingtexture3d?.Dispose();
 				missingtexture3d = null;
-				unknowntexture3d.Dispose();
+				unknowntexture3d?.Dispose();
 				unknowntexture3d = null;
-				hourglass3d.Dispose();
+				hourglass3d?.Dispose();
 				hourglass3d = null;
-				crosshair.Dispose();
+				crosshair?.Dispose();
 				crosshair = null;
-				crosshairbusy.Dispose();
+				crosshairbusy?.Dispose();
 				crosshairbusy = null;
 				whitetexture.Dispose();
 				whitetexture = null;
-				blacktexture.Dispose(); //mxd
-				blacktexture = null; //mxd
-				thingtexture.Dispose(); //mxd
-				thingtexture = null; //mxd
-				unknownimage.Dispose(); //mxd
-				unknownimage = null; //mxd
-				foldertexture.Dispose(); //mxd
-				foldertexture = null; //mxd
-				folderuptexture.Dispose(); //mxd
-				folderuptexture = null; //mxd
-				for(int i = 0; i < commenttextures.Length; i++) //mxd
+				blacktexture.Dispose();
+				blacktexture = null;
+				thingtexture?.Dispose();
+				thingtexture = null;
+				unknownimage.Dispose();
+				unknownimage = null;
+				foldertexture.Dispose();
+				foldertexture = null;
+				folderuptexture.Dispose();
+				folderuptexture = null;
+				for(int i = 0; i < commenttextures.Length; i++)
 				{
 					commenttextures[i].Dispose();
 					commenttextures[i] = null;
 				}
 				commenttextures = null;
-				if(skybox != null) //mxd
+				if(skybox != null)
 				{
 					skybox.Dispose();
 					skybox = null;
 				}
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -332,14 +311,11 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Loading / Unloading
 
-		// This loads all data resources
 		internal void Load(DataLocationList configlist, DataLocationList maplist, DataLocation maplocation)
 		{
-			//mxd. Don't modify original lists
 			DataLocationList configlistcopy = new DataLocationList(configlist);
 			DataLocationList maplistcopy = new DataLocationList(maplist);
 
-			//mxd. If maplocation was already added as a resource, make sure it's singular and is the last in the list
 			configlistcopy.Remove(maplocation);
 			maplistcopy.Remove(maplocation);
 			maplistcopy.Add(maplocation);
@@ -347,7 +323,6 @@ namespace CodeImp.DoomBuilder.Data
 			Load(configlistcopy, maplistcopy);
 		}
 
-		// This loads all data resources
 		internal void Load(DataLocationList configlist, DataLocationList maplist)
 		{
 			Stopwatch loadwatch = Stopwatch.StartNew();
@@ -355,7 +330,6 @@ namespace CodeImp.DoomBuilder.Data
 			Dictionary<long, ImageData> colormapsonly = new Dictionary<long, ImageData>();
 			Dictionary<long, ImageData> flatsonly = new Dictionary<long, ImageData>();
 
-			// Create collections
 			containers = new List<DataReader>();
 			textures = new Dictionary<long, ImageData>();
 			flats = new Dictionary<long, ImageData>();
@@ -366,9 +340,9 @@ namespace CodeImp.DoomBuilder.Data
 			sprites = new Dictionary<long, ImageData>();
 			texturenames = new List<string>();
 			flatnames = new List<string>();
-			texturenamesshorttofull = new Dictionary<long, long>(); //mxd
-			flatnamesshorttofull = new Dictionary<long, long>(); //mxd
-			flatnamesfulltoshort = new Dictionary<long, long>(); //mxd
+			texturenamesshorttofull = new Dictionary<long, long>();
+			flatnamesshorttofull = new Dictionary<long, long>();
+			flatnamesfulltoshort = new Dictionary<long, long>();
 			imageque = new Queue<ImageData>();
 			priorityimageque = new Queue<ImageData>();
 			visibleimageque = new Queue<ImageData>();
@@ -380,7 +354,6 @@ namespace CodeImp.DoomBuilder.Data
 			thingcategories = General.Map.Config.GetThingCategories();
 			thingtypes = General.Map.Config.GetThingTypes();
 
-			//mxd. Create even more collections!
 			modeldefentries = new Dictionary<int, ModelData>();
 			gldefsentries = new Dictionary<int, DynamicLightData>();
 			reverbs = new Dictionary<string, KeyValuePair<int, int>>(StringComparer.Ordinal);
@@ -394,47 +367,32 @@ namespace CodeImp.DoomBuilder.Data
 			cvars = new CvarsCollection();
 			ambientsounds = new Dictionary<int, AmbientSoundInfo>();
 
-			// Load texture sets
 			foreach(DefinedTextureSet ts in General.Map.ConfigSettings.TextureSets)
 				texturesets.Add(new MatchingTextureSet(ts));
 			
-			// Sort the texture sets
 			texturesets.Sort();
 			
-			// Special textures sets
 			alltextures = new AllTextureSet();
 			walltextureset = new AllTextureSet();
 			flattextureset = new AllTextureSet();
 			resourcetextures = new List<ResourceTextureSet>();
 			
-			// Go for all locations
 			General.MainWindow.DisplayLoadingProgress("Opening resource containers...");
-			DataLocationList locations = DataLocationList.Combined(configlist, maplist); //mxd
-			string prevofficialiwad = string.Empty; //mxd
+			DataLocationList locations = DataLocationList.Combined(configlist, maplist);
+			string prevofficialiwad = string.Empty;
 			foreach(DataLocation dl in locations)
 			{
-				// Nothing chosen yet
 				DataReader c = null;
 
-				// TODO: Make this work more elegant using reflection.
-				// Make DataLocation.type of type Type and assign the
-				// types of the desired reader classes.
 
 				try
 				{
-					// Choose container type
 					switch (dl.type)
 					{
-						//mxd. Load resource in read-only mode if:
-						// 1. UseResourcesInReadonlyMode map option is set.
-						// 2. OR file has "Read only" flag set.
-						// 3. OR resource has "Exclude from testing parameters" flag set.
-						// 4. OR resource is official IWAD.
 
-						// WAD file container
 						case DataLocation.RESOURCE_WAD:
 							c = new WADReader(dl, General.Map.Config, true);
-							if (((WADReader)c).WadFile.IsOfficialIWAD) //mxd
+							if (((WADReader)c).WadFile.IsOfficialIWAD)
 							{
 								if (!string.IsNullOrEmpty(prevofficialiwad))
 									General.ErrorLogger.Add(ErrorType.Warning, "Using more than one official IWAD as a resource is not recommended. Consider removing \"" + prevofficialiwad + "\" or \"" + dl.GetDisplayName() + "\".");
@@ -442,12 +400,10 @@ namespace CodeImp.DoomBuilder.Data
 							}
 							break;
 
-						// Directory container
 						case DataLocation.RESOURCE_DIRECTORY:
 							c = new DirectoryReader(dl, General.Map.Config, true);
 							break;
 
-						// PK3 file container
 						case DataLocation.RESOURCE_PK3:
 							c = new PK3Reader(dl, General.Map.Config, true);
 							break;
@@ -455,13 +411,11 @@ namespace CodeImp.DoomBuilder.Data
 				}
 				catch (Exception e)
 				{
-					// Unable to load resource
 					General.ErrorLogger.Add(ErrorType.Error, "Unable to load resources from location \"" + dl.location + "\". Please make sure the location is accessible and not in use by another program. The resources will now be loaded with this location excluded. You may reload the resources to try again.\n" + e.GetType().Name + " when creating data reader: " + e.Message);
 					General.WriteLogLine(e.StackTrace);
 					continue;
 				}
 
-				// Add container
 				if(c != null)
 				{
 					containers.Add(c);
@@ -472,29 +426,25 @@ namespace CodeImp.DoomBuilder.Data
 			long imagesstart = loadwatch.ElapsedMilliseconds;
 			General.MainWindow.DisplayLoadingProgress("Indexing textures, flats, and sprites...");
 
-			// Load stuff
-			LoadX11R6RGB(); //mxd
+			LoadX11R6RGB();
 			LoadPalette();
 			LoadMainColorMap();
-			Dictionary<string, TexturesParser> cachedparsers = new Dictionary<string, TexturesParser>(); //mxd
+			Dictionary<string, TexturesParser> cachedparsers = new Dictionary<string, TexturesParser>();
 			int texcount = LoadTextures(texturesonly, texturenamesshorttofull, cachedparsers);
 			int flatcount = LoadFlats(flatsonly, flatnamesshorttofull, cachedparsers);
 			int colormapcount = LoadColormaps(colormapsonly);
 			LoadSprites(cachedparsers);
-			cachedparsers = null; //mxd
+			cachedparsers = null;
 			General.WriteLogLine("Resource load timing: image definitions " + (loadwatch.ElapsedMilliseconds - imagesstart) + " ms");
 			long definitionsstart = loadwatch.ElapsedMilliseconds;
 			General.MainWindow.DisplayLoadingProgress("Parsing actor and game definitions...");
 
-			//mxd. Load MAPINFO and CVARINFO. Should happen before parisng DECORATE
 			LoadMapInfo(out Dictionary<int, string> spawnnums, out Dictionary<int, string> doomednums);
 			LoadCvarInfo();
 			LoadLockDefs();
 
-			// Load DECALDEF
 			LoadDecalDefs();
 
-			//mxd. Load Script Editor-only stuff...
 			LoadExtraTextLumps();
 
 			LoadDehackedThings();
@@ -505,174 +455,139 @@ namespace CodeImp.DoomBuilder.Data
 			ApplyDehackedThings();
 			FixRenamedDehackedSprites();
             int thingcount = ApplyZDoomThings(spawnnums, doomednums);
-			int spritecount = LoadThingSprites();
+			int spritecount = analysisOnly ? 0 : LoadThingSprites();
 			LoadInternalSprites();
-			LoadInternalTextures(); //mxd
+			LoadInternalTextures();
 
-			// Load SRB2 map information from parsed level headers
 			string mapname = General.Map.Options.LevelName.ToLowerInvariant();
 			if (soc.MapHeaders.ContainsKey(mapname))
 				mapinfo = soc.MapHeaders[mapname];
 
-			//mxd. Load more stuff
 			LoadReverbs();
 			LoadSndSeq();
 			LoadSndInfo();
-			LoadVoxels();
+			if(!analysisOnly) LoadVoxels();
 			General.MainWindow.DisplayReady();
 			General.WriteLogLine("Resource load timing: actor and game definitions " + (loadwatch.ElapsedMilliseconds - definitionsstart) + " ms");
 			long indexingstart = loadwatch.ElapsedMilliseconds;
 			General.MainWindow.DisplayLoadingProgress("Finalizing resource indexes...");
 			
-			// Process colormaps (we just put them in as textures)
 			foreach(KeyValuePair<long, ImageData> t in colormapsonly)
 			{
 				textures.Add(t.Key, t.Value);
 				texturenames.Add(t.Value.Name);
 			}
 			
-			// Process textures
 			foreach(KeyValuePair<long, ImageData> t in texturesonly)
 			{
 				if(!textures.ContainsKey(t.Key))
 				{
 					textures.Add(t.Key, t.Value);
 
-					//mxd. Add both short and long names?
 					if(t.Value.HasLongName) texturenames.Add(t.Value.ShortName);
 					texturenames.Add(t.Value.Name);
 				}
 			}
 
-			// Process flats
 			foreach(KeyValuePair<long, ImageData> f in flatsonly) 
 			{
 				flats.Add(f.Key, f.Value);
 
-				//mxd. Add both short and long names?
 				if(f.Value.HasLongName) flatnames.Add(f.Value.ShortName);
 				flatnames.Add(f.Value.Name);
 			}
 
-			// Mixed textures and flats?
 			if(General.Map.Config.MixTexturesFlats)
 			{
 				HashSet<string> texturenameslookup = new HashSet<string>(texturenames, StringComparer.Ordinal);
 
-				// Add textures to flats
 				foreach(KeyValuePair<long, ImageData> t in texturesonly) 
 				{
 					if(!flats.ContainsKey(t.Key)) 
 					{
 						flats.Add(t.Key, t.Value);
 
-						//mxd. Add both short and long names?
 						if(t.Value.HasLongName) flatnames.Add(t.Value.ShortName);
 						flatnames.Add(t.Value.Name);
 					}
 					else if(t.Value.TextureNamespace == TextureNamespace.TEXTURE)
 					{
-						//TODO: check this!
 						flats[t.Key] = t.Value;
 					}
 				}
 
-				//mxd
 				foreach(KeyValuePair<long, long> t in texturenamesshorttofull)
 					if(!flatnamesshorttofull.ContainsKey(t.Key)) flatnamesshorttofull.Add(t.Key, t.Value);
 
-				//mxd
-				flatnamesfulltoshort = flatnamesshorttofull.ToDictionary(t => t.Value, t => t.Key); //flatnamesshorttofull.ToDictionary(kp => kp.Value, kp => kp.Key);
+				flatnamesfulltoshort = flatnamesshorttofull.ToDictionary(t => t.Value, t => t.Key);
 
-				// Add flats to textures
 				foreach(KeyValuePair<long, ImageData> f in flatsonly) 
 				{
 					if(!textures.ContainsKey(f.Key)) 
 					{
 						textures.Add(f.Key, f.Value);
 
-						//mxd. Add both short and long names?
 						if(f.Value.HasLongName && texturenameslookup.Add(f.Value.ShortName)) texturenames.Add(f.Value.ShortName);
 						if(texturenameslookup.Add(f.Value.Name)) texturenames.Add(f.Value.Name);
 					}
 				}
 
-				//mxd
 				foreach(KeyValuePair<long, long> t in flatnamesshorttofull)
 					if(!texturenamesshorttofull.ContainsKey(t.Key)) texturenamesshorttofull.Add(t.Key, t.Value);
 
-				// Do the same on the data readers
 				foreach(DataReader dr in containers)
 					dr.TextureSet.MixTexturesAndFlats();
 			}
 
-			//mxd. Should be done after loading textures...
 			int hirestexcount = LoadHiResTextures();
 
-			//mxd. Create camera textures. Should be done after loading textures.
 			LoadAnimdefs();
 
-			//mxd
+			if(analysisOnly) return;
+
 			LoadTerrain();
 			
-			// Sort names
 			texturenames.Sort();
 			flatnames.Sort();
 
-			// biwa. Moved model processing after texture processing, since the model might need one of those textures
 			Dictionary<string, int> actorsbyclass = CreateActorsByClassList();
 			LoadModeldefs(actorsbyclass);
 			foreach (Thing t in General.Map.Map.Things) t.UpdateCache();
 
 			LoadGldefs(actorsbyclass);
 
-			// Sort things
 			foreach (ThingCategory tc in thingcategories) tc.SortIfNeeded();
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			
-			// Add texture names to texture sets
 			foreach(KeyValuePair<long, ImageData> img in textures)
 			{
-				// Add to all sets
 				foreach(MatchingTextureSet ms in texturesets)
 					ms.AddTexture(img.Value);
 
-				// Add to all
 				alltextures.AddTexture(img.Value);
 				walltextureset.AddTexture(img.Value);
 			}
 			
-			// Add flat names to texture sets
 			foreach(KeyValuePair<long, ImageData> img in flats)
 			{
-				// Add to all sets
 				foreach(MatchingTextureSet ms in texturesets)
 					ms.AddFlat(img.Value);
 				
-				// Add to all
 				alltextures.AddFlat(img.Value);
 				flattextureset.AddFlat(img.Value);
 			}
 
-			//mxd. Create skybox texture(s)
 			SetupSkybox();
 
-            // [ZZ] clear texture/flat cache in ImageSelectorPanel
             ImageSelectorPanel.ClearCachedPreviews();
 			
-			// Prioritize assets referenced by the current map. Previously UsedInMap was
-			// only a marker, so entering Visual Mode immediately after opening a map
-			// could trigger a burst of first-use image loads on the UI thread.
 			QueueUsedImagesForLoading();
 
-			// Start background loading
 			StartBackgroundLoader();
 			General.WriteLogLine("Resource load timing: indexing and map setup " + (loadwatch.ElapsedMilliseconds - indexingstart)
 				+ " ms; total " + loadwatch.ElapsedMilliseconds + " ms");
 			
-			// Output info
 			General.WriteLogLine("Loaded " + texcount + " textures, " + flatcount + " flats, " + hirestexcount + " hires textures, " +
 				colormapcount + " colormaps, " + spritecount + " sprites, " + 
 				thingcount + " decorate things, " + modeldefentries.Count + " model/voxel definitions, " + 
@@ -695,29 +610,22 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 		
-		// This unloads all data
 		private void Unload()
 		{
-			// Stop background loader
 			StopBackgroundLoader();
 			
-			// Dispose decorate
-			decorate.Dispose();
+			decorate?.Dispose();
 			
-			// Dispose resources
 			foreach(KeyValuePair<long, ImageData> i in textures) i.Value.Dispose();
 			foreach(KeyValuePair<long, ImageData> i in flats) i.Value.Dispose();
 			foreach(KeyValuePair<long, ImageData> i in sprites) i.Value.Dispose();
 			palette = null;
 
-			//mxd. Dispose models
 			foreach(ModelData md in modeldefentries.Values) md.Dispose();
 		
-			// Dispose containers
 			foreach(DataReader c in containers) c.Dispose();
 			containers.Clear();
 			
-			// Trash collections
 			decorate = null;
 			containers = null;
 			textures = null;
@@ -726,29 +634,28 @@ namespace CodeImp.DoomBuilder.Data
 			usedflatimages = null;
 			usedtexturemap = null;
 			sprites = null;
-			modeldefentries = null; //mxd
-			gldefsentries = null; //mxd
-			reverbs = null; //mxd
-			glowingflats = null; //mxd
-			skyboxes = null; //mxd
-			soundsequences = null; //mxd
-			terrainnames = null; //mxd
-			scriptresources = null; //mxd
-			damagetypes = null; //mxd
-			knowncolors = null; //mxd
-			cvars = null; //mxd
+			modeldefentries = null;
+			gldefsentries = null;
+			reverbs = null;
+			glowingflats = null;
+			skyboxes = null;
+			soundsequences = null;
+			terrainnames = null;
+			scriptresources = null;
+			damagetypes = null;
+			knowncolors = null;
+			cvars = null;
 			texturenames = null;
 			flatnames = null;
 			imageque = null;
 			priorityimageque = null;
-			mapinfo = null; //mxd
+			mapinfo = null;
 		}
 		
 #endregion
 		
 #region ================== Suspend / Resume
 
-		// This suspends data resources
 		internal void Suspend()
 		{
 			if(resourcessuspended)
@@ -762,16 +669,11 @@ namespace CodeImp.DoomBuilder.Data
 
 			try
 			{
-				// Keep queued texture work across the short archive close/reopen performed
-				// by a normal save, and commit visible-image completions before rendering can
-				// show a temporary loading texture in their place.
 				StopBackgroundLoader(true);
 				General.MainWindow.ProcessPriorityUIActions();
 
-				// Go for all containers
 				foreach(DataReader d in containers)
 				{
-					// Suspend
 					General.WriteLogLine("Suspended data resource \"" + d.Location.location + "\"");
 					if(!d.IsSuspended)
 					{
@@ -782,8 +684,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			catch
 			{
-				// Restore the readers already suspended by this attempt. This prevents
-				// one unavailable archive from poisoning later saves.
 				for(int i = suspendedreaders.Count - 1; i >= 0; i--)
 				{
 					try { suspendedreaders[i].Resume(); }
@@ -796,7 +696,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// This resumes data resources
 		internal void Resume()
 		{
 			if(!resourcessuspended)
@@ -805,20 +704,17 @@ namespace CodeImp.DoomBuilder.Data
 				return;
 			}
 
-			// Go for all containers
 			foreach(DataReader d in containers)
 			{
 				if(!d.IsSuspended) continue;
 
 				try
 				{
-					// Resume
 					General.WriteLogLine("Resumed data resource \"" + d.Location.location + "\"");
 					d.Resume();
 				}
 				catch(Exception e)
 				{
-					// Unable to load resource
 					General.ErrorLogger.Add(ErrorType.Error, "Unable to load resources from location \"" + d.Location.location + "\". Please make sure the location is accessible and not in use by another program. The resources will now be loaded with this location excluded. You may reload the resources to try again.\n" + e.GetType().Name + " when resuming data reader: " + e.Message + ")");
 					General.WriteLogLine(e.StackTrace);
 				}
@@ -826,7 +722,6 @@ namespace CodeImp.DoomBuilder.Data
 
 			resourcessuspended = false;
 
-			// Start background loading
 			StartBackgroundLoader();
 		}
 		
@@ -834,22 +729,13 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Background Loading
 		
-		// This starts background loading
 		private void StartBackgroundLoader()
 		{
-			// If a loader is already running, stop it first
 			if(backgroundloader != null) StopBackgroundLoader();
 
 			lock(syncobject) backgroundloaderstopping = false;
 
-			// Start background workers. Only assets requested by the current Visual
-			// Mode view temporarily run at normal priority; map-wide preload and texture
-			// browser work remain below normal so they do not steal render time.
 			General.WriteLogLine("Starting background resource loading...");
-			// Image decoding is partly I/O-bound. Keep enough workers available that a
-			// newly viewed surface can start immediately even while several map-wide
-			// preload jobs are already reading large assets. Eight remains a conservative
-			// cap compared with the original client's sixteen-worker maximum.
             int numThreads = Math.Min(Math.Max(Environment.ProcessorCount * 3 / 4, 2), 8);
             backgroundloader = new Thread[numThreads];
             for (int i = 0; i < numThreads; i++)
@@ -864,31 +750,21 @@ namespace CodeImp.DoomBuilder.Data
             }
 		}
 		
-		// This stops background loading
 		private void StopBackgroundLoader(bool preservependingloads = false)
 		{
 			General.WriteLogLine("Stopping background resource loading...");
 			if(backgroundloader != null)
 			{
-				// Wake idle workers and prevent every worker from taking another queued
-				// image. Thread.Interrupt alone only stopped a worker once it waited, so a
-				// save could accidentally drain the entire map-wide texture queue first.
 				lock(syncobject)
 				{
 					backgroundloaderstopping = true;
 					Monitor.PulseAll(syncobject);
 				}
 
-				// Active workers finish their current read before data containers close.
 				foreach(Thread t in backgroundloader) t.Join();
 
-				// Retain callbacks awaiting the UI across a save. Only a full shutdown
-				// discards their markers and queued requests.
 				if(!preservependingloads)
 				{
-					// Reset load states on all images still in the lists. A visible image can
-					// also have an older entry in a bulk queue, so never reset an image which
-					// has already completed through the visible-priority queue.
 					while(immediateimageque.Count > 0)
 					{
 						ImageData img = immediateimageque.Pop();
@@ -921,21 +797,18 @@ namespace CodeImp.DoomBuilder.Data
 					}
 				}
 				
-				// Done
 				backgroundloaderstopping = false;
 				backgroundloader = null;
 				General.MainWindow.UpdateStatus();
 			}
 		}
 		
-		// The background loader
 		private void BackgroundLoad()
 		{
 			try
 			{
 				while (true)
 				{
-					// Get next item
 					ImageData image = null;
 					bool priority = false;
 					lock(syncobject)
@@ -961,15 +834,12 @@ namespace CodeImp.DoomBuilder.Data
 						else if(priorityimageque.Count > 0)
 						{
 							image = priorityimageque.Dequeue();
-							priority = true;
 						}
 						else
 						{
 							image = imageque.Dequeue();
 						}
 
-					// A promoted image can retain an older bulk entry. Keep it active until
-					// the UI accepts the result, including the gap after decoding finishes.
 						if(image != null && !activelyloadingimages.Add(image)) image = null;
 					}
 
@@ -998,8 +868,6 @@ namespace CodeImp.DoomBuilder.Data
 			lock(syncobject)
 			{
 				activelyloadingimages.Remove(image);
-				// A preview-only result may have been promoted to a full texture while
-				// awaiting the UI. Its old bulk entry might already have been skipped.
 				if(!image.IsDisposed && image.ImageState == ImageLoadState.Loading && priorityimageque != null)
 				{
 					priorityimageque.Enqueue(image);
@@ -1028,10 +896,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// Move an image needed by the current view or information panel ahead of
-		// the map-wide preload backlog. The original bulk entry may remain queued;
-		// BackgroundLoad de-duplicates active work and a completed duplicate exits
-		// immediately in ImageData.LoadImage.
 		internal void QueueLoadVisibleImage(ImageData img)
 		{
 			if(img == null || img.IsDisposed || img.ImageState == ImageLoadState.Ready) return;
@@ -1054,10 +918,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// The exact surface under the crosshair must not wait behind the rest of a
-		// newly visible room. Use a small LIFO lane so the most recently aimed image
-		// wins while the user is turning quickly. Older duplicate entries are harmless:
-		// completed images exit immediately when encountered by another queue.
 		internal void QueueLoadImmediateImage(ImageData img)
 		{
 			if(img == null || img.IsDisposed || img.ImageState == ImageLoadState.Ready) return;
@@ -1080,9 +940,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// Called on the UI thread after a wall texture or flat has actually become
-		// ready. Visual Mode uses this generation number to avoid polling every
-		// visible surface when no asynchronous image state changed.
 		internal void NotifyImageLoadCompleted()
 		{
 			imageloadcompletionversion++;
@@ -1098,12 +955,17 @@ namespace CodeImp.DoomBuilder.Data
 
 			foreach(ImageData image in sprites.Values)
 				if(image.UsedInMap && !image.LoadFailed) QueueLoadImage(image, true);
+
+			var types = new HashSet<int>();
+			foreach(Thing thing in General.Map.Map.Things)
+			{
+				if(!types.Add(thing.Type) || !thingtypes.TryGetValue(thing.Type, out ThingTypeInfo info)) continue;
+				foreach(SpriteFrameInfo frame in info.SpriteFrame)
+					if(sprites.TryGetValue(frame.SpriteLongName, out ImageData image) && !image.LoadFailed)
+						QueueLoadImage(image, true);
+			}
 		}
 
-		// OpenGL texture creation happens on the UI/render thread. Uploading every
-		// newly decoded texture in the first Visual Mode frame made the window stay
-		// black until a large batch completed. Spread uploads over successive frames;
-		// surfaces use the existing loading texture until their turn.
 		internal void BeginVisualTextureUploadFrame(int maximumuploads, long maximumpixels)
 		{
 			visualtextureuploadbudget = Math.Max(0, maximumuploads);
@@ -1124,8 +986,6 @@ namespace CodeImp.DoomBuilder.Data
 			if(visualtextureuploadbudget == 0) return false;
 
 			long pixels = Math.Max(1L, (long)width * height);
-			// Always allow one upload so a single large sky or wall cannot starve. Once
-			// an upload has started, enforce both the item and pixel budgets.
 			if(visualtextureuploadsstarted > 0 && pixels > visualtextureuploadpixelbudget) return false;
 
 			visualtextureuploadbudget--;
@@ -1147,12 +1007,10 @@ namespace CodeImp.DoomBuilder.Data
             }
         }
 
-        //mxd. This loads a model
         internal bool ProcessModel(int type) 
 		{
 			if(modeldefentries[type].LoadState != ModelLoadState.None) return true;
 
-			//create models
 			ModelLoader.Load(modeldefentries[type], containers);
 
 			if(modeldefentries[type].Model != null) 
@@ -1169,18 +1027,14 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Palette
 
-        // This loads the PLAYPAL palette
         private void LoadPalette()
 		{
-			// Go for all opened containers
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
-				// Load palette
 				palette = containers[i].LoadPalette();
 				if(palette != null) break;
 			}
 
-			// Make empty palette when still no palette found
 			if(palette == null)
 			{
 				General.ErrorLogger.Add(ErrorType.Warning, "None of the loaded resources define a color palette. Did you forget to configure an IWAD for this game configuration?");
@@ -1190,15 +1044,12 @@ namespace CodeImp.DoomBuilder.Data
 
         private void LoadMainColorMap() 
         {
-	        // Go for all opened containers
 	        for(int i = containers.Count - 1; i >= 0; i--)
 	        {
-		        // Load palette
 		        mainColormap = containers[i].LoadMainColorMap(palette);
 		        if(mainColormap != null) break;
 	        }
 
-	        // Make empty palette when still no palette found
 	        if(mainColormap == null)
 	        {
 		        General.ErrorLogger.Add(ErrorType.Warning, "None of the loaded resources define a colormap. Did you forget to configure an IWAD for this game configuration?");
@@ -1210,22 +1061,17 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Colormaps
 
-		// This loads the colormaps
 		private int LoadColormaps(Dictionary<long, ImageData> list)
 		{
 			int counter = 0;
 
-			// Go for all opened containers
 			foreach(DataReader dr in containers)
 			{
-				// Load colormaps
 				ICollection<ImageData> images = dr.LoadColormaps();
 				if(images != null)
 				{
-					// Go for all colormaps
 					foreach(ImageData img in images)
 					{
-						// Add or replace in flats list
 						list.Remove(img.LongName);
 						list.Add(img.LongName, img);
 						counter++;
@@ -1233,22 +1079,17 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// Output info
 			return counter;
 		}
 
-		// This returns a specific colormap stream
 		internal Stream GetColormapData(string pname)
 		{
-			// Go for all opened containers
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
-				// This contain provides this flat?
 				Stream colormap = containers[i].GetColormapData(pname);
 				if(colormap != null) return colormap;
 			}
 
-			// No such patch found
 			return null;
 		}
 
@@ -1256,36 +1097,24 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Textures
 
-		// This loads the textures
 		private int LoadTextures(Dictionary<long, ImageData> list, Dictionary<long, long> nametranslation, Dictionary<string, TexturesParser> cachedparsers)
 		{
 			PatchNames pnames = new PatchNames();
 			int counter = 0;
 
-			// Go for all opened containers
 			foreach(DataReader dr in containers)
 			{
-				// Load PNAMES info
-				// Note that pnames is NOT set to null in the loop
-				// because if a container has no pnames, the pnames
-				// of the previous (higher) container should be used.
 				PatchNames newpnames = dr.LoadPatchNames();
 				if(newpnames != null) pnames = newpnames;
 
-				// Load textures
 				IEnumerable<ImageData> images = dr.LoadTextures(pnames, cachedparsers);
 				if(images != null)
 				{
-					// Go for all textures
 					foreach(ImageData img in images)
 					{
-						// Add or replace in textures list
 						list[img.LongName] = img;
 						counter++;
 
-						//mxd. Also add as short name when texture name is longer than 8 chars
-						// Or remove when a wad image with short name overrides previously added 
-						// resource image with long name
 						if(img.HasLongName) 
 						{
 							long longshortname = Lump.MakeLongName(Path.GetFileNameWithoutExtension(img.Name), false);
@@ -1299,78 +1128,60 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 			
-			// Output info
 			return counter;
 		}
 		
-		// This returns a specific patch stream
 		internal Stream GetPatchData(string pname, bool longname, ref string patchlocation)
 		{
-			// Go for all opened containers
 			for(int i = containers.Count - 1; i > -1; i--)
 			{
-				// This contain provides this patch?
 				Stream patch = containers[i].GetPatchData(pname, longname, ref patchlocation);
 				if(patch != null) return patch;
 			}
 
-			// No such patch found
 			return null;
 		}
 
-		// This returns a specific texture stream
 		internal Stream GetTextureData(string pname, bool longname, ref string texturelocation)
 		{
-			// Go for all opened containers
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
-				// This container provides this patch?
 				Stream patch = containers[i].GetTextureData(pname, longname, ref texturelocation);
 				if(patch != null) return patch;
 			}
 
-			// No such patch found
 			return null;
 		}
 		
-		// This checks if a given texture is known
 		public bool GetTextureExists(string name)
 		{
-			return GetTextureExists(Lump.MakeLongName(name)); //mxd
+			return GetTextureExists(Lump.MakeLongName(name));
 		}
 		
-		// This checks if a given texture is known
 		public bool GetTextureExists(long longname)
 		{
 			return textures.ContainsKey(longname) || texturenamesshorttofull.ContainsKey(longname);
 		}
 		
-		// This returns an image by string
 		public ImageData GetTextureImage(string name)
 		{
-			// Get the long name
 			long longname = Lump.MakeLongName(name);
 			return GetTextureImage(longname);
 		}
 		
-		// This returns an image by long
 		public ImageData GetTextureImage(long longname)
 		{
-			// Does this texture exist?
 			if (textures.ContainsKey(longname))
 				return textures[longname];
-			if (texturenamesshorttofull.ContainsKey(longname)) return textures[texturenamesshorttofull[longname]]; //mxd
+			if (texturenamesshorttofull.ContainsKey(longname)) return textures[texturenamesshorttofull[longname]];
 			if (textures.ContainsKey(longname)) return textures[longname];
 
-			// Return null image
-			return unknownimage; //mxd
+			return unknownimage;
 		}
 
-		//mxd. This tries to find and load any image with given name
 		internal Bitmap GetTextureBitmap(string name) { return GetTextureBitmap(name, out _); }
 		internal Bitmap GetTextureBitmap(string name, out Vector2D scale)
 		{
-			// Check the textures first...
 			ImageData img = GetTextureImage(name);
 			if(img is UnknownImage && !General.Map.Config.MixTexturesFlats)
 				img = GetFlatImage(name);
@@ -1380,7 +1191,6 @@ namespace CodeImp.DoomBuilder.Data
 				img.LoadImageNow();
 				if(!img.LoadFailed)
 				{
-					// HiResImage will not give us it's actual scale
 					Bitmap texture = img.GetSkyboxBitmap();
                     lock (texture)
                     {
@@ -1390,11 +1200,9 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 			
-			// Try to find any image...
 			scale = new Vector2D(1.0f, 1.0f);
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
-				// This container has a lump with given name?
 				if (containers[i] is PK3StructuredReader reader)
 				{
 					string foundname = reader.FindFirstFile(name, true);
@@ -1410,16 +1218,13 @@ namespace CodeImp.DoomBuilder.Data
 				MemoryStream mem = containers[i].LoadFile(name);
 				if(mem == null) continue;
 
-				// Is it an image?
 				Bitmap bitmap = ImageDataFormat.TryLoadImage(mem, ImageDataFormat.DOOMPICTURE, General.Map.Data.Palette);
 				if(bitmap != null) return bitmap;
 			}
 
-			// No such image found
 			return null;
 		}
 
-		//mxd
 		public string GetFullTextureName(string name)
 		{
 			if(string.IsNullOrEmpty(name)) return name;
@@ -1428,21 +1233,19 @@ namespace CodeImp.DoomBuilder.Data
 			long hash = MurmurHash2.Hash(name.Trim().ToUpperInvariant());
 
 			if(textures.ContainsKey(hash) && (textures[hash] is TEXTURESImage || textures[hash] is HiResImage))
-				return textures[hash].Name; //TEXTURES and HiRes textures should still override regular ones...
+				return textures[hash].Name;
 			if(texturenamesshorttofull.ContainsKey(hash)) return textures[texturenamesshorttofull[hash]].Name;
 			if(textures.ContainsKey(hash)) return textures[hash].Name;
 			return name;
 		}
 
-		//mxd
 		internal long GetFullLongTextureName(long hash)
 		{
 			if(textures.ContainsKey(hash) && (textures[hash] is TEXTURESImage || textures[hash] is HiResImage))
-				return hash; //TEXTURES and HiRes textures should still override regular ones...
+				return hash;
 			return (General.Map.Config.UseLongTextureNames && texturenamesshorttofull.ContainsKey(hash) ? texturenamesshorttofull[hash] : hash);
 		}
 
-		//mxd
 		private void LoadInternalTextures()
 		{
 			missingtexture3d = LoadInternalTexture("MissingTexture3D.png");
@@ -1455,7 +1258,6 @@ namespace CodeImp.DoomBuilder.Data
 			thingtexture.UseColorCorrection = false;
 		}
 
-		//mxd
 		private static ImageData LoadInternalTexture(string name)
 		{
 			ImageData result;
@@ -1478,28 +1280,20 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Flats
 
-		// This loads the flats
 		private int LoadFlats(Dictionary<long, ImageData> list, Dictionary<long, long> nametranslation, Dictionary<string, TexturesParser> cachedparsers)
 		{
 			int counter = 0;
 			
-			// Go for all opened containers
 			foreach(DataReader dr in containers)
 			{
-				// Load flats
 				IEnumerable<ImageData> images = dr.LoadFlats(cachedparsers);
 				if(images != null)
 				{
-					// Go for all flats
 					foreach(ImageData img in images)
 					{
-						// Add or replace in flats list
-						list[img.LongName] = img; //mxd
+						list[img.LongName] = img;
 						counter++;
 
-						//mxd. Also add as short name when texture name is longer than 8 chars
-						// Or remove when a wad image with short name overrides previously added 
-						// resource image with long name
 						if(img.HasLongName)
 						{
 							long longshortname = Lump.MakeLongName(Path.GetFileNameWithoutExtension(img.Name), false);
@@ -1513,32 +1307,25 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// Output info
 			return counter;
 		}
 
-		// This returns a specific flat stream
 		internal Stream GetFlatData(string pname, bool longname, ref string flatlocation)
 		{
-			// Go for all opened containers
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
-				// This contain provides this flat?
 				Stream flat = containers[i].GetFlatData(pname, longname, ref flatlocation);
 				if(flat != null) return flat;
 			}
 
-			// No such patch found
 			return null;
 		}
 
-		// This checks if a flat is known
 		public bool GetFlatExists(string name)
 		{
-			return GetFlatExists(Lump.MakeLongName(name)); //mxd
+			return GetFlatExists(Lump.MakeLongName(name));
 		}
 
-        // This checks if a flat is known
         public bool GetFlatExists(long longname)
         {
             if (flats.ContainsKey(longname))
@@ -1547,37 +1334,25 @@ namespace CodeImp.DoomBuilder.Data
             return flatnamesshorttofull.ContainsKey(longname);
         }
 		
-		// This returns an image by string
 		public ImageData GetFlatImage(string name)
 		{
-			// Get the long name
 			long longname = Lump.MakeLongName(name);
 			return GetFlatImage(longname);
 		}
 
-		// This returns an image by long
 		public ImageData GetFlatImage(long longname)
 		{
-			// Does this flat exist?
 			if (flats.ContainsKey(longname) && (flats[longname] is TEXTURESImage || flats[longname] is HiResImage))
-				return flats[longname]; //TEXTURES and HiRes flats should still override regular ones...
+				return flats[longname];
 			if (flatnamesshorttofull.ContainsKey(longname))
-				return flats[flatnamesshorttofull[longname]]; //mxd
+				return flats[flatnamesshorttofull[longname]];
 			if (flats.ContainsKey(longname))
 				return flats[longname];
 
-			// Return null image
-			return unknownimage; //mxd
+			return unknownimage;
 		}
 
-		// This returns an image by long and doesn't check if it exists
-		/*public ImageData GetFlatImageKnown(long longname)
-		{
-			// Return flat
-			return flatnamesshorttofull.ContainsKey(longname) ? flats[flatnamesshorttofull[longname]] : flats[longname]; //mxd
-		}*/
 
-		//mxd. Gets full flat name by short flat name
 		public string GetFullFlatName(string name)
 		{
 			if(Path.GetFileNameWithoutExtension(name) == name && name.Length > CLASIC_IMAGE_NAME_LENGTH)
@@ -1585,21 +1360,19 @@ namespace CodeImp.DoomBuilder.Data
 			long hash = MurmurHash2.Hash(name.ToUpperInvariant());
 
 			if(flats.ContainsKey(hash) && (flats[hash] is TEXTURESImage || flats[hash] is HiResImage))
-				return flats[hash].Name; //TEXTURES and HiRes flats should still override regular ones...
+				return flats[hash].Name;
 			if(flatnamesshorttofull.ContainsKey(hash)) return flats[flatnamesshorttofull[hash]].Name;
 			if(flats.ContainsKey(hash)) return flats[hash].Name;
 			return name;
 		}
 
-		//mxd
 		internal long GetFullLongFlatName(long hash)
 		{
 			if(flats.ContainsKey(hash) && (flats[hash] is TEXTURESImage || flats[hash] is HiResImage))
-				return hash; //TEXTURES and HiRes flats should still override regular ones...
+				return hash;
 			return (General.Map.Config.UseLongTextureNames && flatnamesshorttofull.ContainsKey(hash) ? flatnamesshorttofull[hash] : hash);
 		}
 
-		//mxd
 		internal long GetShortLongFlatName(long hash)
 		{
 			return (flatnamesfulltoshort.ContainsKey(hash) ? flatnamesfulltoshort[hash] : hash);
@@ -1609,95 +1382,62 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== mxd. HiRes textures
 
-		// This loads the textures
 		private int LoadHiResTextures()
 		{
 			int counter = 0;
 
-			// Go for all opened containers
 			foreach(DataReader dr in containers)
 			{
-				//mxd. Load HiRes texures
 				IEnumerable<HiResImage> hiresimages = dr.LoadHiResTextures();
 				if(hiresimages != null)
 				{
-					// Go for all textures
 					foreach(HiResImage img in hiresimages)
 					{
-						// Replace when HiRes image name exactly matches a regular texture name, 
-						// or when regular texture filename is 8 or less chars long
-						//bool replaced = false;
 						
-						// Replace texture?
 						long hash = GetFullLongTextureName(img.LongName);
 						if(textures.ContainsKey(hash) && (hash == img.LongName || Path.GetFileNameWithoutExtension(textures[hash].Name).Length <= CLASIC_IMAGE_NAME_LENGTH))
 						{
 							HiResImage replacer = new HiResImage(img);
 							replacer.ApplySettings(textures[hash]);
 							textures[img.LongName] = replacer;
-                            //replaced = true;
 
                             counter++;
 						}
 
-						// Replace flat?
 						hash = GetFullLongFlatName(img.LongName);
 						if(flats.ContainsKey(hash) && (hash == img.LongName || Path.GetFileNameWithoutExtension(flats[hash].Name).Length <= CLASIC_IMAGE_NAME_LENGTH))
 						{
 							HiResImage replacer = new HiResImage(img);
 							replacer.ApplySettings(flats[hash]);
 							flats[img.LongName] = replacer;
-                            //replaced = true;
 
                             counter++;
 						}
 
-						// Replace sprite?
 						if(sprites.ContainsKey(img.LongName))
 						{
 							HiResImage replacer = new HiResImage(img);
 							replacer.ApplySettings(sprites[img.LongName]);
 							sprites[img.LongName] = replacer;
-                            //replaced = true;
 
                             counter++;
 						}
 
-						// We don't load any graphics and most of the sprites, so this can result in a ton of false warnings...
-						/*if(!replaced)
-						{
-							General.ErrorLogger.Add(ErrorType.Warning, "HiRes texture \"" + Path.Combine(dr.Location.GetDisplayName(), img.FilePathName.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)) + "\" does not override any existing texture or flat.");
-							dr.TextureSet.AddTexture(img);
-
-							// Add to textures and flats
-							textures[img.LongName] = img;
-							flats[img.LongName] = img;
-
-							// Add to preview manager
-							previews.AddImage(img);
-						}
-
-						counter++;*/
 					}
 				}
 			}
 
-			// Output info
 			return counter;
 		}
 
-		//mxd. This returns a specific HiRes texture stream
 		internal Stream GetHiResTextureData(string name, ref string hireslocation)
 		{
-			// Go for all opened containers
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
-				// This container provides this texture?
 				Stream data = containers[i].GetHiResTextureData(name, ref hireslocation);
 				if(data != null) return data;
 			}
 
-			// No such patch texture
 			return null;
 		}
 
@@ -1705,20 +1445,15 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Sprites
 
-		// This loads the hard defined sprites (not all the lumps, we do that on a need-to-know basis, see LoadThingSprites)
 		private int LoadSprites(Dictionary<string, TexturesParser> cachedparsers)
 		{
 			int counter = 0;
 			
-			// Load all defined sprites. Note that we do not use all sprites,
-			// so we don't add them for previews just yet.
 			foreach(DataReader dr in containers)
 			{
-				// Load sprites
 				IEnumerable<ImageData> images = dr.LoadSprites(cachedparsers);
 				if(images != null)
 				{
-					// Add or replace in sprites list
 					foreach(ImageData img in images)
 					{
 						sprites[img.LongName] = img;
@@ -1727,38 +1462,29 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 			
-			// Output info
 			return counter;
 		}
 		
-		// This loads the sprites that we really need for things
 		private int LoadThingSprites()
 		{
-			//mxd. Get all sprite names
 			HashSet<string> spritenames = new HashSet<string>(StringComparer.Ordinal);
-            // [ZZ] in order to properly replace different rotation count, we need more complex processing here.
             HashSet<string> loadedspritenames = new HashSet<string>(StringComparer.Ordinal);
             for (int i = containers.Count-1; i >= 0; i--)
             {
                 IEnumerable<string> result = containers[i].GetSpriteNames();
                 if (result != null)
                 {
-                    // remove old sprites with this name
-                    result = result.Where(str => !loadedspritenames.Contains(str.Substring(0, 4))); // only sprites that we still don't have. remember, reverse iteration!
-                    // add new sprites with this name
+                    result = result.Where(str => !loadedspritenames.Contains(str.Substring(0, 4)));
                     spritenames.UnionWith(result);
-                    // remember
                     foreach (string spr in result)
                         loadedspritenames.Add(spr.Substring(0, 4));
                 }
             }
 
-			//mxd. Add sprites from sprites collection (because GetSpriteNames() doesn't return TEXTURES sprites)
 			foreach(ImageData data in sprites.Values)
 				if(WADReader.IsValidSpriteName(data.Name))
 					spritenames.Add(data.Name);
 			
-			//mxd. Get names of all voxel models, which can be used "as is" (these do not require corresponding sprite to work)
 			HashSet<string> voxelnames = new HashSet<string>(StringComparer.Ordinal);
 			foreach(DataReader dr in containers)
 			{
@@ -1766,49 +1492,37 @@ namespace CodeImp.DoomBuilder.Data
 				if(result != null) voxelnames.UnionWith(result);
 			}
 			
-			// Resolve each actor against its four-character sprite prefix. Build
-			// the index after merging resources so replacements keep their priority.
 			var spriteframes = IndexSpriteNamesByPrefix(spritenames);
 			var voxelframes = IndexSpriteNamesByPrefix(voxelnames);
 
-			// Go for all things
 			foreach(ThingTypeInfo ti in General.Map.Data.ThingTypes)
 			{
-				// Valid sprite name?
-				if(ti.Sprite.Length == 0 || ti.Sprite.Length > CLASIC_IMAGE_NAME_LENGTH) continue; //mxd
+				if(ti.Sprite.Length == 0 || ti.Sprite.Length > CLASIC_IMAGE_NAME_LENGTH) continue;
 					
-				//mxd. Find all sprite angles
 				bool isvoxel = ti.SetupSpriteFrame(spriteframes, voxelframes);
 
-				//mxd. Create voxel sprite?
 				if(isvoxel)
 				{
 					if(!sprites.ContainsKey(Lump.MakeLongName(ti.Sprite)))
 					{
-						// Make new voxel image
 						VoxelImage image = new VoxelImage(ti.Sprite, ti.Sprite);
 
-						// Add to collection
 						sprites.Add(image.LongName, image);
                     }
 				}
 				else
 				{
-					//mxd. Load all sprites
 					foreach(SpriteFrameInfo info in ti.SpriteFrame)
 					{
 						ImageData image = null;
 
-						// Sprite not in our collection yet?
 						if(!sprites.ContainsKey(info.SpriteLongName))
 						{
-							//mxd. Go for all opened containers
 							bool spritefound = false;
 							if(!string.IsNullOrEmpty(info.Sprite))
 							{
 								for(int i = containers.Count - 1; i >= 0; i--)
 								{
-									// This container provides this sprite?
 									if(containers[i].GetSpriteExists(info.Sprite))
 									{
 										spritefound = true;
@@ -1819,10 +1533,8 @@ namespace CodeImp.DoomBuilder.Data
 
 							if(spritefound)
 							{
-								// Make new sprite image
 								image = new SpriteImage(info.Sprite);
 
-								// Add to collection
 								sprites.Add(info.SpriteLongName, image);
 							}
 							else
@@ -1839,7 +1551,6 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 			
-			// Output info
 			return sprites.Count;
 		}
 
@@ -1860,26 +1571,21 @@ namespace CodeImp.DoomBuilder.Data
 			return index;
 		}
 		
-		// This returns a specific sprite stream
 		internal Stream GetSpriteData(string pname, ref string spritelocation)
 		{
 			if(!string.IsNullOrEmpty(pname))
 			{
-				// Go for all opened containers
 				for(int i = containers.Count - 1; i >= 0; i--)
 				{
-					// This container provides this sprite?
 					Stream spritedata = containers[i].GetSpriteData(pname, ref spritelocation);
 					if(spritedata != null)
                         return spritedata;
 				}
 			}
 			
-			// No such sprite found
 			return null;
 		}
 
-		// This tests if a given sprite can be found
 		internal bool GetSpriteExists(string pname)
 		{
 			if(!string.IsNullOrEmpty(pname))
@@ -1887,47 +1593,31 @@ namespace CodeImp.DoomBuilder.Data
 				long longname = Lump.MakeLongName(pname);
 				if(sprites.ContainsKey(longname)) return true;
 				
-				// Go for all opened containers
 				for(int i = containers.Count - 1; i >= 0; i--)
 				{
-					// This contain provides this sprite?
 					if(containers[i].GetSpriteExists(pname)) return true;
 				}
 			}
 			
-			// No such sprite found
 			return false;
 		}
 		
-		// This loads the internal sprites
 		private void LoadInternalSprites()
 		{
-			// Add sprite icon files from directory
 			string name;
 			string[] files = Directory.GetFiles(General.SpritesPath, "*.png", SearchOption.TopDirectoryOnly);
-			internalspriteslookup = new Dictionary<string, long>(files.Length + 2); //mxd
+			internalspriteslookup = new Dictionary<string, long>(files.Length + 2);
 			foreach(string spritefile in files)
 			{
 				ImageData img = new FileImage(Path.GetFileNameWithoutExtension(spritefile).ToLowerInvariant(), spritefile);
 				img.LoadImageNow(false);
 				img.AllowUnload = false;
 				name = INTERNAL_PREFIX + img.Name;
-				long hash = Lump.MakeLongName(name, true); //mxd
-				sprites[hash] = img; //mxd
-				internalspriteslookup[name] = hash; //mxd
+				long hash = Lump.MakeLongName(name, true);
+				sprites[hash] = img;
+				internalspriteslookup[name] = hash;
 			}
 			
-			// Add some internal resources.
-			// mxd. Doesn't seem to be used anywhere
-			/*name = INTERNAL_PREFIX + "nothing";
-			if(!internalspriteslookup.ContainsKey(name))
-			{
-				ImageData img = new ResourceImage("CodeImp.DoomBuilder.Resources.Nothing.png");
-				img.AllowUnload = false;
-				long hash = Lump.MakeLongName(name, true); //mxd
-				sprites[hash] = img; //mxd
-				internalspriteslookup[name] = hash; //mxd
-			}*/
 
 			name = INTERNAL_PREFIX + "unknownthing";
 			UNKNOWN_THING = Lump.MakeLongName(name, true);
@@ -1937,11 +1627,10 @@ namespace CodeImp.DoomBuilder.Data
 				{
 					AllowUnload = false
 				};
-				sprites[UNKNOWN_THING] = img; //mxd
-				internalspriteslookup[name] = UNKNOWN_THING; //mxd
+				sprites[UNKNOWN_THING] = img;
+				internalspriteslookup[name] = UNKNOWN_THING;
 			}
 
-			//mxd
 			name = INTERNAL_PREFIX + "missingthing";
 			MISSING_THING = Lump.MakeLongName(name, true);
 			if(!internalspriteslookup.ContainsKey(name)) 
@@ -1950,23 +1639,20 @@ namespace CodeImp.DoomBuilder.Data
 				{
 					AllowUnload = false
 				};
-				sprites[MISSING_THING] = img; //mxd
-				internalspriteslookup[name] = MISSING_THING; //mxd
+				sprites[MISSING_THING] = img;
+				internalspriteslookup[name] = MISSING_THING;
 			}
 		}
 		
-		// This returns an image by name
 		public ImageData GetSpriteImage(string name)
 		{
-			// Is this referring to an internal sprite image?
 			if((name.Length > INTERNAL_PREFIX.Length) && name.ToLowerInvariant().StartsWith(INTERNAL_PREFIX))
 			{
-				// Get the internal sprite
 				string internalname = name.ToLowerInvariant();
-				if(internalspriteslookup.ContainsKey(internalname)) //mxd
+				if(internalspriteslookup.ContainsKey(internalname))
 					return sprites[internalspriteslookup[internalname]];
 
-				ImageData img = sprites[UNKNOWN_THING]; //mxd
+				ImageData img = sprites[UNKNOWN_THING];
                 if (img != null)
                 {
                     img.UsedInMap = true;
@@ -1975,13 +1661,10 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				// Get the long name
 				long longname = Lump.MakeLongName(name);
 
-				// Sprite already loaded?
 				if(sprites.ContainsKey(longname))
 				{
-					// Return exiting sprite
 					ImageData img = sprites[longname];
                     if (img != null)
                     {
@@ -1991,13 +1674,11 @@ namespace CodeImp.DoomBuilder.Data
                 }
                 else
 				{
-					//mxd. Go for all opened containers
 					bool spritefound = false;
 					if(!string.IsNullOrEmpty(name))
 					{
 						for(int i = containers.Count - 1; i >= 0; i--)
 						{
-							// This contain provides this sprite?
 							if(containers[i].GetSpriteExists(name))
 							{
 								spritefound = true;
@@ -2006,30 +1687,24 @@ namespace CodeImp.DoomBuilder.Data
 						}
 					}
 					
-					// Found anything?
 					if(spritefound)
 					{
-						// Make new sprite image
 						SpriteImage image = new SpriteImage(name);
 
-						// Add to collection
 						sprites.Add(longname, image);
 
-                        // Return result
                         if (image != null)
                         {
                             image.UsedInMap = true;
                         }
                         return image;
 					}
-					else //mxd
+					else
 					{
 						ImageData img = string.IsNullOrEmpty(name) ? sprites[UNKNOWN_THING] : sprites[MISSING_THING];
 						
-						// Add to collection
 						sprites.Add(longname, img);
 
-                        // Return image
                         if (img != null)
                         {
                             img.UsedInMap = true;
@@ -2040,7 +1715,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		//mxd. Returns all sprite names, which start with given string
 		internal IEnumerable<string> GetSpriteNames()
 		{
 			HashSet<string> result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -2055,21 +1729,17 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== mxd. Voxels
 
-		// This returns a specific voxel stream
 		internal Stream GetVoxelData(string pname, ref string voxellocation)
 		{
 			if(!string.IsNullOrEmpty(pname))
 			{
-				// Go for all opened containers
 				for(int i = containers.Count - 1; i >= 0; i--)
 				{
-					// This container provides this sprite?
 					Stream spritedata = containers[i].GetVoxelData(pname, ref voxellocation);
 					if(spritedata != null) return spritedata;
 				}
 			}
 
-			// No such voxel found
 			return null;
 		}
 
@@ -2079,28 +1749,21 @@ namespace CodeImp.DoomBuilder.Data
 		
         private void LoadZScriptThings()
         {
-            // Create new parser
             zscript = new ZScriptParser { OnInclude = LoadZScriptFromLocation };
 
-            // Only load these when the game configuration supports the use of decorate
             if (!string.IsNullOrEmpty(General.Map.Config.DecorateGames))
             {
-                // Go for all opened containers
                 foreach (DataReader dr in containers)
                 {
-					// Load Decorate info cumulatively (the last Decorate is added to the previous)
-					// I'm not sure if this is the right thing to do though.
 					Stopwatch t = new Stopwatch();
 					t.Start();
 
 					currentreader = dr;
                     foreach (TextResourceData data in dr.GetZScriptData("ZSCRIPT", false))
                     {
-                        // Parse the data
                         data.Stream.Seek(0, SeekOrigin.Begin);
                         zscript.Parse(data, true);
 
-                        //mxd. DECORATE lumps are interdepandable. Can't carry on...
                         if (zscript.HasError)
                         {
                             zscript.LogError();
@@ -2118,7 +1781,6 @@ namespace CodeImp.DoomBuilder.Data
 				if (zscript.HasError)
                     zscript.LogError();
 
-                //mxd. Add to text resources collection
                 scriptresources[zscript.ScriptType] = new HashSet<ScriptResource>(zscript.ScriptResources.Values);
                 currentreader = null;
             }
@@ -2127,28 +1789,20 @@ namespace CodeImp.DoomBuilder.Data
                 zscript.ClearActors();
         }
 
-		// This loads the things from Decorate
 		private void LoadDecorateThings()
 		{
-			// Create new parser
 			decorate = new DecorateParser(zscript.AllActorsByClass) { OnInclude = LoadDecorateFromLocation };
 
-			// Only load these when the game configuration supports the use of decorate
 			if(!string.IsNullOrEmpty(General.Map.Config.DecorateGames))
 			{
-				// Go for all opened containers
 				foreach(DataReader dr in containers)
 				{
-					// Load Decorate info cumulatively (the last Decorate is added to the previous)
-					// I'm not sure if this is the right thing to do though.
 					currentreader = dr;
 					foreach(TextResourceData data in dr.GetDecorateData("DECORATE", false))
 					{
-						// Parse the data
 						data.Stream.Seek(0, SeekOrigin.Begin);
 						decorate.Parse(data, true);
 
-						//mxd. DECORATE lumps are interdepandable. Can't carry on...
 						if (decorate.HasError)
 						{
 							decorate.LogError();
@@ -2157,7 +1811,6 @@ namespace CodeImp.DoomBuilder.Data
 					}
 				}
 
-				//mxd. Add to text resources collection
 				scriptresources[decorate.ScriptType] = new HashSet<ScriptResource>(decorate.ScriptResources.Values);
 				currentreader = null;
 			}
@@ -2171,7 +1824,6 @@ namespace CodeImp.DoomBuilder.Data
 		/// </summary>
 		private void LoadDehackedThings()
 		{
-			// Create new parser
 			dehacked = new DehackedParser();
 
 			HashSet<string> availablesprites = new HashSet<string>();
@@ -2193,21 +1845,15 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// sphere: This loads things from SRB2 Lua files.
 		private void LoadLuaThings()
 		{
-			// Create new parser
 			lua = new LuaParser();
 
-			// Go for all opened containers
 			foreach (DataReader dr in containers)
 			{
-				// Load Lua info cumulatively (the last Lua is added to the previous)
-				// I'm not sure if this is the right thing to do though.
 				currentreader = dr;
 				foreach (TextResourceData data in dr.GetLuaData())
 				{
-					// Parse the data
 					data.Stream.Seek(0, SeekOrigin.Begin);
 					lua.Parse(data, true);
 
@@ -2218,28 +1864,19 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			//mxd. Add to text resources collection
 			currentreader = null;
 
-			//if (lua.HasError)
-			//	lua.ClearActors();
 		}
 
-		// sphere: This loads things and level headers from SRB2 SOC files.
 		private void LoadSOCThings()
 		{
-			// Create new parser
 			soc = new SOCParser();
 
-			// Go for all opened containers
 			foreach (DataReader dr in containers)
 			{
-				// Load SOC info cumulatively (the last SOC is added to the previous)
-				// I'm not sure if this is the right thing to do though.
 				currentreader = dr;
 				foreach (TextResourceData data in dr.GetSOCData())
 				{
-					// Parse the data
 					data.Stream.Seek(0, SeekOrigin.Begin);
 					soc.Parse(data, true);
 
@@ -2250,14 +1887,10 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			//mxd. Add to text resources collection
 			currentreader = null;
 
-			//if (soc.HasError)
-			//	soc.ClearActors();
 		}
 
-		// [ZZ] this retrieves ZDoom actor structure by class name.
 		public ActorStructure GetZDoomActor(string classname)
         {
             classname = classname.ToLowerInvariant();
@@ -2266,116 +1899,86 @@ namespace CodeImp.DoomBuilder.Data
 			return outv;
         }
 
-        // [ZZ] this merges in the parsed actor lists from zscript+decorate using the original DECORATE merging code
         private int ApplyZDoomThings(Dictionary<int, string> spawnnumsoverride, Dictionary<int, string> doomednumsoverride)
         {
             int counter = 0;
 
-            /////////////// ====================== DAMAGETYPES
-            //mxd. Create DamageTypes list
-            // Combine damage types from config and decorate
             HashSet<string> dtset = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             dtset.UnionWith(General.Map.Config.DamageTypes);
             if (!decorate.HasError) dtset.UnionWith(decorate.DamageTypes);
 
-            // Sort values
             List<string> dtypes = new List<string>(dtset);
             dtypes.Sort();
 
-            // Apply to collection
             damagetypes = new string[dtypes.Count];
             dtypes.CopyTo(damagetypes);
-            /////////////// ====================== /DAMAGETYPES
 
-            // Step 0. Create ThingTypeInfo by classname collection...
             Dictionary<string, ThingTypeInfo> thingtypesbyclass = new Dictionary<string, ThingTypeInfo>(thingtypes.Count, StringComparer.OrdinalIgnoreCase);
             foreach (ThingTypeInfo info in thingtypes.Values)
                 if (!string.IsNullOrEmpty(info.ClassName)) thingtypesbyclass[info.ClassName] = info;
 
-            // [ZZ] create combined array of actors to process.
             IEnumerable<ActorStructure> mergedActors = zscript.Actors.Union(decorate.Actors);
             IEnumerable<ActorStructure> mergedAllActors = zscript.AllActors.Union(decorate.AllActors);
             Dictionary<string, ActorStructure> mergedActorsByClass = decorate.ActorsByClass.Concat(zscript.ActorsByClass.Where(x => !decorate.ActorsByClass.ContainsKey(x.Key))).ToDictionary(k => k.Key, v => v.Value);
             Dictionary<string, ActorStructure> mergedAllActorsByClass = decorate.AllActorsByClass.Concat(zscript.AllActorsByClass.Where(x => !decorate.AllActorsByClass.ContainsKey(x.Key))).ToDictionary(k => k.Key, v => v.Value);
             zdoomclasses = mergedAllActorsByClass;
 
-			// Parse SRB2 Lua/SOC objects
 			IEnumerable<ActorStructure> mobjs = lua.Mobjs.Union(soc.Mobjs);
 
 			foreach (ActorStructure actor in mobjs)
 			{
-				// Check if we want to add this actor
 				if (actor.DoomEdNum > 0)
 				{
-					// Check if we can find this thing in our existing collection
 					if (thingtypes.ContainsKey(actor.DoomEdNum))
 					{
-						// Update the thing
 						thingtypes[actor.DoomEdNum].ModifyByDecorateActor(actor);
 
-						// Re-assign category in case it changed
 						thingtypes[actor.DoomEdNum].Category.RemoveThing(thingtypes[actor.DoomEdNum]);
 						ThingCategory tc = GetThingCategory(null, thingcategories, GetCategoryInfo(actor));
 						tc.AddThing(thingtypes[actor.DoomEdNum]);
 					}
 					else
 					{
-						// Find the category to put the actor in
-						ThingCategory cat = GetThingCategory(null, thingcategories, GetCategoryInfo(actor)); //mxd
+						ThingCategory cat = GetThingCategory(null, thingcategories, GetCategoryInfo(actor));
 
-						// Add new thing
 						ThingTypeInfo t = new ThingTypeInfo(cat, actor);
 
 						cat.AddThing(t);
 						thingtypes.Add(t.Index, t);
 					}
 
-					// Count
 					counter++;
 				}
 			}
 
-			// Dictionary of replaced actors that have to be recategorized
 			Dictionary<int, ActorStructure> recategorizeactors = new Dictionary<int, ActorStructure>();
 
-            // Step 1. Go for all actors in the decorate to make things or update things
             foreach (ActorStructure actor in mergedActors)
             {
-                //mxd. Apply "replaces" DECORATE override...
                 if (!string.IsNullOrEmpty(actor.ReplacesClass) && thingtypesbyclass.ContainsKey(actor.ReplacesClass))
                 {
-					// Update info
 					thingtypesbyclass[actor.ReplacesClass].ModifyByDecorateActor(actor);
 
-					// A replaced actor might have to go to another category. Only store the last one in case the same actor is replaced multiple times
 					if (actor.HasPropertyWithValue("$category"))
 						recategorizeactors[thingtypesbyclass[actor.ReplacesClass].Index] = actor;
 					else
 						recategorizeactors.Remove(thingtypesbyclass[actor.ReplacesClass].Index);
 
-					// Count
 					counter++;
                 }
 
-                // Check if we want to add this actor
                 if (actor.DoomEdNum > 0)
                 {
-                    // Check if we can find this thing in our existing collection
                     if (thingtypes.ContainsKey(actor.DoomEdNum))
                     {
-                        // Update the thing
                         thingtypes[actor.DoomEdNum].ModifyByDecorateActor(actor);
                     }
                     else
                     {
-                        // Find the category to put the actor in
-                        ThingCategory cat = GetThingCategory(null, thingcategories, GetCategoryInfo(actor)); //mxd
+                        ThingCategory cat = GetThingCategory(null, thingcategories, GetCategoryInfo(actor));
 
-                        // Add new thing
                         ThingTypeInfo t;
 
-						// If the thing inherits from another actor use the base actor's thing type info, otherwise create a new one
-						// This makes sure that inherited actors get all properties like the icon color
 						if (!string.IsNullOrEmpty(actor.InheritsClass) && thingtypesbyclass.ContainsKey(actor.InheritsClass))
 							t = new ThingTypeInfo(cat, actor, thingtypesbyclass[actor.InheritsClass]);
 						else
@@ -2385,59 +1988,47 @@ namespace CodeImp.DoomBuilder.Data
                         thingtypes.Add(t.Index, t);
                     }
 
-                    // Count
                     counter++;
                 }
             }
 
-			// Step 1.1. Recategorize actors that replace other actors
 			foreach(KeyValuePair<int, ActorStructure> kvp in recategorizeactors)
 			{
 				int i = kvp.Key;
 				ActorStructure actor = kvp.Value;
 
-				// Remove the thing from its old thing category
 				thingtypes[i].Category.RemoveThing(thingtypes[i]);
 
-				// Get the new thing category
 				ThingCategory tc = GetThingCategory(null, thingcategories, GetCategoryInfo(actor));
 
-				// Remove the existing ThingTypeInfo and create a new one (with the new DoomEdNum)
 				thingtypes.Remove(thingtypesbyclass[actor.ReplacesClass].Index);
 				thingtypes[i] = new ThingTypeInfo(i, thingtypesbyclass[actor.ReplacesClass]);
 
-				// Re-add the ThingTypeInfo to the ThingCategory
 				tc.AddThing(thingtypes[i]);
 			}
 
-            //mxd. Step 2. Apply DoomEdNum MAPINFO overrides, remove actors disabled in MAPINFO
             if (doomednumsoverride.Count > 0)
             {
                 List<int> toremove = new List<int>();
                 foreach (KeyValuePair<int, string> group in doomednumsoverride)
                 {
-                    // Remove thing from the list?
                     if (group.Value == "none")
                     {
                         toremove.Add(group.Key);
                         continue;
                     }
 
-                    // Skip if already added.
                     if (thingtypes.ContainsKey(group.Key) && thingtypes[group.Key].ClassName.ToLowerInvariant() == group.Value)
                     {
                         continue;
                     }
 
-                    // Try to find the actor...
                     ActorStructure actor = null;
 
-                    //... in ActorsByClass
                     if (mergedActorsByClass.ContainsKey(group.Value))
                     {
                         actor = mergedActorsByClass[group.Value];
                     }
-                    // Try finding in ArchivedActors
                     else if (mergedAllActorsByClass.ContainsKey(group.Value))
                     {
                         actor = mergedAllActorsByClass[group.Value];
@@ -2445,31 +2036,25 @@ namespace CodeImp.DoomBuilder.Data
 
                     if (actor != null)
                     {
-                        // Find the category to put the actor in
-                        ThingCategory cat = GetThingCategory(null, thingcategories, GetCategoryInfo(actor)); //mxd
+                        ThingCategory cat = GetThingCategory(null, thingcategories, GetCategoryInfo(actor));
 
-                        // Add a new ThingTypeInfo, replacing already existing one if necessary
                         ThingTypeInfo info = new ThingTypeInfo(cat, actor, group.Key);
                         thingtypes[group.Key] = info;
                         cat.AddThing(info);
                     }
-                    // Check thingtypes...
                     else if (thingtypesbyclass.ContainsKey(group.Value))
                     {
                         ThingTypeInfo t = new ThingTypeInfo(group.Key, thingtypesbyclass[group.Value]);
 
-                        // Add new thing, replacing already existing one if necessary
                         t.Category.AddThing(t);
                         thingtypes[group.Key] = t;
                     }
-                    // Loudly give up...
                     else
                     {
                         General.ErrorLogger.Add(ErrorType.Warning, "Failed to apply MAPINFO DoomEdNum override \"" + group.Key + " = " + group.Value + "\": failed to find corresponding actor class...");
                     }
                 }
 
-                // Remove items
                 foreach (int id in toremove)
                 {
                     if (thingtypes.ContainsKey(id))
@@ -2480,10 +2065,8 @@ namespace CodeImp.DoomBuilder.Data
                 }
             }
 
-            //mxd. Step 3. Gather DECORATE SpawnIDs
             Dictionary<int, EnumItem> configspawnnums = new Dictionary<int, EnumItem>();
 
-            // Update or create the main enums list
             if (General.Map.Config.Enums.ContainsKey("spawnthing"))
             {
                 foreach (EnumItem item in General.Map.Config.Enums["spawnthing"])
@@ -2501,10 +2084,8 @@ namespace CodeImp.DoomBuilder.Data
                 }
             }
 
-            //mxd. Step 4. Update SpawnNums using MAPINFO overrides
             if (spawnnumsoverride.Count > 0)
             {
-                // Modify by MAPINFO data
                 foreach (KeyValuePair<int, string> group in spawnnumsoverride)
                     configspawnnums[group.Key] = new EnumItem(group.Key.ToString(), (thingtypes.ContainsKey(group.Key) ? thingtypes[group.Key].Title : group.Value));
 
@@ -2513,13 +2094,11 @@ namespace CodeImp.DoomBuilder.Data
 
             if (spawnidschanged)
             {
-                // Update the main collection
                 EnumList newenums = new EnumList();
                 newenums.AddRange(configspawnnums.Values);
                 newenums.Sort((a, b) => a.Title.CompareTo(b.Title));
                 General.Map.Config.Enums["spawnthing"] = newenums;
 
-                // Update all ArgumentInfos...
                 foreach (ThingTypeInfo info in thingtypes.Values)
                 {
                     foreach (ArgumentInfo ai in info.Args)
@@ -2562,11 +2141,9 @@ namespace CodeImp.DoomBuilder.Data
 				{
 					if (!string.IsNullOrEmpty(t.Category))
 					{
-						// Remove the thing from its old category...
 						thingtypes[t.DoomEdNum].Category.RemoveThing(thingtypes[t.DoomEdNum]);
 						thingtypes[t.DoomEdNum] = tti;
 
-						// ... and add it to the new one
 						cat.AddThing(tti);
 					}
 					else
@@ -2595,15 +2172,12 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-        //mxd
         private static ThingCategory GetThingCategory(ThingCategory parent, List<ThingCategory> categories, DecorateCategoryInfo catinfo) 
 		{
-			// Find the category to put the actor in
 			ThingCategory cat = null;
-			string catname = (catinfo.Category.Count > 0 ? catinfo.Category[0].Trim().ToLowerInvariant() : string.Empty); //catnames[0].ToLowerInvariant().Trim();
+			string catname = (catinfo.Category.Count > 0 ? catinfo.Category[0].Trim().ToLowerInvariant() : string.Empty);
 			if(string.IsNullOrEmpty(catname)) catname = "custom";
 
-			// First search by Title...
 			foreach(ThingCategory c in categories) 
 			{
 				if(string.Equals(c.Title, catname, StringComparison.OrdinalIgnoreCase))
@@ -2613,10 +2187,8 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// Make full name
 			if(parent != null) catname = parent.Name.ToLowerInvariant() + "." + catname;
 
-			//...then - by Name
 			if(cat == null) 
 			{
 				foreach(ThingCategory c in categories) 
@@ -2629,16 +2201,14 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// Make the category if needed
 			if(cat == null)
 			{
 				string cattitle = (catinfo.Category.Count > 0 ? catinfo.Category[0].Trim() : string.Empty);
 				if(string.IsNullOrEmpty(cattitle)) cattitle = "User-defined";
 				cat = new ThingCategory(parent, catname, cattitle, catinfo);
-				categories.Add(cat); // ^.^
+				categories.Add(cat);
 			}
 
-			// Still have subcategories?
 			if(catinfo.Category.Count > 1)
 			{
 				catinfo.Category.RemoveAt(0);
@@ -2652,7 +2222,6 @@ namespace CodeImp.DoomBuilder.Data
 		{
 			string catname = null;
 
-			// Try to find which category the thing is in
 			foreach(ThingCategory c in categories)
 			{
 				foreach (ThingTypeInfo tti in c.Things)
@@ -2669,14 +2238,14 @@ namespace CodeImp.DoomBuilder.Data
 			}
 
 			DecorateCategoryInfo catinfo = new DecorateCategoryInfo();
-			if(string.IsNullOrEmpty(thing.Category)) // No category for the thing was set through Dehacked
+			if(string.IsNullOrEmpty(thing.Category))
 			{
-				if (!string.IsNullOrEmpty(catname)) // We did find the category the thing was originally in
+				if (!string.IsNullOrEmpty(catname))
 					catinfo.Category = catname.Split(CATEGORY_SPLITTER, StringSplitOptions.RemoveEmptyEntries).ToList();
-				else // The thing wasn't in a category before, put it in the "User-defined" category
+				else
 					catinfo.Category = new List<string> { "User-defined" };
 			}
-			else // A category for the thing was set through Dehacked
+			else
 			{
 				catinfo.Category = thing.Category.Split(CATEGORY_SPLITTER, StringSplitOptions.RemoveEmptyEntries).ToList();
 			}
@@ -2684,7 +2253,6 @@ namespace CodeImp.DoomBuilder.Data
 			return catinfo;
 		}
 
-		//mxd
 		private static DecorateCategoryInfo GetCategoryInfo(ActorStructure actor)
 		{
 			string catname = ZDTextParser.StripQuotes(actor.GetPropertyAllValues("$category")).Trim();
@@ -2704,23 +2272,19 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				catinfo.Category = catname.Split(CATEGORY_SPLITTER, StringSplitOptions.RemoveEmptyEntries).ToList(); //mxd
+				catinfo.Category = catname.Split(CATEGORY_SPLITTER, StringSplitOptions.RemoveEmptyEntries).ToList();
 			}
 
 			return catinfo;
 		}
 		
-		// This loads Decorate data from a specific file or lump name
 		private void LoadDecorateFromLocation(DecorateParser parser, string location)
 		{
-			//General.WriteLogLine("Including DECORATE resource '" + location + "'...");
 			IEnumerable<TextResourceData> decostreams = currentreader.GetDecorateData(location, true);
 			foreach(TextResourceData data in decostreams)
 			{
-				// Parse this data
 				parser.Parse(data, false);
 
-				//mxd. DECORATE lumps are interdepandable. Can't carry on...
 				if(parser.HasError)
 				{
 					parser.LogError();
@@ -2734,10 +2298,8 @@ namespace CodeImp.DoomBuilder.Data
 			IEnumerable<TextResourceData> streams = currentreader.GetZScriptData(location, true);
 			foreach (TextResourceData data in streams)
             {
-                // Parse this data
                 parser.Parse(data, false);
 
-                //mxd. DECORATE lumps are interdepandable. Can't carry on...
                 if (parser.HasError)
                 {
                     parser.LogError();
@@ -2746,16 +2308,13 @@ namespace CodeImp.DoomBuilder.Data
             }
         }
 
-        // This loads MODELDEF data from a specific file or lump name
         private void LoadModeldefFromLocation(ModeldefParser parser, string location)
         {
             IEnumerable<TextResourceData> streams = currentreader.GetModeldefData(location);
             foreach (TextResourceData data in streams)
             {
-                // Parse this data
                 parser.Parse(data, false);
 
-                //mxd. DECORATE lumps are interdepandable. Can't carry on...
                 if (parser.HasError)
                 {
                     parser.LogError();
@@ -2764,32 +2323,23 @@ namespace CodeImp.DoomBuilder.Data
             }
         }
 		
-		// This gets thing information by index
 		public ThingTypeInfo GetThingInfo(int thingtype)
 		{
-			// Index in config?
 			if(thingtypes.ContainsKey(thingtype))
 			{
-				// Return from config
 				return thingtypes[thingtype];
 			}
 
-			// Create unknown thing info
 			return new ThingTypeInfo(thingtype);
 		}
 
-		// This gets thing information by index
-		// Returns null when thing type info could not be found
 		public ThingTypeInfo GetThingInfoEx(int thingtype)
 		{
-			// Index in config?
 			if(thingtypes.ContainsKey(thingtype))
 			{
-				// Return from config
 				return thingtypes[thingtype];
 			}
 
-			// No such thing type known
 			return null;
 		}
 		
@@ -2797,13 +2347,11 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== mxd. Modeldef, Voxeldef, Gldefs, Mapinfo
 
-		//mxd. This creates <Actor Class, Thing.Type> dictionary. Should be called after all DECORATE actors are parsed
 		private Dictionary<string, int> CreateActorsByClassList() 
 		{
 			Dictionary<string, int> actors = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return actors;
 
-			//read our new shiny ClassNames for default game things
 			foreach(KeyValuePair<int, ThingTypeInfo> ti in thingtypes) 
 			{
 				if(!string.IsNullOrEmpty(ti.Value.ClassName))
@@ -2820,13 +2368,11 @@ namespace CodeImp.DoomBuilder.Data
 			return actors;
 		}
 
-		//mxd
 		public void ReloadModeldef() 
 		{
 			if(modeldefentries != null) 
 				foreach(ModelData md in modeldefentries.Values) md.Dispose();
 
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			General.MainWindow.DisplayStatus(StatusType.Busy, "Reloading model definitions...");
@@ -2837,7 +2383,6 @@ namespace CodeImp.DoomBuilder.Data
 
 			foreach(Thing t in General.Map.Map.Things) t.UpdateCache();
 
-			// Rebuild geometry if in Visual mode
 			if(General.Editing.Mode != null && General.Editing.Mode.GetType().Name == "BaseVisualMode") 
 			{
 				General.Editing.Mode.OnReloadResources();
@@ -2846,10 +2391,8 @@ namespace CodeImp.DoomBuilder.Data
 			General.MainWindow.DisplayReady();
 		}
 
-		//mxd
 		public void ReloadGldefs() 
 		{
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 			
 			General.MainWindow.DisplayStatus(StatusType.Busy, "Reloading GLDEFS...");
@@ -2865,10 +2408,8 @@ namespace CodeImp.DoomBuilder.Data
 				return;
 			}
 
-			// Rebuild skybox texture
 			SetupSkybox();
 
-			// Rebuild geometry if in Visual mode
 			if(General.Editing.Mode != null && General.Editing.Mode.GetType().Name == "BaseVisualMode") 
 			{
 				General.Editing.Mode.OnReloadResources();
@@ -2877,10 +2418,8 @@ namespace CodeImp.DoomBuilder.Data
 			General.MainWindow.DisplayReady();
 		}
 
-		//mxd. This parses modeldefs. Should be called after all DECORATE actors are parsed
 		private void LoadModeldefs(Dictionary<string, int> actorsbyclass) 
 		{
-			// Abort if no classnames are defined in DECORATE or game config...
 			if(actorsbyclass.Count == 0) return;
 
 			ModeldefParser parser = new ModeldefParser(actorsbyclass) { OnInclude = LoadModeldefFromLocation };
@@ -2891,15 +2430,12 @@ namespace CodeImp.DoomBuilder.Data
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.MODELDEF, false, true);
 				foreach(TextResourceData data in streams) 
 				{
-					// Parse the data
 					parser.Parse(data, true);
 
-					// Modeldefs are independable, so parsing fail in one file should not affect the others
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
@@ -2912,17 +2448,13 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		//mxd
 		private void LoadVoxels() 
 		{
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 			
-			// Go for all things
 			Dictionary<string, List<int>> allsprites = new Dictionary<string, List<int>>(StringComparer.Ordinal);
 			foreach(ThingTypeInfo ti in thingtypes.Values) 
 			{
-				// Valid sprite name?
 				if(string.IsNullOrEmpty(ti.Sprite) || ti.Sprite.Length > CLASIC_IMAGE_NAME_LENGTH) continue;
 				if(!allsprites.ContainsKey(ti.Sprite)) allsprites.Add(ti.Sprite, new List<int>());
 				allsprites[ti.Sprite].Add(ti.Index);
@@ -2931,7 +2463,6 @@ namespace CodeImp.DoomBuilder.Data
 			VoxeldefParser parser = new VoxeldefParser();
 			HashSet<string> processed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-			// Parse VOXLEDEF
 			foreach(DataReader dr in containers) 
 			{
 				currentreader = dr;
@@ -2950,18 +2481,14 @@ namespace CodeImp.DoomBuilder.Data
 									foreach(int id in sc.Value) modeldefentries[id] = entry.Value;
 									processed.Add(sc.Key);
 
-									// Create preview image if it doesn't exist...
 									ImageData sprite = GetSpriteImage(sc.Key);
 									if(sprite == null)
 									{
-										// Make new voxel image
 										sprite = new VoxelImage(sc.Key, entry.Value.ModelNames[0]);
 
-										// Add to collection
 										sprites.Add(sprite.LongName, sprite);
                                     }
 
-									// Apply VOXELDEF settings to the preview image...
 									if (sprite is VoxelImage vi)
 									{
 										vi.AngleOffset = (int)Math.Round(entry.Value.AngleOffset);
@@ -2972,23 +2499,19 @@ namespace CodeImp.DoomBuilder.Data
 						}
 					}
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			// Get voxel models
 			foreach(KeyValuePair<string, List<int>> sc in allsprites)
 			{
 				if(processed.Contains(sc.Key)) continue;
 
 				if (GetSpriteImage(sc.Key) is VoxelImage vi)
 				{
-					// It's a model without a definition, and it corresponds to a sprite we can display, so let's add it
 					ModelData data = new ModelData { IsVoxel = true };
 					data.ModelNames.Add(vi.VoxelName);
 
@@ -2997,15 +2520,12 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		//mxd. This parses gldefs. Should be called after all DECORATE actors are parsed
 		private void LoadGldefs(Dictionary<string, int> actorsbyclass) 
 		{
-			// Skip if no actors defined in DECORATE or game config...
 			if(actorsbyclass.Count == 0) return;
 
 			GldefsParser parser = new GldefsParser { OnInclude = ParseFromLocation };
 
-			// Load gldefs from resources
 			foreach(DataReader dr in containers) 
 			{
 				if(parser.HasError) break;
@@ -3018,7 +2538,6 @@ namespace CodeImp.DoomBuilder.Data
 				{
 					parser.Parse(data, false);
 					
-					// Gldefs can be interdependable. Can't carry on
 					if(parser.HasError)
 					{
 						parser.LogError();
@@ -3027,18 +2546,13 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			//mxd. Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			//mxd. Abort on errors, but after adding parsed text resources
 			if(parser.HasError) return;
 
-			// Create Gldefs Entries dictionary
-			foreach(KeyValuePair<string, string> e in parser.Objects) //<ClassName, Light name>
+			foreach(KeyValuePair<string, string> e in parser.Objects)
 			{
-				// Check if we have decorate actor and light definition for given ClassName
-				//INFO: objects without corresponding actors are already reported by the parser
 				if(actorsbyclass.ContainsKey(e.Key))
 				{
 					if(parser.LightsByName.ContainsKey(e.Value))
@@ -3047,13 +2561,11 @@ namespace CodeImp.DoomBuilder.Data
 					}
 					else
 					{
-						//INFO: Lights CAN be defiend after Objects, so we can't perform any object->light matching checks while parsing
 						General.ErrorLogger.Add(ErrorType.Error, "GLDEFS object \"" + e.Key + "\" references undefined light \"" + e.Value + "\"");
 					}
 				}
 			}
 
-			// Apply dynamic lights defined using Light() state expression
 			foreach(ThingTypeInfo info in thingtypes.Values)
 			{
 				if(string.IsNullOrEmpty(info.LightName)) continue;
@@ -3063,32 +2575,25 @@ namespace CodeImp.DoomBuilder.Data
 					General.ErrorLogger.Add(ErrorType.Error, "Actor \"" + info.Title + "\":" + info.Index + " references undefined light \"" + info.LightName + "\"");
 			}
 
-			// Grab them glowy flats!
 			glowingflats = parser.GlowingFlats;
 
-			// And skyboxes
 			skyboxes = parser.Skyboxes;
 		}
 
-		//mxd. This updates mapinfo class only
-		//sphere: Also reloads all SOC files for level headers
 		internal void ReloadMapInfoPartial()
 		{
 			LoadMapInfo(out _, out _);
 			LoadSOCThings();
 
-			// Load SRB2 map information from parsed level headers
 			string mapname = General.Map.Options.LevelName.ToLowerInvariant();
 			if (soc.MapHeaders.ContainsKey(mapname))
 				mapinfo = soc.MapHeaders[mapname];
 		}
 
-		//mxd. This loads (Z)MAPINFO
 		private void LoadMapInfo(out Dictionary<int, string> spawnnums, out Dictionary<int, string> doomednums)
 		{
 			MapinfoParser parser = new MapinfoParser { OnInclude = ParseFromLocation };
 
-			// Parse mapinfo 
 			foreach(DataReader dr in containers)
 			{
 				currentreader = dr;
@@ -3096,10 +2601,8 @@ namespace CodeImp.DoomBuilder.Data
 
 				foreach(TextResourceData data in streams)
 				{
-					// Parse the data
 					parser.Parse(data, General.Map.Options.LevelName, false);
 
-					//MAPINFO lumps are interdependable. Can't carry on...
 					if(parser.HasError)
 					{
 						parser.LogError();
@@ -3110,20 +2613,17 @@ namespace CodeImp.DoomBuilder.Data
 			
 			if(!parser.HasError)
 			{
-				// Store parsed data
 				spawnnums = parser.SpawnNums;
 				doomednums = parser.DoomEdNums;
 				mapinfo = parser.MapInfo;
 			}
 			else
 			{
-				// No nulls allowed!
 				spawnnums = new Dictionary<int, string>();
 				doomednums = new Dictionary<int, string>();
 				mapinfo = new MapInfo();
 			}
 
-			//mxd. Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 		}
@@ -3134,12 +2634,10 @@ namespace CodeImp.DoomBuilder.Data
 			parser.Parse(new TextResourceData(currentreader, currentreader.LoadFile(location), location, true), clearerrors);
 		}
 
-		//mxd. This loads REVERBS
 		private void LoadReverbs() 
 		{
 			reverbs.Clear();
 
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			ReverbsParser parser = new ReverbsParser();
@@ -3149,24 +2647,19 @@ namespace CodeImp.DoomBuilder.Data
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.REVERBS, false, false);
 				foreach(TextResourceData data in streams) 
 				{
-					// Parse the data
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			//mxd. Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 			reverbs = parser.GetReverbs();
 		}
 
-		//mxd. This loads SNDINFO
 		private void LoadSndInfo()
 		{
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			SndInfoParser parser = new SndInfoParser();
@@ -3175,25 +2668,20 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.SNDINFO, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			// Anything to do?
 			parser.FinishSetup();
 			if(parser.AmbientSounds.Count > 0)
 			{
-				// Update or create the main enums list
 				Dictionary<int, EnumItem> configenums = new Dictionary<int, EnumItem>();
 				if(General.Map.Config.Enums.ContainsKey("ambient_sounds"))
 				{
@@ -3207,14 +2695,12 @@ namespace CodeImp.DoomBuilder.Data
 					configenums[group.Key] = new EnumItem(group.Key.ToString(), group.Value.SoundDescription);
 				}
 
-				// Store results in "ambient_sounds" enum
 				EnumList newenums = new EnumList();
 				newenums.AddRange(configenums.Values);
-				newenums.Sort(); // Sort by ambient sound index
-				newenums.Insert(0, new EnumItem("0", "None")); // Add "None" value
+				newenums.Sort();
+				newenums.Insert(0, new EnumItem("0", "None"));
 				General.Map.Config.Enums["ambient_sounds"] = newenums;
 
-				// Update all ArgumentInfos...
 				foreach(ThingTypeInfo info in thingtypes.Values)
 				{
 					foreach(ArgumentInfo ai in info.Args)
@@ -3227,29 +2713,23 @@ namespace CodeImp.DoomBuilder.Data
 						if(ai.Enum.Name == "ambient_sounds") ai.Enum = newenums;
 				}
 
-				// Update "Ambient Sound XX" thing names. Hardcoded for things 14001 - 14064 for now...
 				for(int i = 14001; i < 14065; i++)
 				{
 					int ambsoundindex = i - 14000;
 
-					// Attach AmbientSoundInfo
 					if(parser.AmbientSounds.ContainsKey(ambsoundindex)) 
 						thingtypes[i].AmbientSound = parser.AmbientSounds[ambsoundindex];
 
-					// Update title
 					if(configenums.ContainsKey(ambsoundindex) && thingtypes.ContainsKey(i) && !string.IsNullOrEmpty(thingtypes[i].ClassName) && thingtypes[i].ClassName.StartsWith("$AmbientSound"))
 						thingtypes[i].Title += " (" + configenums[ambsoundindex] + ")";
 				}
 			}
 
-			// Store collection
 			ambientsounds = parser.AmbientSounds;
 		}
 
-		//mxd. This loads SNDSEQ
 		private void LoadSndSeq()
 		{
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			SndSeqParser parser = new SndSeqParser();
@@ -3258,26 +2738,21 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.SNDSEQ, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 			soundsequences = parser.GetSoundSequences();
 		}
 
-		//mxd. This loads cameratextures from ANIMDEFS
 		private void LoadAnimdefs()
 		{
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			AnimdefsParser parser = new AnimdefsParser();
@@ -3286,21 +2761,16 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.ANIMDEFS, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 
-					// Create images
 					foreach(var g in parser.CameraTextures)
 					{
-						// Grab a local copy
 						CameraTextureData camtexdata = g.Value;
 
-						// Apply texture size override?
 						if(!camtexdata.FitTexture)
 						{
 							long longname = Lump.MakeLongName(camtexdata.Name);
@@ -3317,33 +2787,26 @@ namespace CodeImp.DoomBuilder.Data
 							}
 						}
 
-						// Create texture
 						CameraTextureImage camteximage = new CameraTextureImage(camtexdata);
 
-						// Add to flats and textures
 						texturenames.Add(camteximage.Name);
 						flatnames.Add(camteximage.Name);
 
-						//TODO: Do cameratextures override stuff like this?..
 						textures[camteximage.LongName] = camteximage;
 						flats[camteximage.LongName] = camteximage;
 
-                        // Add to container's texture set
                         currentreader.TextureSet.AddFlat(camteximage);
 						currentreader.TextureSet.AddTexture(camteximage);
 					}
 				}
 			}
 
-			//mxd. Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 		}
 
-		//mxd. This loads TERRAIN
 		private void LoadTerrain()
 		{
-			// Bail out when not supported by current game configuration
 			if(string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			TerrainParser parser = new TerrainParser();
@@ -3352,29 +2815,23 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.TERRAIN, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			// Sort
 			List<string> names = new List<string>(parser.TerrainNames);
 			names.Sort();
 
-			// Set as collection
 			terrainnames = names.ToArray();
 		}
 
-		//mxd. This loads X11R6RGB
 		private void LoadX11R6RGB()
 		{
 			X11R6RGBParser parser = new X11R6RGBParser();
@@ -3384,25 +2841,20 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.X11R6RGB, true, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			// Set as collection
 			knowncolors = parser.KnownColors;
 		}
 
-		//mxd. This loads CVARINFO lumps
 		private void LoadCvarInfo()
 		{
 			CvarInfoParser parser = new CvarInfoParser();
@@ -3412,25 +2864,20 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.CVARINFO, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			// Set as collection
 			cvars = parser.Cvars;
 		}
 
-		//mxd. This loads LOCKDEFS lumps
 		private void LoadLockDefs()
 		{
 			LockDefsParser parser = new LockDefsParser();
@@ -3440,21 +2887,17 @@ namespace CodeImp.DoomBuilder.Data
 				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.LOCKDEFS, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if(parser.HasError) parser.LogError();
 				}
 			}
 
-			// Add to text resources collection
 			scriptresources[parser.ScriptType] = new HashSet<ScriptResource>(parser.ScriptResources.Values);
 			currentreader = null;
 
-			// Apply to the enums list?
 			EnumList keys = parser.GetLockDefs();
 			lockableactions = new Dictionary<int, int>();
 			if(keys.Count > 0)
@@ -3463,7 +2906,6 @@ namespace CodeImp.DoomBuilder.Data
 				keys.Insert(0, new EnumItem("0", "None"));
 				General.Map.Config.Enums["keys"] = keys;
 				
-				// Update all ArgumentInfos...
 				foreach(ThingTypeInfo info in thingtypes.Values)
 				{
 					foreach(ArgumentInfo ai in info.Args)
@@ -3482,7 +2924,6 @@ namespace CodeImp.DoomBuilder.Data
 					}
 				}
 
-				// Also store lock colors
 				lockcolors = parser.MapColors;
 			}
 			else
@@ -3496,31 +2937,27 @@ namespace CodeImp.DoomBuilder.Data
 		/// </summary>
 		private void LoadDecalDefs()
 		{
-			// Bail out when not supported by current game configuration
 			if (string.IsNullOrEmpty(General.Map.Config.DecorateGames)) return;
 
 			DecalDefsParser parser = new DecalDefsParser();
 
 			foreach(DataReader dr in containers)
 			{
-				currentreader = dr; // Why?
+				currentreader = dr;
 				IEnumerable<TextResourceData> streams = dr.GetTextLumpData(ScriptType.DECALDEF, false, false);
 
-				// Parse the data
 				foreach(TextResourceData data in streams)
 				{
 					parser.Parse(data, true);
 
-					// Report errors?
 					if (parser.HasError) parser.LogError();
 				}
 			}
 
-			currentreader = null; // Why?
+			currentreader = null;
 
 			if(parser.Decals.Count > 0)
 			{
-				// Update or create the main enums list
 				Dictionary<int, EnumItem> configenums = new Dictionary<int, EnumItem>();
 				if (General.Map.Config.Enums.ContainsKey("decals"))
 				{
@@ -3534,14 +2971,12 @@ namespace CodeImp.DoomBuilder.Data
 					configenums[group.Key] = new EnumItem(group.Key.ToString(), group.Value.Description);
 				}
 
-				// Store results in "decals" enum
 				EnumList newenums = new EnumList();
 				newenums.AddRange(configenums.Values);
 				newenums.Sort();
 				newenums.Insert(0, new EnumItem("0", "None"));
 				General.Map.Config.Enums["decals"] = newenums;
 
-				// Update all ArgumentInfos...
 				foreach (ThingTypeInfo info in thingtypes.Values)
 				{
 					foreach (ArgumentInfo ai in info.Args)
@@ -3550,17 +2985,15 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		//mxd. This collects ZDoom text lumps, which are not used by the editor anywhere outside the Script Editor
 		private void LoadExtraTextLumps()
 		{
-			Dictionary<ScriptType, bool> extralumptypes = new Dictionary<ScriptType, bool> // <script type, singular>
+			Dictionary<ScriptType, bool> extralumptypes = new Dictionary<ScriptType, bool>
 			{
 				{ ScriptType.MENUDEF, true },
-				{ ScriptType.SBARINFO, true }, //TODO: SBARINFO supports #include
+				{ ScriptType.SBARINFO, true },
 				{ ScriptType.GAMEINFO, true },
 				{ ScriptType.KEYCONF, true },
 				{ ScriptType.FONTDEFS, true },
-				//TODO: load/create SCRIPTS and DIALOG here?
 			};
 
 			foreach(KeyValuePair<ScriptType, bool> group in extralumptypes)
@@ -3571,19 +3004,15 @@ namespace CodeImp.DoomBuilder.Data
 					currentreader = dr;
 					IEnumerable<TextResourceData> streams = dr.GetTextLumpData(group.Key, group.Value, false);
 
-					// Add text tesources
 					foreach(TextResourceData data in streams) resources.Add(new ScriptResource(data, group.Key));
 				}
 
-				// Add to collection
 				if(resources.Count > 0) scriptresources[group.Key] = resources;
 			}
 		}
 
-		//mxd
 		internal TextResourceData GetTextResourceData(string name) 
 		{
-			// Filesystem path?
 			try
 			{
 				if (Path.IsPathRooted(name))
@@ -3599,11 +3028,9 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			catch (ArgumentException)
 			{
-				// File and/or path contained illegal characters
 				return null;
 			}
 
-			// Search in resources
 			for(int i = containers.Count - 1; i >= 0; i--)
 			{
 				if(containers[i].FileExists(name))
@@ -3617,21 +3044,15 @@ namespace CodeImp.DoomBuilder.Data
 
 #region ================== Tools
 
-		// This finds the first IWAD or IPK3 resource
-		// Returns false when not found
 		public bool FindFirstIWAD(out DataLocation result)
 		{
-			// Go for all data containers
 			foreach(DataReader dr in containers)
 			{
-				// Container is a WAD file?
 				if(dr is WADReader)
 				{
-					// Check if it is an IWAD
 					WADReader wr = dr as WADReader;
 					if(wr.IsIWAD)
 					{
-						// Return location!
 						result = wr.Location;
 						return true;
 					}
@@ -3647,15 +3068,10 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// No IWAD found
 			result = new DataLocation();
 			return false;
 		}
 
-		// Updates used-in-map status. The old implementation visited every image in
-		// every resource after each edit. Keep the previous image sets so only images
-		// whose state actually changed are touched, and coalesce duplicate calls made
-		// during the same map change.
 		public void UpdateUsedTextures()
 		{
 			if(General.Map == null || General.Map.Map == null) return;
@@ -3741,16 +3157,13 @@ namespace CodeImp.DoomBuilder.Data
 
         internal void SetupSkybox()
 		{
-			// Get rid of old texture
 			skybox?.Dispose(); skybox = null;
 
-			// Determine which texture name to use
 			string skytex = string.Empty;
 			if(!string.IsNullOrEmpty(mapinfo.Sky1))
 			{
 				skytex = mapinfo.Sky1;
 			}
-			// Use vanilla sky only when current map doesn't have a MAPINFO entry
 			else if(!mapinfo.IsDefined)
 			{
 				if(General.Map.Config.DefaultSkyTextures.ContainsKey(General.Map.Options.CurrentName))
@@ -3759,27 +3172,22 @@ namespace CodeImp.DoomBuilder.Data
 					skytex = General.GetByIndex(General.Map.Config.DefaultSkyTextures, 0).Value;
 			}
 			
-			// Create sky texture
 			if(!string.IsNullOrEmpty(skytex))
 			{
 				if(skyboxes.ContainsKey(skytex))
 				{
-					// Create cubemap texture
 					skybox = (skyboxes[skytex].Textures.Count == 6 ? MakeSkyBox6(skyboxes[skytex]) : MakeSkyBox3(skyboxes[skytex]));
 				}
 				else
 				{
-					// Create classic texture
 					Bitmap sky1 = GetTextureBitmap(skytex, out Vector2D scale);
 					if (sky1 != null)
 					{
-						// Double skies?
 						if(mapinfo.DoubleSky)
 						{
 							Bitmap sky2 = GetTextureBitmap(mapinfo.Sky2);
 							if(sky2 != null)
 							{
-								// Resize if needed
 								if (sky2.Width != sky1.Width || sky2.Height != sky1.Height)
 								{
 									Bitmap resizedsky2 = ResizeImage(sky2, sky1.Width, sky1.Height);
@@ -3787,11 +3195,9 @@ namespace CodeImp.DoomBuilder.Data
 									sky2 = resizedsky2;
 								}
 
-								// Combine both textures. Sky2 is below Sky1
 								using(Graphics g = Graphics.FromImage(sky2))
 									g.DrawImageUnscaled(sky1, 0, 0);
 
-								// Use the composite one
 								sky1 = sky2;
 							}
 						}
@@ -3801,16 +3207,13 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// Sky texture will be missing in ZDoom. Use internal texture
 			if(skybox == null)
 			{
-				// Whine and moan
 				if(string.IsNullOrEmpty(skytex))
 					General.ErrorLogger.Add(ErrorType.Warning, "Skybox creation failed: Sky1 property is missing from the MAPINFO map definition");
 				else
 					General.ErrorLogger.Add(ErrorType.Warning, "Skybox creation failed: unable to load texture \"" + skytex + "\"");
 				
-				// Use the built-in texture
 				ImageData tex = LoadInternalTexture("MissingSky3D.png");
                 Bitmap bmp = tex.GetSkyboxBitmap();
                 Bitmap sky;
@@ -3818,7 +3221,7 @@ namespace CodeImp.DoomBuilder.Data
                 {
                     sky = new Bitmap(bmp);
                 }
-				sky.RotateFlip(RotateFlipType.RotateNoneFlipX); // We don't want our built-in image mirrored...
+				sky.RotateFlip(RotateFlipType.RotateNoneFlipX);
 				skybox = MakeClassicSkyBox(sky);
 				tex.Dispose();
 			}
@@ -3827,13 +3230,9 @@ namespace CodeImp.DoomBuilder.Data
 		private static CubeTexture MakeClassicSkyBox(Bitmap img) { return MakeClassicSkyBox(img, new Vector2D(1.0f, 1.0f)); }
 		private static unsafe CubeTexture MakeClassicSkyBox(Bitmap img, Vector2D scale)
 		{
-			// SRB2 maps one complete turn to 1024 logical sky columns and keeps the
-			// horizon at the texture midpoint.  Build the cubemap from that projection
-			// directly instead of passing it through the old GZDoom-style dome, whose
-			// hard-coded stretch and 1024-pixel half swap changed both scale and offset.
 			const int cubemaptexsize = 1024;
 			const double logicalcolumnsperturn = 1024.0;
-			const double verticalfocaltexels = 160.0; // SRB2 BASEVIDWIDTH / 2
+			const double verticalfocaltexels = 160.0;
 			double scalex = (scale.x > 0.0 && !double.IsNaN(scale.x) ? scale.x : 1.0);
 			double scaley = (scale.y > 0.0 && !double.IsNaN(scale.y) ? scale.y : 1.0);
 			double logicalwidth = Math.Max(1.0, img.Width * scalex);
@@ -3863,9 +3262,6 @@ namespace CodeImp.DoomBuilder.Data
 								ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
 							try
 							{
-								// Keep all GDI+ bitmap operations on this thread. Only the raw,
-								// independent pixel rows run in parallel; concurrent Bitmap creation
-								// and LockBits calls are not reliable on Windows.
 								Action<int> renderrow = y =>
 								{
 									double tc = ((y + 0.5) * 2.0 / cubemaptexsize) - 1.0;
@@ -3876,8 +3272,6 @@ namespace CodeImp.DoomBuilder.Data
 										double cubex, cubey, cubez;
 										GetCubeMapSampleDirection(face, sc, tc, out cubex, out cubey, out cubez);
 
-										// world3d_skybox reflects Y before sampling the cube. Undo that
-										// here so Doom angle 0 (+X) starts at sky column 0.
 										double worldx = cubex;
 										double worldy = -cubey;
 										double angle = Math.Atan2(worldy, worldx);
@@ -3911,9 +3305,6 @@ namespace CodeImp.DoomBuilder.Data
 								}
 								catch(AggregateException e)
 								{
-									// A worker failure must never prevent a map from opening. Re-run
-									// the face serially; each row is completely overwritten, so a
-									// partially completed parallel pass cannot leak into the result.
 									General.WriteLogLine("Parallel classic-sky projection failed; using the serial fallback. "
 										+ e.GetBaseException().Message);
 									for(int y = 0; y < cubemaptexsize; y++) renderrow(y);
@@ -3936,9 +3327,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// OpenGL cubemap face coordinates for the raw bitmap row passed to
-		// glTexImage2D. Keeping this conversion beside the SRB2 projection makes the
-		// phase/orientation explicit and avoids face-specific bitmap rotations.
 		private static void GetCubeMapSampleDirection(CubeMapFace face, double sc, double tc,
 			out double x, out double y, out double z)
 		{
@@ -3954,10 +3342,8 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// Makes CubeTexture from 6 images
 		private CubeTexture MakeSkyBox6(SkyboxInfo info)
 		{
-			// Gather images. They should be defined in this order: North, East, South, West, Top, Bottom
 			Bitmap[] sides = new Bitmap[6];
 			int targetsize = 0;
 			for(int i = 0; i < info.Textures.Count; i++)
@@ -3974,14 +3360,12 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// All images must be square and have the same size
 			if(targetsize == 0)
 			{
 				General.ErrorLogger.Add(ErrorType.Error, "Unable to create \"" + info.Name + "\" skybox: invalid texture size");
 				return null;
 			}
 
-			// Make it Po2
 			targetsize = Math.Min(General.NextPowerOf2(targetsize), MAX_SKYTEXTURE_SIZE);
 
 			for(int i = 0; i < sides.Length; i++)
@@ -3990,22 +3374,17 @@ namespace CodeImp.DoomBuilder.Data
 					sides[i] = ResizeImage(sides[i], targetsize, targetsize);
 			}
 
-			// Return cubemap texture
 			return MakeSkyBox(sides, targetsize, info.FlipTop);
 		}
 
-		// Makes CubeTexture from 3 images
 		private CubeTexture MakeSkyBox3(SkyboxInfo info)
 		{
-			// Gather images. They should be defined in this order: Sides, Top, Bottom
 			Bitmap[] sides = new Bitmap[6];
 			int targetsize = 0;
 
-			// Create NWSE images from the side texture
 			Bitmap sideimg = GetTextureBitmap(info.Textures[0]);
 			if(sideimg != null)
 			{
-				// This should be 4x1 format image. If it's not, we'll need to resize it
 				targetsize = Math.Max(sideimg.Width / 4, sideimg.Height);
 
 				if(targetsize == 0)
@@ -4014,47 +3393,37 @@ namespace CodeImp.DoomBuilder.Data
 					return null;
 				}
 
-				// Make it Po2
 				targetsize = Math.Min(General.NextPowerOf2(targetsize), MAX_SKYTEXTURE_SIZE);
 
-				// Resize if needed
 				if(sideimg.Width != targetsize * 4 || sideimg.Height != targetsize)
 				{
 					sideimg = ResizeImage(sideimg, targetsize * 4, targetsize);
 				}
 
-				// Chop into tiny pieces
 				for(int i = 0; i < 4; i++)
 				{
-					// Create square image
 					Bitmap img = new Bitmap(targetsize, targetsize);
 					using(Graphics g = Graphics.FromImage(img))
 					{
-						// Copy area from the side image
 						g.DrawImage(sideimg, 0, 0, new Rectangle(targetsize * i, 0, targetsize, targetsize), GraphicsUnit.Pixel);
 					}
 
-					// Add to collection
 					sides[i] = img;
 				}
 			}
 
-			// Sanity check...
 			if(sides[0] == null || sides[1] == null || sides[2] == null || sides[3] == null)
 			{
 				General.ErrorLogger.Add(ErrorType.Error, "Unable to create \"" + info.Name + "\" skybox: unable to find \"" + info.Textures[0] + "\" texture");
 				return null;
 			}
 
-			// Create top
 			Bitmap topimg = GetTextureBitmap(info.Textures[1]);
 			if(topimg != null)
 			{
-				// Resize if needed
 				if(topimg.Width != targetsize || topimg.Height != targetsize)
 					topimg = ResizeImage(topimg, targetsize, targetsize);
 
-				// Add to collection
 				sides[4] = topimg;
 			}
 			else
@@ -4063,15 +3432,12 @@ namespace CodeImp.DoomBuilder.Data
 				return null;
 			}
 
-			// Create bottom
 			Bitmap bottomimg = GetTextureBitmap(info.Textures[2]);
 			if(bottomimg != null)
 			{
-				// Resize if needed
 				if(bottomimg.Width != targetsize || bottomimg.Height != targetsize)
 					bottomimg = ResizeImage(bottomimg, targetsize, targetsize);
 
-				// Add to collection
 				sides[5] = bottomimg;
 			}
 			else
@@ -4080,35 +3446,30 @@ namespace CodeImp.DoomBuilder.Data
 				return null;
 			}
 
-			// Return cubemap texture
 			return MakeSkyBox(sides, targetsize, info.FlipTop);
 		}
 
-		// Makes CubeTexture from 6 images.
-		// sides[] must contain 6 square Po2 images in this order: North, East, South, West, Top, Bottom
 		private static CubeTexture MakeSkyBox(Bitmap[] sides, int targetsize, bool fliptop)
 		{
 			CubeTexture cubemap = new CubeTexture(General.Map.Graphics, targetsize);
 
-			// Draw faces
 			sides[3].RotateFlip(RotateFlipType.Rotate90FlipNone);
-			DrawCubemapFace(cubemap, CubeMapFace.NegativeX, sides[3]); // West
+			DrawCubemapFace(cubemap, CubeMapFace.NegativeX, sides[3]);
 
-			DrawCubemapFace(cubemap, CubeMapFace.NegativeY, sides[0]); // North
+			DrawCubemapFace(cubemap, CubeMapFace.NegativeY, sides[0]);
 
 			sides[1].RotateFlip(RotateFlipType.Rotate270FlipNone);
-			DrawCubemapFace(cubemap, CubeMapFace.PositiveX, sides[1]); // East
+			DrawCubemapFace(cubemap, CubeMapFace.PositiveX, sides[1]);
 
 			sides[2].RotateFlip(RotateFlipType.Rotate180FlipNone);
-			DrawCubemapFace(cubemap, CubeMapFace.PositiveY, sides[2]); // South
+			DrawCubemapFace(cubemap, CubeMapFace.PositiveY, sides[2]);
 
 			if(!fliptop) sides[4].RotateFlip(RotateFlipType.Rotate180FlipX);
-			DrawCubemapFace(cubemap, CubeMapFace.PositiveZ, sides[4]); // Top
+			DrawCubemapFace(cubemap, CubeMapFace.PositiveZ, sides[4]);
 
 			sides[5].RotateFlip(RotateFlipType.Rotate180FlipNone);
-			DrawCubemapFace(cubemap, CubeMapFace.NegativeZ, sides[5]); // Bottom
+			DrawCubemapFace(cubemap, CubeMapFace.NegativeZ, sides[5]);
 
-			// All done...
 			return cubemap;
 		}
 

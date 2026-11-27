@@ -21,21 +21,18 @@ namespace CodeImp.DoomBuilder.Controls
 
 		protected override void OnDrawItem(DrawItemEventArgs e) 
 		{
-			if(Items.Count == 0) return; //sanity check
+			if(Items.Count == 0) return;
 			IColoredListBoxItem item = (IColoredListBoxItem)Items[e.Index];
 
-			// Draw background
 			e.DrawBackground();
 
-			// Draw checkbox
 			CheckBoxRenderer.DrawCheckBox(e.Graphics, new Point(e.Bounds.Left + 1, e.Bounds.Top + 1), CheckedIndices.Contains(e.Index) ? CheckBoxState.CheckedNormal : CheckBoxState.UncheckedNormal);
 
-			// Draw warning icon
 			if(item.ShowWarning && WarningIcon != null)
 			{
 				e.Graphics.DrawImage(WarningIcon, e.Bounds.Left + e.Bounds.Height + 2, e.Bounds.Top, WarningIcon.Width, WarningIcon.Height);
 			}
-			else // Draw color rectangle
+			else
 			{
 				using(SolidBrush bg = new SolidBrush(item.Color))
 				{
@@ -47,12 +44,10 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Draw text
 			int offset = e.Bounds.Left + e.Bounds.Height * 2 + 4;
 			Rectangle textbounds = new Rectangle(offset, e.Bounds.Top, e.Bounds.Width - offset, e.Bounds.Height);
 			e.Graphics.DrawString(item.ToString(), e.Font, new SolidBrush(e.ForeColor), textbounds.Left, textbounds.Top);
 
-			// Draw focus rectangle
 			if(e.State == DrawItemState.Focus)
 				ControlPaint.DrawFocusRectangle(e.Graphics, textbounds, e.ForeColor, e.BackColor); 
 		}

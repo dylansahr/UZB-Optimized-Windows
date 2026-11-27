@@ -12,7 +12,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		Glow
 	}
 
-	//mxd
 	internal enum LightLevelType
 	{
 		TYPE1_BOTTOM = -2,

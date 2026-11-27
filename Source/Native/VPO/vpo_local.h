@@ -23,10 +23,10 @@
 
 #ifdef _MSC_VER
 #define _CRT_SECURE_NO_WARNINGS
-#pragma warning(disable: 4244) // warning C4244: '=': conversion from '__int64' to 'int', possible loss of data
-#pragma warning(disable: 4146) // warning C4146: unary minus operator applied to unsigned type, result still unsigned
-#pragma warning(disable: 4267) // warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
-#pragma warning(disable: 4996) // warning C4996: 'strdup': The POSIX name for this item is deprecated. Instead, use the ISO C and C++ conformant name: _strdup.
+#pragma warning(disable: 4244)
+#pragma warning(disable: 4146)
+#pragma warning(disable: 4267)
+#pragma warning(disable: 4996)
 #endif
 
 #include <ctype.h>
@@ -62,7 +62,6 @@ namespace vpo
 #include "r_plane.h"
 
 
-//------------------------------------------------------------
 
 #define SHORT(x)  LE_S16(x)
 #define LONG(x)   LE_S32(x)
@@ -74,14 +73,8 @@ void I_Error (const char *error, ...);
 
 sector_t * X_SectorForPoint(fixed_t x, fixed_t y);
 
-// exceptions thrown on overflows
 class overflow_exception { };
 
-//
-// ClipWallSegment
-// Clips the given range of columns
-// and includes it in the new clip list.
-//
 typedef	struct
 {
     int	first;
@@ -89,13 +82,10 @@ typedef	struct
 
 } cliprange_t;
 
-// andrewj: increased limit to 128 for Visplane Explorer
-// #define MAXSOLIDSEGS		32
 #define MAXSOLIDSEGS  128
 
 typedef struct
 {
-	// Should be "IWAD" or "PWAD".
 	char		identification[4];
 	int			numlumps;
 	int			infotableofs;
@@ -190,7 +180,6 @@ struct Context
 	void W_BeginRead();
 	void W_EndRead();
 
-	// the error message returned from P_SetupLevel()
 	char level_error_msg[1024] = {};
 	bool level_is_hexen = {};
 
@@ -222,7 +211,6 @@ struct Context
 
 	int total_drawsegs = {};
 
-	// newend is one past the last valid seg
 	cliprange_t	solidsegs[MAXSOLIDSEGS + 8] = {};
 	cliprange_t* newend = {};
 
@@ -231,7 +219,6 @@ struct Context
 
 	int			viewangleoffset = {};
 
-	// increment every time a check is made
 	int			validcount = 1;
 
 
@@ -242,7 +229,6 @@ struct Context
 	fixed_t			centeryfrac = {};
 	fixed_t			projection = {};
 
-	// just for profiling purposes
 	int			framecount = {};
 
 	int			sscount = {};
@@ -259,38 +245,20 @@ struct Context
 	fixed_t			viewsin = {};
 
 
-	//
-	// precalculated math tables
-	//
 	angle_t			clipangle = {};
 
-	// The viewangletox[viewangle + FINEANGLES/4] lookup
-	// maps the visible view angles to screen X coordinates,
-	// flattening the arc to a flat projection plane.
-	// There will be many angles mapped to the same X. 
 	int			viewangletox[FINEANGLES / 2] = {};
 
-	// The xtoviewangleangle[] table maps a screen pixel
-	// to the lowest viewangle that maps back to x ranges
-	// from clipangle to -clipangle.
 	angle_t			xtoviewangle[SCREENWIDTH + 1] = {};
 
 
-	// UNUSED.
-	// The finetangentgent[angle+FINEANGLES/4] table
-	// holds the fixed_t tangent values for view angles,
-	// ranging from INT_MIN to 0 to INT_MAX.
-	// fixed_t		finetangent[FINEANGLES/2];
 
-	// fixed_t		finesine[5*FINEANGLES/4];
 	const fixed_t* finecosine = &finesine[FINEANGLES / 4];
 
 
-	// bumped light from gun blasts
 	int			extralight = {};
 
 
-	// from R_DRAW
 	int		viewwidth = {};
 	int		scaledviewwidth = {};
 	int		viewheight = {};
@@ -298,18 +266,13 @@ struct Context
 	int		viewwindowy = {};
 
 
-	// from R_THINGS
 	fixed_t  pspritescale = {};
 	fixed_t  pspriteiscale = {};
 
 	short  screenheightarray[SCREENWIDTH] = {};
 	short  negonearray[SCREENWIDTH] = {};
 
-	//
-	// opening
-	//
 
-	// Here comes the obnoxious "visplane".
 	visplane_t visplanes[MAXVISPLANES + 10] = {};
 	visplane_t* lastvisplane = {};
 	visplane_t* floorplane = {};
@@ -323,24 +286,12 @@ struct Context
 	int total_openings = {};
 
 
-	//
-	// Clip values are the solid pixel bounding the range.
-	//  floorclip starts out SCREENHEIGHT
-	//  ceilingclip starts out -1
-	//
 	short floorclip[SCREENWIDTH] = {};
 	short ceilingclip[SCREENWIDTH] = {};
 
-	//
-	// spanstart holds the start of a plane span
-	// initialized to 0 at start
-	//
 	int spanstart[SCREENHEIGHT] = {};
 	int spanstop[SCREENHEIGHT] = {};
 
-	//
-	// texture mapping
-	//
 	fixed_t			planeheight = {};
 
 	fixed_t			yslope[SCREENHEIGHT] = {};
@@ -353,12 +304,9 @@ struct Context
 	fixed_t			cachedxstep[SCREENHEIGHT] = {};
 	fixed_t			cachedystep[SCREENHEIGHT] = {};
 
-	// OPTIMIZE: closed two sided lines as single sided
 
-	// True if any of the segs textures might be visible.
 	boolean		segtextured = {};
 
-	// False if the back side is the same plane.
 	boolean		markfloor = {};
 	boolean		markceiling = {};
 
@@ -369,12 +317,8 @@ struct Context
 
 
 	angle_t		rw_normalangle = {};
-	// angle to line origin
 	int		rw_angle1 = {};
 
-	//
-	// regular wall
-	//
 	int		rw_x = {};
 	int		rw_stopx = {};
 	angle_t		rw_centerangle = {};
@@ -404,7 +348,6 @@ struct Context
 
 	short* maskedtexturecol = {};
 
-	// R_DRAW bits
 	int              dc_x = {};
 	int              dc_yl = {};
 	int              dc_yh = {};
@@ -414,22 +357,18 @@ struct Context
 	char error_buffer[1024] = {};
 	char mapname_buffer[16] = {};
 
-	// cache for the sector lookup
 	int last_x = {};
 	int last_y = {};
 	sector_t* last_sector = {};
 
-	// Location of each lump on disk.
 	lumpinfo_t* lumpinfo = {};
 	int numlumps = 0;
 	char* wad_filename = {};
 	wad_file_t* current_file = {};
 };
 
-} // namespace vpo
+}
 
 
-#endif  /* __VPO_LOCAL_H__ */
+#endif
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab

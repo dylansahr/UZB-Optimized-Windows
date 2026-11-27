@@ -1,23 +1,3 @@
-/*
-**  BuilderNative Renderer
-**  Copyright (c) 2019 Magnus Norddahl
-**
-**  This software is provided 'as-is', without any express or implied
-**  warranty.  In no event will the authors be held liable for any damages
-**  arising from the use of this software.
-**
-**  Permission is granted to anyone to use this software for any purpose,
-**  including commercial applications, and to alter it and redistribute it
-**  freely, subject to the following restrictions:
-**
-**  1. The origin of this software must not be misrepresented; you must not
-**     claim that you wrote the original software. If you use this software
-**     in a product, an acknowledgment in the product documentation would be
-**     appreciated but is not required.
-**  2. Altered source versions must be plainly marked as such, and must not be
-**     misrepresented as being the original software.
-**  3. This notice may not be removed or altered from any source distribution.
-*/
 
 #include "Precomp.h"
 #include "OpenGLContext.h"
@@ -90,7 +70,6 @@ public:
 #define WGL_SAMPLE_BUFFERS                   0x2041
 #define WGL_SAMPLES                          0x2042
 
-/////////////////////////////////////////////////////////////////////////////
 
 class OpenGLContext : public IOpenGLContext
 {
@@ -132,7 +111,6 @@ private:
 	static HGLRC CreateGL3Context(HWND window, HDC hdc, HGLRC share_context);
 };
 
-/////////////////////////////////////////////////////////////////////////////
 
 OpenGLContext::OpenGLContext(void* windowptr) : window((HWND)windowptr)
 {
@@ -232,7 +210,6 @@ OpenGLContext::CreateFunctions OpenGLContext::GetCreateFunctions(HWND window)
 				wglMakeCurrent(0, 0);
 			}
 
-			// Clean up query window
 			ReleaseDC(queryWindow, queryDC);
 		}
 		DestroyWindow(queryWindow);
@@ -258,7 +235,7 @@ HGLRC OpenGLContext::CreateGL3Context(HWND window, HDC hdc, HGLRC share_context)
 	pfd.iPixelType = PFD_TYPE_RGBA;
 	pfd.cColorBits = 32;
 	pfd.cStencilBits = 8;
-	pfd.cDepthBits = 16;
+	pfd.cDepthBits = 24;
 
 	int pixelformat = 0;
 	if (functions.wglChoosePixelFormatEXT)
@@ -286,14 +263,14 @@ HGLRC OpenGLContext::CreateGL3Context(HWND window, HDC hdc, HGLRC share_context)
 			WGL_GREEN_BITS_ARB, 8,
 			WGL_BLUE_BITS_ARB, 8,
 			WGL_ALPHA_BITS_ARB, 8,
-			WGL_DEPTH_BITS_ARB, 16,
+			WGL_DEPTH_BITS_ARB, pfd.cDepthBits,
 			WGL_STENCIL_BITS_ARB, 8,
 			0, 0
 		};
 
 		unsigned int numFormats = 0;
 		BOOL result = functions.wglChoosePixelFormatEXT(hdc, attributes.data(), floatattributes.data(), 1, &pixelformat, &numFormats);
-		if (!result)
+		if (!result || numFormats == 0)
 			pixelformat = 0;
 	}
 
@@ -334,7 +311,6 @@ HGLRC OpenGLContext::CreateGL3Context(HWND window, HDC hdc, HGLRC share_context)
 		}
 	}
 
-	// Grab the error from the last create attempt
 	if (functions.error)
 		SetError("No OpenGL 3.2 support found (error code %d)", (int)functions.error());
 	else
@@ -342,7 +318,6 @@ HGLRC OpenGLContext::CreateGL3Context(HWND window, HDC hdc, HGLRC share_context)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////////////
 
 std::unique_ptr<IOpenGLContext> IOpenGLContext::Create(void* disp, void* window)
 {
@@ -520,7 +495,7 @@ GL_GLXFunctions glx_global;
 
 #include <cstdio>
 
-#define GL_USE_DLOPEN // Using dlopen for linux by default
+#define GL_USE_DLOPEN
 
 #ifdef GL_USE_DLOPEN
 #define GL_OPENGL_LIBRARY "libGL.so.1"
@@ -542,7 +517,6 @@ OpenGLContext::OpenGLContext(void* display, void* window) : disp((::Display*)dis
 	}
 	catch (const std::exception& e)
 	{
-		// to do: maybe provide a way to query what the creation error was
 	}
 
 	if (opengl_context)
@@ -691,15 +665,12 @@ void OpenGLContext::CreateContext()
 		throw std::runtime_error("Cannot obtain required OpenGL GLX functions");
 	}
 
-	// FBConfigs were added in GLX version 1.3.
 	int glx_major, glx_minor;
 	if (!glx.glXQueryVersion(disp, &glx_major, &glx_minor) || ((glx_major == 1) && (glx_minor < 3)) || (glx_major < 1))
 		throw std::runtime_error("GLX 1.3 or better is required");
 
 	create_glx_1_3(disp);
 
-	//if (!glx.glXIsDirect(disp, opengl_context))
-	//	printf("No hardware acceleration available. I hope you got a really fast machine.\n");
 }
 
 void OpenGLContext::create_glx_1_3(::Display* disp)
@@ -707,11 +678,9 @@ void OpenGLContext::create_glx_1_3(::Display* disp)
 	if (glx.glXChooseFBConfig == nullptr)
 		throw std::runtime_error("Cannot find the glXChooseFBConfig function");
 
-	// Setup OpenGL:
 	int gl_attribs_single[] =
 	{
 		GLX_X_RENDERABLE, True,
-		//GLX_RENDER_TYPE, GLX_RGBA_BIT,
 		GLX_DEPTH_SIZE, 16,
 		GLX_STENCIL_SIZE, 8,
 		GLX_BUFFER_SIZE, 24,
@@ -725,8 +694,6 @@ void OpenGLContext::create_glx_1_3(::Display* disp)
 	gl_attribs.push_back(True);
 	gl_attribs.push_back(GLX_DRAWABLE_TYPE);
 	gl_attribs.push_back(GLX_WINDOW_BIT);
-	//gl_attribs.push_back(GLX_RENDER_TYPE);
-	//gl_attribs.push_back(GLX_RGBA_BIT);
 	gl_attribs.push_back(GLX_X_VISUAL_TYPE);
 	gl_attribs.push_back(GLX_TRUE_COLOR);
 	gl_attribs.push_back(GLX_RED_SIZE);
@@ -747,7 +714,6 @@ void OpenGLContext::create_glx_1_3(::Display* disp)
 	gl_attribs.push_back(False);
 	gl_attribs.push_back(None);
 
-	// get an appropriate visual
 	int fb_count;
 	GLXFBConfig* fbc = glx.glXChooseFBConfig(disp, DefaultScreen(disp), &gl_attribs[0], &fb_count);
 
@@ -764,18 +730,16 @@ void OpenGLContext::create_glx_1_3(::Display* disp)
 		if (!glx.glXGetFBConfigAttrib)
 			throw std::runtime_error("Cannot find function glXGetFBConfigAttrib");
 
-		int required_samples = 1; // desc.multisampling();
+		int required_samples = 1;
 		int desired_config = 0;
 		int max_sample_buffers = 0;
 		int max_samples = 0;
-		// Find the best fitting multisampling option
 		for (int i = 0; i < fb_count; i++)
 		{
 			int samp_buf, samples;
 			glx.glXGetFBConfigAttrib(disp, fbc[i], GLX_SAMPLE_BUFFERS, &samp_buf);
 			glx.glXGetFBConfigAttrib(disp, fbc[i], GLX_SAMPLES, &samples);
 
-			// Samples are most important, because they are variable
 			if (max_samples < required_samples)
 			{
 				if (samples > max_samples)
@@ -785,8 +749,7 @@ void OpenGLContext::create_glx_1_3(::Display* disp)
 				}
 			}
 
-			// Use the maximum sample buffer
-			if (max_samples == samples)	// Only check if the sample is valid
+			if (max_samples == samples)
 			{
 				if (max_sample_buffers < samp_buf)
 				{
@@ -807,7 +770,6 @@ void OpenGLContext::create_glx_1_3(::Display* disp)
 		throw std::runtime_error("glXGetVisualFromFBConfig failed");
 	}
 
-	// create a GLX context
 	opengl_context = create_context_glx_1_3(nullptr);
 }
 
@@ -819,14 +781,12 @@ bool OpenGLContext::is_glx_extension_supported(const char* ext_name)
 		const char* start;
 		const char* where, * terminator;
 
-		// Extension names should not have spaces.
 		where = strchr(ext_name, ' ');
 		if (where || *ext_name == '\0')
 			return false;
 
 		int ext_len = strlen(ext_name);
 
-		// It takes a bit of care to be fool-proof about parsing the OpenGL extensions string. Don't be fooled by sub-strings, etc.
 		for (start = ext_string; ; )
 		{
 			where = strstr(start, ext_name);
@@ -873,24 +833,19 @@ GLXContext OpenGLContext::create_context_glx_1_3(GLXContext shared_context)
 
 	if (glXCreateContextAttribs)
 	{
-		// Install an X error handler so the application won't exit if GL 3.0 context allocation fails.
-		//
-		// Note this error handler is global.  All display connections in all threads
-		// of a process use the same error handler, so be sure to guard against other
-		// threads issuing X commands while this code is running.
 		int (*oldHandler)(::Display*, XErrorEvent*) = XSetErrorHandler(&cl_ctxErrorHandler);
 
 		GLXContext context_gl3 = 0;
-		for (int profile : { 1/*GLX_CONTEXT_CORE_PROFILE_BIT_ARB*/, 2 /*GLX_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB*/ })
+		for (int profile : { 1 , 2   })
 		{
 			for (int version : { 46, 45, 44, 43, 42, 41, 40, 33, 32 })
 			{
 				std::vector<int> int_attributes;
-				int_attributes.push_back(0x2091);	// GLX_CONTEXT_MAJOR_VERSION_ARB
+				int_attributes.push_back(0x2091);
 				int_attributes.push_back(version / 10);
-				int_attributes.push_back(0x2092);	// GLX_CONTEXT_MINOR_VERSION_ARB
+				int_attributes.push_back(0x2092);
 				int_attributes.push_back(version % 10);
-				int_attributes.push_back(0x9126);	// GLX_CONTEXT_PROFILE_MASK_ARB
+				int_attributes.push_back(0x9126);
 				int_attributes.push_back(profile);
 				int_attributes.push_back(None);
 
@@ -912,7 +867,6 @@ GLXContext OpenGLContext::create_context_glx_1_3(GLXContext shared_context)
 				break;
 		}
 
-		// Restore the original error handler
 		XSetErrorHandler(oldHandler);
 
 		if (context_gl3)

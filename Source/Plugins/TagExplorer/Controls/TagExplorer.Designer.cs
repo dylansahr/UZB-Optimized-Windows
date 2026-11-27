@@ -2,17 +2,17 @@
 {
 	partial class TagExplorer
 	{
-		/// <summary> 
-		/// Требуется переменная конструктора.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
 		#region Код, автоматически созданный конструктором компонентов
 
-		/// <summary> 
-		/// Обязательный метод для поддержки конструктора - не изменяйте 
-		/// содержимое данного метода при помощи редактора кода.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() {
 			this.components = new System.ComponentModel.Container();
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TagExplorer));
@@ -38,9 +38,6 @@
 			this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
 			this.groupBox1.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// treeView
-			// 
 			this.treeView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -58,9 +55,6 @@
 			this.treeView.AfterLabelEdit += new System.Windows.Forms.NodeLabelEditEventHandler(this.treeView_AfterLabelEdit);
 			this.treeView.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.treeView_NodeMouseClick);
 			this.treeView.NodeMouseDoubleClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.treeView_NodeMouseDoubleClick);
-			// 
-			// imageList1
-			// 
 			this.imageList1.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imageList1.ImageStream")));
 			this.imageList1.TransparentColor = System.Drawing.Color.Transparent;
 			this.imageList1.Images.SetKeyName(0, "ThingsGroup.png");
@@ -69,9 +63,6 @@
 			this.imageList1.Images.SetKeyName(3, "Sectors.png");
 			this.imageList1.Images.SetKeyName(4, "LinesGroup.png");
 			this.imageList1.Images.SetKeyName(5, "Lines.png");
-			// 
-			// cbDisplayMode
-			// 
 			this.cbDisplayMode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.cbDisplayMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -79,9 +70,6 @@
 			this.cbDisplayMode.Name = "cbDisplayMode";
 			this.cbDisplayMode.Size = new System.Drawing.Size(203, 21);
 			this.cbDisplayMode.TabIndex = 2;
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(14, 16);
 			this.label1.Name = "label1";
@@ -89,9 +77,6 @@
 			this.label1.TabIndex = 3;
 			this.label1.Text = "Show:";
 			this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// cbSortMode
-			// 
 			this.cbSortMode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.cbSortMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -99,9 +84,6 @@
 			this.cbSortMode.Name = "cbSortMode";
 			this.cbSortMode.Size = new System.Drawing.Size(203, 21);
 			this.cbSortMode.TabIndex = 4;
-			// 
-			// labelsortmode
-			// 
 			this.labelsortmode.AutoSize = true;
 			this.labelsortmode.Location = new System.Drawing.Point(22, 43);
 			this.labelsortmode.Name = "labelsortmode";
@@ -109,9 +91,6 @@
 			this.labelsortmode.TabIndex = 5;
 			this.labelsortmode.Text = "Sort:";
 			this.labelsortmode.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// cbCenterOnSelected
-			// 
 			this.cbCenterOnSelected.AutoSize = true;
 			this.cbCenterOnSelected.Location = new System.Drawing.Point(12, 94);
 			this.cbCenterOnSelected.Name = "cbCenterOnSelected";
@@ -119,9 +98,6 @@
 			this.cbCenterOnSelected.TabIndex = 6;
 			this.cbCenterOnSelected.Text = "Center view on selected map element";
 			this.cbCenterOnSelected.UseVisualStyleBackColor = true;
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox1.Controls.Add(this.cbCommentsOnly);
@@ -139,9 +115,6 @@
 			this.groupBox1.Size = new System.Drawing.Size(266, 163);
 			this.groupBox1.TabIndex = 7;
 			this.groupBox1.TabStop = false;
-			// 
-			// cbCommentsOnly
-			// 
 			this.cbCommentsOnly.AutoSize = true;
 			this.cbCommentsOnly.Location = new System.Drawing.Point(12, 140);
 			this.cbCommentsOnly.Name = "cbCommentsOnly";
@@ -150,9 +123,6 @@
 			this.cbCommentsOnly.Text = "Hide elements without comments";
 			this.cbCommentsOnly.UseVisualStyleBackColor = true;
 			this.cbCommentsOnly.CheckedChanged += new System.EventHandler(this.cbCommentsOnly_CheckedChanged);
-			// 
-			// cbSelectOnClick
-			// 
 			this.cbSelectOnClick.AutoSize = true;
 			this.cbSelectOnClick.Location = new System.Drawing.Point(12, 117);
 			this.cbSelectOnClick.Name = "cbSelectOnClick";
@@ -160,9 +130,6 @@
 			this.cbSelectOnClick.TabIndex = 10;
 			this.cbSelectOnClick.Text = "Select on click";
 			this.cbSelectOnClick.UseVisualStyleBackColor = true;
-			// 
-			// labelSearch
-			// 
 			this.labelSearch.AutoSize = true;
 			this.labelSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.labelSearch.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -172,9 +139,6 @@
 			this.labelSearch.TabIndex = 9;
 			this.labelSearch.Text = "Filter:";
 			this.labelSearch.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// btnClearSearch
-			// 
 			this.btnClearSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.btnClearSearch.Image = global::CodeImp.DoomBuilder.TagExplorer.Properties.Resources.SearchClear;
 			this.btnClearSearch.Location = new System.Drawing.Point(236, 65);
@@ -184,9 +148,6 @@
 			this.toolTip1.SetToolTip(this.btnClearSearch, "Clear Search");
 			this.btnClearSearch.UseVisualStyleBackColor = true;
 			this.btnClearSearch.Click += new System.EventHandler(this.btnClearSearch_Click);
-			// 
-			// tbSearch
-			// 
 			this.tbSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.tbSearch.Location = new System.Drawing.Point(57, 68);
@@ -194,9 +155,6 @@
 			this.tbSearch.Size = new System.Drawing.Size(175, 20);
 			this.tbSearch.TabIndex = 7;
 			this.tbSearch.TextChanged += new System.EventHandler(this.tbSearch_TextChanged);
-			// 
-			// toolTip1
-			// 
 			this.toolTip1.AutomaticDelay = 0;
 			this.toolTip1.AutoPopDelay = 30000;
 			this.toolTip1.InitialDelay = 10;
@@ -204,9 +162,6 @@
 			this.toolTip1.ToolTipTitle = "Supported wildcards:";
 			this.toolTip1.UseAnimation = false;
 			this.toolTip1.UseFading = false;
-			// 
-			// bExportToFile
-			// 
 			this.bExportToFile.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.bExportToFile.Image = global::CodeImp.DoomBuilder.TagExplorer.Properties.Resources.Save;
@@ -218,19 +173,10 @@
 			this.bExportToFile.Text = "Export to file...";
 			this.bExportToFile.UseVisualStyleBackColor = true;
 			this.bExportToFile.Click += new System.EventHandler(this.bExportToFile_Click);
-			// 
-			// updatetimer
-			// 
 			this.updatetimer.Interval = 750;
 			this.updatetimer.Tick += new System.EventHandler(this.updatetimer_Tick);
-			// 
-			// saveFileDialog
-			// 
 			this.saveFileDialog.Filter = "Text files|*.txt";
 			this.saveFileDialog.Title = "Choose save location:";
-			// 
-			// TagExplorer
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.bExportToFile);

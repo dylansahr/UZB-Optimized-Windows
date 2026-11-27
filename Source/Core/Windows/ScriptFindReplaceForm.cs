@@ -45,7 +45,7 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Properties
 
-		internal bool CanReplace //mxd
+		internal bool CanReplace
 		{
 			get { return canreplace; }
 			set
@@ -68,18 +68,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		// Constructor
 		public ScriptFindReplaceForm()
 		{
 			InitializeComponent();
-			LoadSettings(); //mxd
+			LoadSettings();
 		}
 
 		#endregion
 
 		#region ================== Methods
 
-		// This makes the Find & Replace options
 		private FindReplaceOptions MakeOptions()
 		{
 			FindReplaceOptions options = new FindReplaceOptions();
@@ -108,17 +106,15 @@ namespace CodeImp.DoomBuilder.Windows
 			return options;
 		}
 
-		// Close the window
 		new public void Close()
 		{
 			appclose = true;
 			base.Close();
 		}
 
-		// This sets the text to find
 		public void SetFindText(string text)
 		{
-			ComboBox target; //mxd
+			ComboBox target;
 			
 			if(tabs.SelectedTab == tabfind)
 				target = findbox;
@@ -130,11 +126,9 @@ namespace CodeImp.DoomBuilder.Windows
 			target.Text = text;
 			target.SelectAll();
 
-			//mxd. Add to combobox
 			AddComboboxText(target, text);
 		}
 
-		//mxd
 		private static void AddComboboxText(ComboBox target, string text)
 		{
 			if(!string.IsNullOrEmpty(text) && !target.Items.Contains(text))
@@ -147,29 +141,24 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void LoadSettings()
 		{
-			// Load generic search settings
 			bool matchcase = General.Settings.ReadSetting("windows." + configname + ".matchcase", false);
 			bool matchwholeword = General.Settings.ReadSetting("windows." + configname + ".matchwholeword", false);
 			int searchmode = General.Settings.ReadSetting("windows." + configname + ".searchmode", (int)FindReplaceSearchMode.CURRENT_FILE);
 
-			// Load find settings
 			string findtext = General.Settings.ReadSetting("windows." + configname + ".findtext", string.Empty);
 			List<string> findtexts = new List<string>();
 			IDictionary findtextdic = General.Settings.ReadSetting("windows." + configname + ".findtexts", new Hashtable());
 			foreach(DictionaryEntry cde in findtextdic)
 				findtexts.Add(cde.Value.ToString());
 
-			// Load replace settings
 			string replacetext = General.Settings.ReadSetting("windows." + configname + ".replacetext", string.Empty);
 			List<string> replacetexts = new List<string>();
 			IDictionary replacetextdic = General.Settings.ReadSetting("windows." + configname + ".replacetexts", new Hashtable());
 			foreach(DictionaryEntry cde in replacetextdic)
 				replacetexts.Add(cde.Value.ToString());
 
-			// Apply find settings...
 			findbox.MaxDropDownItems = MAX_DROPDOWN_ITEMS;
 			findbox.Text = findtext;
 			findbox.SelectAll();
@@ -178,7 +167,6 @@ namespace CodeImp.DoomBuilder.Windows
 			findmatchcase.Checked = matchcase;
 			findwholeword.Checked = matchwholeword;
 
-			// Apply replace settings...
 			replacefindbox.MaxDropDownItems = MAX_DROPDOWN_ITEMS;
 			replacefindbox.Text = findtext;
 			replacefindbox.SelectAll();
@@ -190,20 +178,16 @@ namespace CodeImp.DoomBuilder.Windows
 			replacematchcase.Checked = matchcase;
 			replacewholeword.Checked = matchwholeword;
 
-			// Set selected tab
 			tabs.SelectedIndex = General.Clamp(General.Settings.ReadSetting("windows." + configname + ".selectedtab", 0), 0, tabs.TabCount);
 		}
 
-		//mxd
 		private void SaveSettings()
 		{
-			// Save generic search settings
 			General.Settings.WriteSetting("windows." + configname + ".matchcase", findmatchcase.Checked);
 			General.Settings.WriteSetting("windows." + configname + ".matchwholeword", findwholeword.Checked);
 			General.Settings.WriteSetting("windows." + configname + ".searchmode", findinbox.SelectedIndex);
 			General.Settings.WriteSetting("windows." + configname + ".selectedtab", tabs.SelectedIndex);
 
-			// Save find settings
 			General.Settings.WriteSetting("windows." + configname + ".findtext", findbox.Text);
 			ListDictionary finddata = new ListDictionary();
 			for(int i = 0; i < findbox.Items.Count; i++)
@@ -215,7 +199,6 @@ namespace CodeImp.DoomBuilder.Windows
 				General.Settings.WriteSetting("windows." + configname + ".findtexts", finddata);
 			}
 
-			// Save replace settings
 			General.Settings.WriteSetting("windows." + configname + ".replacetext", replacebox.Text);
 			ListDictionary replacedata = new ListDictionary();
 			for(int i = 0; i < replacebox.Items.Count; i++)
@@ -228,7 +211,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// The form doesn't have a regular "close" button, so we have to intercept the Esc key
 		protected override bool ProcessDialogKey(Keys keyData)
 		{
 			if (ModifierKeys == Keys.None && keyData == Keys.Escape)
@@ -243,10 +225,9 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		// Form is closing
 		private void ScriptFindReplaceForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			SaveSettings(); //mxd
+			SaveSettings();
 
 			if(!appclose)
 			{
@@ -254,15 +235,13 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Find Next
 		private void findnextbutton_Click(object sender, EventArgs e)
 		{
-			FindReplaceOptions options = MakeOptions(); //mxd
-			AddComboboxText(findbox, options.FindText); //mxd
+			FindReplaceOptions options = MakeOptions();
+			AddComboboxText(findbox, options.FindText);
 			General.Map.ScriptEditor.Editor.FindNext(options);
 		}
 
-		//mxd. Find Previous
 		private void findpreviousbutton_Click(object sender, EventArgs e) 
 		{
 			FindReplaceOptions options = MakeOptions();
@@ -270,13 +249,11 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Map.ScriptEditor.Editor.FindPrevious(options);
 		}
 
-		//mxd. Bookmark all
 		private void bookmarkallbutton_Click(object sender, EventArgs e)
 		{
 			FindReplaceOptions options = MakeOptions();
 			AddComboboxText(findbox, options.FindText);
 
-			// Determine script type
 			ScriptType scripttype = ScriptType.UNKNOWN;
 			switch(options.SearchMode)
 			{
@@ -287,7 +264,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		//mxd. Replace
 		private void replacebutton_Click(object sender, EventArgs e)
 		{
 			var editor = General.Map.ScriptEditor.Editor;
@@ -299,18 +275,15 @@ namespace CodeImp.DoomBuilder.Windows
 			ScriptDocumentTab curtab = editor.ActiveTab;
 			if(curtab == null) return;
 
-			// Search from selection start, then replace
 			if(!curtab.FindNext(options, true) || !editor.Replace(options))
 			{
 				editor.DisplayStatus(ScriptStatusType.Warning, "Can't find any occurrence of \"" + options.FindText + "\".");
 				return;
 			}
 
-			// Find & show next match
 			curtab.FindNext(options);
 		}
 		
-		//mxd. Replace All
 		private void replaceallbutton_Click(object sender, EventArgs e)
 		{
 			var editor = General.Map.ScriptEditor.Editor;
@@ -321,7 +294,6 @@ namespace CodeImp.DoomBuilder.Windows
 
             int replacements = editor.FindReplace(options);
 
-			// Show result
 			if(replacements == 0)
 			{
 				editor.DisplayStatus(ScriptStatusType.Warning, "Can't find any occurrence of \"" + options.FindText + "\".");
@@ -330,7 +302,6 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				editor.DisplayStatus(ScriptStatusType.Info, "Replaced " + replacements + " occurrence" + (replacements == 1 ? "" : "s") + " of \"" + options.FindText + "\" with \"" + options.ReplaceWith + "\".");
 
-                // Find & select the last match on the now-current tab
                 ScriptDocumentTab curtab = editor.ActiveTab;
 				if(curtab != null)
 				{
@@ -344,10 +315,8 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void tabs_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Transfer settings...
 			if(tabs.SelectedTab == tabfind)
 			{
 				findbox.Text = replacefindbox.Text;
@@ -390,7 +359,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd. Focus text input
 		private void ScriptFindReplaceForm_Shown(object sender, EventArgs e)
 		{
 			if(tabs.SelectedTab == tabfind) findbox.Focus();

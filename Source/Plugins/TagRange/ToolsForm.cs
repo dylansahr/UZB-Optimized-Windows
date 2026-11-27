@@ -8,25 +8,21 @@ namespace CodeImp.DoomBuilder.TagRange
 	{
 		bool buttonontoolbar;
 		
-		// Constructor
 		public ToolsForm()
 		{
 			InitializeComponent();
 			buttonontoolbar = false;
 
-			// Mono fix
 #if MONO_WINFORMS
 			toolstrip.Items.Clear();
 #endif
 		}
 		
-		// This invokes an action from control event
 		private void InvokeTaggedAction(object sender, EventArgs e)
 		{
 			General.Interface.InvokeTaggedAction(sender, e);
 		}
 		
-		// This adds or removes the button from the DB toolbar
 		public void UpdateButton()
 		{
 			if(buttonontoolbar)

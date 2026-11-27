@@ -77,10 +77,8 @@ namespace CodeImp.DoomBuilder.Controls
 
 		public void Reset()
         {
-            // Only when running (this.DesignMode won't do when not this, but one of parent controls is in design mode)
             if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
             {
-                // do nothing.
             }
         }
 
@@ -104,7 +102,6 @@ namespace CodeImp.DoomBuilder.Controls
 					havearg0str = !string.IsNullOrEmpty(arg0strval);
 				}
 
-				// Update arguments
 				for (int i = 0; i < args.Length; i++)
 					args[i].SetValue(newargs[i]);
 			}
@@ -119,7 +116,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 				}
 
-				// Update arguments
 				for (int i = 0; i < args.Length; i++)
 					if (!string.IsNullOrEmpty(args[i].Text) && newargs[i] != args[i].GetResult(int.MinValue)) args[i].ClearValue();
 			}
@@ -131,13 +127,9 @@ namespace CodeImp.DoomBuilder.Controls
 
 		public void Apply(Linedef l, int step)
 		{
-            //mxd. Script name/number handling
-            // We can't rely on control visibility here, because all controlls will be invisible if ArgumentsControl is invisible
-            // (for example, when a different tab is selected)
             bool isacs = (Array.IndexOf(GZGeneral.ACS_SPECIALS, action) != -1);
 			switch(Arg0Mode)
 			{
-				// Apply arg0str
 				case ArgZeroMode.STRING:
                     if (isacs)
                     {
@@ -151,11 +143,9 @@ namespace CodeImp.DoomBuilder.Controls
                     }
 					break;
 
-				// Apply script number
 				case ArgZeroMode.INT:
                     if (!isacs)
                         goto case ArgZeroMode.DEFAULT;
-                    //
 					if(!string.IsNullOrEmpty(arg0int.Text))
 					{
 						if(arg0int.SelectedItem != null)
@@ -167,7 +157,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 					break;
 
-				// Apply classic arg
 				case ArgZeroMode.DEFAULT:
 					l.Args[0] = arg0.GetResult(l.Args[0], step);
 					if(l.Fields.ContainsKey("arg0str")) l.Fields.Remove("arg0str");
@@ -176,20 +165,15 @@ namespace CodeImp.DoomBuilder.Controls
 				default: throw new NotImplementedException("Unknown ArgZeroMode");
 			}
 
-			// Apply the rest of args
 			for (int i = 1; i < args.Length; i++)
 				l.Args[i] = args[i].GetResult(l.Args[i], step);
 		}
 
 		public void Apply(Thing t, int step)
 		{
-            //mxd. Script name/number handling
-            // We can't rely on control visibility here, because all controlls will be invisible if ArgumentsControl is invisible
-            // (for example, when a different tab is selected)
             bool isacs = (Array.IndexOf(GZGeneral.ACS_SPECIALS, action) != -1);
             switch (Arg0Mode)
             {
-                // Apply arg0str
                 case ArgZeroMode.STRING:
                     if (isacs)
                     {
@@ -203,11 +187,9 @@ namespace CodeImp.DoomBuilder.Controls
                     }
                     break;
 
-                // Apply script number
                 case ArgZeroMode.INT:
                     if (!isacs)
                         goto case ArgZeroMode.DEFAULT;
-                    //
                     if (!string.IsNullOrEmpty(arg0int.Text))
                     {
                         if (arg0int.SelectedItem != null)
@@ -219,7 +201,6 @@ namespace CodeImp.DoomBuilder.Controls
                     }
                     break;
 
-                // Apply classic arg
                 case ArgZeroMode.DEFAULT:
                     t.Args[0] = arg0.GetResult(t.Args[0], step);
                     if (t.Fields.ContainsKey("arg0str")) t.Fields.Remove("arg0str");
@@ -228,7 +209,6 @@ namespace CodeImp.DoomBuilder.Controls
                 default: throw new NotImplementedException("Unknown ArgZeroMode");
             }
 
-			// Apply the rest of args
 			for (int i = 1; i < args.Length; i++)
 				t.Args[i] = args[i].GetResult(t.Args[i], step);
 		}
@@ -244,24 +224,18 @@ namespace CodeImp.DoomBuilder.Controls
 
 		public void UpdateAction(int action, bool setuponly, ThingTypeInfo info)
 		{
-			// Update arguments
 			int showaction = 0;
-			ArgumentInfo[] oldarginfo = (arginfo != null ? (ArgumentInfo[])arginfo.Clone() : null); //mxd
+			ArgumentInfo[] oldarginfo = (arginfo != null ? (ArgumentInfo[])arginfo.Clone() : null);
 
-			// Only when action type is known
 			if(General.Map.Config.LinedefActions.ContainsKey(action)) showaction = action;
 			
-			// Update argument infos
 			if((showaction == 0) && (info != null)) arginfo = info.Args;
 			else arginfo = General.Map.Config.LinedefActions[showaction].Args;
 
-			// Don't update action args when thing type is changed
 			if(info != null && showaction != 0 && this.action == showaction) return;
 
-			//mxd. Don't update action args when old and new argument infos match
 			if(arginfo != null && oldarginfo != null && ArgumentInfosMatch(arginfo, oldarginfo)) return;
 
-			// Change the argument descriptions
 			this.BeginUpdate();
 
 			for (int i = 0; i < args.Length; i++)
@@ -269,23 +243,20 @@ namespace CodeImp.DoomBuilder.Controls
 
 			if(!setuponly)
 			{
-				// Apply action's or thing's default arguments
 				if(showaction != 0 || info != null)
 				{
 					for (int i = 0; i < args.Length; i++)
 						args[i].SetDefaultValue();
 				}
-				else //or set them to 0
+				else
 				{
 					for (int i = 0; i < args.Length; i++)
 						args[i].SetValue(0);
 				}
-                // arg0str currently can't have any default
                 arg0named.Text = arg0strval = " ";
                 arg0str.Text = arg0strval = " ";
             }
 
-			// Store current action
 			this.action = showaction;
 
 			this.EndUpdate();
@@ -293,15 +264,12 @@ namespace CodeImp.DoomBuilder.Controls
 
 		public void UpdateScriptControls()
 		{
-			// Update script-specific stuff
             if (arginfo[0].Str)
 			{
                 bool isacs = (Array.IndexOf(GZGeneral.ACS_SPECIALS, action) != -1);
 
-                //mxd. Setup script numbers
                 arg0int.Location = new Point(arg0.Location.X, arg0.Location.Y + 2);
                 arg0int.Items.Clear();
-                // [ZZ] note: only do this if our action is acs.
                 if (isacs)
                 {
                     foreach (ScriptItem si in General.Map.NumberedScripts.Values)
@@ -309,10 +277,8 @@ namespace CodeImp.DoomBuilder.Controls
                     arg0int.DropDownWidth = Tools.GetDropDownWidth(arg0int);
                 }
 
-                //mxd. Setup script names
                 if (General.Map.UDMF)
                 {
-                    // [ZZ] note: only do this if our action is acs.
                     if (isacs)
                     {
                         arg0named.Items.Clear();
@@ -333,9 +299,7 @@ namespace CodeImp.DoomBuilder.Controls
                     arg0str.Visible = false;
                     cbuseargstr.Visible = false;
                 }
-                //
 
-                // Update script controls visibility
                 bool showarg0str = (General.Map.UDMF && havearg0str);
 				cbuseargstr.Visible = General.Map.UDMF;
 				cbuseargstr.Checked = showarg0str;
@@ -344,7 +308,6 @@ namespace CodeImp.DoomBuilder.Controls
 				arg0int.Visible = (!showarg0str && isacs);
                 arg0.Visible = (!showarg0str && !isacs);
 
-				// Update named script name
 				if(showarg0str)
 				{
 					Arg0Mode = ArgZeroMode.STRING;
@@ -353,7 +316,6 @@ namespace CodeImp.DoomBuilder.Controls
                     if (isacs && General.Map.NamedScripts.ContainsKey(arg0strval))
                         UpdateScriptArguments(General.Map.NamedScripts[arg0strval]);
                 }
-				// Update numbered script name
 				else if (isacs)
 				{
                     Arg0Mode = ArgZeroMode.INT;
@@ -375,7 +337,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 					else
 					{
-						// Unknown script number...
 						arg0int.Text = a0.ToString();
 					}
 				}
@@ -394,13 +355,11 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void UpdateArgument(ArgumentBox arg, Label label, ArgumentInfo info)
 		{
-			// Update labels
 			label.SetLeftExpandText(info.Title + ":");
 			label.Enabled = info.Used;
 			arg.ForeColor = (label.Enabled ? SystemColors.WindowText : SystemColors.GrayText);
 			arg.Setup(info);
 
-			// Update tooltip
 			UpdateToolTip(label, info);
 		}
 
@@ -457,11 +416,10 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		//mxd
 		private static bool ArgumentInfosMatch(ArgumentInfo[] info1, ArgumentInfo[] info2)
 		{
 			if(info1.Length != info2.Length) return false;
-			bool haveusedargs = false; // Arguments should still be reset if all arguments are unused
+			bool haveusedargs = false;
 			
 			for(int i = 0; i < info1.Length; i++)
 			{

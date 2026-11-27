@@ -23,12 +23,10 @@ using System.Drawing;
 
 namespace CodeImp.DoomBuilder.Rendering
 {
-	// FlatQuad
 	internal class FlatQuad
 	{
 		#region ================== Variables
 
-		// Vertices
 		private FlatVertex[] vertices;
 		private PrimitiveType type;
 		private int numvertices;
@@ -44,13 +42,10 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Constructors
 
-		// Constructor
 		public FlatQuad(PrimitiveType type, float left, float top, float right, float bottom)
 		{
-			// Initialize
 			Initialize(type);
 			
-			// Set coordinates
 			switch(type)
 			{
 				case PrimitiveType.TriangleList:
@@ -61,21 +56,16 @@ namespace CodeImp.DoomBuilder.Rendering
 					break;
 			}
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Constructor
 		public FlatQuad(PrimitiveType type, float left, float top, float right, float bottom, float twidth, float theight)
 		{
-			// Initialize
 			Initialize(type);
 
-			// Determine texture size dividers
 			float twd = 1f / twidth;
 			float thd = 1f / theight;
 			
-			// Set coordinates
 			switch(type)
 			{
 				case PrimitiveType.TriangleList:
@@ -86,17 +76,13 @@ namespace CodeImp.DoomBuilder.Rendering
 					break;
 			}
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Constructor
 		public FlatQuad(PrimitiveType type, RectangleF pos, float tl, float tt, float tr, float tb)
 		{
-			// Initialize
 			Initialize(type);
 
-			// Set coordinates
 			switch(type)
 			{
 				case PrimitiveType.TriangleList:
@@ -107,17 +93,13 @@ namespace CodeImp.DoomBuilder.Rendering
 					break;
 			}
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Constructor
 		public FlatQuad(PrimitiveType type, float left, float top, float right, float bottom, float tl, float tt, float tr, float tb)
 		{
-			// Initialize
 			Initialize(type);
 			
-			// Set coordinates
 			switch(type)
 			{
 				case PrimitiveType.TriangleList:
@@ -128,7 +110,6 @@ namespace CodeImp.DoomBuilder.Rendering
 					break;
 			}
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -136,18 +117,14 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Methods
 
-		// This sets the color on all vertices
 		public void SetColors(int color)
 		{
-			// Go for all vertices to set the color
 			for(int i = 0; i < numvertices; i++)
 				vertices[i].c = color;
 		}
 
-		// This sets the color on all vertices
 		public void SetColors(int clt, int crt, int clb, int crb)
 		{
-			// Determine polygon type
 			switch(type)
 			{
 				case PrimitiveType.TriangleList:
@@ -167,11 +144,9 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 		}
 
-		// This applies coordinates for TriangleList type
 		private void SetTriangleListCoordinates(float vl, float vt, float vr, float vb,
 												float tl, float tt, float tr, float tb)
 		{
-			// Setup coordinates
 			vertices[0].x = vl;
 			vertices[0].y = vt;
 			vertices[1].x = vr;
@@ -185,7 +160,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			vertices[5].x = vr;
 			vertices[5].y = vb;
 			
-			// Set texture coordinates
 			vertices[0].u = tl;
 			vertices[0].v = tt;
 			vertices[1].u = tr;
@@ -200,11 +174,9 @@ namespace CodeImp.DoomBuilder.Rendering
 			vertices[5].v = tb;
 		}
 
-		// This applies coordinates for TriangleStrip type
 		private void SetTriangleStripCoordinates(float vl, float vt, float vr, float vb,
 												 float tl, float tt, float tr, float tb)
 		{
-			// Setup coordinates
 			vertices[0].x = vl;
 			vertices[0].y = vt;
 			vertices[1].x = vr;
@@ -214,7 +186,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			vertices[3].x = vr;
 			vertices[3].y = vb;
 
-			// Set texture coordinates
 			vertices[0].u = tl;
 			vertices[0].v = tt;
 			vertices[1].u = tr;
@@ -225,13 +196,10 @@ namespace CodeImp.DoomBuilder.Rendering
 			vertices[3].v = tb;
 		}
 		
-		// This initializes vertices to default values
 		private void Initialize(PrimitiveType type)
 		{
-			// Determine primitive type
 			this.type = type;
 
-			// Determine number of vertices
 			switch(type)
 			{
 				case PrimitiveType.TriangleList: numvertices = 6; break;
@@ -239,13 +207,10 @@ namespace CodeImp.DoomBuilder.Rendering
 				default: throw new NotSupportedException("Unsupported PrimitiveType");
 			}
 			
-			// Make the array
 			vertices = new FlatVertex[numvertices];
 
-			// Go for all vertices
 			for(int i = 0; i < numvertices; i++)
 			{
-				// Initialize to defaults
 				vertices[i].c = -1;
 			}
 		}
@@ -254,10 +219,8 @@ namespace CodeImp.DoomBuilder.Rendering
 		
 		#region ================== Rendering
 
-		// This renders the quad
 		public void Render(RenderDevice device)
 		{
-			// Render the quad
 			device.Draw(type, 0, 2, vertices);
 		}
 		

@@ -20,7 +20,6 @@ namespace CodeImp.DoomBuilder.Windows
             InitializeComponent();
             CodeImp.DoomBuilder.General.ApplyDataGridViewFix(dataGridView);
 
-            //apply window size and location
             if(!size.IsEmpty && !location.IsEmpty) 
 			{
                 this.StartPosition = FormStartPosition.Manual;
@@ -59,17 +58,16 @@ namespace CodeImp.DoomBuilder.Windows
                 }
             }
 
-            //add rows
             foreach(KeyValuePair<int, int> group in thingcounts) 
 			{
                 if(hideUnused.Checked && group.Value == 0) continue;
                 
                 DataGridViewRow row = new DataGridViewRow();
 
-                row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Key }); //type
-                row.Cells.Add(new DataGridViewTextBoxCell { Value = thingtitles[group.Key] }); //title
-                row.Cells.Add(new DataGridViewTextBoxCell { Value = thingclasses[group.Key] }); //class
-                row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Value }); //count
+                row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Key });
+                row.Cells.Add(new DataGridViewTextBoxCell { Value = thingtitles[group.Key] });
+                row.Cells.Add(new DataGridViewTextBoxCell { Value = thingclasses[group.Key] });
+                row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Value });
 
                 dataGridView.Rows.Add(row);
             }
@@ -90,10 +88,8 @@ namespace CodeImp.DoomBuilder.Windows
 		{
             RectangleF area = MapSet.CreateEmptyArea();
 
-            // Make a view area from the points
             foreach(Vector2D p in points) area = MapSet.IncreaseArea(area, p);
 
-            // Make the area square, using the largest side
             if(area.Width > area.Height) 
 			{
                 float delta = area.Width - area.Height;
@@ -107,10 +103,8 @@ namespace CodeImp.DoomBuilder.Windows
                 area.Width += delta;
             }
 
-            // Add padding
             area.Inflate(100f, 100f);
 
-            // Zoom to area
             ClassicMode mode = General.Editing.Mode as ClassicMode;
             if(mode != null) mode.CenterOnArea(area, 0.6f);
         }
@@ -118,7 +112,7 @@ namespace CodeImp.DoomBuilder.Windows
         private void dataGridView_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e) 
 		{
             if(e.RowIndex == -1) return;
-			if(e.Button == MouseButtons.Left) //select
+			if(e.Button == MouseButtons.Left)
 			{ 
                 List<Thing> list = GetThingsByType((int)dataGridView.Rows[e.RowIndex].Cells[0].Value);
                 if(list.Count > 0) 
@@ -143,7 +137,7 @@ namespace CodeImp.DoomBuilder.Windows
                     ShowSelection(points);
                 }
             } 
-			else if(e.Button == MouseButtons.Right) //edit
+			else if(e.Button == MouseButtons.Right)
 			{ 
                 List<Thing> list = GetThingsByType((int)dataGridView.Rows[e.RowIndex].Cells[0].Value);
                 if(list.Count > 0) 

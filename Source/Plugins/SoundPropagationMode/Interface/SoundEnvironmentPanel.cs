@@ -11,13 +11,13 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 {
 	public partial class SoundEnvironmentPanel : UserControl
 	{
-		public event EventHandler OnShowWarningsOnlyChanged; //mxd
+		public event EventHandler OnShowWarningsOnlyChanged;
 		public BufferedTreeView SoundEnvironments { get { return soundenvironments; } set { soundenvironments = value; } }
-		private readonly int warningiconindex; //mxd
-		private bool treeisupdating; //mxd
-		private int nodewarningscount; //mxd
+		private readonly int warningiconindex;
+		private bool treeisupdating;
+		private int nodewarningscount;
 		private const string shownodewarningstext = "Show nodes with warnings only (N)";
-		private delegate void UpdateCallback(); //mxd
+		private delegate void UpdateCallback();
 
 		public SoundEnvironmentPanel()
 		{
@@ -29,10 +29,9 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				soundenvironments.ImageList.Images.Add(icon);
 			}
 			soundenvironments.ImageList.Images.Add(Properties.Resources.Warning);
-			warningiconindex = soundenvironments.ImageList.Images.Count - 1; //mxd
+			warningiconindex = soundenvironments.ImageList.Images.Count - 1;
 		}
 
-		//mxd
 		public void BeginUpdate()
 		{
 			if(treeisupdating) return;
@@ -49,7 +48,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			}
 		}
 
-		//mxd
 		public void EndUpdate()
 		{
 			if(soundenvironments.InvokeRequired)
@@ -63,7 +61,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				soundenvironments.Sort();
 				soundenvironments.EndUpdate();
 
-				// Update the checkbox
 				showwarningsonly.Text = shownodewarningstext.Replace("(N)", "(" + nodewarningscount + ")");
 				showwarningsonly.Enabled = (showwarningsonly.Checked || nodewarningscount > 0);
 			}
@@ -72,26 +69,25 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		public void AddSoundEnvironment(SoundEnvironment se) 
 		{
 			TreeNode topnode = new TreeNode(se.Name);
-			topnode.Tag = se; //mxd
+			topnode.Tag = se;
 			TreeNode thingsnode = new TreeNode("Things (" + se.Things.Count + ")");
 			TreeNode linedefsnode = new TreeNode("Linedefs (" + se.Linedefs.Count + ")");
 			int notdormant = 0;
-			int iconindex = BuilderPlug.Me.DistinctColors.IndexOf(se.Color); //mxd
-			int topindex = iconindex; //mxd
-			bool nodehaswarnings = false; //mxd
+			int iconindex = BuilderPlug.Me.DistinctColors.IndexOf(se.Color);
+			int topindex = iconindex;
+			bool nodehaswarnings = false;
 
-			thingsnode.ImageIndex = iconindex; //mxd
-			thingsnode.SelectedImageIndex = iconindex; //mxd
-			linedefsnode.ImageIndex = iconindex; //mxd
-			linedefsnode.SelectedImageIndex = iconindex; //mxd
+			thingsnode.ImageIndex = iconindex;
+			thingsnode.SelectedImageIndex = iconindex;
+			linedefsnode.ImageIndex = iconindex;
+			linedefsnode.SelectedImageIndex = iconindex;
 
-			// Add things
 			foreach(Thing t in se.Things)
 			{
 				TreeNode thingnode = new TreeNode("Thing " + t.Index);
 				thingnode.Tag = t;
-				thingnode.ImageIndex = iconindex; //mxd
-				thingnode.SelectedImageIndex = iconindex; //mxd
+				thingnode.ImageIndex = iconindex;
+				thingnode.SelectedImageIndex = iconindex;
 				thingsnode.Nodes.Add(thingnode);
 
 				if(!BuilderPlug.ThingDormant(t))
@@ -104,7 +100,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 			}
 
-			// Set the icon to warning sign and add the tooltip when there are more than 1 non-dormant things
 			if(notdormant > 1)
 			{
 				thingsnode.ImageIndex = warningiconindex;
@@ -118,20 +113,19 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 						tn.ImageIndex = warningiconindex;
 						tn.SelectedImageIndex = warningiconindex;
 						tn.ToolTipText = "More than one thing in this\nsound environment is set to be\nactive. Set all but one thing\nto dormant.";
-						nodewarningscount++; //mxd
-						nodehaswarnings = true; //mxd
+						nodewarningscount++;
+						nodehaswarnings = true;
 					}
 				}
 			}
 
-			// Add linedefs
 			foreach(Linedef ld in se.Linedefs)
 			{
 				bool showwarning = false;
 				TreeNode linedefnode = new TreeNode("Linedef " + ld.Index);
 				linedefnode.Tag = ld;
-				linedefnode.ImageIndex = iconindex; //mxd
-				linedefnode.SelectedImageIndex = iconindex; //mxd
+				linedefnode.ImageIndex = iconindex;
+				linedefnode.SelectedImageIndex = iconindex;
 
 				if(ld.Back == null || ld.Front == null)
 				{
@@ -153,14 +147,13 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					linedefsnode.SelectedImageIndex = warningiconindex;
 
 					topindex = warningiconindex;
-					nodewarningscount++; //mxd
-					nodehaswarnings = true; //mxd
+					nodewarningscount++;
+					nodehaswarnings = true;
 				}
 
 				linedefsnode.Nodes.Add(linedefnode);
 			}
 
-			//mxd
 			if(!showwarningsonly.Checked || nodehaswarnings)
 			{
 				topnode.Nodes.Add(thingsnode);
@@ -170,8 +163,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				topnode.ImageIndex = topindex;
 				topnode.SelectedImageIndex = topindex;
 
-				// Sound environments will no be added in consecutive order, so we'll have to find
-				// out where in the tree to add the node
 				int insertionplace = 0;
 
 				foreach(TreeNode tn in soundenvironments.Nodes)
@@ -186,9 +177,9 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 		public void HighlightSoundEnvironment(SoundEnvironment se)
 		{
-			if(soundenvironments.SelectedNode != null) return; //mxd
+			if(soundenvironments.SelectedNode != null) return;
 			if(!treeisupdating) soundenvironments.BeginUpdate();
-			soundenvironments.CollapseAll(); //mxd
+			soundenvironments.CollapseAll();
 
 			foreach(TreeNode tn in soundenvironments.Nodes)
 			{
@@ -197,7 +188,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					if(tn.NodeFont == null || tn.NodeFont.Style != FontStyle.Bold)
 						tn.NodeFont = new Font(soundenvironments.Font.FontFamily, soundenvironments.Font.Size, FontStyle.Bold);
 
-					//mxd
 					tn.Expand();
 					if(soundenvironments.SelectedNode == null) tn.EnsureVisible();
 				}
@@ -211,7 +201,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			if(!treeisupdating) soundenvironments.EndUpdate();
 		}
 
-		//mxd. This (de)selects sound environment
 		public void SelectSoundEnvironment(SoundEnvironment se)
 		{
 			if((se == null && soundenvironments.SelectedNode != null) || (se != null && soundenvironments.SelectedNode != null && soundenvironments.SelectedNode.Tag is SoundEnvironment && ((SoundEnvironment)soundenvironments.SelectedNode.Tag).ID == se.ID))
@@ -263,7 +252,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 				else
 				{
-					// Don't zoom if the wrong nodes are selected
 					return;
 				}
 			}
@@ -273,7 +261,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				{
 					Thing t = (Thing)node.Tag;
 
-					// We don't want to be zoomed too closely, so add somepadding
 					points.Add(t.Position - 200);
 					points.Add(t.Position + 200);
 				}
@@ -286,17 +273,14 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 				else
 				{
-					// Don't zoom if the wrong nodes are selected
 					return;
 				}
 			}
 
 			area = MapSet.IncreaseArea(area, points);
 
-			// Add padding
 			area.Inflate(100f, 100f);
 
-			// Zoom to area
 			ClassicMode editmode = (General.Editing.Mode as ClassicMode);
 			editmode.CenterOnArea(area, 0.0f);
 		}
@@ -318,7 +302,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			e.Cancel = !IsClickOnText(soundenvironments, e.Node, position);
 		}
 
-		//mxd
 		private void showwarningsonly_CheckedChanged(object sender, EventArgs e)
 		{
 			if(OnShowWarningsOnlyChanged != null) OnShowWarningsOnlyChanged(this, EventArgs.Empty);

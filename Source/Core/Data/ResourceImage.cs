@@ -28,7 +28,6 @@ namespace CodeImp.DoomBuilder.Data
 	{
 		#region ================== Variables
 
-		// Image source
 		private readonly Assembly assembly;
 		private readonly string resourcename;
 
@@ -36,26 +35,21 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public ResourceImage(string resourcename)
 		{
-			// Initialize
 			this.assembly = Assembly.GetCallingAssembly();
 			this.resourcename = resourcename;
 			this.AllowUnload = false;
 			SetName(resourcename);
 
-			// Temporarily load resource from memory
 			Stream bitmapdata = assembly.GetManifestResourceStream(resourcename); 
 			Bitmap bmp = (Bitmap)Image.FromStream(bitmapdata);
 
-			// Get width and height from image
 			width = bmp.Size.Width;
 			height = bmp.Size.Height;
 			scale.x = 1.0f;
 			scale.y = 1.0f;
 			
-			// Done
 			bmp.Dispose();
 			bitmapdata.Dispose();
 
@@ -66,13 +60,9 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		// This loads the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
-			// No failure checking here. If anything fails here, it is not the user's fault,
-			// because the resources this loads are in the assembly.
 				
-			// Get resource from memory
 			Stream bitmapdata = assembly.GetManifestResourceStream(resourcename);
 			var bitmap = (Bitmap)Image.FromStream(bitmapdata);
 			bitmapdata.Dispose();
@@ -80,7 +70,6 @@ namespace CodeImp.DoomBuilder.Data
             return new LocalLoadResult(bitmap);
         }
 
-        //mxd
         public override Image GetPreview() 
 		{
             Stream bitmapdata = assembly.GetManifestResourceStream(resourcename);

@@ -33,23 +33,18 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Constructor / Destructor
 		
-		// Texture set from configuration
 		public DefinedTextureSet(Configuration cfg, string path)
 		{
-			// Read the name
 			name = cfg.ReadSetting(path + ".name", "Unnamed Set");
 			
-			// Read the filters
 			IDictionary dic = cfg.ReadSetting(path, new Hashtable());
 			filters = new List<string>(dic.Count);
 			foreach(DictionaryEntry de in dic)
 			{
-				// If not the name of this texture set, add value as filter
 				if(de.Key.ToString() != "name") filters.Add(de.Value.ToString().ToUpperInvariant());
 			}
 		}
 		
-		// New texture set constructor
 		public DefinedTextureSet(string name)
 		{
 			this.name = name;
@@ -60,35 +55,27 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Methods
 		
-		// This writes the texture set to configuration
 		internal void WriteToConfig(Configuration cfg, string path)
 		{
-			// Fill structure
 			IDictionary dic = new ListDictionary();
 			
-			// Add name
 			dic.Add("name", name);
 			
 			for(int i = 0; i < filters.Count; i++)
 			{
-				// Add filters
 				dic.Add("filter" + i, filters[i].ToUpperInvariant());
 			}
 			
-			// Write to config
 			cfg.WriteSetting(path, dic);
 		}
 		
-		// Duplication
 		internal DefinedTextureSet Copy()
 		{
-			// Make a copy
 			DefinedTextureSet s = new DefinedTextureSet(this.name);
 			s.filters = new List<string>(this.filters);
 			return s;
 		}
 		
-		// This applies the filters and name of one set to this one
 		internal void Apply(TextureSet set)
 		{
 			this.name = set.Name;

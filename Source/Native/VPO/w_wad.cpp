@@ -29,12 +29,7 @@
 namespace vpo
 {
 
-//
-// LUMP BASED ROUTINES.
-//
 
-// andrewj: added this to find level names
-//          returns 0 if not a level, 1 for DOOM, 2 for HEXEN format
 int Context::CheckMapHeader(filelump_t *lumps, int num_after)
 {
 	static const char *level_lumps[] =
@@ -51,17 +46,13 @@ int Context::CheckMapHeader(filelump_t *lumps, int num_after)
 	{
 		const char *name = level_lumps[i];
 
-		// level lumps are never valid map header names
 		if (strncmp(lumps[0].name, name, 8) == 0)
 			return 0;
 
-		// require a one-to-one correspondence
-		// (anything else would crash DOOM)
 		if (strncmp(lumps[1 + i].name, name, 8) != 0)
 			return 0;
 	}
 
-	// hexen format is distinguished by a following BEHAVIOR lump
 	if (num_after >= 11 && strncmp(lumps[11].name, "BEHAVIOR", 8) == 0)
 		return 2;
 
@@ -69,15 +60,6 @@ int Context::CheckMapHeader(filelump_t *lumps, int num_after)
 }
 
 
-//
-// W_AddFile
-//
-// All files are optional, but at least one file must be
-//  found (PWAD, if all required lumps are present).
-// Files with a .wad extension are wadlink files
-//  with multiple lumps.
-// Other files are single lumps with the base filename
-//  for the lump name.
 
 bool Context::W_AddFile (const char *filename)
 {
@@ -92,7 +74,6 @@ bool Context::W_AddFile (const char *filename)
 	filelump_t *fileinfo;
 	filelump_t *filerover;
 
-	// open the file and add to directory
 
 	wad_file = W_OpenFile(filename);
 
@@ -107,11 +88,8 @@ bool Context::W_AddFile (const char *filename)
 
 	if (strncmp(header.identification,"IWAD",4) != 0)
 	{
-		// Homebrew levels?
 		if (strncmp(header.identification,"PWAD",4) != 0)
 		{
-///			I_Error ("Wad file %s doesn't have IWAD "
-///					"or PWAD id\n", filename);
 
 			W_CloseFile(wad_file);
 
@@ -130,7 +108,6 @@ bool Context::W_AddFile (const char *filename)
 	numlumps += header.numlumps;
 
 
-	// Fill in lumpinfo
 	lumpinfo = (lumpinfo_t *)realloc(lumpinfo, numlumps * sizeof(lumpinfo_t));
 
 	if (! lumpinfo)
@@ -160,7 +137,6 @@ bool Context::W_AddFile (const char *filename)
 
 	delete[] fileinfo;
 
-	// close the file now, we re-open it later to load the map
 	W_CloseFile(wad_file);
 
 	wad_filename = strdup(filename);
@@ -188,24 +164,16 @@ void Context::W_RemoveFile(void)
 }
 
 
-//
-// W_NumLumps
-//
 int Context::W_NumLumps (void)
 {
 	return numlumps;
 }
 
 
-//
-// W_CheckNumForName
-// Returns -1 if name not found.
-//
 int Context::W_CheckNumForName (const char* name)
 {
 	int i;
 
-	// scan backwards so patch lump files take precedence
 
 	for (i=numlumps-1; i >= 0; --i)
 	{
@@ -215,16 +183,11 @@ int Context::W_CheckNumForName (const char* name)
 		}
 	}
 
-	// TFB. Not found.
 
 	return -1;
 }
 
 
-//
-// W_LumpLength
-// Returns the buffer size needed to load the given lump.
-//
 int Context::W_LumpLength (int lumpnum)
 {
 	if (lumpnum >= numlumps)
@@ -236,11 +199,6 @@ int Context::W_LumpLength (int lumpnum)
 }
 
 
-//
-// W_ReadLump
-// Loads the lump into the given buffer,
-//  which must be >= W_LumpLength().
-//
 void Context::W_ReadLump(int lump, void *dest)
 {
 	int c;
@@ -262,12 +220,6 @@ void Context::W_ReadLump(int lump, void *dest)
 }
 
 
-//
-// W_LoadLump
-//
-// Load a lump into memory and return a pointer to a buffer containing
-// the lump data.
-//
 byte * Context::W_LoadLump(int lumpnum)
 {
 	byte *result;
@@ -280,7 +232,6 @@ byte * Context::W_LoadLump(int lumpnum)
 	if (! current_file)
 		I_Error ("W_LoadLump: no current file (W_BeginRead not called)");
 
-	// load it now
 
 	result = new byte[W_LumpLength(lumpnum) + 1];
 
@@ -298,7 +249,6 @@ void Context::W_FreeLump(byte * data)
 
 void Context::W_BeginRead()
 {
-	// check API usage
 	if (! wad_filename)
 		I_Error("W_BeginRead called without any wad file!");
 
@@ -307,8 +257,6 @@ void Context::W_BeginRead()
 
 	current_file = W_OpenFile(wad_filename);
 
-	// it should normally succeed, as it is unlikely the file suddenly
-	// disappears between reading the directory and loading a map.
 	if (! current_file)
 		I_Error("Could not re-open the wad file -- deleted?");
 }
@@ -325,8 +273,5 @@ void Context::W_EndRead()
 }
 
 
-} // namespace vpo
+}
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab
-// Emacs style mode select   -*- C++ -*- 

@@ -40,7 +40,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		private float maxsecs;
 		private float secs;
 
-		// Editor sound radii
 		private float minradius;
 		private float maxradius;
 
@@ -50,24 +49,19 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public string SoundName { get { return soundname; } }
 		public string SoundDescription { get { return sounddescription; } }
-		public int Index { get { return index; } } // Ambient sound index
+		public int Index { get { return index; } }
 
-		// Sound settings
 		public AmbientType AmbientSoundType { get { return type; } }
 		public AmbientMode AmbientSoundMode { get { return mode; } }
 		public float Volume { get { return volume; } }
 
-		// Can be set when AmbientType == POINT
 		public float Attenuation { get { return attenuation; } }
 
-		// Used when AmbientMode == RANDOM
 		public float SecondsMin { get { return minsecs; } }
 		public float SecondsMax { get { return maxsecs; } }
 
-		// Used when AmbientMode == PERIODIC
 		public float Seconds { get { return secs; } }
 
-		// Editor sound radii
 		public float MinimumRadius { get { return minradius; } }
 		public float MaximumRadius { get { return maxradius; } }
 
@@ -77,17 +71,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		internal bool Setup(SndInfoParser parser)
 		{
-			// Read index
 			if(!parser.ReadSignedInt(ref index))
 			{
-				// Not numeric!
 				parser.ReportError("Expected $ambient <index> value");
 				return false;
 			}
 
-			// Check index
-			//INFO: Up to 64 ambient sounds can be used in the Doom map format and 256 in Hexen format. UDMF maps have no limit.
-			//TODO: can index be zero/negative in UDMF?
 			if(General.Map.DOOM && (index < 1 || index > 64))
 			{
 				parser.ReportError("$ambient <index> must be in [1..64] range");
@@ -99,7 +88,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Read name
 			if(!parser.SkipWhitespace(true)) return false;
 			soundname = parser.StripTokenQuotes(parser.ReadToken(false));
 			if(string.IsNullOrEmpty(soundname))
@@ -108,26 +96,21 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Next token can be either [type] or <mode>...
 			if (!parser.SkipWhitespace(true)) return false;
 			string token = parser.ReadToken(false).ToLowerInvariant();
 
-			// Can be [type]
 			if(token == "point" || token == "surround" || token == "world")
 			{
-				// Next token may be attenuation...
 				if(token == "point")
 				{
 					if(!parser.SkipWhitespace(false)) return false;
 					string next = parser.ReadToken(false);
 					if(!parser.ReadSignedFloat(next, ref attenuation) || attenuation < 0f)
 					{
-						// Rewind so this structure can be read again
 						parser.DataStream.Seek(-next.Length - 1, SeekOrigin.Current);
 					}
 				}
 
-				// Store type
 				switch(token)
 				{
 					case "point": type = AmbientType.POINT; break;
@@ -135,15 +118,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 					case "world": type = AmbientType.WORLD; break;
 				}
 
-				// Read next token
 				if(!parser.SkipWhitespace(false)) return false;
 				token = parser.ReadToken(false).ToLowerInvariant();
 			}
 				
-			// Sould be <mode>
 			if(token == "continuous" || token == "random" || token == "periodic")
 			{
-				// Next 2 tokens must be minsecs and maxsecs
 				if(token == "random")
 				{
 					if(!parser.SkipWhitespace(false)) return false;
@@ -160,7 +140,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						return false;
 					}
 				}
-				// Next token must be secs
 				else if(token == "periodic")
 				{
 					if(!parser.SkipWhitespace(false)) return false;
@@ -171,7 +150,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					}
 				}
 
-				// Store mode
 				switch(token)
 				{
 					case "continuous": mode = AmbientMode.CONTINUOUS; break;
@@ -185,7 +163,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Read volume
 			if(!parser.SkipWhitespace(false)) return false;
 			if(!parser.ReadSignedFloat(ref volume) || volume < 0f)
 			{
@@ -193,8 +170,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// There can be multiple different ambient sounds with the same sound name, so build a description containing the index
-			// and the name to differentiate them. See https://github.com/jewalky/UltimateDoomBuilder/issues/390
 			sounddescription = index.ToString() + ": " + soundname + " (" + type.ToString().ToLowerInvariant();
 
 			if (type == AmbientType.POINT)
@@ -214,12 +189,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		internal void SetupSound(SoundInfo info)
 		{
-			// Store radii
 			minradius = info.MinimumDistance / info.Attenuation;
 
 			if(info.Rolloff == SoundInfo.RolloffType.LOG)
 			{
-				// Calculate from RolloffFactor
 				maxradius = info.MinimumDistance + info.RolloffFactor * info.MinimumDistance;
 			}
 			else

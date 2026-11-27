@@ -1,7 +1,6 @@
-﻿#region ================== Namespaces
+#region ================== Namespaces
 
 using System;
-using System.Threading;
 using CodeImp.DoomBuilder.GZBuilder;
 using CodeImp.DoomBuilder.Map;
 
@@ -20,7 +19,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Properties
 
-		// Only possible in Hexen/UDMF map formats
 		public override bool SkipCheck { get { return (!General.Map.UDMF && !General.Map.HEXEN); } }
 
 		#endregion
@@ -29,7 +27,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public CheckUnknownScripts()	
 		{
-			// Total progress is done when all things are checked
 			SetTotalProgress((General.Map.Map.Things.Count + General.Map.Map.Linedefs.Count) / PROGRESS_STEP);
 		}
 
@@ -37,13 +34,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This runs the check
 		public override void Run() 
 		{
 			int progress = 0;
 			int stepprogress = 0;
 
-			// Go for all linedefs
 			foreach(Linedef l in General.Map.Map.Linedefs)
 			{
 				bool isacsscript = (Array.IndexOf(GZGeneral.ACS_SPECIALS, l.Action) != -1);
@@ -60,11 +55,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					SubmitResult(new ResultUnknownLinedefScript(l, false));
 				}
 
-				// Handle thread interruption
-				try { Thread.Sleep(0); }
-				catch(ThreadInterruptedException) { return; }
+				if(YieldForCancellation()) return;
 
-				// We are making progress!
 				if((++progress / PROGRESS_STEP) > stepprogress)
 				{
 					stepprogress = (progress / PROGRESS_STEP);
@@ -72,7 +64,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Go for all things
 			foreach(Thing t in General.Map.Map.Things) 
 			{
 				bool isacsscript = (Array.IndexOf(GZGeneral.ACS_SPECIALS, t.Action) != -1);
@@ -89,10 +80,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					SubmitResult(new ResultUnknownThingScript(t, false));
 				}
 
-				// Handle thread interruption
-				try { Thread.Sleep(0); } catch(ThreadInterruptedException) { return; }
+				if(YieldForCancellation()) return;
 
-				// We are making progress!
 				if((++progress / PROGRESS_STEP) > stepprogress) 
 				{
 					stepprogress = (progress / PROGRESS_STEP);

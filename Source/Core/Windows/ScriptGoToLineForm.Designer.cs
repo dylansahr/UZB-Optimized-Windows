@@ -36,9 +36,6 @@
 			this.accept = new System.Windows.Forms.Button();
 			this.panel1.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// label
-			// 
 			this.label.AutoSize = true;
 			this.label.BackColor = System.Drawing.SystemColors.ControlLightLight;
 			this.label.Location = new System.Drawing.Point(13, 19);
@@ -46,9 +43,6 @@
 			this.label.Size = new System.Drawing.Size(68, 13);
 			this.label.TabIndex = 0;
 			this.label.Text = "Line number:";
-			// 
-			// linenumber
-			// 
 			this.linenumber.AllowDecimal = false;
 			this.linenumber.AllowExpressions = false;
 			this.linenumber.AllowNegative = false;
@@ -65,9 +59,6 @@
 			this.linenumber.Size = new System.Drawing.Size(186, 24);
 			this.linenumber.StepValues = null;
 			this.linenumber.TabIndex = 1;
-			// 
-			// panel1
-			// 
 			this.panel1.BackColor = System.Drawing.SystemColors.ControlLightLight;
 			this.panel1.Controls.Add(this.linenumber);
 			this.panel1.Controls.Add(this.label);
@@ -75,9 +66,6 @@
 			this.panel1.Name = "panel1";
 			this.panel1.Size = new System.Drawing.Size(286, 50);
 			this.panel1.TabIndex = 2;
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(185, 58);
@@ -87,9 +75,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// accept
-			// 
 			this.accept.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.accept.Location = new System.Drawing.Point(85, 58);
 			this.accept.Name = "accept";
@@ -98,9 +83,6 @@
 			this.accept.Text = "OK";
 			this.accept.UseVisualStyleBackColor = true;
 			this.accept.Click += new System.EventHandler(this.accept_Click);
-			// 
-			// ScriptGoToLineForm
-			// 
 			this.AcceptButton = this.accept;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

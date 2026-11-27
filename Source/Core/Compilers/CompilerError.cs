@@ -22,15 +22,12 @@ namespace CodeImp.DoomBuilder.Compilers
 {
 	public struct CompilerError
 	{
-		// Constants
 		public const int NO_LINE_NUMBER = -1;
 		
-		// Members
 		public string description;
 		public string filename;
 		public int linenumber;
 		
-		// Constructor
 		public CompilerError(string description)
 		{
 			this.description = description;
@@ -38,7 +35,6 @@ namespace CodeImp.DoomBuilder.Compilers
 			this.linenumber = NO_LINE_NUMBER;
 		}
 		
-		// Constructor
 		public CompilerError(string description, string filename)
 		{
 			this.description = description;
@@ -46,7 +42,6 @@ namespace CodeImp.DoomBuilder.Compilers
 			this.linenumber = NO_LINE_NUMBER;
 		}
 		
-		// Constructor
 		public CompilerError(string description, string filename, int linenumber)
 		{
 			this.description = description;
@@ -54,7 +49,6 @@ namespace CodeImp.DoomBuilder.Compilers
 			this.linenumber = linenumber;
 		}
 
-		//mxd
 		public bool Equals(CompilerError other)
 		{
 			return description == other.description && filename == other.filename && linenumber == other.linenumber;

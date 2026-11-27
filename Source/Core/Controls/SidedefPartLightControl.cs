@@ -71,7 +71,6 @@ namespace CodeImp.DoomBuilder.Controls
 			originallight = new Dictionary<Sidedef, int>();
 			originalabsolute = new Dictionary<Sidedef, bool>();
 
-			// Do not trigger the events that usually fire when textboxes or checkboxes are changed
 			preventchanges = true;
 
 			switch (geometrytype)
@@ -159,12 +158,10 @@ namespace CodeImp.DoomBuilder.Controls
 
 			((LinedefEditFormSRB2)ParentForm).MakeUndo();
 
-			// Reset the increment step for +++/---
 			light.ResetIncrementStep();
 
 			if (string.IsNullOrEmpty(light.Text))
 			{
-				// Text is empty, use each sidedef's original light value
 				foreach (Sidedef sd in sidedefs)
 				{
 					if (sd == null || sd.IsDisposed)

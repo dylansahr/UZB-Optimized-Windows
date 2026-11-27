@@ -27,13 +27,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultSectorInvalid(Sector s)
 		{
-			// Initialize
 			sector = s;
 			viewobjects.Add(s);
-			hidden = s.IgnoredErrorChecks.Contains(this.GetType()); //mxd
+			hidden = s.IgnoredErrorChecks.Contains(this.GetType());
 			description = "This sector has invalid geometry (it has less than 3 sidedefs or linedefs, or it's area is 0). This could cause problems with clipping and rendering in the game.";
 		}
 		
@@ -41,7 +39,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -50,7 +47,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(sector.IgnoredErrorChecks.Contains(t)) sector.IgnoredErrorChecks.Remove(t);
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString() 
 		{
 			if(sector.Sidedefs != null && sector.Sidedefs.Count > 2)
@@ -58,18 +54,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return "Sector " + sector.Index + " has " + (sector.Sidedefs == null ? "no" : sector.Sidedefs.Count.ToString()) + " sidedefs";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotSector(sector, General.Colors.Selection);
 		}
 
-		// Fix by merging with surrounding geometry/removing
 		public override bool Button1Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Invalid sector correction");
 
-			//collect the lines
 			List<Linedef> lines = new List<Linedef>();
 			foreach(Sidedef side in sector.Sidedefs) 
 			{
@@ -77,7 +70,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					lines.Add(side.Line);
 			}
 
-			//get rid of lines with zero length
 			foreach(Linedef line in lines)
 				if(line.Length == 0) line.Dispose();
 
@@ -85,7 +77,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				sector.Dispose();
 			} 
-			else if(lines.Count < 3) //merge with surrounding geometry
+			else if(lines.Count < 3)
 			{ 
 				bool merged = false;
 				foreach(Sidedef side in sector.Sidedefs) 
@@ -114,7 +106,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						
 						if(newlines.Count > 0)
 						{
-							// If invalid sector is inside another one, join them
 							Vector2D center = new Vector2D(sector.BBox.X + sector.BBox.Width / 2, sector.BBox.Y + sector.BBox.Height / 2);
 							Linedef otherline = General.Map.Map.NearestLinedef(center, sectorlines);
 							Sidedef targetside = (otherline.Front ?? otherline.Back);
@@ -129,11 +120,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 					}
 					
-					//oh well, I don't know what else I can do here...
 					if(!merged) sector.Dispose();
 				}
 			} 
-			else //redraw the lines
+			else
 			{ 
 				foreach(Linedef line in lines)
 				{

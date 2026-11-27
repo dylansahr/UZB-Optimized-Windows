@@ -17,9 +17,12 @@
 #region ================== Namespaces
 
 using System;
+using System.Collections;
+using System.Diagnostics;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
+using System.Linq;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Geometry;
 using CodeImp.DoomBuilder.Config;
@@ -33,9 +36,10 @@ namespace CodeImp.DoomBuilder.IO
 	{
 		#region ================== Constants
 
-		// Name of the UDMF configuration file
 		private const string UDMF_CONFIG_NAME = "UDMF.cfg";
 		internal const string CompactSRB2Namespace = "namespace=\"srb2\";";
+		private static readonly string[] argumentnames = Enumerable.Range(0, Math.Max(Linedef.NUM_ARGS, Thing.NUM_ARGS))
+			.Select(index => "arg" + index).ToArray();
 
 		#endregion
 
@@ -45,9 +49,10 @@ namespace CodeImp.DoomBuilder.IO
 		private static GameConfiguration cachedgameconfig;
 		private static Configuration cachedmanagedfields;
 		private readonly Configuration config;
+		private readonly IDictionary managedfields;
 		private bool setknowncustomtypes;
 		private bool strictchecking = true;
-		private readonly Dictionary<MapElementType, Dictionary<string, UniversalType>> uifields; //mxd
+		private readonly Dictionary<MapElementType, Dictionary<string, UniversalType>> uifields;
 		
 		#endregion
 
@@ -64,14 +69,10 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public UniversalStreamReader(Dictionary<MapElementType, Dictionary<string, UniversalType>> uifields)
 		{
 			this.uifields = uifields;
 
-			// Managed UDMF fields depend only on the active game configuration. Building
-			// this table used to parse the embedded definition and enumerate every flag
-			// again for each map open (and resource reload). Reuse the immutable result.
 			GameConfiguration gameconfig = General.Map.Config;
 			lock(configcachelock)
 			{
@@ -82,6 +83,7 @@ namespace CodeImp.DoomBuilder.IO
 				}
 
 				config = cachedmanagedfields;
+				managedfields = config.ReadSetting("managedfields", (IDictionary)null);
 			}
 		}
 
@@ -89,42 +91,31 @@ namespace CodeImp.DoomBuilder.IO
 		{
 			Configuration result = new Configuration();
 
-			// Find a resource named UDMF.cfg
 			string[] resnames = General.ThisAssembly.GetManifestResourceNames();
 			foreach(string rn in resnames)
 			{
-				// Found it?
 				if(rn.EndsWith(UDMF_CONFIG_NAME, StringComparison.OrdinalIgnoreCase))
 				{
-					// Get a stream from the resource
 					using(Stream udmfcfg = General.ThisAssembly.GetManifestResourceStream(rn))
 					using(StreamReader udmfcfgreader = new StreamReader(udmfcfg, Encoding.ASCII))
 						result.InputConfiguration(udmfcfgreader.ReadToEnd());
 
-					// Now we add the linedef flags, activations and thing flags
-					// to this list, so that these don't show up in the custom
-					// fields list either. We use true as dummy value (it has no meaning)
 
-					// Add linedef flags
 					foreach(KeyValuePair<string, string> flag in gameconfig.LinedefFlags)
 						result.WriteSetting("managedfields.linedef." + flag.Key, true);
 
-					// Add linedef activations
 					foreach(LinedefActivateInfo activate in gameconfig.LinedefActivates)
 						result.WriteSetting("managedfields.linedef." + activate.Key, true);
 					
-					// Add linedef flag translations
 					foreach(FlagTranslation f in gameconfig.LinedefFlagsTranslation)
 					{
 						foreach(string fn in f.Fields)
 							result.WriteSetting("managedfields.linedef." + fn, true);
 					}
 
-					//mxd. Add sidedef flags
 					foreach(KeyValuePair<string, string> flag in gameconfig.SidedefFlags)
 						result.WriteSetting("managedfields.sidedef." + flag.Key, true);
 
-					//mxd. Add sector flags
 					foreach(KeyValuePair<string, string> flag in gameconfig.SectorFlags)
 						result.WriteSetting("managedfields.sector." + flag.Key, true);
 					foreach(KeyValuePair<string, string> flag in gameconfig.CeilingPortalFlags)
@@ -132,11 +123,9 @@ namespace CodeImp.DoomBuilder.IO
 					foreach(KeyValuePair<string, string> flag in gameconfig.FloorPortalFlags)
 						result.WriteSetting("managedfields.sector." + flag.Key, true);
 
-					// Add thing flags
 					foreach(KeyValuePair<string, string> flag in gameconfig.ThingFlags)
 						result.WriteSetting("managedfields.thing." + flag.Key, true);
 
-					// Add thing flag translations
 					foreach(FlagTranslation f in gameconfig.ThingFlagsTranslation)
 					{
 						foreach(string fn in f.Fields)
@@ -153,25 +142,22 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Reading
 
-		// This reads from a stream
 		public void Read(MapSet map, Stream stream)
 		{
 			StreamReader reader = new StreamReader(stream, Encoding.ASCII);
 			UniversalParser textmap = new UniversalParser();
+			Stopwatch loadwatch = Stopwatch.StartNew();
 			textmap.StrictChecking = strictchecking;
 			
-			// Read UDMF from stream
 			List<string> data = new List<string>(1000);
-			while(!reader.EndOfStream) data.Add(reader.ReadLine());
+			for(string line = reader.ReadLine(); line != null; line = reader.ReadLine()) data.Add(line);
 			UsesCompactSRB2Textmap = data.Count > 0 && data[0] == CompactSRB2Namespace;
 
-			// Parse it
 			textmap.InputConfiguration(data.ToArray());
+			long parsed = loadwatch.ElapsedMilliseconds;
 
-			// Check for errors
 			if(textmap.ErrorResult != 0)
 			{
-				//mxd. Throw parse error
 				throw new Exception("Error on line " + textmap.ErrorLine + " while parsing UDMF map data:\n" + textmap.ErrorDescription);
 			}
 
@@ -193,9 +179,6 @@ namespace CodeImp.DoomBuilder.IO
 				}
 			}
 
-			// Classify the top-level TEXTMAP entries once. Large maps contain tens of
-			// thousands of blocks; rescanning the complete collection separately for
-			// vertices, sectors, lines, sides, things and unknown data was avoidable.
 			List<UniversalCollection> vertices = new List<UniversalCollection>();
 			List<UniversalCollection> sectors = new List<UniversalCollection>();
 			List<UniversalCollection> linedefs = new List<UniversalCollection>();
@@ -204,24 +187,21 @@ namespace CodeImp.DoomBuilder.IO
 			List<UniversalEntry> unknown = new List<UniversalEntry>();
 			ClassifyTopLevelEntries(textmap.Root, vertices, sectors, linedefs, sidedefs, things, unknown);
 
-			// Read the map
-			Dictionary<int, Vertex> vertexlink = ReadVertices(map, vertices);
-			Dictionary<int, Sector> sectorlink = ReadSectors(map, sectors);
+			Vertex[] vertexlink = ReadVertices(map, vertices);
+			Sector[] sectorlink = ReadSectors(map, sectors);
 			ReadLinedefs(map, linedefs, sidedefs, vertexlink, sectorlink);
 			ReadThings(map, things);
 
-			// Read all the stuff we don't know, but have to preserve
 			map.UnknownUDMFData = unknown;
+			General.WriteLogLine("UDMF load timing: read and parse " + parsed + " ms, create map elements "
+				+ (loadwatch.ElapsedMilliseconds - parsed) + " ms.");
 		}
 
-		// This reads the things
 		private void ReadThings(MapSet map, List<UniversalCollection> collections)
 		{
-			// Go for all collections
 			map.SetCapacity(0, 0, 0, 0, map.Things.Count + collections.Count);
 			for(int i = 0; i < collections.Count; i++)
 			{
-				// Read fields
 				UniversalCollection c = collections[i];
 				int[] args = new int[Thing.NUM_ARGS];
 				string where = "thing " + i;
@@ -230,23 +210,22 @@ namespace CodeImp.DoomBuilder.IO
 				double height = GetCollectionEntry(c, "height", false, 0.0, where);
 				int tag = GetCollectionEntry(c, "id", false, 0, where);
 				int angledeg = GetCollectionEntry(c, "angle", false, 0, where);
-				int pitch = GetCollectionEntry(c, "pitch", false, 0, where); //mxd
-				int roll = GetCollectionEntry(c, "roll", false, 0, where); //mxd
-				double scaleX = GetCollectionEntry(c, "scalex", false, 1.0, where); //mxd
-				double scaleY = GetCollectionEntry(c, "scaley", false, 1.0, where); //mxd
-				double scale = GetCollectionEntry(c, "scale", false, 0.0, where); //mxd
+				int pitch = GetCollectionEntry(c, "pitch", false, 0, where);
+				int roll = GetCollectionEntry(c, "roll", false, 0, where);
+				double scaleX = GetCollectionEntry(c, "scalex", false, 1.0, where);
+				double scaleY = GetCollectionEntry(c, "scaley", false, 1.0, where);
+				double scale = GetCollectionEntry(c, "scale", false, 0.0, where);
 				int type = GetCollectionEntry(c, "type", true, 0, where);
 				int special = GetCollectionEntry(c, "special", false, 0, where);
 				for (int j = 0; j < args.Length; j++)
-					args[j] = GetCollectionEntry(c, "arg" + j, false, 0, where);
+					args[j] = GetCollectionEntry(c, argumentnames[j], false, 0, where);
 
-				if(scale != 0) //mxd
+				if(scale != 0)
 				{
 					scaleX = scale;
 					scaleY = scale;
 				}
 
-				// Flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.ThingFlags)
 					stringflags[flag.Key] = GetCollectionEntry(c, flag.Key, false, false, where);
@@ -256,51 +235,53 @@ namespace CodeImp.DoomBuilder.IO
 						stringflags[field] = GetCollectionEntry(c, field, false, false, where);
 				}
 
-				// Create new item
 				Thing t = map.CreateThing();
 				if(t != null)
 				{
 					t.Update(type, x, y, height, angledeg, pitch, roll, scaleX, scaleY, stringflags, 0, tag, special, args);
 
-					// Custom fields
 					ReadCustomFields(c, t, "thing");
 				}
 			}
 		}
 
-		// This reads the linedefs and sidedefs
 		private void ReadLinedefs(MapSet map, List<UniversalCollection> linescolls,
 			List<UniversalCollection> sidescolls,
-			Dictionary<int, Vertex> vertexlink, Dictionary<int, Sector> sectorlink)
+			Vertex[] vertexlink, Sector[] sectorlink)
 		{
-			// Each line receives its own editable sidedefs, even when many lines
-			// reference one serialized side, as in compact FOF exports.
 			int sidecapacity = Math.Max(sidescolls.Count, linescolls.Count * 2);
 			map.SetCapacity(0, map.Linedefs.Count + linescolls.Count, map.Sidedefs.Count + sidecapacity, 0, 0);
-			char[] splitter = { ' ' }; //mxd
+			var gameconfig = General.Map.Config;
+			var linedefflags = gameconfig.LinedefFlags;
+			var translatedflags = gameconfig.LinedefFlagsTranslation;
+			var activations = gameconfig.LinedefActivates;
+			int flagcapacity = linedefflags.Count + activations.Count;
+			foreach(FlagTranslation translation in translatedflags) flagcapacity += translation.Fields.Count;
+			char[] splitter = { ' ' };
 			for(int i = 0; i < linescolls.Count; i++)
 			{
-				// Read fields
 				UniversalCollection lc = linescolls[i];
 				int[] args = new int[Linedef.NUM_ARGS];
 				string where = "linedef " + i;
 				int v1 = GetCollectionEntry(lc, "v1", true, 0, where);
 				int v2 = GetCollectionEntry(lc, "v2", true, 0, where);
 
-				if(!vertexlink.ContainsKey(v1) || !vertexlink.ContainsKey(v2))
-				{ //mxd
+				if((uint)v1 >= (uint)vertexlink.Length || (uint)v2 >= (uint)vertexlink.Length
+					|| vertexlink[v1] == null || vertexlink[v2] == null)
+				{
 					General.ErrorLogger.Add(ErrorType.Warning, "Linedef " + i + " references one or more invalid vertices. Linedef has been removed.");
 					continue;
 				}
+				Vertex start = vertexlink[v1];
+				Vertex end = vertexlink[v2];
 
 				int tag = GetCollectionEntry(lc, "id", false, 0, where);
 				int special = GetCollectionEntry(lc, "special", false, 0, where);
 				for (int j = 0; j < args.Length; j++)
-					args[j] = GetCollectionEntry(lc, "arg" + j, false, 0, where);
+					args[j] = GetCollectionEntry(lc, argumentnames[j], false, 0, where);
 				int s1 = GetCollectionEntry(lc, "sidefront", false, -1, where);
 				int s2 = GetCollectionEntry(lc, "sideback", false, -1, where);
 
-				//mxd. MoreIDs
 				List<int> tags = new List<int> { tag };
 				string moreids = GetCollectionEntry(lc, "moreids", false, string.Empty, where);
 				if(!string.IsNullOrEmpty(moreids))
@@ -317,34 +298,28 @@ namespace CodeImp.DoomBuilder.IO
 				}
 				if(tag == 0 && tags.Count > 1) tags.RemoveAt(0);
 
-				// Flags
-				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
-				foreach(KeyValuePair<string, string> flag in General.Map.Config.LinedefFlags)
+				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(flagcapacity, StringComparer.Ordinal);
+				foreach(KeyValuePair<string, string> flag in linedefflags)
 					stringflags[flag.Key] = GetCollectionEntry(lc, flag.Key, false, false, where);
-				foreach(FlagTranslation ft in General.Map.Config.LinedefFlagsTranslation)
+				foreach(FlagTranslation ft in translatedflags)
 				{
 					foreach(string field in ft.Fields)
 						stringflags[field] = GetCollectionEntry(lc, field, false, false, where);
 				}
 				
-				// Activations
-				foreach(LinedefActivateInfo activate in General.Map.Config.LinedefActivates)
+				foreach(LinedefActivateInfo activate in activations)
 					stringflags[activate.Key] = GetCollectionEntry(lc, activate.Key, false, false, where);
 
-				// Check if not zero-length
-				if(Vector2D.ManhattanDistance(vertexlink[v1].Position, vertexlink[v2].Position) > 0.0001f) 
+				if(Vector2D.ManhattanDistance(start.Position, end.Position) > 0.0001f)
 				{
-					// Create new linedef
-					Linedef l = map.CreateLinedef(vertexlink[v1], vertexlink[v2]);
+					Linedef l = map.CreateLinedef(start, end);
 					if(l != null)
 					{
 						l.Update(stringflags, 0, 0,tags, special, args);
 						l.UpdateCache();
 
-						// Custom fields
 						ReadCustomFields(lc, l, "linedef");
 
-						// Read sidedefs and connect them to the line
 						if(s1 > -1)
 						{
 							if(s1 < sidescolls.Count) 
@@ -369,11 +344,9 @@ namespace CodeImp.DoomBuilder.IO
 			}
 		}
 
-		// This reads a single sidedef and connects it to the given linedef
 		private void ReadSidedef(MapSet map, UniversalCollection sc, Linedef ld,
-								 bool front, Dictionary<int, Sector> sectorlink, int index)
+								 bool front, Sector[] sectorlink, int index)
 		{
-			// Read fields
 			string where = "linedef " + ld.Index + (front ? " front sidedef " : " back sidedef ") + index;
 			int offsetx = GetCollectionEntry(sc, "offsetx", false, 0, where);
 			int offsety = GetCollectionEntry(sc, "offsety", false, 0, where);
@@ -382,20 +355,18 @@ namespace CodeImp.DoomBuilder.IO
 			string tmid = GetCollectionEntry(sc, "texturemiddle", false, "-", where);
 			int sector = GetCollectionEntry(sc, "sector", true, 0, where);
 
-			//mxd. Flags
-			Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
-			foreach(KeyValuePair<string, string> flag in General.Map.Config.SidedefFlags)
+			var sidedefFlags = General.Map.Config.SidedefFlags;
+			Dictionary<string, bool> stringflags = new Dictionary<string, bool>(sidedefFlags.Count, StringComparer.Ordinal);
+			foreach(KeyValuePair<string, string> flag in sidedefFlags)
 				stringflags[flag.Key] = GetCollectionEntry(sc, flag.Key, false, false, where);
 
-			// Create sidedef
-			if(sectorlink.ContainsKey(sector))
+			if((uint)sector < (uint)sectorlink.Length && sectorlink[sector] != null)
 			{
 				Sidedef s = map.CreateSidedef(ld, front, sectorlink[sector]);
 				if(s != null)
 				{
 					s.Update(offsetx, offsety, thigh, tmid, tlow, stringflags);
 
-					// Custom fields
 					ReadCustomFields(sc, s, "sidedef");
 				}
 			}
@@ -405,18 +376,14 @@ namespace CodeImp.DoomBuilder.IO
 			}
 		}
 
-		// This reads the sectors
-		private Dictionary<int, Sector> ReadSectors(MapSet map, List<UniversalCollection> collections)
+		private Sector[] ReadSectors(MapSet map, List<UniversalCollection> collections)
 		{
-			// Create lookup table
-			Dictionary<int, Sector> link = new Dictionary<int, Sector>(collections.Count);
+			Sector[] link = new Sector[collections.Count];
 
-			// Go for all collections
 			map.SetCapacity(0, 0, 0, map.Sectors.Count + collections.Count, 0);
-			char[] splitter = new[] { ' ' }; //mxd
+			char[] splitter = new[] { ' ' };
 			for(int i = 0; i < collections.Count; i++)
 			{
-				// Read fields
 				UniversalCollection c = collections[i];
 				string where = "sector " + i;
 				int hfloor = GetCollectionEntry(c, "heightfloor", false, 0, where);
@@ -427,7 +394,6 @@ namespace CodeImp.DoomBuilder.IO
 				int special = GetCollectionEntry(c, "special", false, 0, where);
 				int tag = GetCollectionEntry(c, "id", false, 0, where);
 
-				//mxd. MoreIDs
 				List<int> tags = new List<int> { tag };
 				string moreids = GetCollectionEntry(c, "moreids", false, string.Empty, where);
 				if(!string.IsNullOrEmpty(moreids)) 
@@ -444,7 +410,6 @@ namespace CodeImp.DoomBuilder.IO
 				}
 				if(tag == 0 && tags.Count > 1) tags.RemoveAt(0);
 
-				//mxd. Read slopes
 				double fslopex = GetCollectionEntry(c, "floorplane_a", false, 0.0, where);
 				double fslopey = GetCollectionEntry(c, "floorplane_b", false, 0.0, where);
 				double fslopez = GetCollectionEntry(c, "floorplane_c", false, 0.0, where);
@@ -455,7 +420,6 @@ namespace CodeImp.DoomBuilder.IO
 				double cslopez = GetCollectionEntry(c, "ceilingplane_c", false, 0.0, where);
 				double coffset = GetCollectionEntry(c, "ceilingplane_d", false, double.NaN, where);
 
-				//mxd. Read flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.SectorFlags)
 					stringflags[flag.Key] = GetCollectionEntry(c, flag.Key, false, false, where);
@@ -464,85 +428,69 @@ namespace CodeImp.DoomBuilder.IO
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.FloorPortalFlags)
 					stringflags[flag.Key] = GetCollectionEntry(c, flag.Key, false, false, where);
 
-				// Create new item
 				Sector s = map.CreateSector();
 				if(s != null)
 				{
 					s.Update(hfloor, hceil, tfloor, tceil, special, stringflags, tags, bright, foffset, new Vector3D(fslopex, fslopey, fslopez).GetNormal(), coffset, new Vector3D(cslopex, cslopey, cslopez).GetNormal());
 
-					// Custom fields
 					ReadCustomFields(c, s, "sector");
 
-					// Add it to the lookup table
-					link.Add(i, s);
+					link[i] = s;
 				}
 			}
 
-			// Return lookup table
 			return link;
 		}
 
-		// This reads the vertices
-		private Dictionary<int, Vertex> ReadVertices(MapSet map, List<UniversalCollection> collections)
+		private Vertex[] ReadVertices(MapSet map, List<UniversalCollection> collections)
 		{
-			// Create lookup table
-			Dictionary<int, Vertex> link = new Dictionary<int, Vertex>(collections.Count);
+			Vertex[] link = new Vertex[collections.Count];
 
-			// Go for all collections
 			map.SetCapacity(map.Vertices.Count + collections.Count, 0, 0, 0, 0);
 			for(int i = 0; i < collections.Count; i++)
 			{
-				// Read fields
 				UniversalCollection c = collections[i];
 				string where = "vertex " + i;
 				double x = GetCollectionEntry(c, "x", true, 0.0, where);
 				double y = GetCollectionEntry(c, "y", true, 0.0, where);
 
-                // [ZZ] Correct location if it's NaN. Note that there cannot be any meaningful value here, so I just reset it to 0,0 to avoid triggering the NaN exception
-                //      TODO: remove once the cause of NaN is reported
                 if (double.IsNaN(x) || double.IsNaN(y))
                 {
                     x = y = 0.0;
                     General.ErrorLogger.Add(ErrorType.Warning, string.Format("Vertex {0} has NaN coordinates, resetting to 0,0", i));
                 }
 
-				// Create new item
 				Vertex v = map.CreateVertex(new Vector2D(x, y));
 				if(v != null)
 				{
-					//mxd. zoffsets
-					v.ZCeiling = GetCollectionEntry(c, "zceiling", false, double.NaN, where); //mxd
-					v.ZFloor = GetCollectionEntry(c, "zfloor", false, double.NaN, where); //mxd
+					v.ZCeiling = GetCollectionEntry(c, "zceiling", false, double.NaN, where);
+					v.ZFloor = GetCollectionEntry(c, "zfloor", false, double.NaN, where);
 					
-					// Custom fields
 					ReadCustomFields(c, v, "vertex");
 
-					// Add it to the lookup table
-					link.Add(i, v);
+					link[i] = v;
 				}
 			}
 
-			// Return lookup table
 			return link;
 		}
 
-		// This reads custom fields from a collection and adds them to a map element
 		private void ReadCustomFields(UniversalCollection collection, MapElement element, string elementname)
 		{
 			element.Fields.BeforeFieldsChange();
+			IDictionary managed = (IDictionary)managedfields?[elementname];
+			Dictionary<string, UniversalType> editorfields;
+			uifields.TryGetValue(element.ElementType, out editorfields);
 			
-			// Go for all the elements in the collection
 			foreach(UniversalEntry e in collection)
 			{
-				// mxd. Check if uifield
-				if(uifields.ContainsKey(element.ElementType) && uifields[element.ElementType].ContainsKey(e.Key)) 
+				UniversalType fieldtype;
+				if(editorfields != null && editorfields.TryGetValue(e.Key, out fieldtype))
 				{
-					int type = (int)uifields[element.ElementType][e.Key];
+					int type = (int)fieldtype;
 
-					//mxd. Check type
 					object value = e.Value;
 
-					// Let's be kind and cast any int to a float if needed
 					if(type == (int)UniversalType.Float && e.Value is int) 
 					{
 						value = (double)(int)e.Value;
@@ -553,15 +501,14 @@ namespace CodeImp.DoomBuilder.IO
 						continue;
 					}
 
-					// Make custom field
 					element.Fields[e.Key] = new UniValue(type, value);
 
-				} // Check if not a managed field
-				else if(!config.SettingExists("managedfields." + elementname + "." + e.Key)) 
+				}
+				else if(e.Key.IndexOf('.') >= 0 ? !config.SettingExists("managedfields." + elementname + "." + e.Key)
+					: managed == null || !managed.Contains(e.Key))
 				{
 					int type = (int)UniversalType.Integer;
 
-					//mxd. Try to find the type from configuration
 					if(setknowncustomtypes) 
 					{
 						type = General.Map.Options.GetUniversalFieldType(elementname, e.Key, -1);
@@ -570,7 +517,6 @@ namespace CodeImp.DoomBuilder.IO
 						{
 							object value = e.Value;
 
-							// Let's be kind and cast any int to a float if needed
 							if(type == (int)UniversalType.Float && e.Value is int) 
 							{
 								value = (float)(int)e.Value;
@@ -581,31 +527,26 @@ namespace CodeImp.DoomBuilder.IO
 								continue;
 							}
 
-							// Make custom field
 							element.Fields[e.Key] = new UniValue(type, value);
 							continue;
 						}
 					}
 
-					// Determine default type
 					if(e.Value is int) type = (int)UniversalType.Integer;
 					else if(e.Value is double) type = (int)UniversalType.Float;
 					else if(e.Value is bool) type = (int)UniversalType.Boolean;
 					else if(e.Value is string) type = (int)UniversalType.String;
 
-					// Make custom field
 					element.Fields[e.Key] = new UniValue(type, e.Value);
 				}
 			}
 		}
 
-		// This validates and returns an entry
 		private static T GetCollectionEntry<T>(UniversalCollection c, string entryname, bool required, T defaultvalue, string where)
 		{
 			UniversalEntry e;
 			if(c.TryGetEntry(entryname, out e))
 			{
-				// Let's be kind and cast any int to a float if needed
 				if((typeof(T) == typeof(double)) && (e.Value is int))
 				{
 					object fvalue = (double)(int)e.Value;

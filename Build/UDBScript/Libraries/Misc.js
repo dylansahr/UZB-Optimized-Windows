@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 class Misc {
     static getReversedPlane(plane) {

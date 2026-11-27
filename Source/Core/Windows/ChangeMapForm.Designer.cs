@@ -36,23 +36,14 @@
 			label2 = new System.Windows.Forms.Label();
 			columnHeader1 = new System.Windows.Forms.ColumnHeader();
 			this.SuspendLayout();
-			// 
-			// label2
-			// 
 			label2.AutoSize = true;
 			label2.Location = new System.Drawing.Point(12, 9);
 			label2.Name = "label2";
 			label2.Size = new System.Drawing.Size(396, 17);
 			label2.TabIndex = 17;
 			label2.Text = "Please select the map to load for editing.";
-			// 
-			// columnHeader1
-			// 
 			columnHeader1.Text = "Map name";
 			columnHeader1.Width = -1;
-			// 
-			// mapslist
-			// 
 			this.mapslist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.mapslist.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
@@ -71,9 +62,6 @@
 			this.mapslist.UseCompatibleStateImageBehavior = false;
 			this.mapslist.View = System.Windows.Forms.View.List;
 			this.mapslist.DoubleClick += new System.EventHandler(this.mapslist_DoubleClick);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(296, 161);
@@ -83,9 +71,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(178, 161);
 			this.apply.Name = "apply";
@@ -94,9 +79,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// ChangeMapForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

@@ -47,7 +47,7 @@ namespace CodeImp.DoomBuilder.Windows
 		}
 
 		internal static bool Process(string path, List<BatchNodebuildMap> maps, BatchNodebuildRequest request,
-			BackgroundWorker worker, int completed, int total, out bool changed, out string backup, out string error,
+			BackgroundWorker worker, out bool changed, out string backup, out string error,
 			out bool canceled, out int restored)
 		{
 			changed = false;
@@ -77,17 +77,13 @@ namespace CodeImp.DoomBuilder.Windows
 							canceled = true;
 							return false;
 						}
-						var entries = package.Entries.Where(entry => string.Equals(entry.FullName, group.Key, StringComparison.OrdinalIgnoreCase)).ToList();
-						if(entries.Count != 1 || entries[0].FullName != group.Key)
-							throw new InvalidDataException("The PK3 entry " + group.Key + " changed after it was listed.");
-						// A PK3 entry name is never used as a filesystem path.
 						string wadpath = Path.Combine(work, "entry-" + index++ + ".wad");
-						ExtractWad(entries[0], wadpath);
+						ExtractWad(package, group.Key, wadpath);
 						var selected = group.ToList();
 						bool wadchanged;
 						string unusedbackup, waderror;
 						int wadrestored;
-						if(!BatchNodebuildEngine.ProcessFile(wadpath, selected, request, false, worker, completed, total,
+						if(!BatchNodebuildEngine.ProcessFile(wadpath, selected, request, false, worker,
 							out wadchanged, out unusedbackup, out waderror, out canceled, out wadrestored))
 						{
 							error = group.Key + ": " + waderror;
@@ -95,35 +91,23 @@ namespace CodeImp.DoomBuilder.Windows
 						}
 						if(wadchanged) replacements.Add(group.Key, wadpath);
 						restored += wadrestored;
-						completed += selected.Count;
 					}
 				}
 				if(replacements.Count == 0) return true;
 
-				File.Copy(path, output);
-				using(FileStream file = File.Open(output, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-				using(ZipArchive package = new ZipArchive(file, ZipArchiveMode.Update))
+				WriteReplacedCopy(path, output, replacements);
+				lock(BatchNodebuildEngine.SourceCommitLock)
 				{
-					foreach(var replacement in replacements)
+					if(BatchNodebuildEngine.IsCancellationPending(worker))
 					{
-						using(Stream entry = package.GetEntry(replacement.Key).Open())
-						using(FileStream wad = File.OpenRead(replacement.Value))
-						{
-							entry.SetLength(0);
-							wad.CopyTo(entry);
-						}
+						canceled = true;
+						return false;
 					}
+					if(!BatchNodebuildEngine.HashesEqual(originalhash, BatchNodebuildEngine.HashFile(path)))
+						throw new IOException("The source PK3 changed during the rebuild. Add it again and retry.");
+					if(request.KeepBackups) backup = BatchNodebuildEngine.CreateUniqueBackupPath(path);
+					File.Replace(output, path, request.KeepBackups ? backup : null, true);
 				}
-				VerifyPackage(path, output, replacements);
-				if(BatchNodebuildEngine.IsCancellationPending(worker))
-				{
-					canceled = true;
-					return false;
-				}
-				if(!BatchNodebuildEngine.HashesEqual(originalhash, BatchNodebuildEngine.HashFile(path)))
-					throw new IOException("The source PK3 changed during the rebuild. Add it again and retry.");
-				if(request.KeepBackups) backup = BatchNodebuildEngine.CreateUniqueBackupPath(path);
-				File.Replace(output, path, request.KeepBackups ? backup : null, true);
 				changed = true;
 				return true;
 			}
@@ -144,6 +128,20 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
+		private static ZipArchiveEntry FindWad(ZipArchive archive, string name)
+		{
+			var matches = archive.Entries.Where(entry => string.Equals(entry.FullName, name, StringComparison.OrdinalIgnoreCase)).ToList();
+			if(matches.Count != 1 || matches[0].FullName != name
+				|| !string.Equals(Path.GetExtension(matches[0].Name), ".wad", StringComparison.OrdinalIgnoreCase))
+				throw new InvalidDataException("The PK3 entry " + name + " is missing or has an ambiguous name.");
+			return matches[0];
+		}
+
+		internal static void ExtractWad(ZipArchive archive, string name, string path)
+		{
+			ExtractWad(FindWad(archive, name), path);
+		}
+
 		private static void ExtractWad(ZipArchiveEntry entry, string path)
 		{
 			using(Stream source = entry.Open())
@@ -152,6 +150,28 @@ namespace CodeImp.DoomBuilder.Windows
 				source.CopyTo(target);
 				if(target.Length != entry.Length) throw new InvalidDataException("The PK3 entry " + entry.FullName + " is incomplete.");
 			}
+		}
+
+		internal static void WriteReplacedCopy(string original, string output, Dictionary<string, string> replacements)
+		{
+			using(FileStream file = new FileStream(output, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
+			{
+				using(FileStream source = File.OpenRead(original)) source.CopyTo(file);
+				file.Position = 0;
+				using(var archive = new ZipArchive(file, ZipArchiveMode.Update))
+				{
+					foreach(var replacement in replacements)
+					{
+						using(Stream entry = FindWad(archive, replacement.Key).Open())
+						using(FileStream wad = File.OpenRead(replacement.Value))
+						{
+							entry.SetLength(0);
+							wad.CopyTo(entry);
+						}
+					}
+				}
+			}
+			VerifyPackage(original, output, replacements);
 		}
 
 		internal static void VerifyPackage(string original, string output, Dictionary<string, string> replacements)

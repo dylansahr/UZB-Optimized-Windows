@@ -35,9 +35,9 @@ using CodeImp.DoomBuilder.Windows;
 namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Linedefs Mode",
-			  SwitchAction = "linedefsmode",	// Action name used to switch to this mode
-			  ButtonImage = "LinesMode.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 100,	// Position of the button (lower is more to the left)
+			  SwitchAction = "linedefsmode",
+			  ButtonImage = "LinesMode.png",
+			  ButtonOrder = int.MinValue + 100,
 			  ButtonGroup = "000_editing",
 			  UseByDefault = true,
 			  SafeStartMode = true)]
@@ -46,32 +46,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		#region ================== Constants
 
-		private const int MAX_LINEDEF_LABELS = 256; //mxd
+		private const int MAX_LINEDEF_LABELS = 256;
 
 		#endregion
 
 		#region ================== Variables
 
-		// Highlighted item
 		private Linedef highlighted;
 		private readonly Association highlightasso;
-		private Vector2D insertpreview = new Vector2D(float.NaN, float.NaN); //mxd
+		private Vector2D insertpreview = new Vector2D(float.NaN, float.NaN);
 
-		//mxd. Text labels
 		private Dictionary<Linedef, SelectionLabel> labels;
 		private Dictionary<Sector, TextLabel[]> sectorlabels;
 		private Dictionary<Sector, string[]> sectortexts;
 		
-		// Interface
 		new private bool editpressed;
 
-		// Stores sizes of the text for text labels so that they only have to be computed once
 		private Dictionary<string, float> textlabelsizecache;
 
-		// Linedefs that will be edited
 		ICollection<Linedef> editlines;
 
-		// Autosave
 		private bool allowautosave;
 
 		#endregion
@@ -88,19 +82,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public LinedefsMode()
 		{
-			//mxd. Associations now requre initializing...
 			highlightasso = new Association(renderer);
 
 			textlabelsizecache = new Dictionary<string, float>();
 		}
 
-		//mxd
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose old labels
 				if(labels != null) foreach(SelectionLabel l in labels.Values) l.Dispose();
 				if(sectorlabels != null)
 				{
@@ -108,7 +98,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						foreach(TextLabel l in lbl) l.Dispose();
 				}
 
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -117,66 +106,50 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This highlights a new item
 		private void Highlight(Linedef l)
 		{
 			bool completeredraw = false;
 
-			// Often we can get away by simply undrawing the previous
-			// highlight and drawing the new highlight. But if associations
-			// are or were drawn we need to redraw the entire display.
 			
 			if(highlighted != null)
 			{
-				//mxd. Update label color?
 				if(labels.ContainsKey(highlighted))
 				{
 					labels[highlighted].Color = General.Colors.Highlight;
 					completeredraw = true;
 				}
 
-				// Previous association highlights something?
 				if (!highlightasso.IsEmpty) completeredraw = true;
 			}
 			
-			// Set highlight association
 			if(l != null)
 			{
-				//mxd. Update label color?
 				if(labels.ContainsKey(l))
 				{
 					labels[l].Color = General.Colors.Selection;
 					completeredraw = true;
 				}
 
-				// New association highlights something?
 				highlightasso.Set(l);
 
-				// Only need a complete redraw if the association contains elements
 				if (!highlightasso.IsEmpty) completeredraw = true;
 			}
 			else
 			{
-				// Only need a complete redraw if the old association wasn't empty
 				if (!highlightasso.IsEmpty) completeredraw = true;
 				highlightasso.Clear();
 			}
 
-			// If we're changing associations, then we
-			// need to redraw the entire display
 			if(completeredraw)
 			{
-				// Set new highlight and redraw completely
 				highlighted = l;
 				General.Interface.RedrawDisplay();
 			}
 			else
 			{
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Undraw previous highlight
-					Linedef possiblecommentline = l ?? highlighted; //mxd
+					Linedef possiblecommentline = l ?? highlighted;
 					if((highlighted != null) && !highlighted.IsDisposed)
 					{
 						renderer.PlotLinedef(highlighted, renderer.DetermineLinedefColor(highlighted));
@@ -184,10 +157,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						renderer.PlotVertex(highlighted.End, renderer.DetermineVertexColor(highlighted.End));
 					}
 
-					// Set new highlight
 					highlighted = l;
 
-					// Render highlighted item
 					if((highlighted != null) && !highlighted.IsDisposed)
 					{
 						renderer.PlotLinedef(highlighted, General.Colors.Highlight);
@@ -195,10 +166,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						renderer.PlotVertex(highlighted.End, renderer.DetermineVertexColor(highlighted.End));
 					}
 
-					// Done with highlight
 					renderer.Finish();
 
-					//mxd. Update comment highlight?
 					if(General.Map.UDMF && General.Settings.RenderComments
 						&& possiblecommentline != null && !possiblecommentline.IsDisposed
 						&& renderer.StartOverlay(false))
@@ -211,19 +180,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Show highlight info
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
 				General.Interface.ShowLinedefInfo(highlighted);
 			}
 			else
 			{
-				General.Interface.Display.HideToolTip(); //mxd
+				General.Interface.Display.HideToolTip();
 				General.Interface.HideInfo();
 			}
 		}
 
-		//mxd
 		private void AlignTextureToLine(bool alignFloors, bool alignToFrontSide) 
 		{
 			ICollection<Linedef> lines = General.Map.Map.GetSelectedLinedefs(true);
@@ -237,7 +204,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			//Create Undo
 			string rest = (alignFloors ? "Floors" : "Ceilings") + " to " + (alignToFrontSide ? "Front" : "Back")+ " Side";
 			General.Map.UndoRedo.CreateUndo("Align " + rest);
 			int counter = 0;
@@ -263,10 +229,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				double sourceAngle = Math.Round(General.ClampAngle(alignToFrontSide ? -Angle2D.RadToDeg(l.Angle) + 90 : -Angle2D.RadToDeg(l.Angle) - 90), 1);
 				if(!alignToFrontSide) sourceAngle = General.ClampAngle(sourceAngle + 180);
 
-				//update angle
 				UniFields.SetFloat(s.Fields, (alignFloors ? "rotationfloor" : "rotationceiling"), sourceAngle, 0.0);
 
-				//update offset
 				Vector2D offset = (alignToFrontSide ? l.Start.Position : l.End.Position).GetRotated(Angle2D.DegToRad(sourceAngle));
 				ImageData texture = General.Map.Data.GetFlatImage(alignFloors ? s.LongFloorTexture : s.LongCeilTexture);
 				double xscale = s.Fields.GetValue((alignFloors ? "xscalefloor" : "xscaleceiling"), 1.0);
@@ -277,20 +241,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				   double.IsNaN(xscale) || double.IsInfinity(xscale) || Math.Abs(xscale) < 0.0000001 ||
 				   double.IsNaN(yscale) || double.IsInfinity(yscale) || Math.Abs(yscale) < 0.0000001)
 				{
-					//meh...
 				}
 				else
 				{
 					if(General.Map.Config.ScaledFlatOffsets)
 					{
-						// Engines with scaled flat offsets store panning in texture pixels.
 						offset.x = (offset.x * xscale) % texture.ScaledWidth;
 						offset.y = (offset.y * yscale) % texture.ScaledHeight;
 					}
 					else
 					{
-						// Other engines store panning in map units. ScaledWidth/Height
-						// also accounts for TEXTURES-defined image scaling.
 						offset.x %= texture.ScaledWidth / Math.Abs(xscale);
 						offset.y %= texture.ScaledHeight / Math.Abs(yscale);
 					}
@@ -299,28 +259,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				UniFields.SetFloat(s.Fields, (alignFloors ? "xpanningfloor" : "xpanningceiling"), Math.Round(-offset.x, 6), 0.0);
 				UniFields.SetFloat(s.Fields, (alignFloors ? "ypanningfloor" : "ypanningceiling"), Math.Round(offset.y, 6), 0.0);
 
-				//update
 				s.UpdateNeeded = true;
 				s.UpdateCache();
 			}
 
 			General.Interface.DisplayStatus(StatusType.Info, "Aligned " +counter + " " + rest);
 
-			//update
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 		}
 
-		//mxd
 		private bool IsInSelectionRect(Linedef l, List<Line2D> selectionOutline) 
 		{
 			if(BuilderPlug.Me.MarqueSelectTouching) 
 			{
 				bool selected = selectionrect.Contains((float)l.Start.Position.x, (float)l.Start.Position.y) || selectionrect.Contains((float)l.End.Position.x, (float)l.End.Position.y);
 
-				//check intersections with outline
 				if(!selected) 
 				{
 					foreach(Line2D line in selectionOutline) 
@@ -334,10 +290,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return selectionrect.Contains((float)l.Start.Position.x, (float)l.Start.Position.y) && selectionrect.Contains((float)l.End.Position.x, (float)l.End.Position.y);
 		}
 
-		//mxd. Gets map elements inside of selectionoutline and sorts them by distance to targetpoint
 		private List<Linedef> GetOrderedSelection(Vector2D targetpoint, List<Line2D> selectionoutline)
 		{
-			// Gather affected sectors
 			List<Linedef> result = new List<Linedef>();
 			foreach(Linedef l in General.Map.Map.Linedefs)
 			{
@@ -346,12 +300,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(result.Count == 0) return result;
 
-			// Sort by distance to targetpoint
 			result.Sort(delegate(Linedef l1, Linedef l2)
 			{
 				if(l1 == l2) return 0;
 
-				// Get closest distance from l1 to selectstart
 				double closest1 = double.MaxValue;
 				
 				Vector2D pos = l1.Start.Position;
@@ -362,7 +314,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				curdistance = Vector2D.DistanceSq(pos, targetpoint);
 				if(curdistance < closest1) closest1 = curdistance;
 
-				// Get closest distance from l2 to selectstart
 				double closest2 = double.MaxValue;
 
 				pos = l2.Start.Position;
@@ -373,42 +324,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				curdistance = Vector2D.DistanceSq(pos, targetpoint);
 				if(curdistance < closest2) closest2 = curdistance;
 
-				// Return closer one
-				// biwa: the difference between closest1 and closest2 can exceed the capacity of int, and that
-				// sometimes seem to cause problems, resulting in the sorting to throw an ArgumentException
-				// because of inconsistent results. Making sure to only return -1, 0, or 1 seems to fix the issue
-				// See https://github.com/UltimateDoomBuilder/UltimateDoomBuilder/issues/1053
 				return (closest1 - closest2) < 0 ? -1 : ((closest1 - closest2) > 0 ? 1 : 0);
 			});
 
 			return result;
 		}
 
-		//mxd. This sets up new labels
 		private void SetupSectorLabels()
 		{
-			// Dummy label we need for the font
 			TextLabel dummylabel = new TextLabel();
 
-			// The "+" is always shown if the space for the label isn't big enough to show the full text
 			textlabelsizecache["+"] = General.Interface.MeasureString("+", dummylabel.Font).Width;
 
-			// Dispose old labels
 			if (sectorlabels != null)
 			{
 				foreach(TextLabel[] larr in sectorlabels.Values)
 					foreach(TextLabel l in larr) l.Dispose();
 			}
 
-			// Make text labels for sectors
 			sectorlabels = new Dictionary<Sector, TextLabel[]>();
 			sectortexts = new Dictionary<Sector, string[]>();
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
-				// Setup labels
 				if(s.Tag == 0) continue;
 
-				// Make tag text
 				string[] tagdescarr = new string[2];
 				if(s.Tags.Count > 1)
 				{
@@ -423,13 +362,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					tagdescarr[1] = "T" + s.Tag;
 				}
 
-				// Add string lengths to the label size cache
 				if (!textlabelsizecache.ContainsKey(tagdescarr[0]))
 					textlabelsizecache[tagdescarr[0]] = General.Interface.MeasureString(tagdescarr[0], dummylabel.Font).Width;
 				if (!textlabelsizecache.ContainsKey(tagdescarr[1]))
 					textlabelsizecache[tagdescarr[1]] = General.Interface.MeasureString(tagdescarr[1], dummylabel.Font).Width;
 
-				// Add to collection
 				sectortexts.Add(s, tagdescarr);
 
 				TextLabel[] larr = new TextLabel[s.Labels.Count];
@@ -445,28 +382,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					larr[i] = l;
 				}
 
-				// Add to collection
 				sectorlabels.Add(s, larr);
 			}
 		}
 
-		//mxd. Also update labels for the selected linedefs
 		public override void UpdateSelectionInfo()
 		{
 			base.UpdateSelectionInfo();
 			
 			if(labels != null)
 			{
-				// Dispose old labels
 				foreach(SelectionLabel l in labels.Values) l.Dispose();
 			}
 
-			// Make text labels for selected linedefs
 			ICollection<Linedef> orderedselection = General.Map.Map.GetSelectedLinedefs(true);
 			labels = new Dictionary<Linedef, SelectionLabel>(orderedselection.Count);
 
-			// Otherwise significant delays will occure.
-			// Also we probably won't care about selection ordering when selecting this many anyway
 			if(orderedselection.Count > MAX_LINEDEF_LABELS) return; 
 
 			int index = 0;
@@ -481,23 +412,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		/// <summary>
-		/// Renders the overlay with the (selection) labels and insert vertex preview.
-		/// </summary>
+		
+
+
 		private void RenderOverlay()
 		{
 			if (General.Map.Map.IsSafeToAccess && renderer.StartOverlay(true))
 			{
-				if (!selecting) //mxd
+				if (!selecting)
 				{
-					if ((highlighted != null) && !highlighted.IsDisposed) highlightasso.Render(); //mxd
+					if ((highlighted != null) && !highlighted.IsDisposed) highlightasso.Render();
 				}
 				else
 				{
 					RenderMultiSelection();
 				}
 
-				//mxd. Render vertex insert preview
 				if (insertpreview.IsFinite())
 				{
 					double dist = Math.Min(Vector2D.Distance(mousemappos, insertpreview), BuilderPlug.Me.HighlightRange);
@@ -506,23 +436,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.RenderRectangleFilled(new RectangleF((float)(insertpreview.x - vsize), (float)(insertpreview.y - vsize), vsize * 2.0f, vsize * 2.0f), General.Colors.InfoLine.WithAlpha(alpha), true);
 				}
 
-				//mxd. Render sector tag labels
 				if (BuilderPlug.Me.ViewSelectionEffects)
 				{
 					List<ITextLabel> torender = new List<ITextLabel>(sectorlabels.Count);
 					foreach (KeyValuePair<Sector, string[]> group in sectortexts)
 					{
-						// Pick which text variant to use
 						TextLabel[] labelarray = sectorlabels[group.Key];
 						for (int i = 0; i < group.Key.Labels.Count; i++)
 						{
-							// Only process this label if it's actually in view
 							if (!labelarray[i].IsInViewport())
 								continue;
 
 							TextLabel l = labelarray[i];
 
-							// Render only when enough space for the label to see
 							float requiredsize = textlabelsizecache[group.Value[0]] / 2 / renderer.Scale;
 
 							if (requiredsize > group.Key.Labels[i].radius)
@@ -549,17 +475,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 					}
 
-					// Render labels
 					renderer.RenderText(torender);
 				}
 
-				//mxd. Render selection labels
 				if (BuilderPlug.Me.ViewSelectionNumbers)
 				{
 					List<ITextLabel> torender = new List<ITextLabel>(labels.Count);
 					foreach (KeyValuePair<Linedef, SelectionLabel> group in labels)
 					{
-						// Render only when enough space for the label to see
 						group.Value.Move(group.Key.Start.Position, group.Key.End.Position);
 						float requiredsize = (group.Value.TextSize.Width) / renderer.Scale;
 						if (group.Key.Length > requiredsize)
@@ -571,7 +494,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.RenderText(torender);
 				}
 
-				//mxd. Render comments
 				if (General.Map.UDMF && General.Settings.RenderComments) foreach (Linedef l in General.Map.Map.Linedefs) RenderComment(l);
 
 				renderer.Finish();
@@ -587,116 +509,99 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.ShowHelp("e_linedefs.html");
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 
-			// Return to this mode
 			General.Editing.ChangeMode(new LinedefsMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 			renderer.SetPresentation(Presentation.Standard);
 			
-			// Add toolbar buttons
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.CopyProperties);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.PasteProperties);
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions); //mxd
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorCopyPaste);
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.ViewSelectionNumbers); //mxd
-			BuilderPlug.Me.MenusForm.ViewSelectionEffects.Text = "View Sector Tags"; //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.ViewSelectionEffects); //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors1); //mxd
-			if(General.Map.UDMF) //mxd
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.ViewSelectionNumbers);
+			BuilderPlug.Me.MenusForm.ViewSelectionEffects.Text = "View Sector Tags";
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.ViewSelectionEffects);
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors1);
+			if(General.Map.UDMF)
 			{
 				General.Interface.AddButton(BuilderPlug.Me.MenusForm.MakeGradientBrightness);
 				General.Interface.AddButton(BuilderPlug.Me.MenusForm.GradientInterpolationMenu);
 			}
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.CurveLinedefs);
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching); //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton); //mxd
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching);
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton);
 			if (General.Map.UDMF)
 			{
-				General.Interface.AddButton(BuilderPlug.Me.MenusForm.TextureOffsetLock, ToolbarSection.Geometry); //mxd
+				General.Interface.AddButton(BuilderPlug.Me.MenusForm.TextureOffsetLock, ToolbarSection.Geometry);
 				General.Interface.AddButton(BuilderPlug.Me.MenusForm.TextureOffset3DFloorLock, ToolbarSection.Geometry);
 			}
 
-			//mxd. Update the tooltip
 			BuilderPlug.Me.MenusForm.SyncronizeThingEditButton.ToolTipText = "Synchronized Things Editing" + Environment.NewLine + BuilderPlug.Me.MenusForm.SyncronizeThingEditLinedefsItem.ToolTipText;
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 
-			// Convert geometry selection to linedefs selection
 			General.Map.Map.ConvertSelection(SelectionType.Linedefs);
-			UpdateSelectionInfo(); //mxd
-			SetupSectorLabels(); //mxd
+			UpdateSelectionInfo();
+			SetupSectorLabels();
 
-			// By default we allow autosave
 			allowautosave = true;
 		}
 		
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
-			// Remove toolbar buttons
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.CopyProperties);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.PasteProperties);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorCopyPaste);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ViewSelectionNumbers); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ViewSelectionEffects); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors1); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ViewSelectionNumbers);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ViewSelectionEffects);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors1);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MakeGradientBrightness);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.GradientInterpolationMenu);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.CurveLinedefs);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.TextureOffsetLock); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.TextureOffsetLock);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.TextureOffset3DFloorLock);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 
-			// Going to EditSelectionMode?
 			EditSelectionMode mode = General.Editing.NewMode as EditSelectionMode;
 			if(mode != null)
 			{
-				// Not pasting anything?
 				if(!mode.Pasting)
 				{
-					// No selection made? But we have a highlight!
 					if((General.Map.Map.GetSelectedLinedefs(true).Count == 0) && (highlighted != null))
 					{
-						// Make the highlight the selection
 						highlighted.Selected = true;
 					}
 				}
 			}
 
-			// Hide highlight info and tooltip
 			General.Interface.HideInfo();
-			General.Interface.Display.HideToolTip(); //mxd
+			General.Interface.Display.HideToolTip();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
-			List<Line3D> eventlines = new List<Line3D>(); //mxd
+			List<Line3D> eventlines = new List<Line3D>();
 
-			// Render lines
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
 				
 				if((highlighted != null) && !highlighted.IsDisposed)
 				{
-					//BuilderPlug.PlotReverseAssociations(renderer, highlightasso, eventlines);
 					highlightasso.Plot();
 					renderer.PlotLinedef(highlighted, General.Colors.Highlight);
 				}
@@ -704,7 +609,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha);
@@ -713,22 +617,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render the overlay with the text labels and ve
 			RenderOverlay();
 
 			renderer.Present();
 		}
 
-		// Selection
 		protected override void OnSelectBegin()
 		{
-			// Item highlighted?
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Redraw highlight to show selection
 					renderer.PlotLinedef(highlighted, renderer.DetermineLinedefColor(highlighted));
 					renderer.PlotVertex(highlighted.Start, renderer.DetermineVertexColor(highlighted.Start));
 					renderer.PlotVertex(highlighted.End, renderer.DetermineVertexColor(highlighted.End));
@@ -740,28 +639,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnSelectBegin();
 		}
 
-		// End selection
 		protected override void OnSelectEnd()
 		{
-			// Not stopping from multiselection?
 			if(!selecting)
 			{
-				// Item highlighted?
 				if((highlighted != null) && !highlighted.IsDisposed)
 				{
-					//mxd. Flip selection
 					highlighted.Selected = !highlighted.Selected;
-					UpdateSelectionInfo(); //mxd
+					UpdateSelectionInfo();
 
-					//mxd. Full redraw when labels were changed
 					if(BuilderPlug.Me.ViewSelectionNumbers)
 					{
 						General.Interface.RedrawDisplay();
 					}
-					// Update display
 					else if(renderer.StartPlotter(false))
 					{
-						// Render highlighted item
 						renderer.PlotLinedef(highlighted, General.Colors.Highlight);
 						renderer.PlotVertex(highlighted.Start, renderer.DetermineVertexColor(highlighted.Start));
 						renderer.PlotVertex(highlighted.End, renderer.DetermineVertexColor(highlighted.End));
@@ -769,10 +661,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						renderer.Present();
 					}
 				} 
-				else if(BuilderPlug.Me.AutoClearSelection && General.Map.Map.SelectedLinedefsCount > 0) //mxd
+				else if(BuilderPlug.Me.AutoClearSelection && General.Map.Map.SelectedLinedefsCount > 0)
 				{
 					General.Map.Map.ClearSelectedLinedefs();
-					UpdateSelectionInfo(); //mxd
+					UpdateSelectionInfo();
 					General.Interface.RedrawDisplay();
 				}
 			}
@@ -780,7 +672,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnSelectEnd();
 		}
 		
-		// Start editing
 		protected override void OnEditBegin()
 		{
 			if(General.Map.Map.GetSelectedLinedefs(true).Count != 0)
@@ -788,21 +679,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				editpressed = true;
 				editlines = General.Map.Map.GetSelectedLinedefs(true);
 			}
-			// Item highlighted?
 			else if((highlighted != null) && !highlighted.IsDisposed)
 			{
-				// Edit pressed in this mode
 				editpressed = true;
 
-				// Highlighted item not selected?
 				if(!highlighted.Selected)
 				{
-					// Make this the only selection
 					General.Map.Map.ClearSelectedLinedefs();
 
 					editlines = new List<Linedef> { highlighted };
 
-					UpdateSelectionInfo(); //mxd
+					UpdateSelectionInfo();
 					General.Interface.RedrawDisplay();
 				}
 				else
@@ -810,10 +697,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					editlines = General.Map.Map.GetSelectedLinedefs(true);
 				}
 
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Redraw highlight to show selection
 					renderer.PlotLinedef(highlighted, General.Colors.Highlight);
 					renderer.PlotVertex(highlighted.Start, renderer.DetermineVertexColor(highlighted.Start));
 					renderer.PlotVertex(highlighted.End, renderer.DetermineVertexColor(highlighted.End));
@@ -821,9 +706,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.Present();
 				}
 			}
-			else if(!selecting && BuilderPlug.Me.AutoDrawOnEdit) //mxd. We don't want to draw while multiselecting
+			else if(!selecting && BuilderPlug.Me.AutoDrawOnEdit)
 			{
-				// Start drawing mode
 				DrawGeometryMode drawmode = new DrawGeometryMode();
 				bool snaptogrid = General.Interface.ShiftState ^ General.Interface.SnapToGrid;
 				bool snaptonearest = General.Interface.CtrlState ^ General.Interface.AutoMerge;
@@ -838,20 +722,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnEditBegin();
 		}
 		
-		// Done editing
 		protected override void OnEditEnd()
 		{
-			// Edit pressed in this mode?
-			if(editpressed)
+			if(editpressed && !EditReleaseInterrupted)
 			{
 				if(editlines?.Count > 0)
 				{
 					if(General.Interface.IsActiveWindow)
 					{
-						// Prevent autosave while the editing dialog is shown
 						allowautosave = false;
 
-						// Show line edit dialog
 						General.Interface.OnEditFormValuesChanged += linedefEditForm_OnValuesChanged;
 						DialogResult result = General.Interface.ShowEditLinedefs(editlines);
 						General.Interface.OnEditFormValuesChanged -= linedefEditForm_OnValuesChanged;
@@ -860,10 +740,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 						General.Map.Map.Update();
 						
-						// Update entire display
 						SetupSectorLabels();
-						General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
-						UpdateSelectionInfo(); //mxd
+						General.Map.Renderer2D.UpdateExtraFloorFlag();
+						UpdateSelectionInfo();
 						General.Interface.RedrawDisplay();
 					}
 				}
@@ -872,10 +751,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			editpressed = false;
 			editlines = null;
 
-			// Closing a modal edit dialog can consume the physical right-button-up
-			// message before the display receives it. Do not carry that stale drag
-			// state into the next gesture; the next mouse-down will establish a fresh
-			// origin and action state.
 			mousedragging = MouseButtons.None;
 			mousebuttons = MouseButtons.None;
 			base.OnEditEnd();
@@ -883,48 +758,38 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void linedefEditForm_OnValuesChanged(object sender, EventArgs e)
 		{
-			// This does nothing. It prevents automatic OnRedrawDisplay when closing the linedef edit form
-			// Required to prevent crash from issue #298
 		}
 
-		//mxd
 		public override void OnUndoEnd()
 		{
 			base.OnUndoEnd();
 
-			// Select changed map elements
 			if (BuilderPlug.Me.SelectChangedafterUndoRedo)
 			{
 				General.Map.Map.SelectMarkedGeometry(true, true);
 				General.Map.Map.ConvertSelection(SelectionType.Linedefs);
 			}
 
-			// If something is highlighted make sure to update the association so that it contains valid data
 			if (highlighted != null && !highlighted.IsDisposed)
 				highlightasso.Set(highlighted);
 
-			// Update selection info and labels
 			UpdateSelectionInfo();
 			SetupSectorLabels();
 		}
 
-		//mxd
 		public override void OnRedoEnd()
 		{
 			base.OnRedoEnd();
 
-			// Select changed map elements
 			if (BuilderPlug.Me.SelectChangedafterUndoRedo)
 			{
 				General.Map.Map.SelectMarkedGeometry(true, true);
 				General.Map.Map.ConvertSelection(SelectionType.Linedefs);
 			}
 
-			// If something is highlighted make sure to update the association so that it contains valid data
 			if (highlighted != null && !highlighted.IsDisposed)
 				highlightasso.Set(highlighted);
 
-			// Update selection info and labels
 			UpdateSelectionInfo();
 			SetupSectorLabels();
 		}
@@ -940,35 +805,29 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
-			if(panning) return; //mxd. Skip all this jazz while panning
+			if(panning) return;
 
-			//mxd
 			if(selectpressed && !editpressed && !selecting) 
 			{
-				// Check if moved enough pixels for multiselect
 				Vector2D delta = mousedownpos - mousepos;
 				if((Math.Abs(delta.x) > BuilderPlug.Me.MouseSelectionThreshold) ||
 				   (Math.Abs(delta.y) > BuilderPlug.Me.MouseSelectionThreshold)) 
 				{
-					// Start multiselecting
 					StartMultiSelection();
 				}
 			}
-			else if(paintselectpressed && !editpressed && !selecting)  //mxd. Drag-select
+			else if(paintselectpressed && !editpressed && !selecting)
 			{
-				// Find the nearest thing within highlight range
 				Linedef l = General.Map.Map.NearestLinedefRange(mousemappos, BuilderPlug.Me.HighlightRange / renderer.Scale);
 
 				if(l != null) 
 				{
 					if(l != highlighted) 
 					{
-						//toggle selected state
 						if(General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
 							l.Selected = true;
 						else if(General.Interface.CtrlState)
@@ -977,9 +836,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							l.Selected = !l.Selected;
 						highlighted = l;
 
-						UpdateSelectionInfo(); //mxd
+						UpdateSelectionInfo();
 
-						// Update entire display
 						General.Interface.RedrawDisplay();
 					}
 				} 
@@ -987,16 +845,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					Highlight(null);
 
-					// Update entire display
 					General.Interface.RedrawDisplay();
 				}
 			}
-			else if(e.Button == MouseButtons.None) // Not holding any buttons?
+			else if(e.Button == MouseButtons.None)
 			{
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedefRange(mousemappos, BuilderPlug.Me.HighlightRange / renderer.Scale);
 
-				//mxd. Render insert vertex preview
 				Linedef sl = General.Map.Map.NearestLinedefRange(mousemappos, BuilderPlug.Me.StitchRange / renderer.Scale);
 				if (sl != null)
 				{
@@ -1009,8 +864,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						insertpreview = v;
 
-						// Render overlay to show the new insert preview. Do not redraw the whole display for performance reasons.
-						// We need to present ourselves because RenderOverlay does not do it
 						RenderOverlay();
 						renderer.Present();
 					}
@@ -1019,16 +872,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					insertpreview.x = float.NaN;
 
-					// Render overlay to show the new insert preview. Do not redraw the whole display for performance reasons
-					// We need to present ourselves because RenderOverlay does not do it
 					RenderOverlay();
 					renderer.Present();
 				}
 
-				// Highlight if not the same
 				if (l != highlighted) Highlight(l);
 
-				//mxd. Show tooltip?
 				if(General.Map.UDMF && General.Settings.RenderComments && mouselastpos != mousepos && highlighted != null && !highlighted.IsDisposed && highlighted.Fields.ContainsKey("comment"))
 				{
 					string comment = highlighted.Fields.GetValue("comment", string.Empty);
@@ -1043,84 +892,65 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			} 
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(null);
 		}
 
-		//mxd
 		protected override void BeginViewPan() 
 		{
-			// We don't want vertex preview while panning
 			insertpreview.x = double.NaN;
 			base.BeginViewPan();
 		}
 
-		//mxd
 		protected override void OnPaintSelectBegin() 
 		{
-			// Highlight nothing
 			Highlight(null);
 
 			base.OnPaintSelectBegin();
 		}
 
-		// Mouse wants to drag
 		protected override void OnDragStart(MouseEventArgs e)
 		{
 			base.OnDragStart(e);
 
-			// Edit button used?
 			if(editpressed || General.Actions.CheckActionActive(null, "classicedit")
 				|| (e.Button & MouseButtons.Right) == MouseButtons.Right)
 			{
-				// Re-pick at the actual button-down position. A modal properties dialog
-				// can leave the passive hover highlight empty until the next no-button
-				// mouse move; relying on that stale highlight made the first right-drag
-				// after closing the dialog silently do nothing.
 				Linedef dragtarget = General.Map.Map.NearestLinedefRange(mousedownmappos,
 					BuilderPlug.Me.HighlightRange / renderer.Scale);
 				if(dragtarget == null && highlighted != null && !highlighted.IsDisposed)
 					dragtarget = highlighted;
 
-				// Anything under the drag origin?
 				if((dragtarget != null) && !dragtarget.IsDisposed)
 				{
 					if(dragtarget != highlighted) Highlight(dragtarget);
 					ICollection<Linedef> draglines;
 
-					// Highlighted item not selected?
 					if(!dragtarget.Selected)
 					{
-						// Select only this linedef for dragging
 						General.Map.Map.ClearSelectedLinedefs();
 						draglines = new List<Linedef> { dragtarget };
 					}
 					else
 					{
-						// Add all selected linedefs to the linedefs we want to drag
 						draglines = General.Map.Map.GetSelectedLinedefs(true);
 					}
 
-					// Start dragging the selection
-					if(!BuilderPlug.Me.DontMoveGeometryOutsideMapBoundary || CanDrag(draglines)) //mxd
+					if(!BuilderPlug.Me.DontMoveGeometryOutsideMapBoundary || CanDrag(draglines))
 						General.Editing.ChangeMode(new DragLinedefsMode(mousedownmappos, draglines));
 				}
 			}
 		}
 
-		//mxd. Check if any selected linedef is outside of map boundary
 		private static bool CanDrag(ICollection<Linedef> draglines) 
 		{
 			int unaffectedCount = 0;
 
 			foreach(Linedef l in draglines) 
 			{
-				// Make sure the linedef is inside the map boundary
 				if(l.Start.Position.x < General.Map.Config.LeftBoundary || l.Start.Position.x > General.Map.Config.RightBoundary
 					|| l.Start.Position.y > General.Map.Config.TopBoundary || l.Start.Position.y < General.Map.Config.BottomBoundary
 					|| l.End.Position.x < General.Map.Config.LeftBoundary || l.End.Position.x > General.Map.Config.RightBoundary
@@ -1146,7 +976,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		// This is called wheh selection ends
 		protected override void OnEndMultiSelection()
 		{
 			bool selectionvolume = ((Math.Abs(selectionrect.Width) > 0.1f) && (Math.Abs(selectionrect.Height) > 0.1f));
@@ -1161,18 +990,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					new Line2D(selectionrect.Left, selectionrect.Bottom, selectionrect.Left, selectionrect.Top)
 				};
 				
-				//mxd
 				bool selectthings = (marqueSelectionIncludesThings ^ BuilderPlug.Me.SyncronizeThingEdit);
 				switch(marqueSelectionMode) 
 				{
 					case MarqueSelectionMode.SELECT:
-						// Get ordered selection
 						List<Linedef> selectresult = GetOrderedSelection(base.selectstart, selectionoutline);
 
-						// First deselect everything...
 						foreach(Linedef l in General.Map.Map.Linedefs) l.Selected = false;
 
-						// Then select lines in correct order
 						foreach(Linedef l in selectresult) l.Selected = true;
 
 						if(selectthings)
@@ -1183,13 +1008,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 
 					case MarqueSelectionMode.ADD:
-						// Get ordered selection
 						List<Linedef> addresult = GetOrderedSelection(selectstart, selectionoutline);
 
-						// First deselect everything inside of selection...
 						foreach(Linedef l in addresult) l.Selected = false;
 
-						// Then reselect in correct order
 						foreach(Linedef l in addresult) l.Selected = true;
 
 						if(selectthings)
@@ -1200,7 +1022,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 
 					case MarqueSelectionMode.SUBTRACT:
-						// Selection order doesn't matter here
 						foreach(Linedef l in General.Map.Map.Linedefs)
 							if(IsInSelectionRect(l, selectionoutline)) l.Selected = false;
 						if(selectthings)
@@ -1210,9 +1031,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						break;
 
-					// Should be Intersect selection mode
 					default:
-						// Selection order doesn't matter here
 						foreach(Linedef l in General.Map.Map.Linedefs)
 							if(!IsInSelectionRect(l, selectionoutline)) l.Selected = false;
 						if(selectthings)
@@ -1223,25 +1042,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 				}
 
-				//mxd
 				UpdateSelectionInfo();
 			}
 			
 			base.OnEndMultiSelection();
 
-			// Clear overlay
 			if(renderer.StartOverlay(true)) renderer.Finish();
 
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 
-		// This is called when the selection is updated
 		protected override void OnUpdateMultiSelection()
 		{
 			base.OnUpdateMultiSelection();
 
-			// Render selection
 			if(renderer.StartOverlay(true))
 			{
 				RenderMultiSelection();
@@ -1250,16 +1064,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// When copying
 		public override bool OnCopyBegin()
 		{
-			// No selection made? But we have a highlight!
 			if((General.Map.Map.GetSelectedLinedefs(true).Count == 0) && (highlighted != null))
 			{
-				// Make the highlight the selection
 				highlighted.Selected = true;
 
-				//mxd. Actually, we want it marked, not selected
 				bool result = base.OnCopyBegin();
 				highlighted.Selected = false;
 				return result;
@@ -1273,7 +1083,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return allowautosave;
 		}
 
-		//mxd
 		private void RenderComment(Linedef l)
 		{
 			if(l.Fields.ContainsKey("comment"))
@@ -1298,74 +1107,62 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Actions
 
-		// This copies the properties
 		[BeginAction("classiccopyproperties")]
 		public void CopyProperties()
 		{
-			// Determine source linedefs
 			ICollection<Linedef> sel = null;
 			if(General.Map.Map.SelectedLinedefsCount > 0) sel = General.Map.Map.GetSelectedLinedefs(true);
 			else if(highlighted != null) sel = new List<Linedef> { highlighted };
 			
 			if(sel != null)
 			{
-				// Copy properties from first source linedef
 				BuilderPlug.Me.CopiedLinedefProps = new LinedefProperties(General.GetByIndex(sel, 0));
 				General.Interface.DisplayStatus(StatusType.Action, "Copied linedef properties.");
 			}
 			else
 			{
-				//mxd
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires highlight or selection!");
 			}
 		}
 
-		// This pastes the properties
 		[BeginAction("classicpasteproperties")]
 		public void PasteProperties()
 		{
 			if(BuilderPlug.Me.CopiedLinedefProps != null)
 			{
-				// Determine target linedefs
 				ICollection<Linedef> sel = null;
 				if(General.Map.Map.SelectedLinedefsCount > 0) sel = General.Map.Map.GetSelectedLinedefs(true);
 				else if(highlighted != null) sel = new List<Linedef> { highlighted };
 				
 				if(sel != null)
 				{
-					// Apply properties to selection
-					string rest = (sel.Count == 1 ? "a single linedef" : sel.Count + " linedefs"); //mxd
+					string rest = (sel.Count == 1 ? "a single linedef" : sel.Count + " linedefs");
 					General.Map.UndoRedo.CreateUndo("Paste properties to " + rest);
 					BuilderPlug.Me.CopiedLinedefProps.Apply(sel, false);
 					foreach(Linedef l in sel) l.UpdateCache();
 					General.Interface.DisplayStatus(StatusType.Action, "Pasted properties to " + rest + ".");
 					
-					// Update and redraw
 					General.Map.IsChanged = true;
 					General.Interface.RefreshInfo();
-					General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+					General.Map.Renderer2D.UpdateExtraFloorFlag();
 					General.Interface.RedrawDisplay();
 				}
 				else
 				{
-					//mxd
 					General.Interface.DisplayStatus(StatusType.Warning, "This action requires highlight or selection!");
 				}
 			}
 			else
 			{
-				//mxd
 				General.Interface.DisplayStatus(StatusType.Warning, "Copy linedef properties first!");
 			}
 		}
 
-		//mxd. This pastes the properties with options
 		[BeginAction("classicpastepropertieswithoptions")]
 		public void PastePropertiesWithOptions()
 		{
 			if(BuilderPlug.Me.CopiedLinedefProps != null)
 			{
-				// Determine target linedefs
 				ICollection<Linedef> sel = null;
 				if(General.Map.Map.SelectedLinedefsCount > 0) sel = General.Map.Map.GetSelectedLinedefs(true);
 				else if(highlighted != null) sel = new List<Linedef> { highlighted };
@@ -1375,17 +1172,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					PastePropertiesOptionsForm form = new PastePropertiesOptionsForm();
 					if(form.Setup(MapElementType.LINEDEF) && form.ShowDialog(General.Interface) == DialogResult.OK)
 					{
-						// Apply properties to selection
 						string rest = (sel.Count == 1 ? "a single linedef" : sel.Count + " linedefs");
 						General.Map.UndoRedo.CreateUndo("Paste properties with options to " + rest);
 						BuilderPlug.Me.CopiedLinedefProps.Apply(sel, true);
 						foreach(Linedef l in sel) l.UpdateCache();
 						General.Interface.DisplayStatus(StatusType.Action, "Pasted properties with options to " + rest + ".");
 
-						// Update and redraw
 						General.Map.IsChanged = true;
 						General.Interface.RefreshInfo();
-						General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+						General.Map.Renderer2D.UpdateExtraFloorFlag();
 						General.Interface.RedrawDisplay();
 					}
 				}
@@ -1400,7 +1195,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This keeps only the single-sided lines selected
 		[BeginAction("selectsinglesided")]
 		public void SelectSingleSided()
 		{
@@ -1420,7 +1214,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		// This keeps only the double-sided lines selected
 		[BeginAction("selectdoublesided")]
 		public void SelectDoubleSided()
 		{
@@ -1440,29 +1233,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		// This clears the selection
 		[BeginAction("clearselection", BaseAction = true)]
 		public void ClearSelection()
 		{
-			// Clear selection
 			General.Map.Map.ClearAllSelected();
 
-			//mxd. Clear selection info
 			General.Interface.DisplayStatus(StatusType.Selection, string.Empty);
 
-			//mxd. Clear selection labels
 			foreach(SelectionLabel l in labels.Values) l.Dispose();
 			labels.Clear();
 
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 		
-		// This creates a new vertex at the mouse position
 		[BeginAction("insertitem", BaseAction = true)]
 		public void InsertVertexAction()
 		{
-			// Start drawing mode
 			DrawGeometryMode drawmode = new DrawGeometryMode();
 			if(mouseinside)
 			{
@@ -1477,12 +1263,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("deleteitem", BaseAction = true)]
 		public void DeleteItem() 
 		{
-			// Make list of selected linedefs
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed) selected.Add(highlighted);
 			if(selected.Count == 0) return;
 
-			// Make undo
 			if(selected.Count > 1) 
 			{
 				General.Map.UndoRedo.CreateUndo("Delete " + selected.Count + " linedefs");
@@ -1494,34 +1278,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Deleted a linedef.");
 			}
 
-			// Dispose selected linedefs
 			foreach(Linedef ld in selected) ld.Dispose();
 
-			// Update cache values
 			General.Map.IsChanged = true;
 			General.Map.Map.Update();
 
-			// Redraw screen
-			SetupSectorLabels(); //mxd
-			UpdateSelectionInfo(); //mxd
-			General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+			SetupSectorLabels();
+			UpdateSelectionInfo();
+			General.Map.Renderer2D.UpdateExtraFloorFlag();
 			General.Interface.RedrawDisplay();
 
-			// Invoke a new mousemove so that the highlighted item updates
 			OnMouseMove(new MouseEventArgs(MouseButtons.None, 0, (int)mousepos.x, (int)mousepos.y, 0));
 		}
 
-		[BeginAction("dissolveitem", BaseAction = true)] //mxd
+		[BeginAction("dissolveitem", BaseAction = true)]
 		public void DissolveItem()
 		{
-			// Make list of selected linedefs
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed) selected.Add(highlighted);
 
-			// Anything to do?
 			if(selected.Count > 0)
 			{
-				// Make undo
 				if(selected.Count > 1)
 				{
 					General.Map.UndoRedo.CreateUndo("Dissolve " + selected.Count + " linedefs");
@@ -1533,7 +1310,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					General.Interface.DisplayStatus(StatusType.Action, "Dissolved a linedef.");
 				}
 
-				//mxd. Find sectors, which will become invalid after linedefs removal.
 				Dictionary<Sector, Vector2D> toMerge = new Dictionary<Sector, Vector2D>();
 
 				foreach(Linedef l in selected) 
@@ -1545,12 +1321,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						toMerge.Add(l.Back.Sector, new Vector2D(l.Back.Sector.BBox.Location.X + l.Back.Sector.BBox.Width / 2, l.Back.Sector.BBox.Location.Y + l.Back.Sector.BBox.Height / 2));
 				}
 
-				General.Map.Map.BeginAddRemove(); //mxd
+				General.Map.Map.BeginAddRemove();
 				
-				// Dispose selected linedefs
 				foreach(Linedef ld in selected) 
 				{
-					//mxd. If there are different sectors on both sides, join them
 					if(ld.Front != null && ld.Front.Sector != null && ld.Back != null 
 						&& ld.Back.Sector != null && ld.Front.Sector.Index != ld.Back.Sector.Index) 
 					{
@@ -1563,21 +1337,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					ld.Dispose();
 				}
 
-				//mxd
 				General.Map.Map.EndAddRemove();
 				Tools.MergeInvalidSectors(toMerge);
 				
-				// Update cache values
 				General.Map.IsChanged = true;
 				General.Map.Map.Update();
 
-				// Redraw screen
-				SetupSectorLabels(); //mxd
-				UpdateSelectionInfo(); //mxd
-				General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+				SetupSectorLabels();
+				UpdateSelectionInfo();
+				General.Map.Renderer2D.UpdateExtraFloorFlag();
 				General.Interface.RedrawDisplay();
 
-				// Invoke a new mousemove so that the highlighted item updates
 				OnMouseMove(new MouseEventArgs(MouseButtons.None, 0, (int)mousepos.x, (int)mousepos.y, 0));
 			}
 		}
@@ -1585,14 +1355,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("splitlinedefs")]
 		public void SplitLinedefs()
 		{
-			// Make list of selected linedefs
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed) selected.Add(highlighted);
 
-			// Anything to do?
 			if(selected.Count > 0)
 			{
-				// Make undo
 				if(selected.Count > 1)
 				{
 					General.Map.UndoRedo.CreateUndo("Split " + selected.Count + " linedefs");
@@ -1604,21 +1371,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					General.Interface.DisplayStatus(StatusType.Action, "Split a linedef.");
 				}
 				
-				// Go for all linedefs to split
 				foreach(Linedef ld in selected)
 				{
 					Vertex splitvertex;
 
-					// Linedef highlighted?
 					if(ld == highlighted)
 					{
-						// Split at nearest position on the line
 						Vector2D nearestpos = ld.NearestOnLine(mousemappos);
 						splitvertex = General.Map.Map.CreateVertex(nearestpos);
 					}
 					else
 					{
-						// Split in middle of line
 						splitvertex = General.Map.Map.CreateVertex(ld.GetCenterPoint());
 					}
 
@@ -1628,24 +1391,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 					}
 					
-					// Snap to map format accuracy
 					splitvertex.SnapToAccuracy();
 
-					// Split the line
 					Linedef sld = ld.Split(splitvertex);
 					if(sld == null)
 					{
 						General.Map.UndoRedo.WithdrawUndo();
 						break;
 					}
-					//BuilderPlug.Me.AdjustSplitCoordinates(ld, sld);
 				}
 
-				// Update cache values
 				General.Map.IsChanged = true;
 				General.Map.Map.Update();
 				
-				// Redraw screen
 				General.Interface.RedrawDisplay();
 			}
 		}
@@ -1653,28 +1411,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("curvelinesmode")]
 		public void CurveLinedefs()
 		{
-			// No selected lines?
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if(selected.Count == 0)
 			{
-				// Anything highlighted?
 				if(highlighted != null)
 				{
-					// Select the highlighted item
 					highlighted.Selected = true;
 					selected.Add(highlighted);
 				}
 			}
 
-			// Any selected lines?
 			if(selected.Count > 0)
 			{
-				// Go into curve linedefs mode
 				General.Editing.ChangeMode(new CurveLinedefsMode());
 			}
 			else
 			{
-				//mxd
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requres a selection!");
 			}
 		}
@@ -1684,31 +1436,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			bool deselect = false;
 
-			// No selected lines?
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if(selected.Count == 0)
 			{
-				// Anything highlighted?
 				if(highlighted != null)
 				{
-					// Select the highlighted item
 					highlighted.Selected = true;
 					selected.Add(highlighted);
 
-					// If nothing was selected we want to deselect the highlighted line when we're done
 					deselect = true;
 				}
 			}
 
-			// Any selected lines?
 			if(selected.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires a selection!");
 				return;
 			}
 
-			//mxd. Remove single-sided lines with only front side
-			int selectedcount = selected.Count; // Store initial selection size...
+			int selectedcount = selected.Count;
 			List<Linedef> filtered = new List<Linedef>(selectedcount);
 			foreach(Linedef l in selected)
 			{
@@ -1716,20 +1462,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			selected = filtered;
 
-			//mxd. Any valid lines?
 			if(selected.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, (selectedcount > 1 ? "Selected linedefs already point in the right direction!" 
 																					   : "Selected linedef already points in the right direction!"));
 
-				// There might be linedefs that were filtered out, so deselect all linedefs (if necessary) anyway
 				if (deselect)
 					General.Map.Map.ClearSelectedLinedefs();
 
 				return;
 			}
 
-			// Make undo
 			if(selected.Count > 1)
 			{
 				General.Map.UndoRedo.CreateUndo("Flip " + selected.Count + " linedefs");
@@ -1741,7 +1484,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Flipped a linedef.");
 			}
 
-			// Flip all selected linedefs
 			foreach(Linedef l in selected)
 			{
 				l.FlipVertices();
@@ -1751,7 +1493,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(deselect)
 				General.Map.Map.ClearSelectedLinedefs();
 
-			// Redraw
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 			General.Interface.RefreshInfo();
@@ -1759,29 +1500,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		}
 
 		[BeginAction("alignlinedefs")]
-		public void AlignLinedefs() //mxd
+		public void AlignLinedefs()
 		{
-			// No selected lines?
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if(selected.Count == 0)
 			{
-				// Anything highlighted?
 				if(highlighted != null)
 				{
-					// Select the highlighted item
 					highlighted.Selected = true;
 					selected.Add(highlighted);
 				}
 			}
 
-			// Any selected lines?
 			if(selected.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires a selection!");
 				return;
 			}
 
-			// Make undo
 			if(selected.Count > 1)
 			{
 				General.Map.UndoRedo.CreateUndo("Align " + selected.Count + " linedefs");
@@ -1793,7 +1529,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Aligned a linedef.");
 			}
 
-			//mxd. Do it sector-wise
 			Dictionary<Sector, int> sectors = new Dictionary<Sector, int>();
 
 			foreach(Linedef l in selected) 
@@ -1811,26 +1546,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd. Sort the collection so sectors with the most selected linedefs go first
 			List<KeyValuePair<Sector, int>> sortedlist = sectors.ToList();
 			sortedlist.Sort((firstPair, nextPair) => firstPair.Value.CompareTo(nextPair.Value));
 			sortedlist.Reverse();
 
-			//mxd. Gather our ordered sectors
 			List<Sector> sectorslist = new List<Sector>(sortedlist.Count);
 			sectorslist.AddRange(sortedlist.Select(pair => pair.Key));
 
-			//mxd. Flip the lines
 			Tools.FlipSectorLinedefs(sectorslist, true);
 
-			// Remove selection if only one linedef was selected
 			if(selected.Count == 1)
 			{
 				foreach(Linedef ld in selected) ld.Selected = false;
 				selected.Clear();
 			}
 
-			// Redraw
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 			General.Interface.RefreshInfo();
@@ -1840,39 +1570,33 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("flipsidedefs")]
 		public void FlipSidedefs()
 		{
-			// No selected lines?
 			ICollection<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true);
 			if(selected.Count == 0)
 			{
-				// Anything highlighted?
 				if(highlighted != null)
 				{
 					selected.Add(highlighted);
 				}
 			}
 
-			//mxd. Any selected lines?
 			if(selected.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires a selection!");
 				return;
 			}
 
-			//mxd. Do this only with double-sided linedefs
 			List<Linedef> validlines = new List<Linedef>();
 			foreach(Linedef l in selected) 
 			{
 				if(l.Front != null && l.Back != null) validlines.Add(l);
 			}
 
-			//mxd. Any double-sided lines selected?
 			if(validlines.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "No sidedefs to flip! Only 2-sided linedefs can be flipped.");
 				return;
 			}
 
-			// Make undo
 			if(validlines.Count > 1) 
 			{
 				General.Map.UndoRedo.CreateUndo("Flip " + validlines.Count + " sidedefs");
@@ -1884,7 +1608,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Flipped a sidedef.");
 			}
 
-			// Flip sidedefs in all selected linedefs
 			foreach(Linedef l in validlines) 
 			{
 				l.FlipSidedefs(true);
@@ -1892,25 +1615,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				l.Back.Sector.UpdateNeeded = true;
 			}
 
-			// Redraw
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 			General.Interface.RefreshInfo();
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd. Make gradient brightness
 		[BeginAction("gradientbrightness")]
 		public void MakeGradientBrightness() 
 		{
 			if(!General.Map.UDMF) return;
 
-			// Need at least 3 selected linedefs
-			// The first and last are not modified
 			ICollection<Linedef> orderedselection = General.Map.Map.GetSelectedLinedefs(true);
 			if(orderedselection.Count > 2) 
 			{
-				// Gather values
 				Linedef start = General.GetByIndex(orderedselection, 0);
 				Linedef end = General.GetByIndex(orderedselection, orderedselection.Count - 1);
 
@@ -1929,15 +1647,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					return;
 				}
 
-				//Make undo
 				General.Interface.DisplayStatus(StatusType.Action, "Created gradient brightness over selected linedefs.");
 				General.Map.UndoRedo.CreateUndo("Linedefs gradient brightness");
 
-				// Apply changes
 				InterpolationTools.Mode interpolationmode = (InterpolationTools.Mode)BuilderPlug.Me.MenusForm.GradientInterpolationMenu.SelectedIndex;
 				int index = 0;
 
-				// Go for all lines in between first and last
 				foreach(Linedef l in orderedselection) 
 				{
 					float u = index / (float)(orderedselection.Count - 1);
@@ -1947,7 +1662,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					index++;
 				}
 
-				// Update
 				General.Map.Map.Update();
 				General.Interface.RedrawDisplay();
 				General.Interface.RefreshInfo();
@@ -1978,7 +1692,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if (linedef != null)
 			{
-				// Get the vertex that's closest to the mouse cursor
 				Vertex vertex = (new Vertex[] { linedef.Start, linedef.End }).OrderBy(v => Vector2D.Distance(v.Position, mousemappos)).First();
 				General.Map.Grid.SetGridRotation(linedef.Angle);
 				General.Map.Grid.SetGridOrigin(vertex.Position.x, vertex.Position.y);
@@ -1994,14 +1707,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd. gradientbrightness utility
 		private static bool SidedefHasVisibleParts(Sidedef side) 
 		{
 			if(side == null || side.Sector == null) return false;
 			return side.HighRequired() || side.LowRequired() || (side.MiddleRequired() || (side.Other != null && side.MiddleTexture != "-"));
 		}
 
-		//mxd. gradientbrightness utility
 		private static float GetLinedefBrighness(Linedef line) 
 		{
 			float frontbrightness = (SidedefHasVisibleParts(line.Front) ? GetSidedefBrighness(line.Front) : float.NaN);
@@ -2013,32 +1724,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return (frontbrightness + backbrightness) / 2;
 		}
 
-		//mxd. gradientbrightness utility
 		private static float GetSidedefBrighness(Sidedef side) 
 		{
 			if(side.Fields.GetValue("lightabsolute", false)) return side.Fields.GetValue("light", 0);
 			return Math.Min(255, Math.Max(0, (float)side.Sector.Brightness + side.Fields.GetValue("light", 0)));
 		}
 
-		//mxd. gradientbrightness utility
 		private static void ApplySidedefBrighness(Sidedef side, int brightness) 
 		{
 			side.Fields.BeforeFieldsChange();
 
-			//absolute flag set?
 			if(side.Fields.GetValue("lightabsolute", false))
 				side.Fields["light"].Value = brightness;
 			else
 				UniFields.SetInteger(side.Fields, "light", brightness - side.Sector.Brightness, 0);
 
-			//apply lightfog flag?
 			if(General.Map.UDMF) Tools.UpdateLightFogFlag(side);
 		}
 
-		[BeginAction("placethings")] //mxd
+		[BeginAction("placethings")]
 		public void PlaceThings() 
 		{
-			// Make list of selected linedefs
 			ICollection<Linedef> lines = General.Map.Map.GetSelectedLinedefs(true);
 			List<Vector2D> positions = new List<Vector2D>();
 
@@ -2055,7 +1761,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Make list of vertex positions
 			foreach(Linedef l in lines) 
 			{
 				if(!positions.Contains(l.Start.Position)) positions.Add(l.Start.Position);
@@ -2071,7 +1776,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PlaceThingsAtPositions(positions);
 		}
 
-		//mxd
 		[BeginAction("alignfloortofront")]
 		public void AlignFloorToFront() 
 		{
@@ -2079,7 +1783,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			AlignTextureToLine(true, true);
 		}
 
-		//mxd
 		[BeginAction("alignfloortoback")]
 		public void AlignFloorToBack() 
 		{
@@ -2087,7 +1790,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			AlignTextureToLine(true, false);
 		}
 
-		//mxd
 		[BeginAction("alignceilingtofront")]
 		public void AlignCeilingToFront() 
 		{
@@ -2095,7 +1797,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			AlignTextureToLine(false, true);
 		}
 
-		//mxd
 		[BeginAction("alignceilingtoback")]
 		public void AlignCeilingToBack() 
 		{
@@ -2103,7 +1804,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			AlignTextureToLine(false, false);
 		}
 
-		//mxd
 		[BeginAction("selectsimilar")]
 		public void SelectSimilar() 
 		{
@@ -2119,13 +1819,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(form.Setup(this)) form.ShowDialog(General.Interface);
 		}
 
-		//mxd
 		[BeginAction("applylightfogflag")]
 		private void ApplyLightFogFlag() 
 		{
 			if(!General.Map.UDMF)return;
 
-			// Make list of selected linedefs
 			ICollection<Linedef> lines = General.Map.Map.GetSelectedLinedefs(true);
 
 			if(lines.Count == 0) 
@@ -2141,10 +1839,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Make undo
 			General.Map.UndoRedo.CreateUndo("Apply 'lightfog' flag");
 
-			// Apply the flag
 			int addedcout = 0;
 			int removedcount = 0;
 			foreach(Linedef l in lines)
@@ -2169,14 +1865,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Display info
 			General.Interface.DisplayStatus(StatusType.Action, "Added 'lightfog' flag to " + addedcout + " sidedefs, removed it from " + removedcount + " sidedefs.");
 		}
 
 		[BeginAction("changemapelementindex")]
 		private void ChangeMapElementIndex()
 		{
-			// Make list of selected linedefs
 			List<Linedef> selected = General.Map.Map.GetSelectedLinedefs(true).ToList();
 			if ((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed) selected.Add(highlighted);
 			if (selected.Count != 1)

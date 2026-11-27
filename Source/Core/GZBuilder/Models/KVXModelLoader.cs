@@ -24,7 +24,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
             using (BinaryReader reader = new BinaryReader(stream, Encoding.ASCII))
             {
-                reader.ReadInt32(); //numbytes, we don't use that
+                reader.ReadInt32();
                 xsize = reader.ReadInt32();
                 ysize = reader.ReadInt32();
                 zsize = reader.ReadInt32();
@@ -34,9 +34,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 pivot.y = reader.ReadInt32() / 256f;
                 pivot.z = reader.ReadInt32() / 256f;
 
-                //read offsets
-                int[] xoffset = new int[xsize + 1]; //why is it xsize + 1, not xsize?..
-                short[,] xyoffset = new short[xsize, ysize + 1]; //why is it ysize + 1, not ysize?..
+                int[] xoffset = new int[xsize + 1];
+                short[,] xyoffset = new short[xsize, ysize + 1];
 
                 for (int i = 0; i < xoffset.Length; i++)
                 {
@@ -51,20 +50,18 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                     }
                 }
 
-                //read slabs
                 List<int> offsets = new List<int>(xsize * ysize);
                 for (int x = 0; x < xsize; x++)
                 {
                     for (int y = 0; y < ysize; y++)
                     {
-                        offsets.Add(xoffset[x] + xyoffset[x, y] + 28); //for some reason offsets are counted from start of xoffset[]...
+                        offsets.Add(xoffset[x] + xyoffset[x, y] + 28);
                     }
                 }
 
                 int counter = 0;
                 int slabsEnd = (int)(reader.BaseStream.Length - 768);
 
-                //read palette
                 if (!mde.OverridePalette)
                 {
                     reader.BaseStream.Position = slabsEnd;
@@ -91,7 +88,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                         reader.BaseStream.Position = offsets[counter];
                         int next = (counter < offsets.Count - 1 ? offsets[counter + 1] : slabsEnd);
 
-                        //read slab
                         while (reader.BaseStream.Position < next)
                         {
                             int ztop = reader.ReadByte();
@@ -160,29 +156,23 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
             }
 
-            // get model extents
             int minX = (int)((xsize / 2f - pivot.x) * mde.Scale.X);
             int maxX = (int)((xsize / 2f + pivot.x) * mde.Scale.X);
             int minY = (int)((ysize / 2f - pivot.y) * mde.Scale.Y);
             int maxY = (int)((ysize / 2f + pivot.y) * mde.Scale.Y);
 
-            // Calculate model radius
             mde.Model.Radius = Math.Max(Math.Max(Math.Abs(minY), Math.Abs(maxY)), Math.Max(Math.Abs(minX), Math.Abs(maxX)));
 
-            // Create texture new Texture(bmp.Width)
             using (Bitmap bmp = CreateVoxelTexture(palette))
             {
                 mde.Model.Textures.Add(new Texture(General.Map.Graphics, bmp));
             }
 
-            // Create mesh
             Mesh mesh = new Mesh(General.Map.Graphics, verts.ToArray(), indices.ToArray());
 
-            // Add mesh
             mde.Model.Meshes.Add(mesh);
         }
 
-        // Shameless GZDoom rip-off
         private static void AddFace(List<WorldVertex> verts, List<int> indices, Dictionary<long, int> hashes, Vector3D v1, Vector3D v2, Vector3D v3, Vector3D v4, Vector3D pivot, int colorIndex)
         {
             float pu0 = (colorIndex % 16) / 16f;
@@ -238,11 +228,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             indices.Add(i4);
         }
 
-        // Returns index of added vert
         private static int AddVertex(WorldVertex v, List<WorldVertex> verts, List<int> indices, Dictionary<long, int> hashes)
         {
             long hash;
-            unchecked // Overflow is fine, just wrap
+            unchecked
             {
                 hash = 2166136261;
                 hash = (hash * 16777619) ^ v.x.GetHashCode();
@@ -287,7 +276,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 bmp.UnlockBits(bmpdata);
             }
 
-            //scale bitmap, so colors stay (almost) the same when bilinear filtering is enabled
             Bitmap scaled = new Bitmap(64, 64);
             using (Graphics gs = Graphics.FromImage(scaled))
             {

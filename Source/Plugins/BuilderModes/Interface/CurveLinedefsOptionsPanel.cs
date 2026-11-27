@@ -60,7 +60,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			General.Interface.BeginToolbarUpdate();
 
 #if MONO_WINFORMS
-			// Mono fix
 			toolstrip.Items.Clear();
 #endif
 
@@ -106,13 +105,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// Apply now
 			General.Editing.AcceptMode();
 		}
 
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Cancel now
 			General.Editing.CancelMode();
 		}
 
@@ -123,7 +120,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void fixedcurve_CheckedChanged(object sender, EventArgs e)
 		{
-			// Enable/disable controls
 			distance.Enabled = !fixedcurve.Checked;
 			distancelabel.Enabled = !fixedcurve.Checked;
 

@@ -41,9 +41,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.showsource = new System.Windows.Forms.Button();
 			((System.ComponentModel.ISupportInitialize)(this.grid)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// copyselected
-			// 
 			this.copyselected.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.copyselected.Enabled = false;
 			this.copyselected.Location = new System.Drawing.Point(12, 416);
@@ -53,9 +50,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.copyselected.Text = "Copy Selection";
 			this.copyselected.UseVisualStyleBackColor = true;
 			this.copyselected.Click += new System.EventHandler(this.copyselected_Click);
-			// 
-			// clearlist
-			// 
 			this.clearlist.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.clearlist.Location = new System.Drawing.Point(128, 416);
 			this.clearlist.Name = "clearlist";
@@ -64,9 +58,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.clearlist.Text = "Clear";
 			this.clearlist.UseVisualStyleBackColor = true;
 			this.clearlist.Click += new System.EventHandler(this.clearlist_Click);
-			// 
-			// close
-			// 
 			this.close.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.close.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.close.Location = new System.Drawing.Point(622, 416);
@@ -76,14 +67,8 @@ namespace CodeImp.DoomBuilder.Windows
 			this.close.Text = "Close";
 			this.close.UseVisualStyleBackColor = true;
 			this.close.Click += new System.EventHandler(this.close_Click);
-			// 
-			// checkerrors
-			// 
 			this.checkerrors.Interval = 1000;
 			this.checkerrors.Tick += new System.EventHandler(this.checkerrors_Tick);
-			// 
-			// checkshow
-			// 
 			this.checkshow.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.checkshow.AutoSize = true;
 			this.checkshow.Location = new System.Drawing.Point(363, 421);
@@ -92,9 +77,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.checkshow.TabIndex = 3;
 			this.checkshow.Text = "Show this window when errors occur";
 			this.checkshow.UseVisualStyleBackColor = true;
-			// 
-			// grid
-			// 
 			this.grid.AllowUserToAddRows = false;
 			this.grid.AllowUserToDeleteRows = false;
 			this.grid.AllowUserToResizeColumns = false;
@@ -132,9 +114,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.grid.TabIndex = 5;
 			this.grid.CellContentDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_CellContentDoubleClick);
 			this.grid.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_CellContentClick);
-			// 
-			// iconcolumn
-			// 
 			this.iconcolumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
 			this.iconcolumn.HeaderText = "Icon";
 			this.iconcolumn.MinimumWidth = 30;
@@ -142,15 +121,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.iconcolumn.ReadOnly = true;
 			this.iconcolumn.Resizable = System.Windows.Forms.DataGridViewTriState.False;
 			this.iconcolumn.Width = 32;
-			// 
-			// textcolumn
-			// 
 			this.textcolumn.HeaderText = "Text";
 			this.textcolumn.Name = "textcolumn";
 			this.textcolumn.ReadOnly = true;
-			// 
-			// showsource
-			// 
 			this.showsource.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.showsource.Enabled = false;
 			this.showsource.Location = new System.Drawing.Point(244, 416);
@@ -160,9 +133,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.showsource.Text = "Show source";
 			this.showsource.UseVisualStyleBackColor = true;
 			this.showsource.Click += new System.EventHandler(this.showsource_Click);
-			// 
-			// ErrorsForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.CancelButton = this.close;

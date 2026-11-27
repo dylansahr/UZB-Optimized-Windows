@@ -3,7 +3,7 @@ strict namespace bcs {
 #if 1
 #if __PTR_SPC_TYPE__ == 1
 #ifndef HEAP_SIZE
-#define HEAP_SIZE 65536 // around 250KB
+#define HEAP_SIZE 65536
 #endif
 #else
 #define __LIBBCS_NO_LOCAL_HEAP
@@ -23,7 +23,7 @@ internal raw _Heap[HEAP_SIZE];
 
 internal enum
 {
-    HEAP_START = (HEAP_SIZE - 1) + (int)_Heap // Don't touch this.
+    HEAP_START = (HEAP_SIZE - 1) + (int)_Heap
 };
 #else
 internal enum
@@ -43,12 +43,11 @@ internal struct HeapHead
 {
     bool init;
 #ifdef __LIBBCS_NO_LOCAL_HEAP
-    int allocTime; // only needed for safe-malloc compat, which isn't an issue with a local heap
+    int allocTime;
 #endif
     struct AllocBlock* tail, lastFreed;
 };
 
-// Main memory allocation function. Returns a pointer to a buffer of the requested size.
 internal void[]* malloc (int size)
 {
     struct HeapHead* head;
@@ -108,7 +107,6 @@ internal void[]* malloc (int size)
 
     } while(block);
 
-    // No acceptable blocks found, so let's "grow" the heap.
     block = ((int)head.tail - (lengthof(block) + size));
 
     block.used = true;
@@ -120,7 +118,6 @@ internal void[]* malloc (int size)
     #ifndef __LIBBCS_NO_LOCAL_HEAP
     if((int)block < (int)_Heap)
 	#else
-	// This check is a little weird since we start our heap in the negatives.
 	if( ((int)block > HEAP_START) && ((int)block < 0) )
 	#endif
     {
@@ -135,7 +132,6 @@ internal void[]* malloc (int size)
     return (int)block + lengthof(block);
 }
 
-// Frees the memory so it is usable by future calls to malloc.
 internal void free (void[]* ptr)
 {
     if(!ptr)
@@ -147,7 +143,6 @@ internal void free (void[]* ptr)
     block = (int)ptr - lengthof(block);
     nextBlock = block.next;
 
-    // Should merge blocks here.
     if( (nextBlock) && (!nextBlock.used) )
     {
         block.size += nextBlock.size + lengthof(block);
@@ -194,7 +189,6 @@ internal int memcmp (void[]* ptr1in, void[]* ptr2in, int size)
 	return 0;
 }
 
-// Creates a new bigger buffer if needed, copying the contents of the original passed in.
 internal void[]* realloc (void[]* oldPtr, int size)
 {
     if(!oldPtr)
@@ -239,7 +233,6 @@ internal void[]* alloca (int size)
 	return ptr;
 }
 
-// Debug print function.
 void allocDump ()
 {
     struct HeapHead* head;
@@ -257,15 +250,10 @@ void allocDump ()
 	}
 }
 
-// BCC array references are fat pointers:
-// first word is an offset pointing to the first array element
-// second word is an offset pointing to the length of the array
-// inline ASM is of course required to change the length offset
 internal void[]? makeArrPtr (int ptr, int len)
 {
 	void[]? arr;
 
-	// utterly disgusting
 	struct
 	{
 		int a;
@@ -273,10 +261,10 @@ internal void[]? makeArrPtr (int ptr, int len)
 	h.a = len;
 
 	>pushscriptvar 0;
-	>assignscriptvar 2; // Write pointer to array.
-	>incscriptvar 2; // Increment to point to the first element.
+	>assignscriptvar 2;
+	>incscriptvar 2;
 	>pushscriptvar 0;
-	>assignscriptvar 3; // Write pointer to array length.
+	>assignscriptvar 3;
 
     return arr;
 }
@@ -479,27 +467,27 @@ str strformat (__printf_parms)
 #define LIBBCS_T_MAP_DEFN_BSEARCH(name, keyType, valType, cmpfunc) \
 	Script #name "-bsearch_" (int a_In, int right, int key) \
 	{ \
-		/*Log(s:"currently at: ", s:__SCRIPT__);*/ \
+		  \
 		int left = 0; \
 		while (left <= right) \
 		{ \
 			int[]* arr = a_In; \
 			int mid = left + (right - left) / 2; \
-			/* Check if key is present at mid */ \
+			  \
 			if(cmpfunc(arr[mid], key) == 0) \
 			{ \
 				SetResultValue(mid); \
 				terminate; \
 			} \
-			/* If key greater than arr[mid], ignore left half */ \
+			  \
 			if(cmpfunc(arr[mid], key) < 0) \
 				left = mid + 1; \
-			/* If key is smaller than or equal to arr[mid], */ \
-			/* ignore right half */ \
+			  \
+			  \
 			else \
 				right = mid - 1; \
 		} \
-		/* If we get here, then element was not present */ \
+		  \
 		SetResultValue(-1); \
 	}
 
@@ -508,12 +496,12 @@ str strformat (__printf_parms)
 	LIBBCS_T_MAP_DEFN_BSEARCH(name, keyType, valType, cmpfunc); \
 	internal int name##_indexOfKey_ (struct name* ptr, keyType key) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		return ACS_NamedExecuteWithResult( #name "-bsearch_", (int)ptr.keys, lengthof(ptr.keys) - 1, (int)key); \
 	} \
 	LIBBCS_T_MAP_DECL_NEW(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		struct name* ptr; \
 		ptr = bcs::malloc(lengthof(ptr)); \
 		ptr.keys = bcs::arrNew(0); \
@@ -522,20 +510,20 @@ str strformat (__printf_parms)
 	} \
 	LIBBCS_T_MAP_DECL_DELETE(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		bcs::arrDelete(ptr.keys); \
 		bcs::arrDelete(ptr.vals); \
 		bcs::free((int)ptr); \
 	} \
 	LIBBCS_T_MAP_DECL_GET(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		int idx = name##_indexOfKey_(ptr, key); \
 		return (idx != -1) ? ptr.vals[idx] : (raw)0; \
 	} \
 	LIBBCS_T_MAP_DECL_PUT(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		int idx = name##_indexOfKey_(ptr, key); \
 		if(idx == -1) \
 		{ \
@@ -558,7 +546,7 @@ str strformat (__printf_parms)
 	} \
 	LIBBCS_T_MAP_DECL_REMOVE(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		int idx = name##_indexOfKey_(ptr, key); \
 		if(idx != -1) \
 		{ \
@@ -578,7 +566,7 @@ str strformat (__printf_parms)
 	} \
 	LIBBCS_T_MAP_DECL_ITERATOR_NEW(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		struct name##Iterator* ptr; \
 		ptr = bcs::malloc(lengthof(ptr)); \
 		ptr.currKey = -1; \
@@ -591,7 +579,7 @@ str strformat (__printf_parms)
 	} \
 	LIBBCS_T_MAP_DECL_ITERATOR_NEXT(name, keyType, valType) \
 	{ \
-		/*Log(s:"currently at: ", s:__FUNCTION__);*/ \
+		  \
 		bool success = ++ptr.currKey < lengthof(ptr.map.keys); \
 		if(!success) \
 			name##Iterator_Delete(ptr); \

@@ -49,34 +49,25 @@ namespace CodeImp.DoomBuilder.Map
 
 		/// <summary>Stiching distance. This is only to get around inaccuracies. Basically,
 		/// geometry only stitches when exactly on top of each other.</summary>
-		public const float STITCH_DISTANCE = 0.005f; //mxd. 0.001f is not enough when drawing very long lines...
+		public const float STITCH_DISTANCE = 0.005f;
 		
-		// Virtual sector identification
-		// This contains a character that is invalid in the UDMF standard, but valid
-		// in our parser, so that it can only be used by Doom Builder and will never
-		// conflict with any other valid UDMF field.
 		public const string VIRTUAL_SECTOR_FIELD = "!virtual_sector";
 		
-		//mxd
 		private const string SELECTION_GROUPS_PATH = "selectiongroups";
 		
 		private const string GROUPS3D_PATH = "groups3d";
 
-		// Handler for tag fields
 		public delegate void TagHandler<T>(MapElement element, bool actionargument, UniversalType type, ref int value, T obj);
 		
 		#endregion
 
 		#region ================== Variables
 
-		// Sector indexing
 		private List<int> indexholes;
 		private int lastsectorindex;
 		
-		// Sidedef indexing for (de)serialization
 		private Sidedef[] sidedefindices;
 		
-		// Map structures
 		private Vertex[] vertices;
 		private Linedef[] linedefs;
 		private Sidedef[] sidedefs;
@@ -88,28 +79,22 @@ namespace CodeImp.DoomBuilder.Map
 		private int numsectors;
 		private int numthings;
 		
-		// Behavior
 		private int freezearrays;
 		private bool autoremove;
 		
-		// Selected elements
 		private LinkedList<Vertex> sel_vertices;
 		private LinkedList<Linedef> sel_linedefs;
 		private LinkedList<Sector> sel_sectors;
 		private LinkedList<Thing> sel_things;
 		private SelectionType sel_type;
 
-		// Unknown UDMF data that needs to be preserved
 		private List<UniversalEntry> unknownudmfdata;
 		
-		// Statics
 		private static long emptylongname;
 		private static UniValue virtualsectorvalue;
 
-		// Concurrency
 		private bool issafetoaccess;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -191,10 +176,8 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Constructor / Disposer
 
-		// Constructor for new empty map
 		internal MapSet()
 		{
-			// Initialize
 			vertices = new Vertex[0];
 			linedefs = new Linedef[0];
 			sidedefs = new Sidedef[0];
@@ -211,14 +194,11 @@ namespace CodeImp.DoomBuilder.Map
 
 			issafetoaccess = true;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Constructor for map to deserialize
 		internal MapSet(MemoryStream stream)
 		{
-			// Initialize
 			vertices = new Vertex[0];
 			linedefs = new Linedef[0];
 			sidedefs = new Sidedef[0];
@@ -235,44 +215,33 @@ namespace CodeImp.DoomBuilder.Map
 
 			issafetoaccess = true;
 
-			// Deserialize
 			Deserialize(stream);
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		internal void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Already set isdisposed so that changes can be prohibited
 				isdisposed = true;
 				BeginAddRemove();
 				
-				// Dispose all things
 				while((things.Length > 0) && (things[0] != null))
 					things[0].Dispose();
 
-				// Dispose all sectors
 				while((sectors.Length > 0) && (sectors[0] != null))
 					sectors[0].Dispose();
 
-				// Dispose all sidedefs
 				while((sidedefs.Length > 0) && (sidedefs[0] != null))
 					sidedefs[0].Dispose();
 
-				// Dispose all linedefs
 				while((linedefs.Length > 0) && (linedefs[0] != null))
 					linedefs[0].Dispose();
 
-				// Dispose all vertices
 				while((vertices.Length > 0) && (vertices[0] != null))
 					vertices[0].Dispose();
 
-				// Clean up
 				vertices = null;
 				linedefs = null;
 				sidedefs = null;
@@ -284,12 +253,10 @@ namespace CodeImp.DoomBuilder.Map
 				sel_things = null;
 				indexholes = null;
 				
-				// Done
 				isdisposed = true;
 			}
 		}
 
-		// Static initializer
 		internal static void Initialize()
 		{
 			emptylongname = Lump.MakeLongName("-", false);
@@ -300,15 +267,11 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Management
 		
-		// This begins large add/remove operations
 		public void BeginAddRemove()
 		{
 			freezearrays++;
 		}
 
-		// This allocates the arrays to a minimum size so that
-		// a lot of items can be created faster. This function will never
-		// allocate less than the current number of items.
 		public void SetCapacity(int nvertices, int nlinedefs, int nsidedefs, int nsectors, int nthings)
 		{
 			if(freezearrays == 0)
@@ -330,7 +293,6 @@ namespace CodeImp.DoomBuilder.Map
 				Array.Resize(ref things, nthings);
 		}
 		
-		// This ends add/remove operations and crops the arrays
 		public void EndAddRemove()
 		{
 			if(freezearrays > 0)
@@ -360,70 +322,54 @@ namespace CodeImp.DoomBuilder.Map
 		/// </summary>
 		public MapSet Clone()
 		{
-			// Create the map set
 			MapSet newset = new MapSet();
 			newset.BeginAddRemove();
 			newset.SetCapacity(numvertices, numlinedefs, numsidedefs, numsectors, numthings);
 			
-			// Go for all vertices
 			foreach(Vertex v in vertices)
 			{
-				// Make new vertex
 				v.Clone = newset.CreateVertex(v.Position);
 				v.CopyPropertiesTo(v.Clone);
 			}
 
-			// Go for all sectors
 			foreach(Sector s in sectors)
 			{
-				// Make new sector
 				s.Clone = newset.CreateSector();
 				s.CopyPropertiesTo(s.Clone);
 			}
 
-			// Go for all linedefs
 			foreach(Linedef l in linedefs)
 			{
-				// Make new linedef
 				Linedef nl = newset.CreateLinedef(l.Start.Clone, l.End.Clone);
 				l.CopyPropertiesTo(nl);
 
-				// Linedef has a front side?
 				if(l.Front != null)
 				{
-					// Make new sidedef
 					Sidedef nd = newset.CreateSidedef(nl, true, l.Front.Sector.Clone);
 					l.Front.CopyPropertiesTo(nd);
 				}
 
-				// Linedef has a back side?
 				if(l.Back != null)
 				{
-					// Make new sidedef
 					Sidedef nd = newset.CreateSidedef(nl, false, l.Back.Sector.Clone);
 					l.Back.CopyPropertiesTo(nd);
 				}
 			}
 			
-			// Go for all things
 			foreach(Thing t in things)
 			{
-				// Make new thing
 				Thing nt = newset.CreateThing();
 				t.CopyPropertiesTo(nt);
 			}
 			
-			// Remove clone references
 			foreach(Vertex v in vertices) v.Clone = null;
 			foreach(Sector s in sectors) s.Clone = null;
 
-			// Copy unknown UDMF data
 			newset.UnknownUDMFData = new List<UniversalEntry>();
 			foreach(UniversalEntry e in unknownudmfdata)
 			{
 				if(e.Value is UniversalCollection)
 				{
-					// The UniversalEntry value is a collection, so we have to copy all sub-elements
 					UniversalCollection uc = new UniversalCollection();
 
 					foreach(UniversalEntry ie in (UniversalCollection)e.Value)
@@ -433,69 +379,54 @@ namespace CodeImp.DoomBuilder.Map
 				}
 				else
 				{
-					// Just a normal UniversalEntry
 					newset.UnknownUDMFData.Add(new UniversalEntry(e.Key, e.Value));
 				}
 			}
 			
-			// Return the new set
 			newset.EndAddRemove();
 			return newset;
 		}
 
-		// This makes a deep copy of the marked geometry and binds missing sectors to a virtual sector
 		internal MapSet CloneMarked()
 		{
 			Sector virtualsector = null;
 			
-			// Create the map set
 			MapSet newset = new MapSet();
 			newset.BeginAddRemove();
 
-			// Get marked geometry
 			ICollection<Vertex> mvertices = GetMarkedVertices(true);
 			ICollection<Linedef> mlinedefs = GetMarkedLinedefs(true);
 			ICollection<Sector> msectors = GetMarkedSectors(true);
 			ICollection<Thing> mthings = GetMarkedThings(true);
 			newset.SetCapacity(mvertices.Count, mlinedefs.Count, numsidedefs, msectors.Count, mthings.Count);
 			
-			// Go for all vertices
 			foreach(Vertex v in mvertices)
 			{
-				// Make new vertex
 				v.Clone = newset.CreateVertex(v.Position);
 				v.CopyPropertiesTo(v.Clone);
 			}
 
-			// Go for all sectors
 			foreach(Sector s in msectors)
 			{
-				// Make new sector
 				s.Clone = newset.CreateSector();
 				s.CopyPropertiesTo(s.Clone);
 			}
 
-			// Go for all linedefs
 			foreach(Linedef l in mlinedefs)
 			{
-				// Make new linedef
 				Linedef nl = newset.CreateLinedef(l.Start.Clone, l.End.Clone);
 				l.CopyPropertiesTo(nl);
 
-				// Linedef has a front side?
 				if(l.Front != null)
 				{
 					Sidedef nd;
 					
-					// Sector on front side marked?
 					if(l.Front.Sector.Marked)
 					{
-						// Make new sidedef
 						nd = newset.CreateSidedef(nl, true, l.Front.Sector.Clone);
 					}
 					else
 					{
-						// Make virtual sector if needed
 						if(virtualsector == null)
 						{
 							virtualsector = newset.CreateSector();
@@ -504,27 +435,22 @@ namespace CodeImp.DoomBuilder.Map
 							virtualsector.Fields[VIRTUAL_SECTOR_FIELD] = new UniValue(virtualsectorvalue);
 						}
 						
-						// Make new sidedef that links to the virtual sector
 						nd = newset.CreateSidedef(nl, true, virtualsector);
 					}
 					
 					l.Front.CopyPropertiesTo(nd);
 				}
 
-				// Linedef has a back side?
 				if(l.Back != null)
 				{
 					Sidedef nd;
 
-					// Sector on front side marked?
 					if(l.Back.Sector.Marked)
 					{
-						// Make new sidedef
 						nd = newset.CreateSidedef(nl, false, l.Back.Sector.Clone);
 					}
 					else
 					{
-						// Make virtual sector if needed
 						if(virtualsector == null)
 						{
 							virtualsector = newset.CreateSector();
@@ -533,7 +459,6 @@ namespace CodeImp.DoomBuilder.Map
 							virtualsector.Fields[VIRTUAL_SECTOR_FIELD] = new UniValue(virtualsectorvalue);
 						}
 
-						// Make new sidedef that links to the virtual sector
 						nd = newset.CreateSidedef(nl, false, virtualsector);
 					}
 					
@@ -541,19 +466,15 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Go for all things
 			foreach(Thing t in mthings)
 			{
-				// Make new thing
 				Thing nt = newset.CreateThing();
 				t.CopyPropertiesTo(nt);
 			}
 
-			// Remove clone references
 			foreach(Vertex v in vertices) v.Clone = null;
 			foreach(Sector s in sectors) s.Clone = null;
 
-			// Return the new set
 			newset.EndAddRemove();
 			return newset;
 		}
@@ -567,7 +488,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 			
-			// Make the vertex
 			Vertex v = new Vertex(this, numvertices, pos);
 			AddItem(v, ref vertices, numvertices, ref numvertices);
 			return v;
@@ -582,7 +502,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the vertex
 			Vertex v = new Vertex(this, index, pos);
 			AddItem(v, ref vertices, index, ref numvertices);
 			return v;
@@ -597,7 +516,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the linedef
 			Linedef l = new Linedef(this, numlinedefs, start, end);
 			AddItem(l, ref linedefs, numlinedefs, ref numlinedefs);
 			return l;
@@ -612,7 +530,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the linedef
 			Linedef l = new Linedef(this, index, start, end);
 			AddItem(l, ref linedefs, index, ref numlinedefs);
 			return l;
@@ -627,7 +544,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 			
-			// Make the sidedef
 			Sidedef sd = new Sidedef(this, numsidedefs, l, front, s);
 			AddItem(sd, ref sidedefs, numsidedefs, ref numsidedefs);
 			return sd;
@@ -642,7 +558,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the sidedef
 			Sidedef sd = new Sidedef(this, index, l, front, s);
 			AddItem(sd, ref sidedefs, index, ref numsidedefs);
 			return sd;
@@ -651,7 +566,6 @@ namespace CodeImp.DoomBuilder.Map
 		/// <summary>This creates a new sector and returns it.</summary>
 		public Sector CreateSector()
 		{
-			// Make the sector
 			return CreateSector(numsectors);
 		}
 
@@ -666,24 +580,19 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Do we have any index holes we can use?
 			if(indexholes.Count > 0)
 			{
-				// Take one of the index holes
 				fixedindex = indexholes[indexholes.Count - 1];
 				indexholes.RemoveAt(indexholes.Count - 1);
 			}
 			else
 			{
-				// Make a new index
 				fixedindex = lastsectorindex++;
 			}
 			
-			// Make the sector
 			return CreateSectorEx(fixedindex, index);
 		}
 
-		// This creates a new sector with a specific fixed index
 		private Sector CreateSectorEx(int fixedindex, int index)
 		{
 			if(numsectors == General.Map.FormatInterface.MaxSectors)
@@ -692,7 +601,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the sector
 			Sector s = new Sector(this, index, fixedindex);
 			AddItem(s, ref sectors, index, ref numsectors);
 			return s;
@@ -707,7 +615,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the thing
 			Thing t = new Thing(this, numthings);
 			AddItem(t, ref things, numthings, ref numthings);
 			return t;
@@ -722,7 +629,6 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the thing
 			Thing t = new Thing(this, index);
 			AddItem(t, ref things, index, ref numthings);
 			return t;
@@ -741,17 +647,14 @@ namespace CodeImp.DoomBuilder.Map
 				return null;
 			}
 
-			// Make the thing
 			Thing t = new Thing(this, numthings, false);
 			AddItem(t, ref things, numthings, ref numthings);
 			return t;
 
 		}
 
-		// This increases the size of the array to add an item
 		private void AddItem<T>(T item, ref T[] array, int index, ref int counter) where T: MapElement
 		{
-			// Only resize when there are no more free entries
 			if(counter == array.Length)
 			{
 				if(freezearrays == 0)
@@ -760,19 +663,16 @@ namespace CodeImp.DoomBuilder.Map
 					Array.Resize(ref array, counter + 10);
 			}
 			
-			// Move item at the given index if the new item is not added at the end
 			if(index != counter)
 			{
 				array[counter] = array[index];
 				array[counter].Index = counter;
 			}
 
-			// Add item
 			array[index] = item;
 			counter++;
 		}
 		
-		// This adds a sector index hole
 		internal void AddSectorIndexHole(int index)
 		{
 			indexholes.Add(index);
@@ -829,7 +729,7 @@ namespace CodeImp.DoomBuilder.Map
 
 			T item = array[oldindex];
 
-			if (oldindex > newindex) // Shift everything right
+			if (oldindex > newindex)
 			{
 				for (int i = oldindex; i > newindex; i--)
 				{
@@ -837,7 +737,7 @@ namespace CodeImp.DoomBuilder.Map
 					array[i].Index++;
 				}
 			}
-			else // Shift everything left
+			else
 			{
 				for (int i = oldindex; i < newindex; i++)
 				{
@@ -862,25 +762,21 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Serialization
 
-		// This serializes the MapSet
 		internal MemoryStream Serialize()
 		{
-			MemoryStream stream = new MemoryStream(20000000);	// Yes that is about 20 MB.
+			MemoryStream stream = new MemoryStream(20000000);
 			SerializerStream serializer = new SerializerStream(stream);
 			
-			// Index the sidedefs
 			int sidedefindex = 0;
 			foreach(Sidedef sd in sidedefs)
 				sd.SerializedIndex = sidedefindex++;
 
 			serializer.Begin();
 
-			// Write private data
 			serializer.wInt(lastsectorindex);
 			serializer.wInt(indexholes.Count);
 			foreach(int i in indexholes) serializer.wInt(i);
 
-			// Write map data
 			WriteVertices(serializer);
 			WriteSectors(serializer);
 			WriteLinedefs(serializer);
@@ -889,30 +785,25 @@ namespace CodeImp.DoomBuilder.Map
 
 			serializer.End();
 
-			// Reallocate to keep only the used memory
 			stream.Capacity = (int)stream.Length;
 			
 			return stream;
 		}
 
-		// This serializes things
 		private void WriteThings(SerializerStream stream)
 		{
 			stream.wInt(numthings);
 			
-			// Go for all things
 			foreach(Thing t in things)
 			{
 				t.ReadWrite(stream);
 			}
 		}
 
-		// This serializes vertices
 		private void WriteVertices(SerializerStream stream)
 		{
 			stream.wInt(numvertices);
 
-			// Go for all vertices
 			int index = 0;
 			foreach(Vertex v in vertices)
 			{
@@ -922,12 +813,10 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This serializes linedefs
 		private void WriteLinedefs(SerializerStream stream)
 		{
 			stream.wInt(numlinedefs);
 
-			// Go for all lines
 			int index = 0;
 			foreach(Linedef l in linedefs)
 			{
@@ -941,12 +830,10 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This serializes sidedefs
 		private void WriteSidedefs(SerializerStream stream)
 		{
 			stream.wInt(numsidedefs);
 
-			// Go for all sidedefs
 			foreach(Sidedef sd in sidedefs)
 			{
 				stream.wInt(sd.Line.SerializedIndex);
@@ -959,19 +846,17 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This serializes sectors
 		private void WriteSectors(SerializerStream stream)
 		{
 			stream.wInt(numsectors);
 
-			// Go for all sectors
 			int index = 0;
 			foreach(Sector s in sectors)
 			{
 				s.SerializedIndex = index++;
 
 				s.ReadWrite(stream);
-				s.Triangles.ReadWrite(stream); //mxd
+				s.Triangles.ReadWrite(stream);
 			}
 		}
 
@@ -979,7 +864,6 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Deserialization
 
-		// This deserializes the MapSet
 		internal void Deserialize(MemoryStream stream)
 		{
 			stream.Seek(0, SeekOrigin.Begin);
@@ -987,7 +871,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			deserializer.Begin();
 
-			// Read private data
 			int c;
 			deserializer.rInt(out lastsectorindex);
 			deserializer.rInt(out c);
@@ -998,7 +881,6 @@ namespace CodeImp.DoomBuilder.Map
 				indexholes.Add(index);
 			}
 
-			// Read map data
 			Vertex[] verticesarray = ReadVertices(deserializer);
 			Sector[] sectorsarray = ReadSectors(deserializer);
 			Linedef[] linedefsarray = ReadLinedefs(deserializer, verticesarray);
@@ -1006,24 +888,20 @@ namespace CodeImp.DoomBuilder.Map
 			ReadThings(deserializer);
 
 			deserializer.End();
-			deserializer.Dispose(); //mxd
+			deserializer.Dispose();
 
-			// Make table of sidedef indices
 			sidedefindices = new Sidedef[numsidedefs];
 			foreach(Sidedef sd in sidedefs)
 				sidedefindices[sd.SerializedIndex] = sd;
 				
-			// Call PostDeserialize
 			foreach(Sector s in sectors)
 				s.PostDeserialize(this);
 		}
 		
-		// This deserializes things
 		private void ReadThings(DeserializerStream stream)
 		{
 			int c; stream.rInt(out c);
 
-			// Go for all things
 			for(int i = 0; i < c; i++)
 			{
 				Thing t = CreateThing();
@@ -1031,14 +909,12 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This deserializes vertices
 		private Vertex[] ReadVertices(DeserializerStream stream)
 		{
 			int c; stream.rInt(out c);
 
 			Vertex[] array = new Vertex[c];
 
-			// Go for all vertices
 			for(int i = 0; i < c; i++)
 			{
 				array[i] = CreateVertex(new Vector2D());
@@ -1048,14 +924,12 @@ namespace CodeImp.DoomBuilder.Map
 			return array;
 		}
 
-		// This deserializes linedefs
 		private Linedef[] ReadLinedefs(DeserializerStream stream, Vertex[] verticesarray)
 		{
 			int c; stream.rInt(out c);
 
 			Linedef[] array = new Linedef[c];
 
-			// Go for all lines
 			for(int i = 0; i < c; i++)
 			{
 				int start, end;
@@ -1071,12 +945,10 @@ namespace CodeImp.DoomBuilder.Map
 			return array;
 		}
 
-		// This deserializes sidedefs
 		private void ReadSidedefs(DeserializerStream stream, Linedef[] linedefsarray, Sector[] sectorsarray)
 		{
 			int c; stream.rInt(out c);
 
-			// Go for all sidedefs
 			for(int i = 0; i < c; i++)
 			{
 				int lineindex, sectorindex;
@@ -1093,19 +965,17 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This deserializes sectors
 		private Sector[] ReadSectors(DeserializerStream stream)
 		{
 			int c; stream.rInt(out c);
 
 			Sector[] array = new Sector[c];
 
-			// Go for all sectors
 			for(int i = 0; i < c; i++)
 			{
 				array[i] = CreateSector();
 				array[i].ReadWrite(stream);
-				array[i].Triangles.ReadWrite(stream); //mxd
+				array[i].Triangles.ReadWrite(stream);
 			}
 
 			return array;
@@ -1120,7 +990,6 @@ namespace CodeImp.DoomBuilder.Map
 		/// </summary>
 		public void Update()
 		{
-			// Update all!
 			Update(true, true);
 		}
 
@@ -1146,7 +1015,7 @@ namespace CodeImp.DoomBuilder.Map
 		/// already mark every restored element, so rebuilding every linedef, sector
 		/// triangulation and 2D surface buffer is unnecessary for small edits.
 		/// </summary>
-		internal void UpdateMarked()
+		internal void UpdateMarked(bool topologyChanged)
 		{
 			Stopwatch watch = Stopwatch.StartNew();
 			HashSet<Linedef> changedlines = new HashSet<Linedef>();
@@ -1170,7 +1039,11 @@ namespace CodeImp.DoomBuilder.Map
 			}
 
 			foreach(Sector sector in sectors)
-				if(sector.Marked && !sector.IsDisposed) changedsectors.Add(sector);
+			{
+				if(sector.IsDisposed || (!sector.Marked && (!topologyChanged || !sector.UpdateNeeded))) continue;
+				sector.Marked = true;
+				changedsectors.Add(sector);
+			}
 
 			foreach(Linedef line in changedlines)
 			{
@@ -1181,8 +1054,6 @@ namespace CodeImp.DoomBuilder.Map
 					changedsectors.Add(line.Back.Sector);
 			}
 
-			// Bulk buffer allocation is faster when most of the map changed. Small and
-			// medium edits use Sector.UpdateCache, which grows only the required buffer.
 			bool bulkupdate = (numlinedefs > 64 && changedlines.Count > numlinedefs * 3 / 4)
 				|| (numsectors > 64 && changedsectors.Count > numsectors * 3 / 4);
 			if(bulkupdate)
@@ -1204,10 +1075,8 @@ namespace CodeImp.DoomBuilder.Map
 		/// </summary>
 		public void Update(bool dolines, bool dosectors)
 		{
-			// Update all linedefs
 			if(dolines) foreach(Linedef l in linedefs) l.UpdateCache();
 			
-			// Update all sectors
 			if(dosectors)
 			{
 				foreach (Sector s in sectors)
@@ -1227,7 +1096,6 @@ namespace CodeImp.DoomBuilder.Map
 		/// </summary>
 		public void UpdateConfiguration()
 		{
-			// Update all things
 			foreach(Thing t in things) t.UpdateConfiguration();
 		}
 		
@@ -1235,7 +1103,6 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Selection
 		
-		// This checks a flag in a selection type
 		private static bool InSelectionType(SelectionType value, SelectionType bits)
 		{
 			return (value & bits) == bits;
@@ -1256,7 +1123,6 @@ namespace CodeImp.DoomBuilder.Map
 			
 			switch(target)
 			{
-				// Convert geometry selection to vertices only
 				case SelectionType.Vertices:
 					if(InSelectionType(source, SelectionType.Linedefs)) MarkSelectedLinedefs(true, true);
 					if(InSelectionType(source, SelectionType.Sectors)) General.Map.Map.MarkSelectedSectors(true, true);
@@ -1268,7 +1134,6 @@ namespace CodeImp.DoomBuilder.Map
 					General.Map.Map.ClearSelectedLinedefs();
 					break;
 					
-				// Convert geometry selection to linedefs only
 				case SelectionType.Linedefs:
 					if(InSelectionType(source, SelectionType.Vertices)) MarkSelectedVertices(true, true);
 					if(!InSelectionType(source, SelectionType.Linedefs)) ClearSelectedLinedefs();
@@ -1289,7 +1154,6 @@ namespace CodeImp.DoomBuilder.Map
 					General.Map.Map.ClearSelectedVertices();
 					break;
 					
-				// Convert geometry selection to sectors only
 				case SelectionType.Sectors:
 					if(InSelectionType(source, SelectionType.Vertices)) MarkSelectedVertices(true, true);
 					if(!InSelectionType(source, SelectionType.Linedefs)) ClearSelectedLinedefs();
@@ -1340,7 +1204,6 @@ namespace CodeImp.DoomBuilder.Map
 					throw new ArgumentException("Unsupported selection target conversion");
 			}
 			
-			// New selection type
 			sel_type = target;
 		}
 
@@ -1528,7 +1391,6 @@ namespace CodeImp.DoomBuilder.Map
 		}
 
 		/// <summary>This adds the current selection to the specified selection group.</summary>
-		//mxd. switched groupmask to groupindex
 		public void AddSelectionToGroup(int groupindex)
 		{
 			int groupmask = 0x01 << groupindex;
@@ -1539,7 +1401,6 @@ namespace CodeImp.DoomBuilder.Map
 		}
 
 		/// <summary>This clears specified selection group.</summary>
-		//mxd
 		public void ClearGroup(int groupmask) 
 		{
 			foreach(Vertex e in vertices)  e.RemoveFromGroup(groupmask);
@@ -1548,7 +1409,6 @@ namespace CodeImp.DoomBuilder.Map
 			foreach(Thing e in things)     e.RemoveFromGroup(groupmask);
 		}
 
-		//mxd
 		internal GroupInfo GetGroupInfo(int groupindex) 
 		{
 			int numSectors = 0;
@@ -1557,63 +1417,52 @@ namespace CodeImp.DoomBuilder.Map
 			int numThings = 0;
 			int groupmask = 0x01 << groupindex;
 
-			foreach(Vertex e in vertices)  if(e.IsInGroup(groupmask)) numVerts++; //mxd
-			foreach(Linedef e in linedefs) if(e.IsInGroup(groupmask)) numLines++; //mxd
-			foreach(Sector e in sectors)   if(e.IsInGroup(groupmask)) numSectors++; //mxd
-			foreach(Thing e in things)     if(e.IsInGroup(groupmask)) numThings++; //mxd
+			foreach(Vertex e in vertices)  if(e.IsInGroup(groupmask)) numVerts++;
+			foreach(Linedef e in linedefs) if(e.IsInGroup(groupmask)) numLines++;
+			foreach(Sector e in sectors)   if(e.IsInGroup(groupmask)) numSectors++;
+			foreach(Thing e in things)     if(e.IsInGroup(groupmask)) numThings++;
 
 			return new GroupInfo(groupindex + 1, numSectors, numLines, numVerts, numThings);
 		}
 
-		//mxd
 		internal void WriteSelectionGroups(Configuration cfg) 
 		{
-			// Fill structure
 			IDictionary groups = new ListDictionary();
 			for(int i = 0; i < 10; i++) 
 			{
 				IDictionary group = new ListDictionary();
 				int groupmask = 0x01 << i;
 
-				//store verts
 				List<string> indices = new List<string>();
 				foreach(Vertex e in vertices) if(e.IsInGroup(groupmask)) indices.Add(e.Index.ToString());
 				if(indices.Count > 0) group.Add("vertices", string.Join(" ", indices.ToArray()));
 
-				//store linedefs
 				indices.Clear();
 				foreach(Linedef e in linedefs) if(e.IsInGroup(groupmask)) indices.Add(e.Index.ToString());
 				if(indices.Count > 0) group.Add("linedefs", string.Join(" ", indices.ToArray()));
 
-				//store sectors
 				indices.Clear();
 				foreach(Sector e in sectors) if(e.IsInGroup(groupmask)) indices.Add(e.Index.ToString());
 				if(indices.Count > 0) group.Add("sectors", string.Join(" ", indices.ToArray()));
 
-				//store things
 				indices.Clear();
 				foreach(Thing e in things) if(e.IsInGroup(groupmask)) indices.Add(e.Index.ToString());
 				if(indices.Count > 0) group.Add("things", string.Join(" ", indices.ToArray()));
 
-				//add to main collection
 				if(group.Count > 0) groups.Add(i, group);
 			}
 
-			// Write to config
 			if(groups.Count > 0) cfg.WriteSetting(SELECTION_GROUPS_PATH, groups);
 		}
 
-		//mxd
 		internal void ReadSelectionGroups(Configuration cfg) 
 		{
 			IDictionary grouplist = cfg.ReadSetting(SELECTION_GROUPS_PATH, new Hashtable());
 
 			foreach(DictionaryEntry mp in grouplist) 
 			{
-				// Item is a structure?
 				if(mp.Value is IDictionary) 
 				{
-					//get group number
 					int groupnum;
 					if(!int.TryParse(mp.Key as string, out groupnum)) continue;
 
@@ -1679,7 +1528,6 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		//mxd
 		private static List<int> GetIndices(string input) 
 		{
 			string[] parts = input.Split(new[] {' '}, StringSplitOptions.RemoveEmptyEntries);
@@ -1697,7 +1545,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			IDictionary groupscfg = new ListDictionary();
 
-			// Fill structure
 			for (int i = 0; i < Groups3D.Count; i++)
 			{
 				Group3D group = Groups3D[i];
@@ -1715,7 +1562,6 @@ namespace CodeImp.DoomBuilder.Map
 				groupscfg.Add(i, groupcfg);
 			}
 
-			// Write to config
 			cfg.WriteSetting(GROUPS3D_PATH, groupscfg);
 		}
 
@@ -1725,7 +1571,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			foreach (DictionaryEntry groupscfgentry in groupscfg)
 			{
-				// Item is a structure?
 				if (groupscfgentry.Value is IDictionary)
 				{
 					int groupnum;
@@ -2036,29 +1881,22 @@ namespace CodeImp.DoomBuilder.Map
 		{
 			General.Map.Map.ClearAllMarks(!mark);
 
-			// Direct vertices
 			General.Map.Map.MarkSelectedVertices(true, mark);
 
-			// Direct linedefs
 			General.Map.Map.MarkSelectedLinedefs(true, mark);
 
-			// Linedefs from vertices
-			// We do this before "vertices from lines" because otherwise we get lines marked that we didn't select
 			if(linedefsfromvertices)
 			{
 				ICollection<Linedef> lines = General.Map.Map.LinedefsFromMarkedVertices(!mark, mark, !mark);
 				foreach(Linedef l in lines) l.Marked = mark;
 			}
 			
-			// Vertices from linedefs
 			if(verticesfromlinedefs)
 			{
 				ICollection<Vertex> verts = General.Map.Map.GetVerticesFromLinesMarks(mark);
 				foreach(Vertex v in verts) v.Marked = mark;
 			}
 			
-			// Mark sectors from linedefs (note: this must be the first to mark
-			// sectors, because this clears the sector marks!)
 			if(sectorsfromlinedefs)
 			{
 				General.Map.Map.ClearMarkedSectors(mark);
@@ -2072,13 +1910,10 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 			
-			// Direct sectors
 			General.Map.Map.MarkSelectedSectors(true, mark);
 
-			// Direct things
 			General.Map.Map.MarkSelectedThings(true, mark);
 
-			// Sidedefs from linedefs or sectors
 			if(sidedefsfromsectors)
 				General.Map.Map.MarkSidedefsFromSectors(true, mark);
 			else
@@ -2142,127 +1977,105 @@ namespace CodeImp.DoomBuilder.Map
 		/// <summary>This creates an area from vertices.</summary>
 		public static RectangleF CreateArea(ICollection<Vertex> verts)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = float.MaxValue;
 			float t = float.MaxValue;
 			float r = float.MinValue;
 			float b = float.MinValue;
 
-			// Go for all vertices
 			foreach(Vertex v in verts)
 			{
-				// Adjust boundaries by vertices
 				if(v.Position.x < l) l = (float)v.Position.x;
 				if(v.Position.x > r) r = (float)v.Position.x;
 				if(v.Position.y < t) t = (float)v.Position.y;
 				if(v.Position.y > b) b = (float)v.Position.y;
 			}
 
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
 		/// <summary>This increases and existing area with the given vertices.</summary>
 		public static RectangleF IncreaseArea(RectangleF area, ICollection<Vertex> verts)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = area.Left;
 			float t = area.Top;
 			float r = area.Right;
 			float b = area.Bottom;
 			
-			// Go for all vertices
 			foreach(Vertex v in verts)
 			{
-				// Adjust boundaries by vertices
 				if(v.Position.x < l) l = (float)v.Position.x;
 				if(v.Position.x > r) r = (float)v.Position.x;
 				if(v.Position.y < t) t = (float)v.Position.y;
 				if(v.Position.y > b) b = (float)v.Position.y;
 			}
 			
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
 		/// <summary>This increases and existing area with the given things.</summary>
 		public static RectangleF IncreaseArea(RectangleF area, ICollection<Thing> things)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = area.Left;
 			float t = area.Top;
 			float r = area.Right;
 			float b = area.Bottom;
 			
-			// Go for all vertices
 			foreach(Thing th in things)
 			{
-				// Adjust boundaries by vertices
 				if(th.Position.x < l) l = (float)th.Position.x;
 				if(th.Position.x > r) r = (float)th.Position.x;
 				if(th.Position.y < t) t = (float)th.Position.y;
 				if(th.Position.y > b) b = (float)th.Position.y;
 			}
 			
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
 		/// <summary>This increases and existing area with the given vertices.</summary>
 		public static RectangleF IncreaseArea(RectangleF area, ICollection<Vector2D> verts)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = area.Left;
 			float t = area.Top;
 			float r = area.Right;
 			float b = area.Bottom;
 			
-			// Go for all vertices
 			foreach(Vector2D v in verts)
 			{
-				// Adjust boundaries by vertices
 				if(v.x < l) l = (float)v.x;
 				if(v.x > r) r = (float)v.x;
 				if(v.y < t) t = (float)v.y;
 				if(v.y > b) b = (float)v.y;
 			}
 			
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
 		/// <summary>This increases and existing area with the given vertex.</summary>
 		public static RectangleF IncreaseArea(RectangleF area, Vector2D vert)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = area.Left;
 			float t = area.Top;
 			float r = area.Right;
 			float b = area.Bottom;
 			
-			// Adjust boundaries by vertices
 			if(vert.x < l) l = (float)vert.x;
 			if(vert.x > r) r = (float)vert.x;
 			if(vert.y < t) t = (float)vert.y;
 			if(vert.y > b) b = (float)vert.y;
 
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
 		/// <summary>This creates an area from linedefs.</summary>
 		public static RectangleF CreateArea(ICollection<Linedef> lines)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = float.MaxValue;
 			float t = float.MaxValue;
 			float r = float.MinValue;
 			float b = float.MinValue;
 
-			// Go for all linedefs
 			foreach(Linedef ld in lines)
 			{
-				// Adjust boundaries by vertices
 				if(ld.Start.Position.x < l) l = (float)ld.Start.Position.x;
 				if(ld.Start.Position.x > r) r = (float)ld.Start.Position.x;
 				if(ld.Start.Position.y < t) t = (float)ld.Start.Position.y;
@@ -2273,23 +2086,19 @@ namespace CodeImp.DoomBuilder.Map
 				if(ld.End.Position.y > b) b = (float)ld.End.Position.y;
 			}
 
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
 		/// <summary>This increases and existing area with the given linedefs.</summary>
-		public static RectangleF IncreaseArea(RectangleF area, ICollection<Linedef> lines) //mxd
+		public static RectangleF IncreaseArea(RectangleF area, ICollection<Linedef> lines)
 		{
-			// Do NOT use double here, otherwise the width and height of the RectangleF will become NaN
 			float l = area.Left;
 			float t = area.Top;
 			float r = area.Right;
 			float b = area.Bottom;
 
-			// Go for all vertices
 			foreach(Linedef ld in lines)
 			{
-				// Adjust boundaries by vertices
 				if(ld.Start.Position.x < l) l = (float)ld.Start.Position.x;
 				if(ld.Start.Position.x > r) r = (float)ld.Start.Position.x;
 				if(ld.Start.Position.y < t) t = (float)ld.Start.Position.y;
@@ -2300,7 +2109,6 @@ namespace CodeImp.DoomBuilder.Map
 				if(ld.End.Position.y > b) b = (float)ld.End.Position.y;
 			}
 
-			// Return a rect
 			return new RectangleF(l, t, r - l, b - t);
 		}
 
@@ -2309,18 +2117,14 @@ namespace CodeImp.DoomBuilder.Map
 		{
 			HashSet<Linedef> newlines = new HashSet<Linedef>();
 			
-			// Go for all lines
 			foreach(Linedef l in lines)
 			{
-				// Check the cs field bits
 				if((GetCSFieldBits(l.Start.Position, area) & GetCSFieldBits(l.End.Position, area)) == 0) 
 				{
-					// The line could be in the area
 					newlines.Add(l);
 				}
 			}
 			
-			// Return result
 			return newlines;
 		}
 
@@ -2340,18 +2144,14 @@ namespace CodeImp.DoomBuilder.Map
 		{
 			HashSet<Vertex> newverts = new HashSet<Vertex>();
 
-			// Go for all verts
 			foreach(Vertex v in verts)
 			{
-				// Within rect?
 				if((v.Position.x < area.Left) || (v.Position.x > area.Right) ||
 					(v.Position.y < area.Top) || (v.Position.y > area.Bottom)) continue;
 
-				// The vertex is in the area
 				newverts.Add(v);
 			}
 
-			// Return result
 			return newverts;
 		}
 
@@ -2362,20 +2162,16 @@ namespace CodeImp.DoomBuilder.Map
 		/// <summary>
 		/// Stitches marked geometry with non-marked geometry. Returns false when the operation failed.
 		/// </summary>
-		public bool StitchGeometry() { return StitchGeometry(MergeGeometryMode.CLASSIC); } //mxd. Compatibility
+		public bool StitchGeometry() { return StitchGeometry(MergeGeometryMode.CLASSIC); }
 		public bool StitchGeometry(MergeGeometryMode mergemode)
 		{
-			// Find vertices
 			HashSet<Vertex> movingverts = new HashSet<Vertex>(General.Map.Map.GetMarkedVertices(true));
 			HashSet<Vertex> fixedverts = new HashSet<Vertex>(General.Map.Map.GetMarkedVertices(false));
 			
-			// Find lines that moved during the drag
 			HashSet<Linedef> movinglines = new HashSet<Linedef>(LinedefsFromMarkedVertices(false, true, true));
 			
-			// Find all non-moving lines
 			HashSet<Linedef> fixedlines = new HashSet<Linedef>(LinedefsFromMarkedVertices(true, false, false));
 
-			// Determine area in which we are editing
 			RectangleF editarea = CreateArea(movinglines);
 			editarea = IncreaseArea(editarea, movingverts);
 			editarea.Inflate(1.0f, 1.0f);
@@ -2383,60 +2179,50 @@ namespace CodeImp.DoomBuilder.Map
 			if (mergemode != MergeGeometryMode.CLASSIC)
 				fixedverts = FilterByArea(fixedverts, ref editarea);
 
-			// Join nearby vertices
 			BeginAddRemove();
 			JoinVertices(fixedverts, movingverts, true, STITCH_DISTANCE);
 			EndAddRemove();
 
-			// Update cached values of lines because we need their length/angle
 			Update(true, false);
 
 			BeginAddRemove();
 
-			// Split moving lines with unselected vertices
 			if (!SplitLinesByVertices(movinglines, fixedverts, STITCH_DISTANCE, movinglines, mergemode))
 			{
-				EndAddRemove(); // Unfreeze arrays before returning
+				EndAddRemove();
 				return false;
 			}
 
-			// Split non-moving lines with selected vertices
 			fixedlines = new HashSet<Linedef>(fixedlines.Where(fixedline => !fixedline.IsDisposed));
 			fixedlines = FilterByArea(fixedlines, ref editarea);
 			if (!SplitLinesByVertices(fixedlines, movingverts, STITCH_DISTANCE, movinglines, mergemode))
 			{
-				EndAddRemove(); // Unfreeze arrays before returning
+				EndAddRemove();
 				return false;
 			}
 
-			//mxd. Split moving lines with fixed lines
 			if (!SplitLinesByLines(fixedlines, movinglines, mergemode))
 			{
-				EndAddRemove(); // Unfreeze arrays before returning
+				EndAddRemove();
 				return false;
 			}
 
-			// Remove looped linedefs
 			RemoveLoopedLinedefs(movinglines);
 
-			// Join overlapping lines
 			if (!JoinOverlappingLines(movinglines))
 			{
-				EndAddRemove(); // Unfreeze arrays before returning
+				EndAddRemove();
 				return false;
 			}
 
-			//mxd. Remove remaining new verts from dragged shape if possible
 			if(mergemode == MergeGeometryMode.REPLACE)
 			{
-				// Collect verts created by splitting. Can't use GetMarkedVertices here, because we are in the middle of AddRemove
 				HashSet<Vertex> tocheck = new HashSet<Vertex>();
 				foreach(Vertex v in vertices)
 				{
 					if(v != null && v.Marked && !movingverts.Contains(v)) tocheck.Add(v);
 				}
 
-				// Remove verts, which are not part of initially dragged verts
 				foreach(Vertex v in tocheck)
 				{
 					if(!v.IsDisposed && v.Linedefs.Count == 2)
@@ -2448,7 +2234,6 @@ namespace CodeImp.DoomBuilder.Map
 						if(ld1.Start == v) ld1.SetStartVertex(v2); else ld1.SetEndVertex(v2);
 						ld2.Dispose();
 
-						// Trash vertex
 						v.Dispose();
 					}
 				}
@@ -2456,8 +2241,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			EndAddRemove();
 
-			// Collect changed lines... We need those in by-vertex-index order
-			// (otherwise SectorBuilder logic in some cases will incorrectly assign sector propertes)
 			List<Vertex> markedverts = GetMarkedVertices(true);
 			List<Linedef> changedlines = new List<Linedef>(markedverts.Count / 2);
 			HashSet<Linedef> changedlineshash = new HashSet<Linedef>();
@@ -2473,17 +2256,13 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			//mxd. Correct sector references
 			if (mergemode != MergeGeometryMode.CLASSIC)
 			{
-				// Linedefs cache needs to be up to date...
 				Update(true, false);
 				
-				// Fix stuff...
 				CorrectSectorReferences(changedlines, true);
 				CorrectOuterSides(new HashSet<Linedef>(changedlines));
 
-				// Mark only fully selected sectors
 				ClearMarkedSectors(false);
 				HashSet<Sector> changedsectors = GetSectorsFromLinedefs(changedlines);
 				foreach(Sector s in changedsectors) s.Marked = true;
@@ -2497,15 +2276,10 @@ namespace CodeImp.DoomBuilder.Map
 			return true;
 		}
 
-		//mxd. Shameless SLADEMap::correctSectors ripoff... Corrects/builds sectors for all lines in [lines]
 		private static void CorrectSectorReferences(List<Linedef> lines, bool existing_only)
 		{
-			//DebugConsole.Clear();
-			//DebugConsole.WriteLine("CorrectSectorReferences for " + lines.Count + " lines");
 			
-            // ano - set a bunch of foreaches to be for()s because they're faster
 
-			// Create a list of sidedefs to perform sector creation with
 			List<LinedefSide> edges = new List<LinedefSide>();
 			if(existing_only)
 			{
@@ -2513,7 +2287,6 @@ namespace CodeImp.DoomBuilder.Map
 				for(int i = 0; i < lineCount; i++)
 				{
                     Linedef l = lines[i];
-					// Add only existing sides as edges (or front side if line has none)
 					if(l.Front != null || l.Back == null)
 						edges.Add(new LinedefSide(l, true));
 					if(l.Back != null)
@@ -2526,10 +2299,8 @@ namespace CodeImp.DoomBuilder.Map
                 for (int i = 0; i < lineCount; i++)
                 {
                     Linedef l = lines[i];
-                    // Add front side
                     edges.Add(new LinedefSide(l, true));
 
-					// Add back side if there's a sector
 					if(General.Map.Map.GetSectorByCoordinates(l.GetSidePoint(false)) != null)
 						edges.Add(new LinedefSide(l, false));
 				}
@@ -2546,47 +2317,37 @@ namespace CodeImp.DoomBuilder.Map
 					sides_correct.Add(ls.Line.Back);
 			}
 
-			//mxd. Get affected sectors
 			HashSet<Sector> affectedsectors = new HashSet<Sector>(General.Map.Map.GetSelectedSectors(true));
 			affectedsectors.UnionWith(General.Map.Map.GetUnselectedSectorsFromLinedefs(lines));
 
-			//mxd. Collect their sidedefs
 			HashSet<Sidedef> sectorsides = new HashSet<Sidedef>();
 			foreach(Sector s in affectedsectors) sectorsides.UnionWith(s.Sidedefs);
 
-			// Build sectors
 			SectorBuilder builder = new SectorBuilder();
 			List<Sector> sectors_reused = new List<Sector>();
 
             for (int i = 0; i < edgeCount; i++)
             {
                 LinedefSide ls = edges[i];
-                // Skip if edge is ignored
-                //DebugConsole.WriteLine((ls.Ignore ? "Ignoring line " : "Processing line ") + ls.Line.Index);
                 if (ls.Ignore) continue;
 
-                // Run sector builder on current edge
                 Stopwatch watch = new Stopwatch();
                 watch.Start();
                 if (!builder.TraceSector(ls.Line, ls.Front))
                 {
-                    //General.ErrorLogger.Add(ErrorType.Warning, string.Format("TraceSector: took {0}ms, failed!", watch.ElapsedMilliseconds));
-                    continue; // Don't create sector if trace failed
+                    continue;
                 }
-                //General.ErrorLogger.Add(ErrorType.Warning, string.Format("TraceSector: took {0}ms", watch.ElapsedMilliseconds));
 
-                // Find any subsequent edges that were part of the sector created
                 bool has_existing_lines = false;
 				bool has_existing_sides = false;
-				//bool has_zero_sided_lines = false;
-				bool has_dragged_sides = false; //mxd
+				bool has_dragged_sides = false;
 				List<LinedefSide> edges_in_sector = new List<LinedefSide>();
 				foreach(LinedefSide edge in builder.SectorEdges)
 				{
 					bool line_is_ours = false;
-					bool side_exists = (edge.Front ? edge.Line.Front != null : edge.Line.Back != null); //mxd
+					bool side_exists = (edge.Front ? edge.Line.Front != null : edge.Line.Back != null);
 					if(side_exists && sectorsides.Contains(edge.Front ? edge.Line.Front : edge.Line.Back))
-						has_dragged_sides = true; //mxd
+						has_dragged_sides = true;
 
                     for (int k = 0; k < edgeCount; k++)
                     {
@@ -2602,43 +2363,24 @@ namespace CodeImp.DoomBuilder.Map
 						}
 					}
 
-                    // ano - so this inner part was already commented out
-                    // so i just put the /* */ around it
-					/*if(line_is_ours)
-					{
-						//if(edge.Line.Front == null && edge.Line.Back == null)
-							//has_zero_sided_lines = true;
-					}
-					else*/
 
                     if(!line_is_ours)
 					{
 						has_existing_lines = true;
-						has_existing_sides |= side_exists; //mxd
+						has_existing_sides |= side_exists;
 					}
 				}
 
-				// Pasting or moving a two-sided line into an enclosed void should NOT
-				// create a new sector out of the entire void.
-				// Heuristic: if the traced sector includes any edges that are NOT
-				// "ours", and NONE of those edges already exist, that sector must be
-				// in an enclosed void, and should not be drawn.
-				// However, if existing_only is false, the caller expects us to create
-				// new sides anyway; skip this check.
 				if(existing_only && has_existing_lines && !has_existing_sides && !has_dragged_sides)
 					continue;
 
-				// Ignore traced edges when trying to create any further sectors
 				foreach(LinedefSide ls3 in edges_in_sector) ls3.Ignore = true;
 
-				// Check if sector traced is already valid
 				if(builder.IsValidSector()) continue;
 
-				// Check if we traced over an existing sector (or part of one)
 				Sector sector = builder.FindExistingSector(sides_correct);
 				if(sector != null)
 				{
-					// Check if it's already been (re)used
 					bool reused = false;
 					foreach(Sector s in sectors_reused)
 					{
@@ -2649,18 +2391,15 @@ namespace CodeImp.DoomBuilder.Map
 						}
 					}
 
-					// If we can reuse the sector, do so
 					if(!reused)
 						sectors_reused.Add(sector);
 					else
 						sector = null;
 				}
 
-				// Create sector
 				builder.CreateSector(sector, null);
 			}
 
-            // Remove any sides that weren't part of a sector
             for (int i = 0; i < edgeCount; i++)
             {
                 LinedefSide ls = edges[i];
@@ -2674,7 +2413,6 @@ namespace CodeImp.DoomBuilder.Map
 					{
 						ls.Line.Front.Dispose();
 
-						// Update doublesided flag
 						ls.Line.ApplySidedFlags();
 					}
 				}
@@ -2684,56 +2422,45 @@ namespace CodeImp.DoomBuilder.Map
 					{
 						ls.Line.Back.Dispose();
 
-						// Update doublesided flag
 						ls.Line.ApplySidedFlags();
 					}
 				}
 			}
 
-			// Check if any lines need to be flipped
 			FlipBackwardLinedefs(lines);
 
-			// Find an adjacent sector to copy properties from
 			Sector sector_copy = null;
 			foreach(Linedef l in lines)
 			{
-				// Check front sector
 				Sector sector = (l.Front != null ? l.Front.Sector : null);
 				if(sector != null && !sector.Marked)
 				{
-					// Copy this sector if it isn't newly created
 					sector_copy = sector;
 					break;
 				}
 
-				// Check back sector
 				sector = (l.Back != null ? l.Back.Sector : null);
 				if(sector != null && !sector.Marked)
 				{
-					// Copy this sector if it isn't newly created
 					sector_copy = sector;
 					break;
 				}
 			}
 
-			// Go through newly created sectors
-			List<Sector> newsectors = General.Map.Map.GetMarkedSectors(true); //mxd
+			List<Sector> newsectors = General.Map.Map.GetMarkedSectors(true);
 			foreach(Sector s in newsectors)
 			{
-				// Skip if sector already has properties
 				if(s.CeilTexture != "-" || s.FloorTexture != "-"
 					|| s.FloorHeight != General.Settings.DefaultFloorHeight
 					|| s.CeilHeight != General.Settings.DefaultCeilingHeight)
 					continue;
 
-				// Copy from adjacent sector if any
 				if(sector_copy != null)
 				{
 					sector_copy.CopyPropertiesTo(s);
 					continue;
 				}
 
-				// Otherwise, use defaults from game configuration
 				s.SetFloorTexture(General.Map.Options.DefaultFloorTexture);
 				s.SetCeilTexture(General.Map.Options.DefaultCeilingTexture);
 				s.FloorHeight = General.Settings.DefaultFloorHeight;
@@ -2741,103 +2468,79 @@ namespace CodeImp.DoomBuilder.Map
 				s.Brightness = General.Settings.DefaultBrightness;
 			}
 
-			// Update line textures
 			List<Sidedef> newsides = General.Map.Map.GetMarkedSidedefs(true);
 			foreach(Sidedef side in newsides)
 			{
-				// Clear any unneeded textures
 				side.RemoveUnneededTextures(side.Other != null, false, true);
 
-				// Set middle texture if needed
 				if(side.MiddleRequired() && side.MiddleTexture == "-")
 				{
-					// Find adjacent texture (any)
 					string tex = GetAdjacentMiddleTexture(side.Line.Start);
 					if(tex == "-") tex = GetAdjacentMiddleTexture(side.Line.End);
 
-					// If no adjacent texture, get default from game configuration
 					if(tex == "-") tex = General.Settings.DefaultTexture;
 
-					// Set texture
 					side.SetTextureMid(tex);
 				}
 
-				// Update sided flags
 				side.Line.ApplySidedFlags();
 			}
 
-			// Remove any extra sectors
 			General.Map.Map.RemoveUnusedSectors(false);
 		}
 
-		//mxd. Try to create outer sidedefs if needed
 		private static void CorrectOuterSides(HashSet<Linedef> changedlines)
 		{
 			HashSet<Linedef> linesmissingfront = new HashSet<Linedef>();
 			HashSet<Linedef> linesmissingback = new HashSet<Linedef>();
 
-			// Collect lines without front/back sides
 			foreach(Linedef line in changedlines)
 			{
 				if(line.Back == null) linesmissingback.Add(line);
 				if(line.Front == null) linesmissingfront.Add(line);
 			}
 
-			// Anything to do?
 			if(linesmissingfront.Count == 0 && linesmissingback.Count == 0) return;
 
-			// Let's use a blockmap...
 			RectangleF area = CreateArea(linesmissingfront);
 			area = IncreaseArea(area, linesmissingback);
 			BlockMap<BlockEntry> blockmap = new BlockMap<BlockEntry>(area);
 			blockmap.AddSectorsSet(General.Map.Map.Sectors);
 
-			// Find sectors to join singlesided lines
 			Dictionary<Linedef, Sector> linefrontsectorref = new Dictionary<Linedef, Sector>();
 			foreach(Linedef line in linesmissingfront)
 			{
-				// Line is now inside a sector?
 				Sector nearest = FindSectorContaining(blockmap, line);
 
-				// We can reattach our line!
 				if(nearest != null) linefrontsectorref[line] = nearest;
 			}
 
 			Dictionary<Linedef, Sector> linebacksectorref = new Dictionary<Linedef, Sector>();
 			foreach(Linedef line in linesmissingback)
 			{
-				// Line is now inside a sector?
 				Sector nearest = FindSectorContaining(blockmap, line);
 
-				// We can reattach our line!
 				if(nearest != null) linebacksectorref[line] = nearest;
 			}
 
-			// Check single-sided lines. Add new sidedefs if necessary
-			// Key is dragged single-sided line, value is a sector dragged line ended up in.
 			foreach(KeyValuePair<Linedef, Sector> group in linefrontsectorref)
 			{
 				Linedef line = group.Key;
 
-				// Create new sidedef
 				Sidedef newside = General.Map.Map.CreateSidedef(line, true, group.Value);
 
-				// Copy props from the other side
 				Sidedef propssource = (line.Front ?? line.Back);
 				propssource.CopyPropertiesTo(newside);
 
-				// Correct the linedef
 				if((line.Front == null) && (line.Back != null))
 				{
 					line.FlipVertices();
 					line.FlipSidedefs();
 				}
 
-				// Adjust textures
 				if(line.Front != null) line.Front.RemoveUnneededTextures(line.Back != null, false, true);
 				if(line.Back != null) line.Back.RemoveUnneededTextures(line.Front != null, false, true);
 
-				// Correct the sided flags
 				line.ApplySidedFlags();
 			}
 
@@ -2845,30 +2548,24 @@ namespace CodeImp.DoomBuilder.Map
 			{
 				Linedef line = group.Key;
 
-				// Create new sidedef
 				Sidedef newside = General.Map.Map.CreateSidedef(line, false, group.Value);
 
-				// Copy props from the other side
 				Sidedef propssource = (line.Front ?? line.Back);
 				propssource.CopyPropertiesTo(newside);
 
-				// Correct the linedef
 				if((line.Front == null) && (line.Back != null))
 				{
 					line.FlipVertices();
 					line.FlipSidedefs();
 				}
 
-				// Adjust textures
 				if(line.Front != null) line.Front.RemoveUnneededTextures(line.Back != null, false, true);
 				if(line.Back != null) line.Back.RemoveUnneededTextures(line.Front != null, false, true);
 
-				// Correct the sided flags
 				line.ApplySidedFlags();
 			}
 		}
 
-		//mxd
 		private static Sector FindSectorContaining(BlockMap<BlockEntry> sectorsmap, Linedef line)
 		{
 			HashSet<BlockEntry> blocks = new HashSet<BlockEntry>
@@ -2881,7 +2578,6 @@ namespace CodeImp.DoomBuilder.Map
 			{
 				foreach(Sector sector in be.Sectors)
 				{
-					// Check if target line is inside the found sector
 					if(sector.Intersect(line.Start.Position, false) && sector.Intersect(line.End.Position, false))
 						return sector;
 				}
@@ -2890,10 +2586,8 @@ namespace CodeImp.DoomBuilder.Map
 			return null;
 		}
 
-		//mxd
 		private static string GetAdjacentMiddleTexture(Vertex v)
 		{
-			// Go through adjacent lines
 			foreach(Linedef l in v.Linedefs)
 			{
 				if(l.Front != null && l.Front.MiddleTexture != "-") return l.Front.MiddleTexture;
@@ -2913,10 +2607,8 @@ namespace CodeImp.DoomBuilder.Map
 			int count = 0;
 			int index = 0;
 			
-			// Go for all sectors
 			while(index < numsectors)
 			{
-				// Remove when virtual
 				if(sectors[index].Fields.ContainsKey(VIRTUAL_SECTOR_FIELD))
 				{
 					sectors[index].Dispose();
@@ -2937,10 +2629,8 @@ namespace CodeImp.DoomBuilder.Map
 			int count = 0;
 			int index = numsectors - 1;
 			
-			// Go for all sectors
 			while(index >= 0)
 			{
-				// Remove when unused
 				if(sectors[index].Sidedefs.Count == 0)
 				{
 					if(reportwarnings)
@@ -2963,41 +2653,31 @@ namespace CodeImp.DoomBuilder.Map
 			
 			do
 			{
-				// No joins yet
 				joined = false;
 
-				// Go for all the lines
 				foreach(Linedef l1 in lines)
 				{
-					// Check if these vertices have lines that overlap
 					foreach(Linedef l2 in l1.Start.Linedefs)
 					{
-						//mxd. The same line?
 						if(l1.Index == l2.Index) continue;
 						
-						// Sharing vertices?
 						if(l1.End == l2.End || l1.End == l2.Start)
 						{
 							bool oppositedirection = (l1.End == l2.Start);
 							bool l2marked = l2.Marked;
 
-							// Merge these two linedefs
 							while(lines.Remove(l2));
 							if(!l2.Join(l1)) return false;
 
-							// If l2 was marked as new geometry, we have to make sure
-							// that l1's FrontInterior is correct for the drawing procedure
 							if(l2marked) 
 							{
 								l1.FrontInterior = l2.FrontInterior ^ oppositedirection;
 							}
-							// If l1 is marked as new geometry, we may need to flip it to preserve
-							// orientation of the original geometry, and update its FrontInterior
 							else if(l1.Marked) 
 							{
 								if(oppositedirection) 
 								{
-									l1.FlipVertices();		// This also flips FrontInterior
+									l1.FlipVertices();
 									l1.FlipSidedefs();
 								}
 							}
@@ -3007,38 +2687,29 @@ namespace CodeImp.DoomBuilder.Map
 						}
 					}
 					
-					// Will have to restart when joined
 					if(joined) break;
 					
-					// Check if these vertices have lines that overlap
 					foreach(Linedef l2 in l1.End.Linedefs)
 					{
-						//mxd. The same line?
 						if(l1.Index == l2.Index) continue;
 						
-						// Sharing vertices?
 						if(l1.Start == l2.End || l1.Start == l2.Start)
 						{
 							bool oppositedirection = (l1.Start == l2.End);
 							bool l2marked = l2.Marked;
 
-							// Merge these two linedefs
 							while(lines.Remove(l2));
 							if(!l2.Join(l1)) return false;
 
-							// If l2 was marked as new geometry, we have to make sure
-							// that l1's FrontInterior is correct for the drawing procedure
 							if(l2marked) 
 							{
 								l1.FrontInterior = l2.FrontInterior ^ oppositedirection;
 							}
-							// If l1 is marked as new geometry, we may need to flip it to preserve
-							// orientation of the original geometry, and update its FrontInterior
 							else if(l1.Marked) 
 							{
 								if(oppositedirection) 
 								{
-									l1.FlipVertices();		// This also flips FrontInterior
+									l1.FlipVertices();
 									l1.FlipSidedefs();
 								}
 							}
@@ -3048,13 +2719,11 @@ namespace CodeImp.DoomBuilder.Map
 						}
 					}
 					
-					// Will have to restart when joined
 					if(joined) break;
 				}
 			}
 			while(joined);
 
-			// Return result
 			return true;
 		}
 
@@ -3067,16 +2736,12 @@ namespace CodeImp.DoomBuilder.Map
 
 			do
 			{
-				// Nothing removed yet
 				removedline = false;
 
-				// Go for all the lines
 				foreach(Linedef l in lines)
 				{
-					// Check if referencing the same vertex twice (mxd. Or if both verts are null)
 					if(l.Start == l.End || l.Start.Position == l.End.Position)
 					{
-						// Remove this line
 						while(lines.Remove(l));
 						l.Dispose();
 						linesremoved++;
@@ -3087,7 +2752,6 @@ namespace CodeImp.DoomBuilder.Map
 			}
 			while(removedline);
 
-			// Return result
 			return linesremoved;
 		}
 
@@ -3105,7 +2769,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			do
 			{
-				//mxd. Create blockmap
 				ICollection<Vertex> biggerset, smallerset;
 				bool keepsmaller;
 				if(set1.Count > set2.Count)
@@ -3125,10 +2788,8 @@ namespace CodeImp.DoomBuilder.Map
 				BlockMap<BlockEntry> blockmap = new BlockMap<BlockEntry>(area, 512);
 				blockmap.AddVerticesSet(biggerset);
 				
-				// No joins yet
 				joined = false;
 
-				// Go for all vertices in the smaller set
 				foreach(Vertex v1 in smallerset)
 				{
 					HashSet<BlockEntry> blocks = new HashSet<BlockEntry>
@@ -3145,34 +2806,25 @@ namespace CodeImp.DoomBuilder.Map
 						if(be == null) continue;
 						foreach(Vertex v2 in be.Vertices)
 						{
-							// Check if vertices are close enough
 							if(v1.DistanceToSq(v2.Position) <= joindist2)
 							{
-								// Check if not the same vertex
 								if(v1 != v2)
 								{
-									// Move the second vertex to match the first
 									v2.Move(v1.Position);
 
-									// Check which one to keep
 									if(keepsmaller)
 									{
-										// Join the first into the second
-										// Second is kept, first is removed
 										v1.Join(v2);
 										biggerset.Remove(v1);
 										smallerset.Remove(v1);
 									}
 									else
 									{
-										// Join the second into the first
-										// First is kept, second is removed
 										v2.Join(v1);
 										biggerset.Remove(v2);
 										smallerset.Remove(v2);
 									}
 
-									// Count the join
 									joinsdone++;
 									joined = true;
 									break;
@@ -3181,13 +2833,11 @@ namespace CodeImp.DoomBuilder.Map
 						}
 					}
 
-					// Will have to restart when joined
 					if(joined) break;
 				}
 			}
 			while(joined);
 
-			// Return result
 			return joinsdone;
 		}
 
@@ -3200,10 +2850,8 @@ namespace CodeImp.DoomBuilder.Map
 
 			do 
 			{
-				// No joins yet
 				joined = false;
 
-				// Go for all vertices in the first set
 				for(int i = 0; i < set.Count - 1; i++) 
 				{
 					for(int c = i + 1; c < set.Count; c++) 
@@ -3211,20 +2859,15 @@ namespace CodeImp.DoomBuilder.Map
 						Vertex v1 = set[i];
 						Vertex v2 = set[c];
 
-						// Check if vertices are close enough
 						if(v1.DistanceToSq(v2.Position) <= joindist2) 
 						{
-							// Check if not the same vertex
 							if(v1.Index != v2.Index) 
 							{
-								// Move the second vertex to match the first
 								v2.Move(v1.Position);
 
-								// Join the second into the first
 								v2.Join(v1);
 								set.Remove(v2);
 
-								// Count the join
 								joinsdone++;
 								joined = true;
 								break;
@@ -3234,7 +2877,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			} while(joined);
 
-			// Return result
 			return joinsdone;
 		}
 
@@ -3243,20 +2885,16 @@ namespace CodeImp.DoomBuilder.Map
 		{
 			int flipsdone = 0;
 			
-			// Examine all lines
 			foreach(Linedef l in lines)
 			{
-				// Back side but no front side?
 				if((l.Back != null) && (l.Front == null))
 				{
-					// Flip that linedef!
 					l.FlipVertices();
 					l.FlipSidedefs();
 					flipsdone++;
 				}
 			}
 
-			// Return result
 			return flipsdone;
 		}
 
@@ -3265,11 +2903,10 @@ namespace CodeImp.DoomBuilder.Map
 		public static bool SplitLinesByVertices(ICollection<Linedef> lines, ICollection<Vertex> verts, float splitdist, ICollection<Linedef> changedlines) { return SplitLinesByVertices(lines, verts, splitdist, changedlines, MergeGeometryMode.CLASSIC); }
 		public static bool SplitLinesByVertices(ICollection<Linedef> lines, ICollection<Vertex> verts, float splitdist, ICollection<Linedef> changedlines, MergeGeometryMode mergemode)
 		{
-			if(verts.Count == 0 || lines.Count == 0) return true; //mxd
+			if(verts.Count == 0 || lines.Count == 0) return true;
 			
 			float splitdist2 = splitdist * splitdist;
 
-			//mxd. Create blockmap
 			RectangleF area = CreateArea(lines);
 			IncreaseArea(area, verts);
 			BlockMap<BlockEntry> blockmap = new BlockMap<BlockEntry>(area);
@@ -3279,7 +2916,6 @@ namespace CodeImp.DoomBuilder.Map
 			int bmHeight = blockmap.Size.Height;
 			BlockEntry[,] bmap = blockmap.Map;
 
-			//mxd
 			HashSet<Vertex> splitverts = new HashSet<Vertex>();
 			HashSet<Sector> changedsectors = (mergemode == MergeGeometryMode.REPLACE ? General.Map.Map.GetSectorsFromLinedefs(changedlines) : new HashSet<Sector>());
 			HashSet<Vertex> lineverts = new HashSet<Vertex>();
@@ -3293,11 +2929,6 @@ namespace CodeImp.DoomBuilder.Map
 			{
 				HashSet<BlockEntry> blocks;
 
-				// If a vertex is in the very bottom left of it's block, and a linedef passes through the vertex it can
-				// happen (depending on the linedef's direction) that the vertex and the linedef are not in the same
-				// block. This will cause the linedef to not be split correctly. The prevent this we'll get all blocks
-				// surrounding the vertex, since the linedef will definitely be in at least one of them. Otherwise
-				// just take the block the vertex is in.
 				if ((blockmap.Range.Left - (int)v.Position.x) % blockmap.BlockSize == 0 && (blockmap.Range.Bottom - (int)v.Position.y) % blockmap.BlockSize == 0)
 				{
 					blocks = blockmap.GetSquareRange(v.Position.x - 1, v.Position.y - 1, 2, 2);
@@ -3315,30 +2946,24 @@ namespace CodeImp.DoomBuilder.Map
 					{
 						Linedef l = be.Lines[i];
 
-						// Check if v is close enough to l for splitting
 						if (l.DistanceToSq(v.Position, true) <= splitdist2)
 						{
-							// Line is not already referencing v?
 							Vector2D deltastart = l.Start.Position - v.Position;
 							Vector2D deltaend = l.End.Position - v.Position;
 							if (((Math.Abs(deltastart.x) > 0.001) || (Math.Abs(deltastart.y) > 0.001)) &&
 								((Math.Abs(deltaend.x) > 0.001) || (Math.Abs(deltaend.y) > 0.001)))
 							{
-								// Split line l with vertex v
 								Linedef nl = l.Split(v);
 								if (nl == null) return false;
-								v.Marked = true; //mxd
-								splitverts.Add(v); //mxd
+								v.Marked = true;
+								splitverts.Add(v);
 
-								// Add the new line to the list
 								lines.Add(nl);
 								blockmap.AddLinedef(nl);
 
-								// Both lines must be updated because their new length is relevant for next iterations!
 								l.UpdateCache();
 								nl.UpdateCache();
 
-								// Add both lines to changedlines
 								if (changedlines != null)
 								{
 									changedlines.Add(l);
@@ -3350,7 +2975,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			//mxd. Remove lines, which are inside affected sectors
 			if(mergemode == MergeGeometryMode.REPLACE && changedsectors.Count > 0)
 			{
 				HashSet<Linedef> alllines = new HashSet<Linedef>(lines);
@@ -3360,7 +2984,6 @@ namespace CodeImp.DoomBuilder.Map
 				foreach(Sector s in changedsectors) s.UpdateBBox();
 				foreach(Linedef l in alllines)
 				{
-					// Remove line when it's start, center and end are inside a changed sector and neither side references it
 					if(l.Start != null && l.End != null &&
 					  (l.Front == null || !changedsectors.Contains(l.Front.Sector)) &&
 					  (l.Back == null || !changedsectors.Contains(l.Back.Sector)))
@@ -3376,7 +2999,6 @@ namespace CodeImp.DoomBuilder.Map
 
 								foreach(Vertex v in tocheck)
 								{
-									// If the newly created vertex only has 2 linedefs attached, then merge the linedefs
 									if(!v.IsDisposed && v.Linedefs.Count == 2 && splitverts.Contains(v))
 									{
 										Linedef ld1 = General.GetByIndex(v.Linedefs, 0);
@@ -3389,7 +3011,6 @@ namespace CodeImp.DoomBuilder.Map
 											if(changedlines != null) while(changedlines.Remove(ld2));
 											ld2.Dispose();
 
-											// Trash vertex
 											v.Dispose();
                                         }
                                     }
@@ -3402,9 +3023,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-            // [ZZ] note: disposing a vertex means also disposing all attached linedefs!
-            //      we need to iterate through our lines collection and make sure no disposed linedefs exist there.
-            //      also, just in case, do it for vertices as well, because vertices can be chain-disposed.
             foreach (Linedef line in lines.Where(line => line.IsDisposed).ToList())
                 while (lines.Remove(line));
             foreach (Vertex vert in verts.Where(vert => vert.IsDisposed).ToList())
@@ -3414,12 +3032,11 @@ namespace CodeImp.DoomBuilder.Map
 		}
 
 		/// <summary>Splits lines by lines. Adds new lines to the second collection. Returns false when the operation failed.</summary>
-		public static bool SplitLinesByLines(ICollection<Linedef> lines, HashSet<Linedef> changedlines, MergeGeometryMode mergemode) //mxd
+		public static bool SplitLinesByLines(ICollection<Linedef> lines, HashSet<Linedef> changedlines, MergeGeometryMode mergemode)
 		{
 			if(lines.Count == 0 || changedlines.Count == 0 || mergemode == MergeGeometryMode.CLASSIC) return true;
 			
-			// Create blockmap
-			HashSet<Vertex> verts = new HashSet<Vertex>(); //mxd
+			HashSet<Vertex> verts = new HashSet<Vertex>();
 			foreach(Linedef l in lines)
 			{
 				verts.Add(l.Start);
@@ -3435,16 +3052,14 @@ namespace CodeImp.DoomBuilder.Map
 			BlockMap<BlockEntry> blockmap = new BlockMap<BlockEntry>(area);
 			blockmap.AddLinedefsSet(lines);
 			blockmap.AddLinedefsSet(changedlines);
-			blockmap.AddVerticesSet(verts); //mxd
+			blockmap.AddVerticesSet(verts);
 			int bmWidth = blockmap.Size.Width;
 			int bmHeight = blockmap.Size.Height;
 			BlockEntry[,] bmap = blockmap.Map;
 
-			//mxd
 			HashSet<Vertex> splitverts = new HashSet<Vertex>();
 			HashSet<Sector> changedsectors = (mergemode == MergeGeometryMode.REPLACE ? General.Map.Map.GetSectorsFromLinedefs(changedlines) : new HashSet<Sector>());
 
-			// Check for intersections
 			for(int w = 0; w < bmWidth; w++)
 			{
 				for(int h = 0; h < bmHeight; h++)
@@ -3466,20 +3081,15 @@ namespace CodeImp.DoomBuilder.Map
 								|| l1.End.Position == l2.Start.Position
 								|| l1.End.Position == l2.End.Position) continue;
 
-							// Check for intersection
 							Vector2D intersection = Line2D.GetIntersectionPoint(new Line2D(l1), new Line2D(l2), true);
 							if(!double.IsNaN(intersection.x))
 							{
-								//mxd. Round to map format precision
 								intersection.x = Math.Round(intersection.x, General.Map.FormatInterface.VertexDecimals);
 								intersection.y = Math.Round(intersection.y, General.Map.FormatInterface.VertexDecimals);
 
-								//mxd. Skip when intersection matches start/end position.
-								// Otherwise infinite ammount of 0-length lines will be created...
 								if( l1.Start.Position == intersection || l1.End.Position == intersection ||
 									l2.Start.Position == intersection || l2.End.Position == intersection) continue;
 
-								//mxd. Do we already have a vertex here?
 								bool existingvert = false;
 								Vertex splitvertex = null;
 								foreach(Vertex v in block.Vertices)
@@ -3492,29 +3102,24 @@ namespace CodeImp.DoomBuilder.Map
 									}
 								}
 
-								//mxd. Create split vertex?
 								if(splitvertex == null) splitvertex = General.Map.Map.CreateVertex(intersection);
 								if(splitvertex == null) return false;
 
-								// Split both lines
 								Linedef nl1 = l1.Split(splitvertex);
 								if(nl1 == null) return false;
 
 								Linedef nl2 = l2.Split(splitvertex);
 								if(nl2 == null) return false;
 
-								// Mark split vertex?
 								if(!existingvert)
 								{
 									splitvertex.Marked = true;
-									splitverts.Add(splitvertex); //mxd
+									splitverts.Add(splitvertex);
 								}
 
-								// Add to the second collection
 								changedlines.Add(nl1);
 								changedlines.Add(nl2);
 
-								// And to the block entry
 								blockmap.AddLinedef(nl1);
 								blockmap.AddLinedef(nl2);
 							}
@@ -3523,7 +3128,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			//mxd. Remove lines, which are inside affected sectors
 			if(mergemode == MergeGeometryMode.REPLACE)
 			{
 				HashSet<Linedef> alllines = new HashSet<Linedef>(lines);
@@ -3533,7 +3137,6 @@ namespace CodeImp.DoomBuilder.Map
 				foreach(Sector s in changedsectors) s.UpdateBBox();
 				foreach(Linedef l in alllines)
 				{
-					// Remove line when it's start, center and end are inside a changed sector and neither side references it
 					if(l.Start != null && l.End != null 
 						&& (l.Front == null || !changedsectors.Contains(l.Front.Sector)) 
 						&& (l.Back == null || !changedsectors.Contains(l.Back.Sector)))
@@ -3547,7 +3150,6 @@ namespace CodeImp.DoomBuilder.Map
 
 								foreach(Vertex v in tocheck)
 								{
-									// If the newly created vertex only has 2 linedefs attached, then merge the linedefs
 									if(!v.IsDisposed && v.Linedefs.Count == 2 && splitverts.Contains(v))
 									{
 										Linedef ld1 = General.GetByIndex(v.Linedefs, 0);
@@ -3556,7 +3158,6 @@ namespace CodeImp.DoomBuilder.Map
 										if(ld1.Start == v) ld1.SetStartVertex(v2); else ld1.SetEndVertex(v2);
 										ld2.Dispose();
 
-										// Trash vertex
 										v.Dispose();
 									}
 								}
@@ -3577,14 +3178,11 @@ namespace CodeImp.DoomBuilder.Map
 			Sidedef closest = null;
 			double distance = double.MaxValue;
 			
-			// Go for all sidedefs in selection
 			foreach(Sidedef sd in selection)
 			{
-				// Calculate distance and check if closer than previous find
 				double d = sd.Line.SafeDistanceToSq(pos, true);
 				if(d == distance)
 				{
-					// Same distance, so only pick the one that is on the right side of the line
 					double side = sd.Line.SideOfLine(pos);
 					if(((side <= 0.0f) && sd.IsFront) || ((side > 0.0f) && !sd.IsFront))
 					{
@@ -3594,18 +3192,16 @@ namespace CodeImp.DoomBuilder.Map
 				}
 				else if(d < distance)
 				{
-					// This one is closer
 					closest = sd;
 					distance = d;
 				}
 			}
 			
-			// Return result
 			return closest;
 		}
 
 		/// <summary>This finds the line closest to the specified position.</summary>
-		public static Linedef NearestLinedef(BlockMap<BlockEntry> selectionmap, Vector2D pos) //mxd
+		public static Linedef NearestLinedef(BlockMap<BlockEntry> selectionmap, Vector2D pos)
 		{
 			Linedef closest = null;
 			double distance = double.MaxValue;
@@ -3617,7 +3213,6 @@ namespace CodeImp.DoomBuilder.Map
 			int maxy = p.Y;
 			int step = 0;
 
-			// Check square block ranges around pos...
 			while(true)
 			{
 				bool noblocksfound = true;
@@ -3625,19 +3220,15 @@ namespace CodeImp.DoomBuilder.Map
 				{
 					for(int y = miny; y < maxy + 1; y++)
 					{
-						// Skip inner blocks...
 						if(x > minx && x < maxx && y > miny && y < maxy) continue;
 						if(!selectionmap.IsInRange(new Point(x, y))) continue;
 
-						// Go for all linedefs in block
 						BlockEntry be = selectionmap.Map[x, y];
 						foreach(Linedef l in be.Lines)
 						{
-							// Calculate distance and check if closer than previous find
 							double d = l.SafeDistanceToSq(pos, true);
 							if(d < distance)
 							{
-								// This one is closer
 								closest = l;
 								distance = d;
 							}
@@ -3647,11 +3238,8 @@ namespace CodeImp.DoomBuilder.Map
 					}
 				}
 
-				// Abort if line was found or when outside of blockmap range...
-				// Check at least 3x3 blocks, because there's a possibility that a line closer to pos exists in a nearby block than in the first block
 				if(noblocksfound || (closest != null && step > 0)) return closest;
 
-				// Increase search range...
 				minx--;
 				maxx++;
 				miny--;
@@ -3666,20 +3254,16 @@ namespace CodeImp.DoomBuilder.Map
 			Linedef closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all linedefs in selection
 			foreach(Linedef l in selection)
 			{
-				// Calculate distance and check if closer than previous find
 				double d = l.SafeDistanceToSq(pos, true);
 				if(d < distance)
 				{
-					// This one is closer
 					closest = l;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3690,25 +3274,21 @@ namespace CodeImp.DoomBuilder.Map
 			double distance = float.MaxValue;
 			double maxrangesq = maxrange * maxrange;
 
-			// Go for all linedefs in selection
 			foreach(Linedef l in selection)
 			{
-				// Calculate distance and check if closer than previous find
 				double d = l.SafeDistanceToSq(pos, true);
 				if(d < distance && d <= maxrangesq)
 				{
-					// This one is closer
 					closest = l;
 					distance = d;
 				}
 			}
 			
-			// Return result
 			return closest;
 		}
 
 		/// <summary>This finds the line closest to the specified position.</summary>
-		public static Linedef NearestLinedefRange(BlockMap<BlockEntry> selectionmap, Vector2D pos, double maxrange) //mxd
+		public static Linedef NearestLinedefRange(BlockMap<BlockEntry> selectionmap, Vector2D pos, double maxrange)
 		{
 			if (selectionmap == null)
 				return null;
@@ -3720,8 +3300,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			HashSet<BlockEntry> blocks;
 
-			// If the max range is lower or equal to the blockmap's block size we can take a shortcut got the the possible blocks.
-			// Otherwise get an rectangular range of blocks. This happens when maxrange is computed from low zoom levels
 			if (maxrange <= selectionmap.BlockSize)
 			{
 				blocks = new HashSet<BlockEntry>
@@ -3746,11 +3324,9 @@ namespace CodeImp.DoomBuilder.Map
 				{
 					if(processed.Contains(l)) continue;
 
-					// Calculate distance and check if closer than previous find
 					double d = l.SafeDistanceToSq(pos, true);
 					if(d < distance && d <= maxrangesq)
 					{
-						// This one is closer
 						closest = l;
 						distance = d;
 					}
@@ -3759,7 +3335,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3769,21 +3344,17 @@ namespace CodeImp.DoomBuilder.Map
 			Linedef closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all linedefs in selection
 			foreach(Linedef l in linedefs) 
 			{
 				if(linesToExclude.Contains(l)) continue;
-				// Calculate distance and check if closer than previous find
 				double d = l.SafeDistanceToSq(pos, true);
 				if(d < distance) 
 				{
-					// This one is closer
 					closest = l;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3793,20 +3364,16 @@ namespace CodeImp.DoomBuilder.Map
 			Vertex closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all vertices in selection
 			foreach(Vertex v in selection)
 			{
-				// Calculate distance and check if closer than previous find
 				double d = v.DistanceToSq(pos);
 				if(d < distance)
 				{
-					// This one is closer
 					closest = v;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3816,20 +3383,16 @@ namespace CodeImp.DoomBuilder.Map
 			Thing closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all things in selection
 			foreach(Thing t in selection)
 			{
-				// Calculate distance and check if closer than previous find
 				double d = t.DistanceToSq(pos);
 				if(d < distance)
 				{
-					// This one is closer
 					closest = t;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3839,22 +3402,18 @@ namespace CodeImp.DoomBuilder.Map
 			Thing closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all things in selection
 			foreach(Thing t in selection) 
 			{
 				if(t == thing) continue;
 
-				// Calculate distance and check if closer than previous find
 				double d = t.DistanceToSq(thing.Position);
 				if(d < distance) 
 				{
-					// This one is closer
 					closest = t;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3865,28 +3424,23 @@ namespace CodeImp.DoomBuilder.Map
 			Vertex closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all vertices in selection
 			foreach(Vertex v in selection)
 			{
 				double px = v.Position.x;
 				double py = v.Position.y;
 				
-				//mxd. Within range?
 				if((v.Position.x < range.Left) || (v.Position.x > range.Right) 
 					|| (v.Position.y < range.Top) || (v.Position.y > range.Bottom))
 					continue;
 
-				// Close than previous find?
 				double d = Math.Abs(px - pos.x) + Math.Abs(py - pos.y);
 				if(d < distance) 
 				{
-					// This one is closer
 					closest = v;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3896,15 +3450,13 @@ namespace CodeImp.DoomBuilder.Map
 			RectangleF range = RectangleF.FromLTRB((float)(pos.x - maxrange), (float)(pos.y - maxrange), (float)(pos.x + maxrange), (float)(pos.y + maxrange));
 			Thing closest = null;
 			double distance = double.MaxValue;
-			double size = double.MaxValue; //mxd
+			double size = double.MaxValue;
 
-			// Go for all things in selection
 			foreach(Thing t in selection)
 			{
 				double px = t.Position.x;
 				double py = t.Position.y;
 
-				//mxd. Determine displayed size
 				double ts;
 				if(t.FixedSize && General.Map.Renderer2D.Scale > 1.0f)
 					ts = t.Size / General.Map.Renderer2D.Scale;
@@ -3913,21 +3465,17 @@ namespace CodeImp.DoomBuilder.Map
 				else
 					ts = t.Size;
 
-				//mxd. Within range?
 				if(px < range.Left - ts || px > range.Right + ts || py < range.Top - ts || py > range.Bottom + ts) continue;
 
-				// Closer than previous find? mxd. Or smaller when distance is the same?
 				double d = Math.Abs(px - pos.x) + Math.Abs(py - pos.y);
 				if(d < distance || (d == distance && ts < size))
 				{
-					// This one is closer
 					closest = t;
 					distance = d;
-					size = ts; //mxd
+					size = ts;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
@@ -3958,15 +3506,12 @@ namespace CodeImp.DoomBuilder.Map
 			ForAllTags(NewTagHandler, false, usedtags);
 			ForAllTags(NewTagHandler, true, usedtags);
 			
-			// Now find the first unused index
 			for(int i = 1; i <= General.Map.FormatInterface.MaxTag; i++)
 				if(!usedtags.ContainsKey(i)) return i;
 			
-			// All tags used!
 			return 0;
 		}
 
-		//mxd
 		/// <summary>This returns the next unused tag number.</summary>
 		public int GetNewTag(List<int> moreusedtags)
 		{
@@ -3975,19 +3520,24 @@ namespace CodeImp.DoomBuilder.Map
 			ForAllTags(NewTagHandler, false, usedtags);
 			ForAllTags(NewTagHandler, true, usedtags);
 
-			// Now find the first unused index
 			for(int i = 1; i <= General.Map.FormatInterface.MaxTag; i++)
 				if(!usedtags.ContainsKey(i)) return i;
 
-			// All tags used!
 			return 0;
 		}
 
-		//mxd
 		/// <summary>This returns the tag number which is not used by a map element or action argument of the given type.</summary>
 		public int GetNewTag(UniversalType elementType) 
 		{
+			return GetNewTag(elementType, null);
+		}
+
+		internal int GetNewTag(UniversalType elementType, IEnumerable<int> pendingTags)
+		{
 			Dictionary<int, bool> usedtags = new Dictionary<int, bool>();
+			if(pendingTags != null)
+				foreach(int tag in pendingTags) usedtags[tag] = true;
+			bool srb2 = string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase);
 
 			switch(elementType) 
 			{
@@ -4018,7 +3568,6 @@ namespace CodeImp.DoomBuilder.Map
 							if(tag == 0) continue;
 							if(!usedtags.ContainsKey(tag)) usedtags.Add(tag, false);
 						}
-						// SRB2 also has separate trigger tag field
 						int triggertag = sectors[i].Fields.GetValue("triggertag", 0);
 						if (triggertag == 0) continue;
 						if (!usedtags.ContainsKey(triggertag)) usedtags.Add(triggertag, false);
@@ -4026,9 +3575,6 @@ namespace CodeImp.DoomBuilder.Map
 					break;
 			}
 
-			// Action arguments can reference tags without owning them. Include those
-			// typed references as well, otherwise actions such as SRB2's 412 Teleporter
-			// can report a destination tag as unused and hand it out again.
 			if(General.Map.FormatInterface.HasThingAction && General.Map.FormatInterface.HasActionArgs)
 			{
 				for(int t = 0; t < things.Length; t++)
@@ -4037,7 +3583,8 @@ namespace CodeImp.DoomBuilder.Map
 					for(int i = 0; i < info.Args.Length && i < things[t].Args.Length; i++)
 					{
 						int tag = things[t].Args[i];
-						if(info.Args[i].Used && info.Args[i].Type == (int)elementType && tag > 0)
+						int type = info.Args[i].Type;
+						if(info.Args[i].Used && (type == (int)elementType || (srb2 && CheckIsTagType(type))) && tag > 0)
 							usedtags[tag] = true;
 					}
 				}
@@ -4051,17 +3598,16 @@ namespace CodeImp.DoomBuilder.Map
 					for(int i = 0; i < info.Args.Length && i < linedefs[l].Args.Length; i++)
 					{
 						int tag = linedefs[l].Args[i];
-						if(info.Args[i].Used && info.Args[i].Type == (int)elementType && tag > 0)
+						int type = info.Args[i].Type;
+						if(info.Args[i].Used && (type == (int)elementType || (srb2 && CheckIsTagType(type))) && tag > 0)
 							usedtags[tag] = true;
 					}
 				}
 			}
 
-			// Now find the first unused index
 			for(int i = 1; i <= General.Map.FormatInterface.MaxTag; i++)
 				if(!usedtags.ContainsKey(i)) return i;
 			
-			// All tags used!
 			return 0;
 		}
 
@@ -4071,11 +3617,9 @@ namespace CodeImp.DoomBuilder.Map
 			Dictionary<int, bool> usedtags = new Dictionary<int, bool>();
 			ForAllTags(NewTagHandler, marked, usedtags);
 
-			// Now find the first unused index
 			for(int i = 1; i <= General.Map.FormatInterface.MaxTag; i++)
 				if(!usedtags.ContainsKey(i)) return i;
 
-			// All tags used!
 			return 0;
 		}
 
@@ -4089,7 +3633,6 @@ namespace CodeImp.DoomBuilder.Map
 				ForAllTags(NewTagHandler, false, usedtags);
 				ForAllTags(NewTagHandler, true, usedtags);
 				
-				// Find unused tags and add them
 				for(int i = 1; i <= General.Map.FormatInterface.MaxTag; i++)
 				{
 					if(!usedtags.ContainsKey(i))
@@ -4112,7 +3655,6 @@ namespace CodeImp.DoomBuilder.Map
 				Dictionary<int, bool> usedtags = new Dictionary<int, bool>();
 				ForAllTags(NewTagHandler, marked, usedtags);
 
-				// Find unused tags and add them
 				for(int i = 1; i <= General.Map.FormatInterface.MaxTag; i++)
 				{
 					if(!usedtags.ContainsKey(i))
@@ -4126,7 +3668,6 @@ namespace CodeImp.DoomBuilder.Map
 			return newtags;
 		}
 
-		// Handler for finding a new tag
 		private static void NewTagHandler(MapElement element, bool actionargument, UniversalType type, ref int value, Dictionary<int, bool> usedtags)
 		{
 			usedtags[value] = true;
@@ -4135,14 +3676,11 @@ namespace CodeImp.DoomBuilder.Map
 		/// <summary>This calls a function for all tag fields in the marked or unmarked geometry. The obj parameter can be anything you wish to pass on to your TagHandler function.</summary>
 		public void ForAllTags<T>(TagHandler<T> handler, bool marked, T obj)
 		{
-			// Call handler on sectors tags
 			foreach(Sector s in sectors)
 			{
 				if(s.Marked == marked)
 				{
-					//mxd. Multiple tags support...
 					bool changed = false;
-					// Make a copy of tags, otherwise BeforePropsChange will be triggered after tag changes
 					List<int> tags = new List<int>(s.Tags);
 
 					for(int i = 0; i < tags.Count; i++)
@@ -4158,9 +3696,6 @@ namespace CodeImp.DoomBuilder.Map
 
 					if(changed) s.Tags = tags.Distinct().ToList();
 
-					// SRB2's trigger tag is a separate UDMF field, not another primary
-					// sector tag. Keep it in the same renumbering pass, but write the
-					// result back to the field instead of appending it to s.Tags.
 					int triggertag = s.Fields.GetValue("triggertag", 0);
 					if(triggertag != 0)
 					{
@@ -4172,7 +3707,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Call handler on things tags
 			if(General.Map.FormatInterface.HasThingTag)
 			{
 				foreach(Thing t in things)
@@ -4186,7 +3720,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Call handler on things action
 			if(General.Map.FormatInterface.HasThingAction && General.Map.FormatInterface.HasActionArgs)
 			{
 				foreach(Thing t in things)
@@ -4207,16 +3740,13 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Call handler on linedefs tags
 			if(General.Map.FormatInterface.HasLinedefTag)
 			{
 				foreach(Linedef l in linedefs)
 				{
 					if(l.Marked == marked)
 					{
-						//mxd. Multiple tags support...
 						bool changed = false;
-						// Make a copy of tags, otherwise BeforePropsChange will be triggered after tag changes
 						List<int> tags = new List<int>(l.Tags);
 						for(int i = 0; i < tags.Count; i++)
 						{
@@ -4234,7 +3764,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Call handler on linedefs action
 			if(General.Map.FormatInterface.HasActionArgs)
 			{
 				foreach(Linedef l in linedefs)
@@ -4256,7 +3785,6 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 		
-		// This checks if the given action argument type is a tag type
 		private static bool CheckIsTagType(int argtype)
 		{
 			return (argtype == (int)UniversalType.LinedefTag) ||
@@ -4270,20 +3798,16 @@ namespace CodeImp.DoomBuilder.Map
 		{
 			List<Linedef> list = new List<Linedef>((numlinedefs / 2) + 1);
 			
-			// Go for all lines
 			foreach(Linedef l in linedefs)
 			{
-				// Check if this is to be included
 				if((includestable && (l.Start.Marked && l.End.Marked)) ||
 				   (includeunstable && (l.Start.Marked ^ l.End.Marked)) ||
 				   (includeunmarked && (!l.Start.Marked && !l.End.Marked)))
 				{
-					// Add to list
 					list.Add(l);
 				}
 			}
 
-			// Return result
 			return list;
 		}
 
@@ -4293,32 +3817,24 @@ namespace CodeImp.DoomBuilder.Map
 		{
 			Dictionary<Linedef, Linedef> lines = new Dictionary<Linedef, Linedef>();
 
-			// Go for all vertices
 			foreach(Vertex v in verts)
 			{
-				// Go for all lines
 				foreach(Linedef l in v.Linedefs)
 				{
-					// If the line exists in the list
 					if(lines.ContainsKey(l))
 					{
-						// Remove it
 						lines.Remove(l);
 					}
-					// Otherwise add it
 					else
 					{
-						// Add the line
 						lines.Add(l, l);
 					}
 				}
 			}
 			
-			// Return result
 			return new List<Linedef>(lines.Values);
 		}
 
-		//mxd
 		/// <summary>This returns a sector if given coordinates are inside one.</summary>
 		public Sector GetSectorByCoordinates(Vector2D pos) 
 		{
@@ -4329,14 +3845,12 @@ namespace CodeImp.DoomBuilder.Map
 			return null;
 		}
 
-		//mxd
 		/// <summary>This returns a sector if given coordinates are inside one.</summary>
 		public Sector GetSectorByCoordinates(Vector2D pos, VisualBlockMap blockmap) 
 		{
             return blockmap.GetSectorAt(pos);
 		}
 
-		//mxd
 		/// <summary>Gets unselected sectors, which have all their linedefs selected</summary>
 		public HashSet<Sector> GetUnselectedSectorsFromLinedefs(IEnumerable<Linedef> lines)
 		{
@@ -4344,7 +3858,6 @@ namespace CodeImp.DoomBuilder.Map
 			Dictionary<Sector, HashSet<Sidedef>> sectorsbysides = new Dictionary<Sector, HashSet<Sidedef>>();
 			HashSet<Sector> selectedsectors = new HashSet<Sector>(General.Map.Map.GetSelectedSectors(true));
 
-			// Collect unselected sectors, which sidedefs belong to selected lines 
 			foreach(Linedef line in lines)
 			{
 				if(line.Front != null && line.Front.Sector != null && !selectedsectors.Contains(line.Front.Sector))
@@ -4359,7 +3872,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Add sectors, which have all their lines selected
 			foreach(var group in sectorsbysides)
 			{
 				if(group.Key.Sidedefs.Count == group.Value.Count) result.Add(group.Key);
@@ -4368,14 +3880,12 @@ namespace CodeImp.DoomBuilder.Map
 			return result;
 		}
 
-		//mxd
 		/// <summary>Gets sectors, which have all their linedefs selected</summary>
 		public HashSet<Sector> GetSectorsFromLinedefs(IEnumerable<Linedef> lines)
 		{
 			HashSet<Sector> result = new HashSet<Sector>();
 			Dictionary<Sector, HashSet<Sidedef>> sectorsbysides = new Dictionary<Sector, HashSet<Sidedef>>();
 
-			// Collect unselected sectors, which sidedefs belong to selected lines 
 			foreach(Linedef line in lines)
 			{
 				if (line.Front != null && line.Front.Sector != null)
@@ -4390,7 +3900,6 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Add sectors, which have all their lines selected
 			foreach(var group in sectorsbysides)
 			{
 				if(group.Key.Sidedefs.Count == group.Value.Count) result.Add(group.Key);
@@ -4421,31 +3930,23 @@ namespace CodeImp.DoomBuilder.Map
 			distance = double.MaxValue;
 			double maxrangesq = maxrange * maxrange;
 
-			// Go for all linedefs in selection
 			foreach(Linedef l in linedefs)
 			{
-				// Calculate distance and check if closer than previous find
 				double d = l.SafeDistanceToSq(pos, true);
 				if((d <= maxrangesq) && (d < distance))
 				{
-					// Check if not selected
 
-					// Check if linedef is not connected to v
 					if((l.Start != v) && (l.End != v))
 					{
-						// This one is closer
 						closest = l;
 						distance = d;
 					}
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
-		// This performs sidedefs compression
-		// Note: Only use this for saving, because this messes up the expected data structure horribly.
 		internal void CompressSidedefs()
 		{
 			Dictionary<uint, List<Sidedef>> storedsides = new Dictionary<uint, List<Sidedef>>(numsidedefs);
@@ -4460,15 +3961,12 @@ namespace CodeImp.DoomBuilder.Map
 				Sidedef stored = null;
 				Sidedef snsd = sidedefs[sn];
 
-				//mxd. Skip sidedef if it belongs to a linedef with an action or tag?
 				if(!General.Map.Config.SidedefCompressionIgnoresAction && (snsd.Line.Action != 0 || snsd.Line.Tag != 0))
 				{
-					// Next!
 					sn++;
 					continue;
 				}
 
-				// Check if checksum is stored
 				bool samesidedef = false;
 				uint checksum = snsd.GetChecksum();
 				bool checksumstored = storedsides.ContainsKey(checksum);
@@ -4477,10 +3975,8 @@ namespace CodeImp.DoomBuilder.Map
 					List<Sidedef> othersides = storedsides[checksum];
 					foreach(Sidedef os in othersides)
 					{
-						// They must be in the same sector
 						if(snsd.Sector == os.Sector)
 						{
-							// Check if sidedefs are really the same
 							stored = os;
 							MemoryStream sidemem = new MemoryStream(1024);
 							SerializerStream sidedata = new SerializerStream(sidemem);
@@ -4508,10 +4004,8 @@ namespace CodeImp.DoomBuilder.Map
 					}
 				}
 
-				// Same sidedef?
 				if(samesidedef)
 				{
-					// Replace with stored sidedef
 					bool isfront = snsd.IsFront;
 					Linedef ld = snsd.Line;
 					snsd.Line.DetachSidedefP(snsd);
@@ -4520,13 +4014,11 @@ namespace CodeImp.DoomBuilder.Map
 					else
 						ld.AttachBack(stored);
 					
-					// Remove the sidedef
 					snsd.SetSector(null);
 					RemoveSidedef(sn);
 				}
 				else
 				{
-					// Store this new one
 					if(checksumstored)
 					{
 						storedsides[checksum].Add(snsd);
@@ -4537,41 +4029,35 @@ namespace CodeImp.DoomBuilder.Map
 						storedsides.Add(checksum, newlist);
 					}
 					
-					// Next
 					sn++;
 				}
 			}
 
 			EndAddRemove();
 
-			// Output info
 			long endtime = Clock.CurrentTime;
 			float deltatimesec = (endtime - starttime) / 1000.0f;
 			float ratio = 100.0f - ((numsidedefs / (float)originalsidescount) * 100.0f);
 			General.WriteLogLine("Sidedefs compressed: " + numsidedefs + " remaining out of " + originalsidescount + " (" + ratio.ToString("########0.00") + "%) in " + deltatimesec.ToString("########0.00") + " seconds");
 		}
 
-		// This converts flags and activations to UDMF fields
 		internal void TranslateToUDMF(Type previousmapformatinterfacetype)
 		{
 			foreach(Linedef l in linedefs) l.TranslateToUDMF(previousmapformatinterfacetype);
 			foreach(Thing t in things) t.TranslateToUDMF();
 		}
 
-		// This converts UDMF fields back into flags and activations
-		// NOTE: Only converts the marked items
 		internal void TranslateFromUDMF()
 		{
 			foreach(Linedef l in linedefs) if(l.Marked) l.TranslateFromUDMF();
-			foreach(Sidedef s in sidedefs) if(s.Marked) s.TranslateFromUDMF(); //mxd
-			foreach(Sector s in sectors) if(s.Marked) s.TranslateFromUDMF(); //mxd
+			foreach(Sidedef s in sidedefs) if(s.Marked) s.TranslateFromUDMF();
+			foreach(Sector s in sectors) if(s.Marked) s.TranslateFromUDMF();
 			foreach(Thing t in things) if(t.Marked) t.TranslateFromUDMF();
 		}
 
 		/// <summary>This removes unused vertices.</summary>
 		public void RemoveUnusedVertices()
 		{
-			// Go for all vertices
 			int index = numvertices - 1;
 			while(index >= 0)
 			{
@@ -4582,7 +4068,6 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		//mxd
 		public void UpdateCustomLinedefColors() 
 		{
 			foreach(Linedef l in linedefs) l.UpdateColorPreset();

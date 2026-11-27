@@ -28,15 +28,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultVertexOverlappingLine(Vertex v, Linedef l)
 		{
-			// Initialize
 			line = l;
 			vertex = v;
 			viewobjects.Add(l);
 			viewobjects.Add(v);
-			hidden = (l.IgnoredErrorChecks.Contains(this.GetType()) && v.IgnoredErrorChecks.Contains(this.GetType())); //mxd
+			hidden = (l.IgnoredErrorChecks.Contains(this.GetType()) && v.IgnoredErrorChecks.Contains(this.GetType()));
 			description = "This vertex overlaps this linedef without splitting it.";
 		}
 
@@ -44,7 +42,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -61,13 +58,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString() 
 		{
 			return "Vertex " + vertex.Index + " overlaps line " + line.Index + " without splitting it";
 		}
 
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer) 
 		{
 			renderer.PlotLinedef(line, General.Colors.Selection);
@@ -77,20 +72,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(vertex, ColorCollection.SELECTION);
 		}
 
-		// Fix by splitting the line
 		public override bool Button1Click(bool batchMode) 
 		{
-			// Earlier fixes in a batch can split or join this result's original
-			// linedef. Resolve the live descendant that still contains the vertex
-			// instead of dereferencing the stale result object (GitLab #79).
 			if(vertex == null || vertex.IsDisposed) return true;
 			Linedef targetline = FindCurrentLine();
-			if(targetline == null) return true; // Already fixed by another batch item.
+			if(targetline == null) return true;
 
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Split Linedef");
 			if(targetline.Split(vertex) == null) return false;
 
-			//check that we don't have duplicate lines
 			List<Linedef> lines = new List<Linedef>(vertex.Linedefs);
 
 			for(int i = 0; i < lines.Count - 1; i++) 
@@ -106,7 +96,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						if(!duplicate.Join(survivor)) continue;
 
-						//mxd. Textures may've become unused
 						if(survivor.Front != null) survivor.Front.RemoveUnneededTextures(survivor.Back != null, false, true);
 						if(survivor.Back != null) survivor.Back.RemoveUnneededTextures(survivor.Front != null, false, true);
 					}

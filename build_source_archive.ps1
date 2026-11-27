@@ -1,6 +1,6 @@
 param(
     [ValidateRange(1, 9999)]
-    [int]$PreviewNumber = 140,
+    [int]$PreviewNumber = 176,
 
     [string]$OutputDirectory
 )
@@ -36,11 +36,6 @@ try {
             throw 'Unable to enumerate deleted working-tree files with Git.'
         }
 
-        # The optimized build intentionally contains working-tree source and script
-        # additions that have not been committed to the historical base repository.
-        # Include every non-ignored addition, while excluding only local build/runtime
-        # state. This keeps the GPL source snapshot paired with the binary complete as
-        # new forms, tests, and bundled UDB scripts are added.
         $additionalSourceFiles = @(git ls-files --others --exclude-standard)
         if ($LASTEXITCODE -ne 0) {
             throw 'Unable to enumerate added working-tree files with Git.'

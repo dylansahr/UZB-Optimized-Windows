@@ -26,11 +26,10 @@ namespace CodeImp.DoomBuilder.Map
 	{
 		#region ================== Variables
 		
-		// Members
 		private List<Linedef> lines;
 		private List<Thing> things;
 		private List<Sector> sectors;
-		private List<Vertex> verts; //mxd
+		private List<Vertex> verts;
 		
 		#endregion
 		
@@ -39,19 +38,18 @@ namespace CodeImp.DoomBuilder.Map
 		public List<Linedef> Lines { get { return lines; } }
 		public List<Thing> Things { get { return things; } }
 		public List<Sector> Sectors { get { return sectors; } }
-		public List<Vertex> Vertices { get { return verts; } } //mxd
+		public List<Vertex> Vertices { get { return verts; } }
 		
 		#endregion
 		
 		#region ================== Constructor
 		
-		// Constructor for empty block
 		public BlockEntry()
 		{
 			lines = new List<Linedef>(2);
 			things = new List<Thing>(2);
 			sectors = new List<Sector>(2);
-			verts = new List<Vertex>(2); //mxd
+			verts = new List<Vertex>(2);
 		}
 		
 		#endregion

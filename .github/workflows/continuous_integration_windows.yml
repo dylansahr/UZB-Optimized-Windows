@@ -60,7 +60,6 @@ jobs:
 
     - name: Prepare Package
       run: |
-        # Delete unwanted files
         Remove-Item Build\Setup -recurse
 
     - name: Upload Package

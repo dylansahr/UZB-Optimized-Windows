@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -109,7 +108,6 @@ sectors.forEach(sector => {
     }
 });
 
-// Cleanup linedef actions for simple cases
 sectors.forEach(sector => {
     sector.getSidedefs().forEach(side => {
         const args = side.line.args;
@@ -117,11 +115,9 @@ sectors.forEach(sector => {
         if (isSectorSlopeSide(side) && !(args[2] & 4)) {
             const pertinentArg = side.isFront ? 1 : 2;
 
-            // Floor
             if (args[0] === pertinentArg)
                 args[0] = 0;
 
-            // Ceiling
             if (args[1] === pertinentArg)
                 args[1] = 0;
 
@@ -130,11 +126,9 @@ sectors.forEach(sector => {
         } else if (isCopySlopeSide(side) && args[4] === 0) {
             const argOffset = side.isFront ? 0 : 2;
 
-            // Floor
             if (args[0 + argOffset] !== 0)
                 args[0 + argOffset] = 0;
 
-            // Ceiling
             if (args[1 + argOffset] !== 0)
                 args[1 + argOffset] = 0;
 

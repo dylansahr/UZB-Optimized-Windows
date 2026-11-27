@@ -1,9 +1,8 @@
-﻿#region ================== Namespaces
+#region ================== Namespaces
 
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Threading;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Geometry;
 using CodeImp.DoomBuilder.Map;
@@ -24,9 +23,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Variables
 
-		// Pairs already compared. The former four-level dictionary created several
-		// small dictionaries for every sidedef part, which became expensive on maps
-		// with many split walls.
 		private HashSet<AlignmentPair> donesides;
 
 		private struct AlignmentPair : IEquatable<AlignmentPair>
@@ -54,10 +50,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public CheckTextureAlignment()
 		{
-			// Total progress is done when all lines are checked
 			SetTotalProgress(General.Map.Map.Linedefs.Count / PROGRESS_STEP);
 		}
 		
@@ -65,7 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// This runs the check
 		public override void Run()
 		{
 			donesides = new HashSet<AlignmentPair>();
@@ -73,10 +66,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			int progress = 0;
 			int stepprogress = 0;
 
-			// Go for all the liendefs
 			foreach(Linedef l in General.Map.Map.Linedefs) 
 			{
-				// Check if we need to align any part of the front sidedef
 				if(l.Front != null) 
 				{
 					CheckTopAlignment(l.Front);
@@ -84,7 +75,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					CheckBottomAlignment(l.Front);
 				}
 
-				// Check if we need to align any part of the back sidedef
 				if(l.Back != null) 
 				{
 					CheckTopAlignment(l.Back);
@@ -92,19 +82,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					CheckBottomAlignment(l.Back);
 				}
 
-				// Handle thread interruption
-				try
+				if(YieldForCancellation())
 				{
-					Thread.Sleep(0);
-				}
-				catch(ThreadInterruptedException)
-				{
-					// Clear collection
 					donesides.Clear();
 					return;
 				}
 
-				// We are making progress!
 				if((++progress / PROGRESS_STEP) > stepprogress) 
 				{
 					stepprogress = (progress / PROGRESS_STEP);
@@ -112,7 +95,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Clear collection
 			donesides.Clear();
 		}
 
@@ -166,6 +148,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private void CheckAlignment(Sidedef sidedef, int offsetx, int offsety, double linescalex, double linescaley, VisualGeometryType parttype, string texturename) 
 		{
 			ImageData texture = General.Map.Data.GetTextureImage(texturename);
+			if(RunningInBatch && texture != null)
+			{
+				if(texture is UnknownImage) return;
+				texture.LoadImageNow(false);
+				if(texture.LoadFailed) return;
+			}
 			if(texture == null || !texture.IsImageLoaded || texture.Width <= 0 || texture.Height <= 0) return;
 			if(double.IsNaN(linescalex) || double.IsInfinity(linescalex) || Math.Abs(linescalex) < 0.000001
 				|| double.IsNaN(linescaley) || double.IsInfinity(linescaley) || Math.Abs(linescaley) < 0.000001) return;
@@ -176,13 +164,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			double scaley = ((General.Map.Config.ScaledTextureOffsets && !texture.WorldPanning) ? texture.Scale.y : 1.0f);
 			if(!IsValidScale(scalex) || !IsValidScale(scaley)) return;
 
-			// Move offsets to proper range
 			offsetx %= texture.Width;
 			if(offsetx < 0) offsetx += texture.Width;
 			offsety %= texture.Height;
 			if(offsety < 0) offsety += texture.Height;
 
-			// Check if current line is aligned to other sides
 			ICollection<Linedef> lines = (sidedef.IsFront ? sidedef.Line.Start.Linedefs : sidedef.Line.End.Linedefs);
 			Vertex v = sidedef.IsFront ? sidedef.Line.Start : sidedef.Line.End;
 
@@ -194,21 +180,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(line.Front != null && line.End == v) target = line.Front;
 				else if(line.Back != null && line.Start == v) target = line.Back;
 
-				// No target?
 				if(target == null) continue;
 
-				// Get expected texture offsets
 				VisualGeometryType targetparttype;
 				int alignedY = GetExpectedOffsetY(sidedef, target, texturename, texture.Height, scaley, linescaley, partsize, out targetparttype);
 				if(targetparttype == VisualGeometryType.UNKNOWN) continue;
 
-				// Already added?
 				AlignmentPair pair = new AlignmentPair(sidedef, parttype, target, targetparttype);
 				if(donesides.Contains(pair))
 					continue;
 
 				bool misaligned = false;
-				// Not aligned if scale Y is not equal
 				double targetscaley = GetSidedefValue(target, targetparttype, "scaley", 1.0);
 				double targetscalex = GetSidedefValue(target, targetparttype, "scalex", 1.0);
 				if(!IsValidScale(targetscalex) || !IsValidScale(targetscaley))
@@ -225,15 +207,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				int alignedX = (target.OffsetX + (int)GetSidedefValue(target, targetparttype, "offsetx", 0f) + (int)Math.Round(target.Line.Length / scalex * targetscalex)) % texture.Width;
 				if(alignedX < 0) alignedX += texture.Width;
 
-				// Submit result if target offsets don't match expected ones
 				if(offsetx != alignedX || offsety != alignedY) misaligned = true;
 				if(misaligned) SubmitResult(new ResultTexturesMisaligned(sidedef, target, texturename));
 
-				// Add to collection
 				donesides.Add(pair);
 			}
 
-			// Check if other sides are aligned to current side
 			lines = (sidedef.IsFront ? sidedef.Line.End.Linedefs : sidedef.Line.Start.Linedefs);
 			v = (sidedef.IsFront ? sidedef.Line.End : sidedef.Line.Start);
 
@@ -245,21 +224,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(line.Front != null && line.Start == v) target = line.Front;
 				else if(line.Back != null && line.End == v) target = line.Back;
 
-				// No target or laready processed?
 				if(target == null) continue;
 
-				// Get expected texture offsets
 				VisualGeometryType targetparttype;
 				int alignedY = GetExpectedOffsetY(sidedef, target, texturename, texture.Height, scaley, linescaley, partsize, out targetparttype);
 				if(targetparttype == VisualGeometryType.UNKNOWN) continue;
 
-				// Already added?
 				AlignmentPair pair = new AlignmentPair(sidedef, parttype, target, targetparttype);
 				if(donesides.Contains(pair))
 					continue;
 
 				bool misaligned = false;
-				// Not aligned if scale Y is not equal
 				double targetscaley = GetSidedefValue(target, targetparttype, "scaley", 1.0);
 				double targetscalex = GetSidedefValue(target, targetparttype, "scalex", 1.0);
 				if(!IsValidScale(targetscalex) || !IsValidScale(targetscaley))
@@ -276,11 +251,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				int alignedX = (target.OffsetX + (int)GetSidedefValue(target, targetparttype, "offsetx", 0.0) - (int)Math.Round(sidedef.Line.Length / scalex * linescalex)) % texture.Width;
 				if(alignedX < 0) alignedX += texture.Width;
 
-				// Submit result if target offsets don't match expected ones
 				if(offsetx != alignedX || offsety != alignedY) misaligned = true;
 				if(misaligned) SubmitResult(new ResultTexturesMisaligned(sidedef, target, texturename));
 
-				// Add to collection
 				donesides.Add(pair);
 			}
 		}
@@ -323,7 +296,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return ((int)Tools.GetSidedefMiddleOffsetY(target, target.OffsetY + GetSidedefValue(target, matchingparttype, "offsety", 0f), linescaley, false) + partheight) % textureheight;
 			}
 
-			// Only check upper and lower textures if the sidedef as an other side. See https://github.com/jewalky/UltimateDoomBuilder/issues/533
 			if (target.Other != null && target.HighTexture == texturename
 					&& partsize.IntersectsWith(BuilderModesTools.GetSidedefPartSize(target, VisualGeometryType.WALL_UPPER)))
 			{

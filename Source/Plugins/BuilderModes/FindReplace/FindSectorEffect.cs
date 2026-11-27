@@ -50,7 +50,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue)
 		{
 			int effect;
@@ -58,7 +57,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return General.Interface.BrowseSectorEffect(BuilderPlug.Me.FindReplaceForm, effect, true).ToString();
 		}
 
-		//mxd. This is called when the browse replace button is pressed
 		public override string BrowseReplace(string initialvalue)
 		{
 			int effect;
@@ -66,18 +64,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return General.Interface.BrowseSectorEffect(BuilderPlug.Me.FindReplaceForm, effect).ToString();
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Interpret the replacement
 			int replaceeffect = 0;
 			if(replace)
 			{
-				// If it cannot be interpreted, set replacewith to null (not replacing at all)
 				if(!int.TryParse(replacewith, out replaceeffect)) replacewith = null;
 				if(replaceeffect < 0) replacewith = null;
 				if(replaceeffect > Int16.MaxValue) replacewith = null;
@@ -88,22 +81,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Interpret the number given
 			int effect;
 			if(int.TryParse(value, out effect))
 			{
-				//mxd
 				SectorEffectData sd = General.Map.Config.GetSectorEffectData(effect);
 				
-				// Where to search?
 				ICollection<Sector> list = (withinselection ? General.Map.Map.GetSelectedSectors(true) : General.Map.Map.Sectors);
 
-				// Go for all sectors
 				foreach(Sector s in list)
 				{
 					bool match = false;
 
-					//mxd. Effect matches? -1 means any effect
 					if(effect == -1)
 					{
 						match = s.Effect > 0;
@@ -116,10 +104,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						SectorEffectData sdo = General.Map.Config.GetSectorEffectData(s.Effect);
 
-						// It's a bit complicated, so use the following logic:
-						// Searching for normal effect + generalized effect -> sector has to have both (plus optionally other generalized effects)
-						// Searching for generalized effect -> sector has to have this generalized effect (plus optionally other generalized effects) and optionally any normal effect
-						// Searching for normal effect -> sector has to have normal effect and optionally any generalized effect
 						if (sd.Effect != 0 && sd.GeneralizedBits.Count > 0)
 							match = sd.Effect == sdo.Effect && sd.GeneralizedBits.IsSubsetOf(sdo.GeneralizedBits);
 						else if (sd.GeneralizedBits.Count > 0)
@@ -130,7 +114,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					
 					if(match)
 					{
-						// Replace
 						if(replace) s.Effect = replaceeffect;
 						
 						SectorEffectInfo info = General.Map.Config.GetSectorEffectInfo(s.Effect);

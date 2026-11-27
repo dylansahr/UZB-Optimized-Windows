@@ -15,10 +15,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 	{
 		#region ================== Variables
 
-		// Static instance
 		private static BuilderPlug me;
 
-		// Main objects
 		private MenusForm menusform;
 
 		#endregion
@@ -34,14 +32,15 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!IsDisposed)
 			{
-				menusform.Unregister();
-				menusform.Dispose();
+				if(menusform != null)
+				{
+					menusform.Unregister();
+					menusform.Dispose();
+				}
 				menusform = null;
 
-				// Done
 				me = null;
 				base.Dispose();
 			}
@@ -51,41 +50,42 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		#region ================== Events
 
-		// When plugin is initialized
 		public override void OnInitialize() 
 		{
-			// Setup
 			base.OnInitialize();
 			me = this;
 
-			// Load menus form
-			menusform = new MenusForm();
-
 			General.Actions.BindMethods(this);
+		}
+
+		private void RegisterMenus()
+		{
+			if(menusform == null) menusform = new MenusForm();
+			menusform.Register();
 		}
 
 		public override void OnMapNewEnd() 
 		{
 			base.OnMapNewEnd();
-			menusform.Register();
+			RegisterMenus();
 		}
 
 		public override void OnMapOpenEnd() 
 		{
 			base.OnMapOpenEnd();
-			menusform.Register();
+			RegisterMenus();
 		}
 
 		public override void OnMapCloseEnd() 
 		{
 			base.OnMapCloseEnd();
-			menusform.Unregister();
+			menusform?.Unregister();
 		}
 
 		public override void OnReloadResources() 
 		{
 			base.OnReloadResources();
-			menusform.Register();
+			RegisterMenus();
 		}
 
 		#endregion
@@ -99,7 +99,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			string currentModeName = General.Editing.Mode.GetType().Name;
 			DelayedForm form = null;
 
-			// Display one of colorPickers or tell the user why we can't do that
 			if(currentModeName == "ThingsMode") 
 			{
 				if(General.Map.Map.SelectedThingsCount == 0) 
@@ -138,10 +137,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			} 
 			else if(currentModeName == "BaseVisualMode") 
 			{
-				// No visual things selected in visual mode?
 				if(((VisualMode)General.Editing.Mode).GetSelectedVisualThings(true).Count == 0) 
 				{
-					// Check selected geometry
 					List<VisualGeometry> list = ((VisualMode)General.Editing.Mode).GetSelectedSurfaces();
 					if(list.Count > 0) 
 					{
@@ -168,7 +165,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					form = new JitterThingsForm(currentModeName);
 				}
 			} 
-			else // Wrong mode
+			else
 			{ 
 				General.Interface.DisplayStatus(StatusType.Warning, "Switch to Sectors, Things, Vertices, Linedefs or Visual mode first!");
 				return;
@@ -180,7 +177,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		[BeginAction("applydirectionalshading")]
 		private void ApplyDirectionalShading()
 		{
-			// Boilerplate
 			if(General.Editing.Mode == null) return;
 			if(!General.Map.UDMF)
 			{
@@ -191,7 +187,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			DirectionalShadingForm form;
 			string currentmodename = General.Editing.Mode.GetType().Name;
 
-			// Create the form or tell the user why we can't do that
 			if(currentmodename == "SectorsMode")
 			{
 				if(General.Map.Map.SelectedSectorsCount == 0)
@@ -200,10 +195,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					return;
 				}
 
-				// Collect sectors
 				ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
 
-				// Collect sidedefs
 				HashSet<Sidedef> sides = new HashSet<Sidedef>();
 				foreach(Sector s in sectors)
 				{
@@ -214,7 +207,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					}
 				}
 
-				// Create the form
 				form = new DirectionalShadingForm(sectors, sides, null);
 			}
 			else if(currentmodename == "LinedefsMode")
@@ -225,13 +217,10 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					return;
 				}
 
-				// Collect linedefs
 				ICollection<Linedef> linedefs = General.Map.Map.GetSelectedLinedefs(true);
 
-				// Collect sectors
 				ICollection<Sector> sectors = General.Map.Map.GetSectorsFromLinedefs(linedefs);
 
-				// Collect sidedefs from linedefs
 				HashSet<Sidedef> sides = new HashSet<Sidedef>();
 				foreach(Linedef l in linedefs)
 				{
@@ -239,7 +228,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					if(l.Back != null) sides.Add(l.Back);
 				}
 
-				// Collect sidedefs from sectors
 				foreach(Sector s in sectors)
 				{
 					foreach(Sidedef sd in s.Sidedefs)
@@ -249,19 +237,16 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					}
 				}
 
-				// Create the form
 				form = new DirectionalShadingForm(sectors, sides, null);
 			}
 			else if(currentmodename == "BaseVisualMode")
 			{
-				// Check selected geometry
 				VisualMode mode = (VisualMode)General.Editing.Mode;
 				List<VisualGeometry> list = mode.GetSelectedSurfaces();
 				HashSet<VisualSector> selectedgeo = new HashSet<VisualSector>();
 				List<Sector> sectors = new List<Sector>();
 				HashSet<Sidedef> sides = new HashSet<Sidedef>();
 				
-				// Collect sectors and sides
 				if(list.Count > 0)
 				{
 					foreach(VisualGeometry vg in list)
@@ -283,7 +268,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					}
 				}
 
-				// Add sides from selected sectors
 				foreach(Sector s in sectors)
 				{
 					foreach(Sidedef sd in s.Sidedefs)
@@ -293,7 +277,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					}
 				}
 
-				// Create the form?
 				if(sectors.Count > 0 || sides.Count > 0)
 				{
 					form = new DirectionalShadingForm(sectors, sides, selectedgeo);
@@ -304,13 +287,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					return;
 				}
 			}
-			else // Wrong mode
+			else
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Switch to Sectors, Linedefs or Visual mode first!");
 				return;
 			}
 
-			// Show the form
 			form.ShowDialog(General.Interface);
 		}
 

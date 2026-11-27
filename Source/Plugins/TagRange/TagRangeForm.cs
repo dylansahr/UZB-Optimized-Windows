@@ -12,21 +12,18 @@ namespace CodeImp.DoomBuilder.TagRange
 		private UniversalType selectiontype;
 		private int selectioncount;
 		Dictionary<int, bool> usedtags;
-		private List<int> initialtags; //mxd
+		private List<int> initialtags;
 
-		//mxd. Persistent settings
 		private static int storedstep = 1;
 		private static bool storedrelative;
 		
 		public int SelectionCount { get { return selectioncount; } }
 		
-		// Constructor
 		public TagRangeForm()
 		{
 			InitializeComponent();
 		}
 		
-		// This sets up the form
 		public void Setup()
 		{
 			General.Map.Map.ClearAllMarks(false);
@@ -35,11 +32,11 @@ namespace CodeImp.DoomBuilder.TagRange
 			{
 				case "SectorsMode":
 				{
-					General.Map.Map.MarkSelectedSectors(true, true); //mxd
+					General.Map.Map.MarkSelectedSectors(true, true);
 					selectiontype = UniversalType.SectorTag;
 					ICollection<Sector> list = General.Map.Map.GetSelectedSectors(true);
-					initialtags = new List<int>(list.Count); //mxd
-					foreach(Sector element in list) initialtags.Add(element.Tag); //mxd
+					initialtags = new List<int>(list.Count);
+					foreach(Sector element in list) initialtags.Add(element.Tag);
 					selectioncount = list.Count;
 					this.Text = "Create tag range for " + selectioncount + (selectioncount > 1 ? " sectors" : " sector");
 				}
@@ -47,11 +44,11 @@ namespace CodeImp.DoomBuilder.TagRange
 
 				case "LinedefsMode":
 				{
-					General.Map.Map.MarkSelectedLinedefs(true, true); //mxd
+					General.Map.Map.MarkSelectedLinedefs(true, true);
 					selectiontype = UniversalType.LinedefTag;
 					ICollection<Linedef> list = General.Map.Map.GetSelectedLinedefs(true);
-					initialtags = new List<int>(list.Count); //mxd
-					foreach(Linedef element in list) initialtags.Add(element.Tag); //mxd
+					initialtags = new List<int>(list.Count);
+					foreach(Linedef element in list) initialtags.Add(element.Tag);
 					selectioncount = list.Count;
 					this.Text = "Create tag range for " + selectioncount + (selectioncount > 1 ? " linedefs" : " linedef");
 				}
@@ -59,52 +56,44 @@ namespace CodeImp.DoomBuilder.TagRange
 
 				case "ThingsMode":
 				{
-					General.Map.Map.MarkSelectedThings(true, true); //mxd
+					General.Map.Map.MarkSelectedThings(true, true);
 					selectiontype = UniversalType.ThingTag;
 					ICollection<Thing> list = General.Map.Map.GetSelectedThings(true);
-					initialtags = new List<int>(list.Count); //mxd
-					foreach(Thing element in list) initialtags.Add(element.Tag); //mxd
+					initialtags = new List<int>(list.Count);
+					foreach(Thing element in list) initialtags.Add(element.Tag);
 					selectioncount = list.Count;
 					this.Text = "Create tag range for " + selectioncount + (selectioncount > 1 ? " things" : " thing");
 				}
 				break;
 			}
 			
-			// Find out which tags are used
 			usedtags = new Dictionary<int, bool>();
 			General.Map.Map.ForAllTags(TagHandler, false, usedtags);
 			
-			// Find the first unused tag to use as range start
 			int starttag = General.Map.Map.GetNewTag();
 			rangestart.Text = starttag.ToString();
 
-			//mxd. Apply saved settings
 			rangestep.Text = storedstep.ToString();
 			relativemode.Checked = storedrelative;
 
-			//mxd. Do useless stuff
 			if(General.Random(0, 255) > 230) bglabel.Text = "Creating tag ranges is fun! ^_^";
 		}
 		
-		// Handler for finding a new tag
 		private static void TagHandler(MapElement element, bool actionargument, UniversalType type, ref int value, Dictionary<int, bool> usedtags)
 		{
-			if(value > 0) usedtags[value] = true; //mxd
+			if(value > 0) usedtags[value] = true;
 		}
 		
-		// This creates a range
 		private List<int> CreateRange(int starttag, int increment, bool relative, bool skipusedtags, out bool tagsused, out bool outoftags) 
 		{
 			List<int> newtags = new List<int>(selectioncount);
 			outoftags = false;
 			tagsused = false;
 
-			//mxd. Get relative tag range
 			if(relative) 
 			{
-				int addtag = 0; // biwa
+				int addtag = 0;
 
-				// Go for the number of tags we need
 				for(int i = 0; i < selectioncount; i++) 
 				{
 					int newtag = initialtags[i] + starttag + addtag;
@@ -117,7 +106,6 @@ namespace CodeImp.DoomBuilder.TagRange
 
 					if(skipusedtags) 
 					{
-						// Find next unused tag
 						while(usedtags.ContainsKey(newtag)) 
 						{
 							if(newtag >= General.Map.FormatInterface.MaxTag || newtag <= General.Map.FormatInterface.MinTag) 
@@ -126,8 +114,8 @@ namespace CodeImp.DoomBuilder.TagRange
 								return newtags;
 							}
 
-							newtag += increment; //mxd // biwa
-							addtag += increment; // biwa
+							newtag += increment;
+							addtag += increment;
 						}
 					} 
 					else 
@@ -139,9 +127,8 @@ namespace CodeImp.DoomBuilder.TagRange
 					addtag += increment;
 				}
 			} 
-			else //mxd. Get absolute tag range
+			else
 			{
-				// Go for the number of tags we need
 				for(int i = 0; i < selectioncount; i++) 
 				{
 					if(starttag > General.Map.FormatInterface.MaxTag || starttag < General.Map.FormatInterface.MinTag) 
@@ -152,7 +139,6 @@ namespace CodeImp.DoomBuilder.TagRange
 
 					if(skipusedtags) 
 					{
-						// Find next unused tag
 						while(usedtags.ContainsKey(starttag)) 
 						{
 							if(starttag >= General.Map.FormatInterface.MaxTag || starttag <= General.Map.FormatInterface.MinTag) 
@@ -161,7 +147,7 @@ namespace CodeImp.DoomBuilder.TagRange
 								return newtags;
 							}
 
-							starttag += increment; //mxd
+							starttag += increment;
 						}
 					} 
 					else 
@@ -170,21 +156,20 @@ namespace CodeImp.DoomBuilder.TagRange
 					}
 
 					newtags.Add(starttag);
-					starttag += increment; //mxd
+					starttag += increment;
 				}
 			}
 			
 			return newtags;
 		}
 		
-		// This updates the calculated range
 		private void UpdateChanges()
 		{
 			bool outoftags, tagsused;
 			int starttag = rangestart.GetResult(0);
-			int step = rangestep.GetResult(1); //mxd
+			int step = rangestep.GetResult(1);
 			
-			List<int> tags = CreateRange(starttag, step, relativemode.Checked, skipdoubletags.Checked, out tagsused, out outoftags); //mxd
+			List<int> tags = CreateRange(starttag, step, relativemode.Checked, skipdoubletags.Checked, out tagsused, out outoftags);
 
 			outoftagswarning.Visible = outoftags;
 			okbutton.Enabled = !outoftags;
@@ -195,20 +180,17 @@ namespace CodeImp.DoomBuilder.TagRange
 			if(tags.Count > 0) endtaglabel.Text = tags[tags.Count - 1].ToString();
 		}
 		
-		// Range start changes
 		private void rangestart_WhenTextChanged(object sender, EventArgs e)
 		{
 			UpdateChanges();
 		}
 		
-		// OK clicked
 		private void okbutton_Click(object sender, EventArgs e)
 		{
 			bool outoftags, tagsused;
 			int starttag = rangestart.GetResult(0);
 			int step = rangestep.GetResult(1);
 
-			//mxd
 			List<int> tags = CreateRange(starttag, step, relativemode.Checked, skipdoubletags.Checked, out tagsused, out outoftags);
 
 			if(outoftags)
@@ -217,7 +199,6 @@ namespace CodeImp.DoomBuilder.TagRange
 			}
 			else
 			{
-				// Apply tags!
 				if(selectiontype == UniversalType.SectorTag)
 				{
 					General.Map.UndoRedo.CreateUndo("Set " + selectioncount + " sector tags");
@@ -240,36 +221,30 @@ namespace CodeImp.DoomBuilder.TagRange
 					foreach(Thing t in list) t.Tag = tags[index++];
 				}
 
-				//mxd. Store settings
 				storedstep = rangestep.GetResult(1);
 				storedrelative = relativemode.Checked;
 
 				DialogResult = DialogResult.OK;
 
-				//We are done here.
 				this.Close();
 			}
 		}
 		
-		// Cancel clicked
 		private void cancelbutton_Click(object sender, EventArgs e)
 		{
 			this.Close();
 		}
 		
-		// Skip over used tags changed
 		private void skipdoubletags_CheckedChanged(object sender, EventArgs e)
 		{
 			UpdateChanges();
 		}
 
-		//mxd
 		private void rangestep_WhenTextChanged(object sender, EventArgs e) 
 		{
 			UpdateChanges();
 		}
 
-		//mxd
 		private void relativemode_CheckedChanged(object sender, EventArgs e) 
 		{
 			rangestart.AllowNegative = relativemode.Checked;

@@ -17,8 +17,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		public const string OUT_SINE = "EaseOutSine interpolation";
 		public const string IN_OUT_SINE = "EaseInOutSine interpolation";
 
-		public static readonly string[] CEILING_INTERPOLATION_MODES = { LINEAR, HIGHEST, IN_SINE, OUT_SINE, IN_OUT_SINE/*, IN_OUT_CUBIC, OUT_IN_CUBIC*/ };
-		public static readonly string[] FLOOR_INTERPOLATION_MODES = { LINEAR, LOWEST, IN_SINE, OUT_SINE, IN_OUT_SINE/*, IN_OUT_CUBIC, OUT_IN_CUBIC*/ };
+		public static readonly string[] CEILING_INTERPOLATION_MODES = { LINEAR, HIGHEST, IN_SINE, OUT_SINE, IN_OUT_SINE  };
+		public static readonly string[] FLOOR_INTERPOLATION_MODES = { LINEAR, LOWEST, IN_SINE, OUT_SINE, IN_OUT_SINE  };
 		public static readonly string[] BRIGHTNESS_INTERPOLATION_MODES = { LINEAR, BRIGHTNESS_HIGHEST, BRIGHTNESS_LOWEST };
 	}
 	
@@ -53,7 +53,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			nudSubdivisions.Maximum = BridgeMode.MAX_SUBDIVISIONS;
 		}
 
-//events
 		private void BezierPathForm_FormClosed(object sender, FormClosedEventArgs e) 
 		{
 			if(OnCancelClick != null) OnCancelClick(this, EventArgs.Empty);

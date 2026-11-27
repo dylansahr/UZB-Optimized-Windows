@@ -2,15 +2,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	partial class PreferencesForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if(disposing && (components != null))
@@ -22,10 +22,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.tabs = new System.Windows.Forms.TabControl();
@@ -107,9 +107,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.groupBox2.SuspendLayout();
 			this.groupBox1.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -121,9 +118,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.tabs.SelectedIndex = 0;
 			this.tabs.Size = new System.Drawing.Size(685, 561);
 			this.tabs.TabIndex = 0;
-			// 
-			// taboptions
-			// 
 			this.taboptions.Controls.Add(this.groupBox5);
 			this.taboptions.Controls.Add(this.groupBox4);
 			this.taboptions.Controls.Add(this.groupBox3);
@@ -137,9 +131,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.taboptions.TabIndex = 0;
 			this.taboptions.Text = "Editing";
 			this.taboptions.UseVisualStyleBackColor = true;
-			// 
-			// groupBox5
-			// 
 			this.groupBox5.Controls.Add(this.eventlinelabelstyle);
 			this.groupBox5.Controls.Add(this.eventlinelabelvisibility);
 			this.groupBox5.Location = new System.Drawing.Point(6, 445);
@@ -148,9 +139,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.groupBox5.TabIndex = 4;
 			this.groupBox5.TabStop = false;
 			this.groupBox5.Text = "Event line labels";
-			// 
-			// eventlinelabelstyle
-			// 
 			this.eventlinelabelstyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.eventlinelabelstyle.FormattingEnabled = true;
 			this.eventlinelabelstyle.Items.AddRange(new object[] {
@@ -161,9 +149,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.eventlinelabelstyle.Name = "eventlinelabelstyle";
 			this.eventlinelabelstyle.Size = new System.Drawing.Size(133, 21);
 			this.eventlinelabelstyle.TabIndex = 1;
-			// 
-			// eventlinelabelvisibility
-			// 
 			this.eventlinelabelvisibility.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.eventlinelabelvisibility.FormattingEnabled = true;
 			this.eventlinelabelvisibility.Items.AddRange(new object[] {
@@ -175,9 +160,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.eventlinelabelvisibility.Name = "eventlinelabelvisibility";
 			this.eventlinelabelvisibility.Size = new System.Drawing.Size(121, 21);
 			this.eventlinelabelvisibility.TabIndex = 0;
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.label15);
 			this.groupBox4.Controls.Add(this.label14);
 			this.groupBox4.Controls.Add(this.defaultfloorheight);
@@ -192,27 +174,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.groupBox4.TabIndex = 2;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = " Default sector settings";
-			// 
-			// label15
-			// 
 			this.label15.AutoSize = true;
 			this.label15.Location = new System.Drawing.Point(218, 27);
 			this.label15.Name = "label15";
 			this.label15.Size = new System.Drawing.Size(27, 13);
 			this.label15.TabIndex = 26;
 			this.label15.Text = "m.u.";
-			// 
-			// label14
-			// 
 			this.label14.AutoSize = true;
 			this.label14.Location = new System.Drawing.Point(218, 57);
 			this.label14.Name = "label14";
 			this.label14.Size = new System.Drawing.Size(27, 13);
 			this.label14.TabIndex = 20;
 			this.label14.Text = "m.u.";
-			// 
-			// defaultfloorheight
-			// 
 			this.defaultfloorheight.AllowDecimal = false;
 			this.defaultfloorheight.AllowExpressions = false;
 			this.defaultfloorheight.AllowNegative = true;
@@ -228,18 +201,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.defaultfloorheight.Size = new System.Drawing.Size(59, 24);
 			this.defaultfloorheight.StepValues = null;
 			this.defaultfloorheight.TabIndex = 0;
-			// 
-			// label13
-			// 
 			this.label13.Location = new System.Drawing.Point(38, 27);
 			this.label13.Name = "label13";
 			this.label13.Size = new System.Drawing.Size(110, 14);
 			this.label13.TabIndex = 24;
 			this.label13.Text = "Default floor height:";
 			this.label13.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// defaultceilheight
-			// 
 			this.defaultceilheight.AllowDecimal = false;
 			this.defaultceilheight.AllowExpressions = false;
 			this.defaultceilheight.AllowNegative = true;
@@ -255,18 +222,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.defaultceilheight.Size = new System.Drawing.Size(59, 24);
 			this.defaultceilheight.StepValues = null;
 			this.defaultceilheight.TabIndex = 1;
-			// 
-			// label12
-			// 
 			this.label12.Location = new System.Drawing.Point(38, 57);
 			this.label12.Name = "label12";
 			this.label12.Size = new System.Drawing.Size(110, 14);
 			this.label12.TabIndex = 22;
 			this.label12.Text = "Default ceiling height:";
 			this.label12.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// defaultbrightness
-			// 
 			this.defaultbrightness.AllowDecimal = false;
 			this.defaultbrightness.AllowExpressions = false;
 			this.defaultbrightness.AllowNegative = false;
@@ -282,18 +243,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.defaultbrightness.Size = new System.Drawing.Size(59, 24);
 			this.defaultbrightness.StepValues = null;
 			this.defaultbrightness.TabIndex = 2;
-			// 
-			// label11
-			// 
 			this.label11.Location = new System.Drawing.Point(38, 87);
 			this.label11.Name = "label11";
 			this.label11.Size = new System.Drawing.Size(110, 14);
 			this.label11.TabIndex = 20;
 			this.label11.Text = "Default brightness:";
 			this.label11.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Controls.Add(this.usebuggyfloodselect);
 			this.groupBox3.Controls.Add(this.selectafterundoredo);
 			this.groupBox3.Controls.Add(this.useoppositesmartpivothandle);
@@ -315,9 +270,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.groupBox3.TabIndex = 3;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = " Options ";
-			// 
-			// selectafterundoredo
-			// 
 			this.selectafterundoredo.AutoSize = true;
 			this.selectafterundoredo.Location = new System.Drawing.Point(13, 336);
 			this.selectafterundoredo.Name = "selectafterundoredo";
@@ -325,9 +277,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.selectafterundoredo.TabIndex = 12;
 			this.selectafterundoredo.Text = "Select changed map elements after undo/redo";
 			this.selectafterundoredo.UseVisualStyleBackColor = true;
-			// 
-			// useoppositesmartpivothandle
-			// 
 			this.useoppositesmartpivothandle.AutoSize = true;
 			this.useoppositesmartpivothandle.Location = new System.Drawing.Point(13, 313);
 			this.useoppositesmartpivothandle.Name = "useoppositesmartpivothandle";
@@ -335,9 +284,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.useoppositesmartpivothandle.TabIndex = 12;
 			this.useoppositesmartpivothandle.Text = "Opposite side/vertex is smart pivot handle on triangular sectors";
 			this.useoppositesmartpivothandle.UseVisualStyleBackColor = true;
-			// 
-			// additivepaintselect
-			// 
 			this.additivepaintselect.AutoSize = true;
 			this.additivepaintselect.Location = new System.Drawing.Point(13, 131);
 			this.additivepaintselect.Name = "additivepaintselect";
@@ -345,9 +291,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.additivepaintselect.TabIndex = 11;
 			this.additivepaintselect.Text = "Additive paint selecting without holding Shift";
 			this.additivepaintselect.UseVisualStyleBackColor = true;
-			// 
-			// switchviewmodes
-			// 
 			this.switchviewmodes.AutoSize = true;
 			this.switchviewmodes.Location = new System.Drawing.Point(13, 290);
 			this.switchviewmodes.Name = "switchviewmodes";
@@ -355,9 +298,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.switchviewmodes.TabIndex = 10;
 			this.switchviewmodes.Text = "Switch view modes when switching to the same Classic Mode";
 			this.switchviewmodes.UseVisualStyleBackColor = true;
-			// 
-			// autodrawonedit
-			// 
 			this.autodrawonedit.AutoSize = true;
 			this.autodrawonedit.Location = new System.Drawing.Point(13, 24);
 			this.autodrawonedit.Name = "autodrawonedit";
@@ -366,9 +306,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.autodrawonedit.Text = "Start drawing when Edit pressed over empty space in Classic modes\r\nInsert new thi" +
     "ng when Edit pressed over empty space in Things mode";
 			this.autodrawonedit.UseVisualStyleBackColor = true;
-			// 
-			// syncSelection
-			// 
 			this.syncSelection.AutoSize = true;
 			this.syncSelection.Location = new System.Drawing.Point(13, 267);
 			this.syncSelection.Name = "syncSelection";
@@ -376,9 +313,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.syncSelection.TabIndex = 9;
 			this.syncSelection.Text = "Synchronize selection between Visual and Classic modes";
 			this.syncSelection.UseVisualStyleBackColor = true;
-			// 
-			// dontMoveGeometryOutsideBounds
-			// 
 			this.dontMoveGeometryOutsideBounds.AutoSize = true;
 			this.dontMoveGeometryOutsideBounds.Location = new System.Drawing.Point(13, 244);
 			this.dontMoveGeometryOutsideBounds.Name = "dontMoveGeometryOutsideBounds";
@@ -386,9 +320,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.dontMoveGeometryOutsideBounds.TabIndex = 8;
 			this.dontMoveGeometryOutsideBounds.Text = "Don\'t move selection if any part of it is outside of map boundary";
 			this.dontMoveGeometryOutsideBounds.UseVisualStyleBackColor = true;
-			// 
-			// autoaligntexturesoncreate
-			// 
 			this.autoaligntexturesoncreate.AutoSize = true;
 			this.autoaligntexturesoncreate.Location = new System.Drawing.Point(13, 221);
 			this.autoaligntexturesoncreate.Name = "autoaligntexturesoncreate";
@@ -396,9 +327,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.autoaligntexturesoncreate.TabIndex = 7;
 			this.autoaligntexturesoncreate.Text = "Auto-align textures of newly created linedefs";
 			this.autoaligntexturesoncreate.UseVisualStyleBackColor = true;
-			// 
-			// autodragonpaste
-			// 
 			this.autodragonpaste.AutoSize = true;
 			this.autodragonpaste.Location = new System.Drawing.Point(13, 198);
 			this.autodragonpaste.Name = "autodragonpaste";
@@ -406,9 +334,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.autodragonpaste.TabIndex = 6;
 			this.autodragonpaste.Text = "Automatically drag selection on paste";
 			this.autodragonpaste.UseVisualStyleBackColor = true;
-			// 
-			// visualmodeclearselection
-			// 
 			this.visualmodeclearselection.AutoSize = true;
 			this.visualmodeclearselection.Location = new System.Drawing.Point(13, 176);
 			this.visualmodeclearselection.Name = "visualmodeclearselection";
@@ -416,9 +341,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.visualmodeclearselection.TabIndex = 5;
 			this.visualmodeclearselection.Text = "Automatically clear selection in Visual Mode";
 			this.visualmodeclearselection.UseVisualStyleBackColor = true;
-			// 
-			// autoclearselection
-			// 
 			this.autoclearselection.AutoSize = true;
 			this.autoclearselection.Location = new System.Drawing.Point(13, 153);
 			this.autoclearselection.Name = "autoclearselection";
@@ -426,9 +348,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.autoclearselection.TabIndex = 4;
 			this.autoclearselection.Text = "Automatically clear selection in Classic Modes";
 			this.autoclearselection.UseVisualStyleBackColor = true;
-			// 
-			// editnewthing
-			// 
 			this.editnewthing.AutoSize = true;
 			this.editnewthing.Location = new System.Drawing.Point(13, 62);
 			this.editnewthing.Name = "editnewthing";
@@ -436,9 +355,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.editnewthing.TabIndex = 1;
 			this.editnewthing.Text = "Edit thing properties when inserting a new thing";
 			this.editnewthing.UseVisualStyleBackColor = true;
-			// 
-			// editnewsector
-			// 
 			this.editnewsector.AutoSize = true;
 			this.editnewsector.Location = new System.Drawing.Point(13, 85);
 			this.editnewsector.Name = "editnewsector";
@@ -446,9 +362,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.editnewsector.TabIndex = 2;
 			this.editnewsector.Text = "Edit sector properties after drawing a new sector";
 			this.editnewsector.UseVisualStyleBackColor = true;
-			// 
-			// additiveselect
-			// 
 			this.additiveselect.AutoSize = true;
 			this.additiveselect.Location = new System.Drawing.Point(13, 108);
 			this.additiveselect.Name = "additiveselect";
@@ -456,9 +369,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.additiveselect.TabIndex = 3;
 			this.additiveselect.Text = "Additive selecting without holding Shift";
 			this.additiveselect.UseVisualStyleBackColor = true;
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.mouseselectionthreshold);
 			this.groupBox2.Controls.Add(this.label16);
 			this.groupBox2.Controls.Add(this.label17);
@@ -480,9 +390,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.groupBox2.TabIndex = 1;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Ranges ";
-			// 
-			// mouseselectionthreshold
-			// 
 			this.mouseselectionthreshold.AllowDecimal = false;
 			this.mouseselectionthreshold.AllowExpressions = false;
 			this.mouseselectionthreshold.AllowNegative = false;
@@ -498,18 +405,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.mouseselectionthreshold.Size = new System.Drawing.Size(59, 24);
 			this.mouseselectionthreshold.StepValues = null;
 			this.mouseselectionthreshold.TabIndex = 16;
-			// 
-			// label16
-			// 
 			this.label16.AutoSize = true;
 			this.label16.Location = new System.Drawing.Point(221, 146);
 			this.label16.Name = "label16";
 			this.label16.Size = new System.Drawing.Size(33, 13);
 			this.label16.TabIndex = 18;
 			this.label16.Text = "pixels";
-			// 
-			// label17
-			// 
 			this.label17.AutoSize = true;
 			this.label17.Location = new System.Drawing.Point(13, 146);
 			this.label17.Name = "label17";
@@ -517,9 +418,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label17.TabIndex = 17;
 			this.label17.Text = "Mouse selection threshold:";
 			this.label17.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// splitlinedefsrange
-			// 
 			this.splitlinedefsrange.AllowDecimal = false;
 			this.splitlinedefsrange.AllowExpressions = false;
 			this.splitlinedefsrange.AllowNegative = false;
@@ -535,9 +433,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.splitlinedefsrange.Size = new System.Drawing.Size(59, 24);
 			this.splitlinedefsrange.StepValues = null;
 			this.splitlinedefsrange.TabIndex = 3;
-			// 
-			// stitchrange
-			// 
 			this.stitchrange.AllowDecimal = false;
 			this.stitchrange.AllowExpressions = false;
 			this.stitchrange.AllowNegative = false;
@@ -553,9 +448,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.stitchrange.Size = new System.Drawing.Size(59, 24);
 			this.stitchrange.StepValues = null;
 			this.stitchrange.TabIndex = 2;
-			// 
-			// highlightthingsrange
-			// 
 			this.highlightthingsrange.AllowDecimal = false;
 			this.highlightthingsrange.AllowExpressions = false;
 			this.highlightthingsrange.AllowNegative = false;
@@ -571,9 +463,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.highlightthingsrange.Size = new System.Drawing.Size(59, 24);
 			this.highlightthingsrange.StepValues = null;
 			this.highlightthingsrange.TabIndex = 1;
-			// 
-			// highlightrange
-			// 
 			this.highlightrange.AllowDecimal = false;
 			this.highlightrange.AllowExpressions = false;
 			this.highlightrange.AllowNegative = false;
@@ -589,18 +478,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.highlightrange.Size = new System.Drawing.Size(59, 24);
 			this.highlightrange.StepValues = null;
 			this.highlightrange.TabIndex = 0;
-			// 
-			// label8
-			// 
 			this.label8.AutoSize = true;
 			this.label8.Location = new System.Drawing.Point(221, 116);
 			this.label8.Name = "label8";
 			this.label8.Size = new System.Drawing.Size(33, 13);
 			this.label8.TabIndex = 15;
 			this.label8.Text = "pixels";
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(33, 86);
 			this.label2.Name = "label2";
@@ -608,18 +491,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label2.TabIndex = 4;
 			this.label2.Text = "Stitch geometry within:";
 			this.label2.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(221, 86);
 			this.label3.Name = "label3";
 			this.label3.Size = new System.Drawing.Size(33, 13);
 			this.label3.TabIndex = 6;
 			this.label3.Text = "pixels";
-			// 
-			// label9
-			// 
 			this.label9.AutoSize = true;
 			this.label9.Location = new System.Drawing.Point(47, 115);
 			this.label9.Name = "label9";
@@ -627,9 +504,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label9.TabIndex = 13;
 			this.label9.Text = "Split linedefs within:";
 			this.label9.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label5
-			// 
 			this.label5.AutoSize = true;
 			this.label5.Location = new System.Drawing.Point(20, 26);
 			this.label5.Name = "label5";
@@ -637,27 +511,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label5.TabIndex = 7;
 			this.label5.Text = "Highlight geometry within:";
 			this.label5.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label6
-			// 
 			this.label6.AutoSize = true;
 			this.label6.Location = new System.Drawing.Point(221, 55);
 			this.label6.Name = "label6";
 			this.label6.Size = new System.Drawing.Size(33, 13);
 			this.label6.TabIndex = 12;
 			this.label6.Text = "pixels";
-			// 
-			// label4
-			// 
 			this.label4.AutoSize = true;
 			this.label4.Location = new System.Drawing.Point(221, 26);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(33, 13);
 			this.label4.TabIndex = 9;
 			this.label4.Text = "pixels";
-			// 
-			// label7
-			// 
 			this.label7.AutoSize = true;
 			this.label7.Location = new System.Drawing.Point(36, 56);
 			this.label7.Name = "label7";
@@ -665,9 +530,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label7.TabIndex = 10;
 			this.label7.Text = "Highlight things within:";
 			this.label7.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Controls.Add(this.scaletexturesonslopes);
 			this.groupBox1.Controls.Add(this.label18);
 			this.groupBox1.Controls.Add(this.splitbehavior);
@@ -680,9 +542,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = " Behavior ";
-			// 
-			// scaletexturesonslopes
-			// 
 			this.scaletexturesonslopes.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.scaletexturesonslopes.FormattingEnabled = true;
 			this.scaletexturesonslopes.Items.AddRange(new object[] {
@@ -693,9 +552,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.scaletexturesonslopes.Name = "scaletexturesonslopes";
 			this.scaletexturesonslopes.Size = new System.Drawing.Size(309, 21);
 			this.scaletexturesonslopes.TabIndex = 3;
-			// 
-			// label18
-			// 
 			this.label18.AutoSize = true;
 			this.label18.Location = new System.Drawing.Point(133, 94);
 			this.label18.Name = "label18";
@@ -703,9 +559,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label18.TabIndex = 2;
 			this.label18.Text = "When auto-aligning textures on slopes:";
 			this.label18.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// splitbehavior
-			// 
 			this.splitbehavior.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.splitbehavior.FormattingEnabled = true;
 			this.splitbehavior.Items.AddRange(new object[] {
@@ -717,9 +570,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.splitbehavior.Name = "splitbehavior";
 			this.splitbehavior.Size = new System.Drawing.Size(309, 21);
 			this.splitbehavior.TabIndex = 1;
-			// 
-			// label10
-			// 
 			this.label10.AutoSize = true;
 			this.label10.Location = new System.Drawing.Point(203, 58);
 			this.label10.Name = "label10";
@@ -727,9 +577,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label10.TabIndex = 1;
 			this.label10.Text = "When splitting a linedef:";
 			this.label10.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(15, 22);
 			this.label1.Name = "label1";
@@ -737,9 +584,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.label1.TabIndex = 0;
 			this.label1.Text = "When sector height changes are used on a wall in Visual Mode:";
 			this.label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// heightbysidedef
-			// 
 			this.heightbysidedef.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.heightbysidedef.FormattingEnabled = true;
 			this.heightbysidedef.Items.AddRange(new object[] {
@@ -752,9 +596,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.heightbysidedef.Name = "heightbysidedef";
 			this.heightbysidedef.Size = new System.Drawing.Size(309, 21);
 			this.heightbysidedef.TabIndex = 0;
-			// 
-			// usebuggyfloodselect
-			// 
 			this.usebuggyfloodselect.AutoSize = true;
 			this.usebuggyfloodselect.Location = new System.Drawing.Point(13, 359);
 			this.usebuggyfloodselect.Name = "usebuggyfloodselect";
@@ -762,9 +603,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.usebuggyfloodselect.TabIndex = 13;
 			this.usebuggyfloodselect.Text = "Use buggy flood select in Visual Mode";
 			this.usebuggyfloodselect.UseVisualStyleBackColor = true;
-			// 
-			// PreferencesForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(709, 585);

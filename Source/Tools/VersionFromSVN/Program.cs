@@ -101,7 +101,6 @@ namespace mxd.VersionFromGIT
 				string batpath = Path.Combine(apppath, "versionfromgit.bat");
 				File.WriteAllText(batpath, GIT_INFO);
 
-				// Redirect the output stream of the child process.
 				Process p = new Process
 				{
 					StartInfo =
@@ -113,11 +112,9 @@ namespace mxd.VersionFromGIT
 						WorkingDirectory = apppath
 					}
 				};
-				// Redirect the output stream of the child process.
 				p.Start();
 
-				// Read the output stream first and then wait.
-				string output = p.StandardOutput.ReadToEnd().Trim(); //mxd. first line is revision, second - short hash
+				string output = p.StandardOutput.ReadToEnd().Trim();
 				p.WaitForExit();
 				File.Delete(batpath);
 
@@ -128,7 +125,6 @@ namespace mxd.VersionFromGIT
 					return 3;
 				}
 
-				//mxd. Check hash
 				shorthash = parts[1];
 				if(shorthash.Length != 7)
 				{
@@ -136,7 +132,6 @@ namespace mxd.VersionFromGIT
 					return 4;
 				}
 				
-				//mxd. Check revision
 				int unused;
 				revision = parts[0];
 				if(string.IsNullOrEmpty(revision) || !int.TryParse(revision, out unused) || unused < 1)
@@ -200,7 +195,6 @@ namespace mxd.VersionFromGIT
 								changed = true;
 							}
 						}
-						//mxd. Apply hash
 						else if(line.Trim().StartsWith("[assembly: AssemblyHash", true, CultureInfo.InvariantCulture))
 						{
 							int startbracepos = line.IndexOf("\"", 0);
@@ -218,7 +212,6 @@ namespace mxd.VersionFromGIT
 						}
 						else if(!string.IsNullOrWhiteSpace(experimentalname) && (line.Trim().StartsWith("[assembly: AssemblyTitle") || line.Trim().StartsWith("[assembly: AssemblyProduct")))
 						{
-							// Add an experimental name to the program's title
 							contents[i] = Regex.Replace(line, "\"([^\"]+)\"", "\"$1 - " + experimentalname + "\"");
 						}
 					}

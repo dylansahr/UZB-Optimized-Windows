@@ -22,6 +22,7 @@ using System.Drawing;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Actions;
 using CodeImp.DoomBuilder.BuilderModes.Interface;
@@ -88,26 +89,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Variables
 
-		// Static instance
 		private static BuilderPlug me;
 		private readonly SRB2Spring2DPreview springpreview2d = new SRB2Spring2DPreview();
 		
-		// Main objects
 		private MenusForm menusform;
 		private FindReplaceForm findreplaceform;
 		private ErrorCheckForm errorcheckform;
 		private PreferencesForm preferencesform;
 		
-		// Dockers
 		private UndoRedoPanel undoredopanel;
 		private Docker undoredodocker;
-		private SectorDrawingOptionsPanel drawingOverridesPanel; //mxd
-		private Docker drawingOverridesDocker; //mxd
+		private SectorDrawingOptionsPanel drawingOverridesPanel;
+		private Docker drawingOverridesDocker;
 		
-		// Settings
-		private int showvisualthings;			// 0 = none, 1 = sprite only, 2 = sprite caged
+		private int showvisualthings;
 		private bool usegravity;
-		private int changeheightbysidedef;		// 0 = nothing, 1 = change ceiling, 2 = change floor
+		private int changeheightbysidedef;
 		private bool editnewthing;
 		private bool editnewsector;
 		private bool additiveselect;
@@ -123,29 +120,29 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private LinedefProperties copiedlinedefprops;
 		private ThingProperties copiedthingprops;
 		private bool viewselectionnumbers;
-		private bool viewselectioneffects; //mxd
+		private bool viewselectioneffects;
 		private float stitchrange;
 		private float highlightrange;
 		private float highlightthingsrange;
 		private float splitlinedefsrange;
 		private float mouseselectionthreshold;
 		private bool autodragonpaste;
-		private bool autoAlignTextureOffsetsOnCreate;//mxd
-		private bool dontMoveGeometryOutsideMapBoundary;//mxd
-		private bool autoDrawOnEdit; //mxd
-		private bool marqueSelectTouching; //mxd. Select elements partially/fully inside of marque selection?
-		private bool syncSelection; //mxd. Sync selection between Visual and Classic modes.
-		private bool lockSectorTextureOffsetsWhileDragging; //mxd
+		private bool autoAlignTextureOffsetsOnCreate;
+		private bool dontMoveGeometryOutsideMapBoundary;
+		private bool autoDrawOnEdit;
+		private bool marqueSelectTouching;
+		private bool syncSelection;
+		private bool lockSectorTextureOffsetsWhileDragging;
 		private bool lock3DFloorSectorTextureOffsetsWhileDragging;
-		private bool syncthingedit; //mxd
-		private bool alphabasedtexturehighlighting; //mxd
-		private bool showlightradii; //mxd
-		private bool showsoundradii; //mxd
+		private bool syncthingedit;
+		private bool alphabasedtexturehighlighting;
+		private bool showlightradii;
+		private bool showsoundradii;
 		private bool showspringguides;
 		private bool springguidereversegravity;
-		private int scaletexturesonslopes; // 0 = base scale of 1, 1 = use current scale as base, 2 = don't scale
-		private int eventlinelabelvisibility; // 0 = never show, 1 = forward only, 2 = reverse only, 3 = forward + reverse
-		private int eventlinelabelstyle; // 0 = Action only, 1 = Action + short arguments, 2 = action + full arguments
+		private int scaletexturesonslopes;
+		private int eventlinelabelvisibility;
+		private int eventlinelabelstyle;
 		private bool eventlinedistinctcolors;
 		private bool useoppositesmartpivothandle;
 		private bool selectchangedafterundoredo;
@@ -156,10 +153,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Properties
 
-		public override string Name { get { return "Ultimate Zone Builder"; } } //mxd
+		public override string Name { get { return "Ultimate Zone Builder"; } }
 		public static BuilderPlug Me { get { return me; } }
 
-		//mxd. BuilderModes.dll revision should always match the main module revision
 		public override bool StrictRevisionMatching { get { return true; } }
 		public override int MinimumRevision { get { return Assembly.GetExecutingAssembly().GetName().Version.Revision; } }
 		
@@ -168,7 +164,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public ErrorCheckForm ErrorCheckForm { get { return errorcheckform ?? (errorcheckform = new ErrorCheckForm()); } }
 		public PreferencesForm PreferencesForm { get { return preferencesform; } }
 
-		// Settings
 		public int ShowVisualThings { get { return showvisualthings; } set { showvisualthings = value; } }
 		public bool UseGravity { get { return usegravity; } set { usegravity = value; } }
 		public int ChangeHeightBySidedef { get { return changeheightbysidedef; } }
@@ -187,24 +182,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public LinedefProperties CopiedLinedefProps { get { return copiedlinedefprops; } set { copiedlinedefprops = value; } }
 		public ThingProperties CopiedThingProps { get { return copiedthingprops; } set { copiedthingprops = value; } }
 		public bool ViewSelectionNumbers { get { return viewselectionnumbers; } set { viewselectionnumbers = value; } }
-		public bool ViewSelectionEffects { get { return viewselectioneffects; } set { viewselectioneffects = value; } } //mxd
+		public bool ViewSelectionEffects { get { return viewselectioneffects; } set { viewselectioneffects = value; } }
 		public float StitchRange { get { return stitchrange; } internal set { stitchrange = value; } }
 		public float HighlightRange { get { return highlightrange; } }
 		public float HighlightThingsRange { get { return highlightthingsrange; } }
 		public float SplitLinedefsRange { get { return splitlinedefsrange; } }
 		public float MouseSelectionThreshold { get { return mouseselectionthreshold; } }
 		public bool AutoDragOnPaste { get { return autodragonpaste; } set { autodragonpaste = value; } }
-		public bool AutoDrawOnEdit { get { return autoDrawOnEdit; } set { autoDrawOnEdit = value; } } //mxd
-		public bool AutoAlignTextureOffsetsOnCreate { get { return autoAlignTextureOffsetsOnCreate; } set { autoAlignTextureOffsetsOnCreate = value; } } //mxd
-		public bool DontMoveGeometryOutsideMapBoundary { get { return dontMoveGeometryOutsideMapBoundary; } set { DontMoveGeometryOutsideMapBoundary = value; } } //mxd
-		public bool MarqueSelectTouching { get { return marqueSelectTouching; } set { marqueSelectTouching = value; } } //mxd
-		public bool SyncSelection { get { return syncSelection; } set { syncSelection = value; } } //mxd
-		public bool LockSectorTextureOffsetsWhileDragging { get { return lockSectorTextureOffsetsWhileDragging; } internal set { lockSectorTextureOffsetsWhileDragging = value; } } //mxd
-		public bool Lock3DFloorSectorTextureOffsetsWhileDragging { get { return lock3DFloorSectorTextureOffsetsWhileDragging; } internal set { lock3DFloorSectorTextureOffsetsWhileDragging = value; } } //mxd
-		public bool SyncronizeThingEdit { get { return syncthingedit; } internal set { syncthingedit = value; } } //mxd
-		public bool AlphaBasedTextureHighlighting { get { return alphabasedtexturehighlighting; } internal set { alphabasedtexturehighlighting = value; } } //mxd
-		public bool ShowLightRadii { get { return showlightradii; } internal set { showlightradii = value; } } //mxd
-		public bool ShowSoundRadii { get { return showsoundradii; } internal set { showsoundradii = value; } } //mxd
+		public bool AutoDrawOnEdit { get { return autoDrawOnEdit; } set { autoDrawOnEdit = value; } }
+		public bool AutoAlignTextureOffsetsOnCreate { get { return autoAlignTextureOffsetsOnCreate; } set { autoAlignTextureOffsetsOnCreate = value; } }
+		public bool DontMoveGeometryOutsideMapBoundary { get { return dontMoveGeometryOutsideMapBoundary; } set { DontMoveGeometryOutsideMapBoundary = value; } }
+		public bool MarqueSelectTouching { get { return marqueSelectTouching; } set { marqueSelectTouching = value; } }
+		public bool SyncSelection { get { return syncSelection; } set { syncSelection = value; } }
+		public bool LockSectorTextureOffsetsWhileDragging { get { return lockSectorTextureOffsetsWhileDragging; } internal set { lockSectorTextureOffsetsWhileDragging = value; } }
+		public bool Lock3DFloorSectorTextureOffsetsWhileDragging { get { return lock3DFloorSectorTextureOffsetsWhileDragging; } internal set { lock3DFloorSectorTextureOffsetsWhileDragging = value; } }
+		public bool SyncronizeThingEdit { get { return syncthingedit; } internal set { syncthingedit = value; } }
+		public bool AlphaBasedTextureHighlighting { get { return alphabasedtexturehighlighting; } internal set { alphabasedtexturehighlighting = value; } }
+		public bool ShowLightRadii { get { return showlightradii; } internal set { showlightradii = value; } }
+		public bool ShowSoundRadii { get { return showsoundradii; } internal set { showsoundradii = value; } }
 		public bool ShowSpringGuides { get { return showspringguides; } }
 		public bool SpringGuideReverseGravity { get { return springguidereversegravity; } }
 		public int ScaleTexturesOnSlopes { get { return scaletexturesonslopes; } internal set { scaletexturesonslopes = value; } }
@@ -216,71 +211,58 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool SelectAdjacentVisualVertexSlopeHandles { get { return selectadjacentvisualvertexslopehandles; } internal set { selectadjacentvisualvertexslopehandles = value; } }
 		public bool UseBuggyFloodSelect { get { return usebuggyfloodselect; } internal set { usebuggyfloodselect = value; } }
 
-		//mxd. "Make Door" action persistent settings
 		internal MakeDoorSettings MakeDoor;
 
 		#endregion
 
 		#region ================== Initialize / Dispose
 
-		// When plugin is initialized
 		public override void OnInitialize()
 		{
-			// Setup
 			me = this;
 
-			// Settings
 			showvisualthings = 2;
 			usegravity = false;
 			LoadSettings();
-			LoadUISettings(); //mxd
+			LoadUISettings();
 			
-			// Load menus form and register it
 			menusform = new MenusForm();
 			menusform.Register();
-			menusform.TextureOffsetLock.Checked = lockSectorTextureOffsetsWhileDragging; //mxd
+			menusform.TextureOffsetLock.Checked = lockSectorTextureOffsetsWhileDragging;
 			menusform.TextureOffset3DFloorLock.Checked = lock3DFloorSectorTextureOffsetsWhileDragging;
-			menusform.SyncronizeThingEditButton.Checked = syncthingedit; //mxd
-			menusform.SyncronizeThingEditSectorsItem.Checked = syncthingedit; //mxd
-			menusform.SyncronizeThingEditLinedefsItem.Checked = syncthingedit; //mxd
+			menusform.SyncronizeThingEditButton.Checked = syncthingedit;
+			menusform.SyncronizeThingEditSectorsItem.Checked = syncthingedit;
+			menusform.SyncronizeThingEditLinedefsItem.Checked = syncthingedit;
 			menusform.ItemLightRadii.Checked = showlightradii;
 			menusform.ButtonLightRadii.Checked = showlightradii;
 			menusform.ItemSoundRadii.Checked = showsoundradii;
 			menusform.ButtonSoundRadii.Checked = showsoundradii;
 			
-			// Load Undo\Redo docker
 			undoredopanel = new UndoRedoPanel();
 			undoredodocker = new Docker("undoredo", "Undo / Redo", undoredopanel);
 			General.Interface.AddDocker(undoredodocker);
 
-			//mxd. Create Overrides docker
 			drawingOverridesPanel = new SectorDrawingOptionsPanel();
 			drawingOverridesDocker = new Docker("drawingoverrides", "Draw Settings", drawingOverridesPanel);
 
-			//mxd
 			General.Actions.BindMethods(this);
 
-			// Register toasts
 			General.ToastManager.RegisterToast(ToastMessages.VISUALSLOPING, "Visual sloping", "Toasts related to visual sloping");
 			General.ToastManager.RegisterToast(ToastMessages.CHANGEMAPELEMENTINDEX, "Change map element index", "Toasts related to changing the index of map elements");
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!IsDisposed)
 			{
-				// Clean up
 				General.Interface.RemoveDocker(undoredodocker);
 
 				undoredopanel.Dispose();
-				drawingOverridesPanel.Dispose(); //mxd
+				drawingOverridesPanel.Dispose();
 				menusform.Unregister();
 				menusform.Dispose();
 				menusform = null;
 
-				//mxd. These are created on demand, so they may be nulls.
 				if(findreplaceform != null)
 				{
 					findreplaceform.Dispose();
@@ -292,7 +274,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					errorcheckform = null;
 				}
 				
-				// Done
 				me = null;
 				base.Dispose();
 			}
@@ -302,14 +283,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This loads the plugin settings
 		private void LoadSettings()
 		{
 			changeheightbysidedef = General.Settings.ReadPluginSetting("changeheightbysidedef", 0);
 			editnewthing = General.Settings.ReadPluginSetting("editnewthing", true);
 			editnewsector = General.Settings.ReadPluginSetting("editnewsector", false);
 			additiveselect = General.Settings.ReadPluginSetting("additiveselect", false);
-			additivepaintselect = General.Settings.ReadPluginSetting("additivepaintselect", additiveselect); // use the same value as additiveselect by default
+			additivepaintselect = General.Settings.ReadPluginSetting("additivepaintselect", additiveselect);
 			autoclearselection = General.Settings.ReadPluginSetting("autoclearselection", false);
 			visualmodeclearselection = General.Settings.ReadPluginSetting("visualmodeclearselection", false);
 			stitchrange = General.Settings.ReadPluginSetting("stitchrange", 20);
@@ -318,10 +298,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			splitlinedefsrange = General.Settings.ReadPluginSetting("splitlinedefsrange", 10);
 			mouseselectionthreshold = General.Settings.ReadPluginSetting("mouseselectionthreshold", 2);
 			autodragonpaste = General.Settings.ReadPluginSetting("autodragonpaste", false);
-			autoDrawOnEdit = General.Settings.ReadPluginSetting("autodrawonedit", true); //mxd
-			autoAlignTextureOffsetsOnCreate = General.Settings.ReadPluginSetting("autoaligntextureoffsetsoncreate", false); //mxd
-			dontMoveGeometryOutsideMapBoundary = General.Settings.ReadPluginSetting("dontmovegeometryoutsidemapboundary", false); //mxd
-			syncSelection = General.Settings.ReadPluginSetting("syncselection", false); //mxd
+			autoDrawOnEdit = General.Settings.ReadPluginSetting("autodrawonedit", true);
+			autoAlignTextureOffsetsOnCreate = General.Settings.ReadPluginSetting("autoaligntextureoffsetsoncreate", false);
+			dontMoveGeometryOutsideMapBoundary = General.Settings.ReadPluginSetting("dontmovegeometryoutsidemapboundary", false);
+			syncSelection = General.Settings.ReadPluginSetting("syncselection", false);
 			scaletexturesonslopes = General.Settings.ReadPluginSetting("scaletexturesonslopes", 0);
 			eventlinelabelvisibility = General.Settings.ReadPluginSetting("eventlinelabelvisibility", 3);
 			eventlinelabelstyle = General.Settings.ReadPluginSetting("eventlinelabelstyle", 2);
@@ -331,7 +311,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			usebuggyfloodselect = General.Settings.ReadPluginSetting("usebuggyfloodselect", false);
 		}
 
-		//mxd. Load settings, which can be changed via UI
 		private void LoadUISettings()
 		{
 			lockSectorTextureOffsetsWhileDragging = General.Settings.ReadPluginSetting("locktextureoffsets", false);
@@ -339,10 +318,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			viewselectionnumbers = General.Settings.ReadPluginSetting("viewselectionnumbers", true);
 			viewselectioneffects = General.Settings.ReadPluginSetting("viewselectioneffects", true);
 			syncthingedit = General.Settings.ReadPluginSetting("syncthingedit", true);
-			// Prefer the whole rectangular surface for picking masked textures. This is
-			// much easier for fences and other sparse sprites than requiring the
-			// crosshair to land on an opaque pixel. Apply the new default once so an
-			// existing profile receives the fix while the toggle remains user-controlled.
 			bool fullsurfacepickingapplied = General.Settings.ReadPluginSetting("fullsurfacepickingpreview23", false);
 			if(!fullsurfacepickingapplied)
 			{
@@ -360,7 +335,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			springguidereversegravity = General.Settings.ReadPluginSetting("springguidereversegravity", false);
 		}
 
-		//mxd. Save settings, which can be changed via UI
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		private void SaveUISettings() 
 		{
@@ -454,7 +428,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd. These should be reset when changing maps
 		private void ResetCopyProperties()
 		{
 			copiedvertexprops = null;
@@ -468,16 +441,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// When floor surface geometry is created for classic modes
 		public override void OnSectorFloorSurfaceUpdate(Sector s, ref FlatVertex[] vertices)
 		{
 			ImageData img = General.Map.Data.GetFlatImage(s.LongFloorTexture);
 			if((img != null) && img.IsImageLoaded)
 			{
-				//mxd. Merged from GZDoomEditing plugin
 				if(General.Map.UDMF) 
 				{
-					// Fetch ZDoom fields
 					Vector2D offset = new Vector2D(s.Fields.GetValue("xpanningfloor", 0.0),
 												   s.Fields.GetValue("ypanningfloor", 0.0));
 					Vector2D scale = new Vector2D(s.Fields.GetValue("xscalefloor", 1.0),
@@ -489,7 +459,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if (General.Map.Config.ScaledFlatOffsets)
 						offset /= scale;
 
-					//mxd. Apply GLDEFS override?
 					if(General.Map.Data.GlowingFlats.ContainsKey(s.LongFloorTexture) 
 						&& General.Map.Data.GlowingFlats[s.LongFloorTexture].Fullbright)
 					{
@@ -504,16 +473,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						absolute = s.Fields.GetValue("lightfloorabsolute", false);
 					}
 
-					// Setup the vertices with the given settings
 					SetupSurfaceVertices(vertices, s, img, offset, scale, rotate, color, light, absolute);
 				} 
 				else 
 				{
-					// Make scalars
 					float sw = 1.0f / img.ScaledWidth;
 					float sh = 1.0f / img.ScaledHeight;
 
-					// Make proper texture coordinates
 					for(int i = 0; i < vertices.Length; i++) 
 					{
 						vertices[i].u = vertices[i].u * sw;
@@ -521,7 +487,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 			}
-            else // [ZZ] proper fallback please.
+            else
             {
                 for (int i = 0; i < vertices.Length; i++)
                 {
@@ -531,16 +497,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
             }
 		}
 
-		// When ceiling surface geometry is created for classic modes
 		public override void OnSectorCeilingSurfaceUpdate(Sector s, ref FlatVertex[] vertices)
 		{
 			ImageData img = General.Map.Data.GetFlatImage(s.LongCeilTexture);
 			if((img != null) && img.IsImageLoaded)
 			{
-				//mxd. Merged from GZDoomEditing plugin
 				if(General.Map.UDMF) 
 				{
-					// Fetch ZDoom fields
 					Vector2D offset = new Vector2D(s.Fields.GetValue("xpanningceiling", 0.0),
 												   s.Fields.GetValue("ypanningceiling", 0.0));
 					Vector2D scale = new Vector2D(s.Fields.GetValue("xscaleceiling", 1.0),
@@ -552,7 +515,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if (General.Map.Config.ScaledFlatOffsets)
 						offset /= scale;
 
-					//mxd. Apply GLDEFS override?
 					if (General.Map.Data.GlowingFlats.ContainsKey(s.LongCeilTexture)
 						&& General.Map.Data.GlowingFlats[s.LongCeilTexture].Fullbright)
 					{
@@ -567,16 +529,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						absolute = s.Fields.GetValue("lightceilingabsolute", false);
 					}
 
-					// Setup the vertices with the given settings
 					SetupSurfaceVertices(vertices, s, img, offset, scale, rotate, color, light, absolute);
 				} 
 				else 
 				{
-					// Make scalars
 					float sw = 1.0f / img.ScaledWidth;
 					float sh = 1.0f / img.ScaledHeight;
 
-					// Make proper texture coordinates
 					for(int i = 0; i < vertices.Length; i++) 
 					{
 						vertices[i].u = vertices[i].u * sw;
@@ -584,7 +543,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 			}
-            else // [ZZ] proper fallback please.
+            else
             {
                 for (int i = 0; i < vertices.Length; i++)
                 {
@@ -594,60 +553,49 @@ namespace CodeImp.DoomBuilder.BuilderModes
             }
         }
 
-		// When the editing mode changes
 		public override bool OnModeChange(EditMode oldmode, EditMode newmode)
 		{
-			// Show the correct menu for the new mode
 			menusform.ShowEditingModeMenu(newmode);
 			
 			return base.OnModeChange(oldmode, newmode);
 		}
 
-		// When the Preferences dialog is shown
 		public override void OnShowPreferences(PreferencesController controller)
 		{
 			base.OnShowPreferences(controller);
 
-			// Load preferences
 			preferencesform = new PreferencesForm();
 			preferencesform.Setup(controller);
 		}
 
-		// When the Preferences dialog is closed
 		public override void OnClosePreferences(PreferencesController controller)
 		{
 			base.OnClosePreferences(controller);
 
-			// Apply settings that could have been changed
 			LoadSettings();
 			
-			// Unload preferences
 			preferencesform.Dispose();
 			preferencesform = null;
 		}
 		
-		// New map created
 		public override void OnMapNewEnd()
 		{
 			base.OnMapNewEnd();
 			undoredopanel.SetBeginDescription("New Map");
 			undoredopanel.UpdateList();
 
-			//mxd
 			General.Interface.AddDocker(drawingOverridesDocker);
 			drawingOverridesPanel.Setup();
 			MakeDoor = new MakeDoorSettings(General.Map.Config.MakeDoorDoor, General.Map.Config.MakeDoorTrack, General.Map.Config.MakeDoorCeiling, MakeDoor.ResetOffsets, MakeDoor.ApplyActionSpecials, MakeDoor.ApplyTag);
 			ResetCopyProperties();
 		}
 		
-		// Map opened
 		public override void OnMapOpenEnd()
 		{
 			base.OnMapOpenEnd();
 			undoredopanel.SetBeginDescription("Opened Map");
 			undoredopanel.UpdateList();
 
-			//mxd
 			General.Interface.AddDocker(drawingOverridesDocker);
 			drawingOverridesPanel.Setup();
 			General.Map.Renderer2D.UpdateExtraFloorFlag();
@@ -655,7 +603,52 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ResetCopyProperties();
 		}
 
-		//mxd
+		public override int OnBatchMapCheck(System.Action<string, string> reportIssue, System.Action<string, string> reportFailure)
+		{
+			var checkers = new List<ErrorChecker>();
+			foreach(Type type in FindClasses(typeof(ErrorChecker)))
+			{
+				var attribute = (ErrorCheckerAttribute)Attribute.GetCustomAttribute(type, typeof(ErrorCheckerAttribute), true);
+				if(attribute == null || !General.Settings.ReadPluginSetting("errorchecks." + type.Name.ToLowerInvariant(), attribute.DefaultChecked))
+					continue;
+				try
+				{
+					var checker = (ErrorChecker)Activator.CreateInstance(type);
+					if(!checker.SkipCheck) checkers.Add(checker);
+				}
+				catch(Exception ex) { reportFailure(attribute.DisplayName, ex.GetBaseException().Message); }
+			}
+
+			if(checkers.Count == 0) return 0;
+			checkers.Sort();
+			BlockMap<BlockEntry> blockmap = ErrorChecker.CreateBlockMap(General.Map.Map);
+			var issues = new List<(string Title, string Detail)>[checkers.Count];
+			var failures = new string[checkers.Count];
+			try
+			{
+				Parallel.For(0, checkers.Count, new ParallelOptions { MaxDegreeOfParallelism = ErrorChecker.MaxConcurrentChecks }, index =>
+				{
+					var found = new List<(string Title, string Detail)>();
+					issues[index] = found;
+					try
+					{
+						checkers[index].RunForBatch(blockmap, result =>
+						{
+							if(!result.IsHidden) found.Add((result.ToString(), result.Description));
+						});
+					}
+					catch(Exception ex) { failures[index] = ex.GetBaseException().Message; }
+				});
+			}
+			finally { blockmap.Dispose(); }
+			for(int i = 0; i < checkers.Count; i++)
+			{
+				foreach(var issue in issues[i]) reportIssue(issue.Title, issue.Detail);
+				if(failures[i] != null) reportFailure(checkers[i].GetType().Name, failures[i]);
+			}
+			return checkers.Count;
+		}
+
 		public override void OnMapCloseBegin()
 		{
 			springpreview2d.Dispose();
@@ -663,53 +656,45 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RemoveDocker(drawingOverridesDocker);
 		}
 
-		// Add spring guides after the active mode has finished its own drawing.
 		public override void OnPresentDisplayBegin()
 		{
 			if(General.Editing.Mode is BaseClassicMode && !(General.Editing.Mode is ThingsMode))
 				springpreview2d.Render();
 		}
 
-		// Map closed
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public override void OnMapCloseEnd()
 		{
 			base.OnMapCloseEnd();
 			undoredopanel.UpdateList();
-			errorcheckform = null; //mxd. Error checks may need to be reinitialized
+			errorcheckform = null;
 
-			//mxd. Save settings
 			SaveUISettings();
 		}
 
-		//mxd. Error checks may need to be reinitialized
 		public override void OnMapReconfigure()
 		{
 			errorcheckform = null;
 		}
 		
-		// Redo performed
 		public override void OnRedoEnd()
 		{
 			base.OnRedoEnd();
 			undoredopanel.UpdateList();
 		}
 		
-		// Undo performed
 		public override void OnUndoEnd()
 		{
 			base.OnUndoEnd();
 			undoredopanel.UpdateList();
 		}
 		
-		// Undo created
 		public override void OnUndoCreated()
 		{
 			base.OnUndoCreated();
 			undoredopanel.UpdateList();
 		}
 		
-		// Undo withdrawn
 		public override void OnUndoWithdrawn()
 		{
 			base.OnUndoWithdrawn();
@@ -720,12 +705,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Tools
 
-		//mxd. merged from GZDoomEditing plugin
-		// This applies the given values on the vertices
 		private static void SetupSurfaceVertices(FlatVertex[] vertices, Sector s, ImageData img, Vector2D offset,
 										  Vector2D scale, double rotate, int color, int light, bool absolute) 
 		{
-			// Prepare for math!
 			rotate = Angle2D.DegToRad(rotate);
 			Vector2D texscale = new Vector2D(1.0f / img.ScaledWidth, 1.0f / img.ScaledHeight);
 			if(!absolute) light = s.Brightness + light;
@@ -734,7 +716,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PixelColor finalcolor = PixelColor.Modulate(lightcolor, brightness);
             color = finalcolor.WithAlpha(255).ToInt();
 
-			// Do the math for all vertices
 			for(int i = 0; i < vertices.Length; i++) 
 			{
 				Vector2D pos = new Vector2D(vertices[i].x, vertices[i].y);
@@ -747,20 +728,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This finds all class types that inherits from the given type
 		public Type[] FindClasses(Type t)
 		{
 			List<Type> found = new List<Type>();
 
-			// Get all exported types
 			Type[] types = Assembly.GetExecutingAssembly().GetTypes();
 			foreach(Type it in types)
 			{
-				// Compare types
 				if(t.IsAssignableFrom(it)) found.Add(it);
 			}
 
-			// Return list
 			return found.ToArray();
 		}
 
@@ -784,10 +761,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("exporttoobj")]
 		private void ExportToObj() 
 		{
-			// Convert geometry selection to sectors
 			General.Map.Map.ConvertSelection(SelectionType.Sectors);
 			
-			//get sectors
 			ICollection<Sector> sectors = General.Map.Map.SelectedSectorsCount == 0 ? General.Map.Map.Sectors : General.Map.Map.GetSelectedSectors(true);
 			if(sectors.Count == 0) 
 			{
@@ -795,7 +770,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			//show settings form
 			WavefrontSettingsForm form = new WavefrontSettingsForm(General.Map.Map.SelectedSectorsCount == 0 ? -1 : sectors.Count);
 			if(form.ShowDialog() == DialogResult.OK) 
 			{
@@ -808,7 +782,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("exporttoimage")]
 		private void ExportToImage()
 		{
-			// Get sectors
 			ICollection<Sector> sectors = General.Map.Map.SelectedSectorsCount == 0 ? General.Map.Map.Sectors : General.Map.Map.GetSelectedSectors(true);
 			if (sectors.Count == 0)
 			{

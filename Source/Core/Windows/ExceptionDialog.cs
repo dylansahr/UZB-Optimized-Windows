@@ -31,7 +31,7 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 
 			errorMessage.Text = ex.Message + Environment.NewLine + ex.StackTrace;
-			isterminating = e.IsTerminating;  // Recoverable?
+			isterminating = e.IsTerminating;
 		}
 
 		public ExceptionDialog(ThreadExceptionEventArgs e) 
@@ -52,7 +52,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public void Setup() 
 		{
-			// This custom build does not publish crash reports to another project's tracker.
 			newissue.Visible = false;
 
 			string[] titles =
@@ -100,7 +99,6 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			string result = "***********SYSTEM INFO***********" + Environment.NewLine;
 			
-			// Get OS name
 			ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem");
 			foreach(ManagementBaseObject mo in searcher.Get())
 			{
@@ -108,7 +106,6 @@ namespace CodeImp.DoomBuilder.Windows
 				break;
 			}
 
-			// Get GPU name
 			searcher = new ManagementObjectSearcher("SELECT * FROM Win32_VideoController");
 			foreach(ManagementBaseObject mo in searcher.Get())
 			{
@@ -121,7 +118,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-            // Get UZB version
             result += "UZB: v" + General.ThisAssembly.GetName().Version + Environment.NewLine;
             result += "Platform: " + (Environment.Is64BitProcess ? "x64" : "x86") + Environment.NewLine + Environment.NewLine;
 
@@ -130,7 +126,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private static string GetExceptionDescription(Exception ex) 
 		{
-			// Add to error logger
 			General.WriteLogLine("***********************************************************");
 			General.ErrorLogger.Add(ErrorType.Error, ex.Source + ": " + ex.Message);
 			General.WriteLogLine("***********************************************************");

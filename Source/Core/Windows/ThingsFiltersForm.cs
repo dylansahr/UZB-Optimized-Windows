@@ -33,7 +33,7 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		#region ================== Structs
 
-		private class ThingCategoryData //mxd
+		private class ThingCategoryData
 		{
 			public ThingCategory Category;
 			public string FullName;
@@ -60,38 +60,30 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Constructor
 
-		// Constructor
 		public ThingsFiltersForm()
 		{
 			settingup = true;
 			
-			// Initialize
 			InitializeComponent();
 			
-			// Fill types list
 			List<ThingTypeInfo> thingtypes = new List<ThingTypeInfo>(General.Map.Data.ThingTypes);
 			INumberedTitle[] typeitems = new INumberedTitle[thingtypes.Count];
 			for(int i = 0; i < thingtypes.Count; i++) typeitems[i] = thingtypes[i];
 			filtertype.AddInfo(typeitems);
 			
-			// Fill the categories combobox
 			filtercategory.Items.Add("(any category)");
 
-			//mxd. Add ThingCategories with subcategories
 			AddThingFilterCategories(General.Map.Data.ThingCategories, string.Empty);
 			
-			// Fill actions list
 			filteraction.GeneralizedCategories = General.Map.Config.GenActionCategories;
 			filteraction.AddInfo(General.Map.Config.SortedLinedefActions.ToArray());
 			
-			// Initialize custom fields editor
-			if(General.Map.FormatInterface.HasCustomFields) //mxd
+			if(General.Map.FormatInterface.HasCustomFields)
 			{
 				fieldslist.ListNoFixedFields();
 				fieldslist.Setup("thing");
 			}
 
-			// Fill checkboxes list
 			foreach(KeyValuePair<string, string> flag in General.Map.Config.ThingFlags)
 			{
 				CheckBox box = filterfields.Add(flag.Value, flag.Key);
@@ -99,26 +91,20 @@ namespace CodeImp.DoomBuilder.Windows
 				box.CheckStateChanged += filterfield_Check;
 			}
 			
-			// Fill list of filters
 			foreach(ThingsFilter f in General.Map.ConfigSettings.ThingsFilters)
 			{
-				// Make a copy (we don't want to modify the filters until OK is clicked)
 				ThingsFilter nf = new ThingsFilter(f);
 				
-				// Make item in list
 				ListViewItem item = new ListViewItem(nf.Name);
 				item.Tag = nf;
-				item.ImageIndex = (nf.IsValid() ? -1 : 0); //mxd
+				item.ImageIndex = (nf.IsValid() ? -1 : 0);
 				listfilters.Items.Add(item);
 				
-				// Select item if this is the current filter
 				if(General.Map.ThingsFilter == f) item.Selected = true;
 			}
 			
-			// Sort the list
 			listfilters.Sort();
 			
-			// Map format specific fields
 			filterzheight.Visible = General.Map.FormatInterface.HasThingHeight;
 			labelzheight.Visible = General.Map.FormatInterface.HasThingHeight;
 			argumentspanel.Visible = General.Map.FormatInterface.HasActionArgs;
@@ -129,11 +115,9 @@ namespace CodeImp.DoomBuilder.Windows
 			if(!General.Map.FormatInterface.HasThingAction && !General.Map.FormatInterface.HasThingTag)
 				tabs.TabPages.Remove(tabaction);
 			
-			// Done
 			settingup = false;
 		}
 
-		//mxd. This recursively adds ThingCategories
 		private void AddThingFilterCategories(List<ThingCategory> list, string fullname) 
 		{
 			foreach(ThingCategory cat in list)
@@ -144,7 +128,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void ValidateFilter(ListViewItem item, ThingsFilter f)
 		{
 			int imageindex = (f.IsValid() ? -1 : 0);
@@ -159,97 +142,74 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Management
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			//mxd. Store current filter name
 			string currentfiltername = string.Empty;
 			if(!(General.Map.ThingsFilter is NullThingsFilter)) currentfiltername = General.Map.ThingsFilter.Name;
 			
-			// Clear all filters and add the new ones
 			General.Map.ConfigSettings.ThingsFilters.Clear();
-			ThingsFilter currentfilter = new NullThingsFilter(); //mxd
+			ThingsFilter currentfilter = new NullThingsFilter();
 			foreach(ListViewItem item in listfilters.Items)
 			{
-				ThingsFilter f = item.Tag as ThingsFilter; //mxd
-				if(!string.IsNullOrEmpty(currentfiltername) && f.Name == currentfiltername) //mxd
+				ThingsFilter f = item.Tag as ThingsFilter;
+				if(!string.IsNullOrEmpty(currentfiltername) && f.Name == currentfiltername)
 					currentfilter = f; 
 				General.Map.ConfigSettings.ThingsFilters.Add(f);
 			}
 				
 			
-			// Update stuff
 			General.Map.ChangeThingFilter(currentfilter);
 			General.MainWindow.UpdateThingsFilters();
 			General.Map.ConfigSettings.Changed = true;
 			
-			// Close
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Close
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// New Filter clicked
 		private void addfilter_Click(object sender, EventArgs e)
 		{
 			ThingsFilter newf = new ThingsFilter();
 
-			// Make item in list and select it
 			ListViewItem item = new ListViewItem(newf.Name);
 			item.Tag = newf;
 			listfilters.Items.Add(item);
 			item.Selected = true;
 
-			// Focus on the name field
-			//filtername.Focus();
-			//filtername.SelectAll();
 		}
 
-		// Delete Selected clicked
 		private void deletefilter_Click(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Remove item
 				listfilters.Items.Remove(listfilters.SelectedItems[0]);
 			}
 		}
 		
-		// Item selected
 		private void listfilters_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 
-				// Enable settings
 				settingup = true;
 				deletefilter.Enabled = true;
 				filtergroup.Enabled = true;
 				
-				// Show name
 				filtername.Text = f.Name;
 
-				//mxd. Set display mode
 				filtermode.SelectedIndex = (int)f.DisplayMode;
 
-				//mxd. Invert?
 				invert.Checked = f.Invert;
 				
-				// Properties
 				foreach(object c in filtercategory.Items)
 				{
-					ThingCategoryData tc = (c as ThingCategoryData); //mxd
+					ThingCategoryData tc = (c as ThingCategoryData);
 					if((tc != null) && (tc.Category.Name == f.CategoryName)) filtercategory.SelectedItem = tc;
 				}
 				if(filtercategory.SelectedIndex == -1) filtercategory.SelectedIndex = 0;
@@ -269,7 +229,6 @@ namespace CodeImp.DoomBuilder.Windows
 				else
 					filterzheight.Text = "";
 				
-				// Action
 				if(f.ThingAction > -1)
 					filteraction.Value = f.ThingAction;
 				else
@@ -286,15 +245,12 @@ namespace CodeImp.DoomBuilder.Windows
 				else
 					filtertag.Text = "";
 				
-				// Flags
 				foreach(CheckBox b in filterfields.Checkboxes)
 				{
-					// Field name forbidden?
 					if(f.ForbiddenFields.Contains(b.Tag.ToString()))
 					{
 						b.CheckState = CheckState.Unchecked;
 					}
-					// Field name required?
 					else if(f.RequiredFields.Contains(b.Tag.ToString()))
 					{
 						b.CheckState = CheckState.Checked;
@@ -305,20 +261,17 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 				
-				// Custom fields
-				if(General.Map.FormatInterface.HasCustomFields) //mxd 
+				if(General.Map.FormatInterface.HasCustomFields)
 				{ 
 					fieldslist.ClearFields();
 					fieldslist.Setup("thing");
 					fieldslist.SetValues(f.ThingCustomFields, true);
 				}
 
-				// Done
 				settingup = false;
 			}
 			else
 			{
-				// Disable filter settings
 				deletefilter.Enabled = false;
 				filtergroup.Enabled = false;
 				filtername.Text = "";
@@ -327,7 +280,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Help
 		private void ThingsFiltersForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_thingsfilter.html");
@@ -338,45 +290,34 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Filter Settings
 
-		// Category changed
 		private void filtercategory_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(!settingup && listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				
-				// Category selected
 				if((filtercategory.SelectedIndex > -1) && (filtercategory.SelectedItem is ThingCategoryData))
 				{
-					// Set new category name
-					f.CategoryName = ((ThingCategoryData)filtercategory.SelectedItem).Category.Name; //mxd
+					f.CategoryName = ((ThingCategoryData)filtercategory.SelectedItem).Category.Name;
 				}
 				else
 				{
-					// Unset category name
 					f.CategoryName = "";
 				}
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 		
-		// Rename filter
 		private void filtername_Validating(object sender, CancelEventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 
-				// Name changed?
-				if(string.IsNullOrEmpty(filtername.Text)) filtername.Text = ThingsFilter.DEFAULT_NAME; //mxd
+				if(string.IsNullOrEmpty(filtername.Text)) filtername.Text = ThingsFilter.DEFAULT_NAME;
 				if(f.Name != filtername.Text)
 				{
-					// Update name
 					f.Name = filtername.Text;
 					listfilters.SelectedItems[0].Text = f.Name;
 					listfilters.Sort();
@@ -384,35 +325,27 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void filtername_Enter(object sender, EventArgs e)
 		{
 			if(filtername.Text == ThingsFilter.DEFAULT_NAME) filtername.Text = string.Empty;
 		}
 
-		// Field clicked
 		private void filterfield_Check(object sender, EventArgs e)
 		{
-			// Get the checkbox
 			CheckBox box = (sender as CheckBox);
 			
-			// Not setting up?
 			if(!settingup)
 			{
-				// Anything selected?
 				if(listfilters.SelectedItems.Count > 0)
 				{
-					// Get selected filter
 					ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 					
 					switch(box.CheckState)
 					{
-						// New state is required?
 						case CheckState.Checked:
 							f.ForbiddenFields.Remove(box.Tag.ToString());
 							if(!f.RequiredFields.Contains(box.Tag.ToString())) f.RequiredFields.Add(box.Tag.ToString());
 							break;
-						// New state is forbidden?
 						case CheckState.Unchecked:
 							f.RequiredFields.Remove(box.Tag.ToString());
 							if(!f.ForbiddenFields.Contains(box.Tag.ToString())) f.ForbiddenFields.Add(box.Tag.ToString());
@@ -423,24 +356,22 @@ namespace CodeImp.DoomBuilder.Windows
 							break;
 					}
 
-					ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+					ValidateFilter(listfilters.SelectedItems[0], f);
 				}
 			}
 		}
 		
 		private void filtertype_ValueChanges(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				if(filtertype.Empty)
 					f.ThingType = -1;
 				else
 					f.ThingType = filtertype.GetValue();
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 		
@@ -451,14 +382,12 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		private void filterangle_WhenTextChanged(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				f.ThingAngle = filterangle.GetResult(-1);
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 		
@@ -472,14 +401,12 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		private void filterzheight_WhenTextChanged(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				f.ThingZHeight = filterzheight.GetResult(int.MinValue);
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 
@@ -487,24 +414,20 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			int showaction = 0;
 
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				if(filteraction.Empty)
 					f.ThingAction = -1;
 				else
 					f.ThingAction = filteraction.GetValue();
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 			
-			// Only when line type is known, otherwise use the thing arguments
 			if(General.Map.Config.LinedefActions.ContainsKey(filteraction.Value)) showaction = filteraction.Value;
 			ArgumentInfo[] arginfo = General.Map.Config.LinedefActions[showaction].Args;
 			
-			// Change the argument descriptions
 			arg0label.Text = arginfo[0].Title + ":";
 			arg1label.Text = arginfo[1].Title + ":";
 			arg2label.Text = arginfo[2].Title + ":";
@@ -534,23 +457,19 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		private void filtertag_WhenTextChanged(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				f.ThingTag = filtertag.GetResult(-1);
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 
 		private void arg_Validated(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				
 				int index;
@@ -558,43 +477,34 @@ namespace CodeImp.DoomBuilder.Windows
 				ArgumentBox filterarg = (sender as ArgumentBox);
 				f.ThingArgs[index] = filterarg.GetResult(-1);
 
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 		
 		private void fieldslist_Validated(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(listfilters.SelectedItems.Count > 0)
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				fieldslist.Apply(f.ThingCustomFields);
 
-				//mxd. Validate filter
-				ValidateFilter(listfilters.SelectedItems[0], f); //mxd
+				ValidateFilter(listfilters.SelectedItems[0], f);
 			}
 		}
 
-		//mxd
 		private void invert_CheckedChanged(object sender, EventArgs e) 
 		{
-			// Anything selected?
 			if(!settingup && listfilters.SelectedItems.Count > 0) 
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				f.Invert = invert.Checked;
 			}
 		}
 
-		//mxd
 		private void filtermode_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(!settingup && listfilters.SelectedItems.Count > 0 && filtermode.SelectedIndex != -1) 
 			{
-				// Get selected filter
 				ThingsFilter f = listfilters.SelectedItems[0].Tag as ThingsFilter;
 				f.DisplayMode = (ThingsFilterDisplayMode)filtermode.SelectedIndex;
 			}

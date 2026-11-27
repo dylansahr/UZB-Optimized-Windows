@@ -43,14 +43,11 @@ namespace CodeImp.DoomBuilder.Controls
 		private Linedef displayedlinedef;
 		private readonly Dictionary<ConfigurablePictureBox, Image> ownedpreviewimages;
 
-		// Constructor
 		public LinedefInfoPanel()
 		{
-			// Initialize
 			InitializeComponent();
 			CodeImp.DoomBuilder.General.ApplyMonoListViewFix(flags);
 
-			// Hide stuff when in Doom format
 			hexenformatwidth = infopanel.Width;
 			doomformatwidth = infopanel.Width - 190;
 
@@ -60,9 +57,6 @@ namespace CodeImp.DoomBuilder.Controls
 			stringargs = new Label[] { stringarg1, stringarg2 };
 			ownedpreviewimages = new Dictionary<ConfigurablePictureBox, Image>(6);
 
-			// We have to set the parernt (and subsequently the new location relative to the parent) here since
-			// we can't set the parent in the designer. And if the parent is not set to the ConfigurablePictureBox
-			// the Label's background alpha will not work correctly
 			labelTextureFrontTop.Parent = fronthightex;
 			labelTextureFrontTop.Location = new Point(1, 1);
 			labelTextureFrontMid.Parent = frontmidtex;
@@ -76,7 +70,6 @@ namespace CodeImp.DoomBuilder.Controls
 			labelTextureBackBottom.Parent = backlowtex;
 			labelTextureBackBottom.Location = new Point(1, 1);
 
-			//mxd
 			labelTextureFrontTop.BackColor = Color.FromArgb(128, labelTextureFrontTop.BackColor);
 			labelTextureFrontMid.BackColor = Color.FromArgb(128, labelTextureFrontMid.BackColor);
 			labelTextureFrontBottom.BackColor = Color.FromArgb(128, labelTextureFrontBottom.BackColor);
@@ -86,13 +79,11 @@ namespace CodeImp.DoomBuilder.Controls
 			labelTextureBackBottom.BackColor = Color.FromArgb(128, labelTextureBackBottom.BackColor);
 		}
 		
-		// This shows the info
-		public void ShowInfo(Linedef l, Sidedef highlightside)
+		public void ShowInfo(Linedef l, Sidedef highlightside, SRB2WallPegging? pegging)
 		{
 			string peggedness;
 			displayedlinedef = l;
 
-			// Show/hide stuff depending on format
 			bool hasArgs = General.Map.FormatInterface.HasActionArgs;
 			for (int i = 0; i < args.Length; i++)
 			{
@@ -101,8 +92,7 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			infopanel.Width = (hasArgs ? hexenformatwidth : doomformatwidth);
 
-			//mxd. Hide activation or tag and rearrange labels 
-			if(!General.Map.FormatInterface.HasBuiltInActivations && General.Map.FormatInterface.HasNumericLinedefActivations) //Hexen map format?
+			if(!General.Map.FormatInterface.HasBuiltInActivations && General.Map.FormatInterface.HasNumericLinedefActivations)
 			{ 
 				activation.Visible = true;
 				activationlabel.Text = "Activation:";
@@ -110,7 +100,6 @@ namespace CodeImp.DoomBuilder.Controls
 				taglabel.Visible = false;
 				tag.Visible = false;
 				
-				//set activation
 				foreach(LinedefActivateInfo ai in General.Map.Config.LinedefActivates) 
 				{
 					if(l.Activate == ai.Index) 
@@ -120,15 +109,13 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 				}
 
-				activation.Enabled = (l.Activate != 0 || l.Action != 0); //mxd
-				activationlabel.Enabled = (l.Activate != 0 || l.Action != 0); //mxd
+				activation.Enabled = (l.Activate != 0 || l.Action != 0);
+				activationlabel.Enabled = (l.Activate != 0 || l.Action != 0);
 			} 
 			else 
 			{
 				if(General.Map.UDMF)
 				{
-					// Hijack activation labels to show lock numer...
-					// For SRB2, hijack to show executor delay
 					activationlabel.Text = "Exec. delay:";
 					activationlabel.Visible = true;
 					activation.Visible = true;
@@ -140,18 +127,6 @@ namespace CodeImp.DoomBuilder.Controls
 						activation.Enabled = true;
 
 
-						//if(General.Map.Config.Enums.ContainsKey("keys"))
-						//{
-						//	foreach(EnumItem item in General.Map.Config.Enums["keys"])
-						//	{
-						//		if(item.GetIntValue() == locknum)
-						//		{
-						//			activation.Text = locknum + " - " + item.Title;
-						//			break;
-						//		}
-						//	}
-						//}
-						//else
 						{
 							activation.Text = locknum.ToString();
 						}
@@ -165,7 +140,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else
 				{
-					// Should be Doom map format 
 					activationlabel.Visible = false;
 					activation.Visible = false;
 				}
@@ -173,7 +147,6 @@ namespace CodeImp.DoomBuilder.Controls
 				taglabel.Visible = true;
 				tag.Visible = true;
 
-				//mxd. Set tag(s)
 				if(l.Tags.Count > 1)
 				{
 					string[] tags = new string[l.Tags.Count];
@@ -192,12 +165,17 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 			
-			// Get line action information
 			LinedefActionInfo act = General.Map.Config.GetLinedefActionInfo(l.Action);
 			
-			// Determine peggedness
 			bool upperunpegged = l.IsFlagSet(General.Map.Config.UpperUnpeggedFlag);
 			bool lowerunpegged = l.IsFlagSet(General.Map.Config.LowerUnpeggedFlag);
+			peglabel.Text = "Unpegged:";
+			if(pegging.HasValue)
+			{
+				peglabel.Text = "FOF peg:";
+				upperunpegged = pegging.Value.IsUnpegged(true);
+				lowerunpegged = pegging.Value.IsUnpegged(false);
+			}
 			if(upperunpegged && lowerunpegged)
 				peggedness = "Upper & Lower";
 			else if(upperunpegged)
@@ -207,7 +185,6 @@ namespace CodeImp.DoomBuilder.Controls
 			else
 				peggedness = "None";
 			
-			// Linedef info
 #if DEBUG
 			infopanel.Text = " Linedef " + l.Index + " (vert. " + l.Start.Index + " - vert. " + l.End.Index + ") ";
 #else
@@ -217,34 +194,29 @@ namespace CodeImp.DoomBuilder.Controls
 			length.Text = l.Length.ToString("0.##");
 			angle.Text = l.AngleDeg + "\u00B0";
 			unpegged.Text = peggedness;
-			unpegged.Enabled = (peggedness != "None"); //mxd
-			peglabel.Enabled = (peggedness != "None"); //mxd
+			unpegged.Enabled = (peggedness != "None");
+			peglabel.Enabled = (peggedness != "None");
 			action.Enabled = (act.Index != 0);
 			actionlabel.Enabled = (act.Index != 0);
 
-			//mxd. ACS script argument names
 			bool isacsscript = (Array.IndexOf(GZGeneral.ACS_SPECIALS, l.Action) != -1);
 			bool isarg0str = (General.Map.UDMF && l.Fields.ContainsKey("arg0str"));
             string arg0str = isarg0str ? l.Fields.GetValue("arg0str", string.Empty) : string.Empty;
 			ScriptItem scriptitem = null;
 
-			//mxd. Set default label colors
 			arg1.ForeColor = SystemColors.ControlText;
 			arglbl1.ForeColor = SystemColors.ControlText;
 
-			// Named script?
 			if(isacsscript && isarg0str && General.Map.NamedScripts.ContainsKey(arg0str.ToLowerInvariant()))
 			{
 				scriptitem = General.Map.NamedScripts[arg0str.ToLowerInvariant()];
 			}
-			// Script number?
 			else if(isacsscript && General.Map.NumberedScripts.ContainsKey(l.Args[0]))
 			{
 				scriptitem = General.Map.NumberedScripts[l.Args[0]];
 				arg0str = (scriptitem.HasCustomName ? scriptitem.Name : scriptitem.Index.ToString());
 			}
 
-			// Apply script args?
 			if(scriptitem != null)
 			{
                 int first;
@@ -281,7 +253,6 @@ namespace CodeImp.DoomBuilder.Controls
 					args[i].Enabled = act.Args[i].Used;
 				}
 
-				// Special cases: unknown script name/index
 				if(isacsscript)
 				{
 					arglbl1.Text = "Unknown script " + (isarg0str ? "name" : "number") + ":";
@@ -290,7 +261,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// SRB2 string arguments
 			for (int i = 0; i < stringargs.Length; i++)
 			{
 				stringarglabels[i].Text = act.StringArgs[i].Title + ":";
@@ -299,51 +269,39 @@ namespace CodeImp.DoomBuilder.Controls
 				stringargs[i].Text = l.Fields.GetValue("stringarg" + i, string.Empty);
 			}
 
-			//mxd. Set argument value and label
 			if (isarg0str) arg1.Text = arg0str;
 			else SetArgumentText(act.Args[0], arg1, l.Args[0]);
 			for (int i = 1; i < args.Length; i++)
 				SetArgumentText(act.Args[i], args[i], l.Args[i]);
 
-			// Front side available?
 			if(l.Front != null)
 			{
-				//mxd. Extended info shown?
 				bool hasTopFields = false;
 				bool hasMiddleFields = false;
 				bool hasBottomFields = false;
 
-				//mxd. Highlight this side?
 				bool highlight = (l.Front == highlightside);
-				frontpanel.ForeColor = (highlight ? SystemColors.HotTrack : SystemColors.WindowText); //mxd
+				frontpanel.ForeColor = (highlight ? SystemColors.HotTrack : SystemColors.WindowText);
 				
-				// Show sidedef info
-				frontpanel.Visible = true; //mxd
+				frontpanel.Visible = true;
 				frontpanel.Text = " Front Sidedef " + l.Front.Index;
 				
-				//mxd
 				if(General.Map.UDMF) 
 				{
-					//light
 					frontoffsetlabel.Text = "Front light:";
 					SetUDMFLight(l.Front, frontoffsetlabel, frontoffset, highlight);
 
-					//global offset, sector index
 					frontpanel.Text += ". Offset " + l.Front.OffsetX + ", " + l.Front.OffsetY + ". Sector " + l.Front.Sector.Index + " ";
 					
-					//sidedef top
 					hasTopFields = SetPairedUDMFFieldsLabel(l.Front.Fields, "offsetx_top", "offsety_top", 0.0, frontTopUDMFOffsetLabel, frontTopUDMFOffset, highlight);
 					hasTopFields |= SetPairedUDMFFieldsLabel(l.Front.Fields, "scalex_top", "scaley_top", 1.0, frontTopUDMFScaleLabel, frontTopUDMFScale, highlight);
 
-					//sidedef middle
 					hasMiddleFields = SetPairedUDMFFieldsLabel(l.Front.Fields, "offsetx_mid", "offsety_mid", 0.0, frontMidUDMFOffsetLabel, frontMidUDMFOffset, highlight);
 					hasMiddleFields |= SetPairedUDMFFieldsLabel(l.Front.Fields, "scalex_mid", "scaley_mid", 1.0, frontMidUDMFScaleLabel, frontMidUDMFScale, highlight);
 
-					//sidedef bottom
 					hasBottomFields = SetPairedUDMFFieldsLabel(l.Front.Fields, "offsetx_bottom", "offsety_bottom", 0.0, frontBottomUDMFOffsetLabel, frontBottomUDMFOffset, highlight);
 					hasBottomFields |= SetPairedUDMFFieldsLabel(l.Front.Fields, "scalex_bottom", "scaley_bottom", 1.0, frontBottomUDMFScaleLabel, frontBottomUDMFScale, highlight);
 
-					//visibility
 					frontTopUDMFOffset.Visible = hasTopFields;
 					frontTopUDMFOffsetLabel.Visible = hasTopFields;
 					frontTopUDMFScale.Visible = hasTopFields;
@@ -378,10 +336,8 @@ namespace CodeImp.DoomBuilder.Controls
 						frontoffset.Enabled = false;
 					}
 
-					//mxd. Sector index
 					frontpanel.Text += ". Sector " + l.Front.Sector.Index + " ";
 
-					//visibility
 					frontTopUDMFOffsetLabel.Visible = false;
 					frontTopUDMFScaleLabel.Visible = false;
 
@@ -392,27 +348,24 @@ namespace CodeImp.DoomBuilder.Controls
 					frontBottomUDMFScaleLabel.Visible = false;
 				}
 
-				//mxd. Set texture names, update panel sizes
 				UpdateTexturePanel(panelFrontTop, l.Front.HighTexture, fronthighname, labelTextureFrontTop,
 					Math.Max(frontTopUDMFOffset.Right, frontTopUDMFScale.Right) + 4, fronthightex,
-					frontTopUDMFOffsetLabel.Left, hasTopFields, l.Front.HighRequired());
+					frontTopUDMFOffsetLabel.Left, hasTopFields, l.Front.HighRequiredForWarning());
 
 				UpdateTexturePanel(panelFrontMid, l.Front.MiddleTexture, frontmidname, labelTextureFrontMid,
 					Math.Max(frontMidUDMFOffset.Right, frontMidUDMFScale.Right) + 4, frontmidtex,
-					frontMidUDMFOffsetLabel.Left, hasMiddleFields, l.Front.MiddleRequired());
+					frontMidUDMFOffsetLabel.Left, hasMiddleFields, l.Front.MiddleRequiredForWarning());
 
 				UpdateTexturePanel(panelFrontLow, l.Front.LowTexture, frontlowname, labelTextureFrontBottom,
 					Math.Max(frontBottomUDMFOffset.Right, frontBottomUDMFScale.Right) + 4, frontlowtex,
-					frontBottomUDMFOffsetLabel.Left, hasBottomFields, l.Front.LowRequired());
+					frontBottomUDMFOffsetLabel.Left, hasBottomFields, l.Front.LowRequiredForWarning());
 
-				//mxd. Resize panel
 				flowLayoutPanelFront.Width = panelFrontLow.Right;
 				frontpanel.Width = flowLayoutPanelFront.Width + flowLayoutPanelFront.Left * 2 - 4;
 			}
 			else
 			{
-				// Show no info
-				if(General.Map.UDMF) //mxd
+				if(General.Map.UDMF)
 				{
 					frontoffsetlabel.Text = "Front light:";
 					frontoffset.Text = "--";
@@ -430,48 +383,37 @@ namespace CodeImp.DoomBuilder.Controls
 				ClearTexturePanelImage(frontmidtex);
 				ClearTexturePanelImage(frontlowtex);
 
-				frontpanel.Visible = false; //mxd
+				frontpanel.Visible = false;
 			}
 
-			// Back size available?
 			if(l.Back != null)
 			{
-				//mxd. Extended info shown?
 				bool hasTopFields = false;
 				bool hasMiddleFields = false;
 				bool hasBottomFields = false;
 
-				//mxd. Highlight this side?
 				bool highlight = l.Back == highlightside;
-				backpanel.ForeColor = (highlight ? SystemColors.HotTrack : SystemColors.WindowText); //mxd
+				backpanel.ForeColor = (highlight ? SystemColors.HotTrack : SystemColors.WindowText);
 
-				// Show sidedef info
-				backpanel.Visible = true; //mxd
+				backpanel.Visible = true;
 				backpanel.Text = " Back Sidedef " + l.Back.Index;
 
-				//mxd
 				if(General.Map.UDMF) 
 				{
-					//light
 					backoffsetlabel.Text = "Back light:";
 					SetUDMFLight(l.Back, backoffsetlabel, backoffset, highlight);
 
-					//global offset, sector index
 					backpanel.Text += ". Offset " + l.Back.OffsetX + ", " + l.Back.OffsetY + ". Sector " + l.Back.Sector.Index + " ";
 
-					//sidedef top
 					hasTopFields = SetPairedUDMFFieldsLabel(l.Back.Fields, "offsetx_top", "offsety_top", 0.0, backTopUDMFOffsetLabel, backTopUDMFOffset, highlight);
 					hasTopFields |= SetPairedUDMFFieldsLabel(l.Back.Fields, "scalex_top", "scaley_top", 1.0, backTopUDMFScaleLabel, backTopUDMFScale, highlight);
 
-					//sidedef middle
 					hasMiddleFields = SetPairedUDMFFieldsLabel(l.Back.Fields, "offsetx_mid", "offsety_mid", 0.0, backMidUDMFOffsetLabel, backMidUDMFOffset, highlight);
 					hasMiddleFields |= SetPairedUDMFFieldsLabel(l.Back.Fields, "scalex_mid", "scaley_mid", 1.0, backMidUDMFScaleLabel, backMidUDMFScale, highlight);
 
-					//sidedef bottom
 					hasBottomFields = SetPairedUDMFFieldsLabel(l.Back.Fields, "offsetx_bottom", "offsety_bottom", 0.0, backBottomUDMFOffsetLabel, backBottomUDMFOffset, highlight);
 					hasBottomFields |= SetPairedUDMFFieldsLabel(l.Back.Fields, "scalex_bottom", "scaley_bottom", 1.0, backBottomUDMFScaleLabel, backBottomUDMFScale, highlight);
 
-					//visibility
 					backTopUDMFOffset.Visible = hasTopFields;
 					backTopUDMFOffsetLabel.Visible = hasTopFields;
 					backTopUDMFScale.Visible = hasTopFields;
@@ -506,31 +448,27 @@ namespace CodeImp.DoomBuilder.Controls
 						backoffset.Enabled = false;
 					}
 
-					// Sector index
 					backpanel.Text += ". Sector " + l.Back.Sector.Index + " ";
 				}
 
-				//mxd. Set texture names, update panel sizes
 				UpdateTexturePanel(panelBackTop, l.Back.HighTexture, backhighname, labelTextureBackTop, 
 					Math.Max(backTopUDMFOffset.Right, backTopUDMFScale.Right) + 4, backhightex,
-					backTopUDMFOffsetLabel.Left, hasTopFields, l.Back.HighRequired());
+					backTopUDMFOffsetLabel.Left, hasTopFields, l.Back.HighRequiredForWarning());
 				
 				UpdateTexturePanel(panelBackMid, l.Back.MiddleTexture, backmidname, labelTextureBackMid,
 					Math.Max(backMidUDMFOffset.Right, backMidUDMFScale.Right) + 4, backmidtex,
-					backMidUDMFOffsetLabel.Left, hasMiddleFields, l.Back.MiddleRequired());
+					backMidUDMFOffsetLabel.Left, hasMiddleFields, l.Back.MiddleRequiredForWarning());
 				
 				UpdateTexturePanel(panelBackLow, l.Back.LowTexture, backlowname, labelTextureBackBottom,
 					Math.Max(backBottomUDMFOffset.Right, backBottomUDMFScale.Right) + 4, backlowtex,
-					backBottomUDMFOffsetLabel.Left, hasBottomFields, l.Back.LowRequired());
+					backBottomUDMFOffsetLabel.Left, hasBottomFields, l.Back.LowRequiredForWarning());
 
-				//mxd. Resize panel
 				flowLayoutPanelBack.Width = panelBackLow.Right;
 				backpanel.Width = flowLayoutPanelBack.Width + flowLayoutPanelBack.Left * 2 - 4;
 			}
 			else
 			{
-				// Show no info
-				if(General.Map.UDMF) //mxd
+				if(General.Map.UDMF)
 				{ 
 					backoffsetlabel.Text = "Back light:";
 					backoffset.Text = "--";
@@ -548,27 +486,25 @@ namespace CodeImp.DoomBuilder.Controls
 				ClearTexturePanelImage(backmidtex);
 				ClearTexturePanelImage(backlowtex);
 
-				backpanel.Visible = false; //mxd
+				backpanel.Visible = false;
 			}
 
-			//mxd. Flags and activations
 			flags.Items.Clear();
 			
-			// Add activations
 			foreach(LinedefActivateInfo ai in General.Map.Config.LinedefActivates)
 			{
 				if(l.Flags.ContainsKey(ai.Key) && l.Flags[ai.Key])
 					flags.Items.Add(new ListViewItem(ai.Title) { Checked = true, ForeColor = SystemColors.HotTrack });
 			}
 
-			// And flags
 			foreach(KeyValuePair<string, string> group in General.Map.Config.LinedefFlags) 
 			{
-				if(l.Flags.ContainsKey(group.Key) && l.Flags[group.Key])
+				bool isSet = group.Key == General.Map.Config.UpperUnpeggedFlag ? upperunpegged
+					: group.Key == General.Map.Config.LowerUnpeggedFlag ? lowerunpegged : l.IsFlagSet(group.Key);
+				if(isSet)
 					flags.Items.Add(new ListViewItem(group.Value) { Checked = true });
 			}
 
-			// And front flags
 			if(l.Front != null)
 			{
 				foreach(KeyValuePair<string, string> group in General.Map.Config.SidedefFlags) 
@@ -578,7 +514,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// And back flags
 			if(l.Back != null) 
 			{
 				foreach(KeyValuePair<string, string> group in General.Map.Config.SidedefFlags) 
@@ -588,14 +523,12 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			//mxd. Flags panel visibility and size
 			flagsPanel.Visible = (flags.Items.Count > 0);
 			if(flags.Items.Count > 0) 
 			{
 				Rectangle rect = flags.GetItemRect(0);
 				int itemspercolumn = 1;
 
-				// Check how many items per column we have...
 				for(int i = 1; i < flags.Items.Count; i++)
 				{
 					if(flags.GetItemRect(i).X != rect.X) break;
@@ -606,33 +539,26 @@ namespace CodeImp.DoomBuilder.Controls
 				flagsPanel.Width = flags.Width + flags.Left * 2;
 			}
 
-			// Show the whole thing
 			this.Show();
-            //this.Update(); // ano - don't think this is needed, and is slow
         }
 
 	        private void UpdateTexturePanel(Panel panel, string texturename, Label texturenamelabel, Label sizelabel, int maxlabelright, ConfigurablePictureBox image, int sizeref, bool extendedinfoshown, bool required)
 		{
-			// Set texture name
 			texturenamelabel.Text = (texturename.Length > DataManager.CLASIC_IMAGE_NAME_LENGTH ? texturename : texturename.ToUpperInvariant());
 
-			// And image
 			DisplayTextureImage(image, sizelabel, texturename, required);
 			
-			//Reposition texture name label?
 			if(texturenamelabel.Width < image.Width + 2)
 				texturenamelabel.Location = new Point(image.Location.X + (image.Width - texturenamelabel.Width) / 2, texturenamelabel.Location.Y);
 			else
 				texturenamelabel.Location = new Point(image.Location.X, texturenamelabel.Location.Y);
 
-			// Resize panel
 			if(!extendedinfoshown)
 				panel.Width = Math.Max(texturenamelabel.Right + image.Location.X + 1, sizeref);
 			else
 				panel.Width = Math.Max(texturenamelabel.Right, maxlabelright) + image.Location.X;
 		}
 
-		//mxd
 		private static bool SetPairedUDMFFieldsLabel(UniFields fields, string paramX, string paramY, double defaultvalue, Label namelabel, Label valuelabel, bool highlight)
 		{
 			double x = UniFields.GetFloat(fields, paramX, defaultvalue);
@@ -657,7 +583,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		//mxd
 		private static void SetUDMFLight(Sidedef sd, Label label, Label value, bool highlight) 
 		{
 			if(sd.Fields.ContainsKey("light")) 
@@ -683,7 +608,6 @@ namespace CodeImp.DoomBuilder.Controls
 			value.ForeColor = label.ForeColor;
 		}
 
-		//mxd
 		private static void SetArgumentText(ArgumentInfo info, Label label, int value) 
 		{
 			TypeHandler th = General.Types.GetArgumentHandler(info);
@@ -691,10 +615,8 @@ namespace CodeImp.DoomBuilder.Controls
 			label.Text = th.GetStringValue();
 		}
 
-		// When visible changed
 		protected override void OnVisibleChanged(EventArgs e)
 		{
-			// Hiding panels
 			if(!this.Visible)
 			{
 				displayedlinedef = null;
@@ -706,19 +628,15 @@ namespace CodeImp.DoomBuilder.Controls
 				ClearTexturePanelImage(backlowtex);
 			}
 
-			// Call base
 			base.OnVisibleChanged(e);
 		}
 
-		// This shows a sidedef texture in a panel
 		private void DisplayTextureImage(ConfigurablePictureBox panel, Label sizelabel, string name, bool required)
 		{
-			// Check if name is a "none" texture
 			if((name.Length < 1) || (name == "-"))
 			{
-				sizelabel.Visible = false; //mxd
+				sizelabel.Visible = false;
 
-				// Determine image to show
 				if (required)
 					SetTexturePanelImage(panel, Properties.Resources.MissingTexture, false);
 				else
@@ -726,7 +644,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			else
 			{
-				//mxd
 				ImageData texture = General.Map.Data.GetTextureImage(name);
 				texture.RequestPriorityLoad();
 				if(General.Settings.ShowTextureSizes && texture.ImageState == ImageLoadState.Ready && !(texture is UnknownImage))
@@ -739,15 +656,11 @@ namespace CodeImp.DoomBuilder.Controls
 					sizelabel.Visible = false;
 				}
 
-				// Set the image
 				bool owned = (texture.PreviewState == ImageLoadState.Ready);
 				SetTexturePanelImage(panel, texture.GetPreview(), owned);
 			}
 		}
 
-		// Refresh only previews belonging to the currently displayed linedef when a
-		// background image finishes. Reopening the complete info panel for every map
-		// texture caused needless layout and plugin-highlight work.
 		internal void ImageLoaded(ImageData image)
 		{
 			if(!Visible || image == null || displayedlinedef == null || displayedlinedef.IsDisposed) return;
@@ -756,22 +669,22 @@ namespace CodeImp.DoomBuilder.Controls
 			if(front != null)
 			{
 				if(object.ReferenceEquals(General.Map.Data.GetTextureImage(front.LongHighTexture), image))
-					DisplayTextureImage(fronthightex, labelTextureFrontTop, front.HighTexture, front.HighRequired());
+					DisplayTextureImage(fronthightex, labelTextureFrontTop, front.HighTexture, front.HighRequiredForWarning());
 				if(object.ReferenceEquals(General.Map.Data.GetTextureImage(front.LongMiddleTexture), image))
-					DisplayTextureImage(frontmidtex, labelTextureFrontMid, front.MiddleTexture, front.MiddleRequired());
+					DisplayTextureImage(frontmidtex, labelTextureFrontMid, front.MiddleTexture, front.MiddleRequiredForWarning());
 				if(object.ReferenceEquals(General.Map.Data.GetTextureImage(front.LongLowTexture), image))
-					DisplayTextureImage(frontlowtex, labelTextureFrontBottom, front.LowTexture, front.LowRequired());
+					DisplayTextureImage(frontlowtex, labelTextureFrontBottom, front.LowTexture, front.LowRequiredForWarning());
 			}
 
 			Sidedef back = displayedlinedef.Back;
 			if(back != null)
 			{
 				if(object.ReferenceEquals(General.Map.Data.GetTextureImage(back.LongHighTexture), image))
-					DisplayTextureImage(backhightex, labelTextureBackTop, back.HighTexture, back.HighRequired());
+					DisplayTextureImage(backhightex, labelTextureBackTop, back.HighTexture, back.HighRequiredForWarning());
 				if(object.ReferenceEquals(General.Map.Data.GetTextureImage(back.LongMiddleTexture), image))
-					DisplayTextureImage(backmidtex, labelTextureBackMid, back.MiddleTexture, back.MiddleRequired());
+					DisplayTextureImage(backmidtex, labelTextureBackMid, back.MiddleTexture, back.MiddleRequiredForWarning());
 				if(object.ReferenceEquals(General.Map.Data.GetTextureImage(back.LongLowTexture), image))
-					DisplayTextureImage(backlowtex, labelTextureBackBottom, back.LowTexture, back.LowRequired());
+					DisplayTextureImage(backlowtex, labelTextureBackBottom, back.LowTexture, back.LowRequiredForWarning());
 			}
 		}
 

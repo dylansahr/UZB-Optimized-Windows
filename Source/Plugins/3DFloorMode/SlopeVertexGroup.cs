@@ -18,7 +18,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		private List<SlopeVertex> vertices;
 		private List<Sector> sectors;
 		private Dictionary<Sector, PlaneType> sectorplanes;
-		private List<Sector> taggedsectors; // For highlighting 3D floors
+		private List<Sector> taggedsectors;
 		private int id;
 		private int height;
 		private Vertex anchorvertex;
@@ -59,11 +59,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			vertices = new List<SlopeVertex>();
 			anchorvertex = null;
 
-			// There will always be at least two slope vertices, so add them here
 			vertices.Add(new SlopeVertex(sector, id, 0));
 			vertices.Add(new SlopeVertex(sector, id, 1));
 
-			// Check if there's a third slope vertex, and add it if there is
 			string vertexidentifier = String.Format("user_svg{0}_v2_x", id);
 
 			foreach (KeyValuePair<string, UniValue> kvp in sector.Fields)
@@ -75,10 +73,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Get reposition value
 			reposition = sector.Fields.GetValue(String.Format("user_svg{0}_reposition", id), true);
 
-			// Get spline value
 			spline = sector.Fields.GetValue(String.Format("user_svg{0}_spline", id), false);
 
 			spline = false;
@@ -161,8 +157,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private void GetTaggesSectors(Sector s, PlaneType pt)
 		{
-			// Check if the current sector is a 3D floor control sector. If that's the case also store the
-			// tagged sector(s). They will be used for highlighting in slope mode
 			foreach (Sidedef sd in s.Sidedefs)
 			{
 				if (sd.Line.Action >= 100 && sd.Line.Action < 300)
@@ -249,7 +243,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Remove reposition field
 			fieldname = string.Format("user_svg{0}_reposition", id);
 			if (s.Fields.ContainsKey(fieldname))
 				s.Fields.Remove(fieldname);
@@ -306,19 +299,15 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		public void StoreInSector(Sector sector)
 		{
-			// Make sure the field work with undo/redo
 			sector.Fields.BeforeFieldsChange();
 
-			// Also store all slope vertices in the sector
 			for (int i = 0; i < vertices.Count; i++)
 				vertices[i].StoreInSector(sector, id, i);
 
 			string identifier = String.Format("user_svg{0}_reposition", id);
 
-			// Add, update, or delete the reposition field
 			if (reposition)
 			{
-				//default action
 				if (sector.Fields.ContainsKey(identifier))
 					sector.Fields.Remove(identifier);
 			}
@@ -330,7 +319,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					sector.Fields.Add(identifier, new UniValue(UniversalType.Boolean, reposition));
 			}
 
-			// Spline
 			identifier = String.Format("user_svg{0}_spline", id);
 
 			if (!spline && sector.Fields.ContainsKey(identifier))
@@ -357,23 +345,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			if (sectors.Count == 0)
 				return false;
 
-			// Try to find a sector that contains a SV
-			/*
-			foreach (Sector s in sectors)
-			{
-				foreach (SlopeVertex sv in vertices)
-				{
-					if (s.Intersect(sv.Pos))
-					{
-						anchorvertex = s.Sidedefs.First().Line.Start;
-						anchor = new Vector2D(anchorvertex.Position);
-						return true;
-					}
-				}
-			}
-			*/
 
-			// Just grab the next best vertex
 			foreach (Sector s in sectors)
 			{
 				foreach (Sidedef sd in s.Sidedefs)
@@ -429,8 +401,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			double fheight = p.GetZ(GetCircumcenter(sp));
 
-			// If something went wrong with computing the height use the height
-			// of the first vertex as a workaround
 			if (double.IsNaN(fheight))
 				height = Convert.ToInt32(sp[0].z);
 			else
@@ -444,7 +414,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			Line2D line1 = new Line2D(points[0], points[1]);
 			Line2D line2 = new Line2D(points[2], points[0]);
 
-			// Perpendicular bisectors
 			Line2D bisector1 = new Line2D(line1.GetCoordinatesAt(0.5f), line1.GetCoordinatesAt(0.5f) + line1.GetPerpendicular());
 			Line2D bisector2 = new Line2D(line2.GetCoordinatesAt(0.5f), line2.GetCoordinatesAt(0.5f) + line2.GetPerpendicular());
 

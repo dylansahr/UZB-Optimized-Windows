@@ -27,7 +27,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		#region ================== Methods
 
-		// This is called when a specific object is selected from the list
 		public override void ObjectSelected(FindReplaceObject[] selection)
 		{
 			if (selection.Length == 1)
@@ -53,7 +52,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Map.Map.ClearAllSelected();
 			foreach (FindReplaceObject obj in selection)
 			{
-				// Sidedefs can not be selected, so we have to select its Linedef
 				if (obj.Object is Sidedef)
 					obj.Sidedef.Line.Selected = true;
 				else
@@ -61,7 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Render selection
 		public override void PlotSelection(IRenderer2D renderer, FindReplaceObject[] selection)
 		{
 			foreach (FindReplaceObject o in selection)
@@ -82,7 +79,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Edit objects
 		public override void EditObjects(FindReplaceObject[] selection)
 		{
 			HashSet<Linedef> linedefs = new HashSet<Linedef>();

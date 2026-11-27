@@ -34,6 +34,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Variables
 
+		private SRB2TextureUsage srb2textures;
 		protected Dictionary<int, Flags3DFloor> sector3dfloors;
 		protected ActionFloorLowerToLowestTextures floorlowertolowest;
 		protected ActionFloorRaiseToNextHigherTextures floorraisetonexthigher;
@@ -43,10 +44,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public BaseCheckTextures()
 		{
-			// Total progress is done when all lines are checked
 			SetTotalProgress(General.Map.Map.Sidedefs.Count / PROGRESS_STEP);
 
 			sector3dfloors = new Dictionary<int, Flags3DFloor>();
@@ -71,10 +70,36 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// Create a cache of sectors that have 3D floors, with their flags relevant to the error checker
+		protected void BuildTextureUsage(bool checkMissing)
+		{
+			if(string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase))
+				srb2textures = new SRB2TextureUsage(General.Map.Map, checkMissing);
+			else
+				Build3DFloorCache();
+		}
+
+		protected bool RequiresUpperTexture(Sidedef side, bool preserve)
+		{
+			return srb2textures != null ? srb2textures.RequiresWallTexture(side, false, preserve) : side.HighRequired(preserve);
+		}
+
+		protected bool RequiresLowerTexture(Sidedef side, bool preserve)
+		{
+			return srb2textures != null ? srb2textures.RequiresWallTexture(side, true, preserve) : side.LowRequired(preserve);
+		}
+
+		protected bool RequiresMiddleTexture(Sidedef side)
+		{
+			return side.MiddleRequiredForWarning() || (srb2textures != null && srb2textures.MissingFOFMiddle(side));
+		}
+
+		protected bool IsUnusedMiddleTexture(Sidedef side)
+		{
+			return srb2textures != null && srb2textures.IsUnusedMiddleTexture(side);
+		}
+
 		protected void Build3DFloorCache()
 		{
-			// Skip if linedef action 160 isn't the ZDoom 3D floor special.
 			if (General.Map.Config.GetLinedefActionInfo(160).Id != "Sector_Set3dFloor")
 			{
 				return;
@@ -84,13 +109,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				if (ld.Action >= 100 && ld.Action < 300)
 				{
-					if ((ld.Args[1] & 4) == 4) // Type render inside
+					if ((ld.Args[1] & 4) == 4)
 					{
 						if (!sector3dfloors.ContainsKey(ld.Args[0]))
 							sector3dfloors.Add(ld.Args[0], Flags3DFloor.RenderInside);
 					}
 
-					if ((ld.Args[2] & 16) == 16) // Flag use upper
+					if ((ld.Args[2] & 16) == 16)
 					{
 						if (!sector3dfloors.ContainsKey(ld.Args[0]))
 							sector3dfloors.Add(ld.Args[0], Flags3DFloor.UseUpper);
@@ -98,7 +123,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							sector3dfloors[ld.Args[0]] |= Flags3DFloor.UseUpper;
 					}
 
-					if ((ld.Args[2] & 32) == 32) // Flag use lower
+					if ((ld.Args[2] & 32) == 32)
 					{
 						if (!sector3dfloors.ContainsKey(ld.Args[0]))
 							sector3dfloors.Add(ld.Args[0], Flags3DFloor.UseLower);

@@ -33,18 +33,12 @@
 			this.label1.AutoSize = true;
 			this.hints = new System.Windows.Forms.RichTextBox();
 			this.SuspendLayout();
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(3, 3);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(110, 13);
 			this.label1.TabIndex = 1;
 			this.label1.Text = "hidden focus catcher!";
-			// 
-			// hints
-			// 
 			this.hints.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -61,9 +55,6 @@
 			this.hints.TabIndex = 2;
 			this.hints.Text = resources.GetString("hints.Text");
 			this.hints.Enter += new System.EventHandler(this.hints_Enter);
-			// 
-			// HintsPanel
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.hints);

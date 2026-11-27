@@ -40,9 +40,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.columnHeader3 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
 			this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
 			this.SuspendLayout();
-			// 
-			// commandsearch
-			// 
 			this.commandsearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.commandsearch.Location = new System.Drawing.Point(3, 2);
@@ -51,9 +48,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.commandsearch.TabIndex = 2;
 			this.commandsearch.TextChanged += new System.EventHandler(this.commandsearch_TextChanged);
 			this.commandsearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.commandsearch_KeyDown);
-			// 
-			// noresults
-			// 
 			this.noresults.AutoSize = true;
 			this.noresults.Location = new System.Drawing.Point(6, 28);
 			this.noresults.Name = "noresults";
@@ -61,9 +55,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.noresults.TabIndex = 4;
 			this.noresults.Text = "No results found";
 			this.noresults.Visible = false;
-			// 
-			// commandlist
-			// 
 			this.commandlist.Activation = System.Windows.Forms.ItemActivation.OneClick;
 			this.commandlist.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -93,25 +84,13 @@ namespace CodeImp.DoomBuilder.Controls
 			this.commandlist.UseCompatibleStateImageBehavior = false;
 			this.commandlist.View = System.Windows.Forms.View.Details;
 			this.commandlist.ItemActivate += new System.EventHandler(this.commandlist_ItemActivate);
-			// 
-			// columnHeader1
-			// 
 			this.columnHeader1.Text = "Action";
 			this.columnHeader1.Width = 275;
-			// 
-			// columnHeader3
-			// 
 			this.columnHeader3.Text = "Section";
 			this.columnHeader3.Width = 196;
-			// 
-			// columnHeader2
-			// 
 			this.columnHeader2.Text = "Key";
 			this.columnHeader2.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
 			this.columnHeader2.Width = 117;
-			// 
-			// CommandPaletteControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.Controls.Add(this.noresults);

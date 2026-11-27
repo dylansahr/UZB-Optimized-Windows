@@ -19,7 +19,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 			classname = string.Empty;
 
 			LuaParser parser = (LuaParser)zdparser;
-            bool done = false; //mxd
+            bool done = false;
 			General.WriteLogLine(objname);
 
 			if (string.IsNullOrEmpty(objname) && editnum == 0)
@@ -41,7 +41,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// Now parse the contents of actor structure
 
 			while (parser.SkipWhitespace(true))
 			{
@@ -52,14 +51,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 				{
 					case "}":
 					case "$}":
-						// Actor scope ends here, break out of this parse loop
 						done = true;
 						break;
 
-					// Property
 					default:
-						//General.WriteLogLine(token);
-						// Property begins with $? Then the whole line is a single value
 						if (token.Contains("$"))
 						{
 							switch (token)
@@ -100,7 +95,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 							List<string> values = new List<string>() { token.TrimEnd(new char[] { ',' }) };
 
-							//mxd. Translate scale to xscale and yscale
 							switch (tokenname)
 							{
 								case "scale":
@@ -125,10 +119,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 						break;
 				}
 
-				if (done) break; //mxd
+				if (done) break;
 			}
 
-			// parsing done, process thing arguments
 			ParseCustomArguments();
 		}
 

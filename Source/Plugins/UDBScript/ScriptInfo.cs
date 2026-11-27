@@ -68,7 +68,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 			this.scriptfile = file;
 
-			// Set default values
 			name = Path.GetFileNameWithoutExtension(file);
 			description = "No description.";
 			version = 1;
@@ -128,10 +127,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		#region ================== Methods
 
-		/// <summary>
-		/// Create script options from a config string
-		/// </summary>
-		/// <param name="configstring">string containing the config information</param>
+		
+
+
+
 		private void CreateOptions(string configstring)
 		{
 			Configuration cfg = new Configuration();
@@ -173,9 +172,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Saves all script options to the config file
-		/// </summary>
+		
+
+
 		public void SaveOptionValues()
 		{
 			if (options.Count == 0)
@@ -195,7 +194,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 				}
 			}
 
-			// If no options were written the whole block should be deleted
 			if (optionswritten == 0)
 			{
 				General.Settings.DeletePluginSetting("scripts." + hash + ".options");
@@ -203,13 +201,12 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Gets an object with all script options with their values. This can then be easily used to access script options by name in the script
-		/// </summary>
-		/// <returns>Object containing all script options with their values</returns>
+		
+
+
+
 		public ExpandoObject GetScriptOptionsObject()
 		{
-			// We have to jump through some hoops here to be able to access the elements by name
 			ExpandoObject eo = new ExpandoObject();
 			var opt = eo as IDictionary<string, object>;
 
@@ -221,10 +218,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return eo;
 		}
 
-		/// <summary>
-		/// Creates a SHA256 hash from the script file's path. Used as a section key to save the script's setting in the config file
-		/// </summary>
-		/// <returns>The hash as a string</returns>
+		
+
+
+
 		public string GetScriptPathHash()
 		{
 			return SHA256Hash.Get(scriptfile);

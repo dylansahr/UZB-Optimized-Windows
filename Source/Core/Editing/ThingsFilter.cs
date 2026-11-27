@@ -29,7 +29,7 @@ using CodeImp.DoomBuilder.Geometry;
 
 namespace CodeImp.DoomBuilder.Editing
 {
-	public enum ThingsFilterDisplayMode //mxd
+	public enum ThingsFilterDisplayMode
 	{
 		ALWAYS,
 		CLASSIC_MODES_ONLY,
@@ -44,42 +44,32 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Variables
 
-		// Display name of this filter
 		protected string name;
 
-		//mxd. Invert this filter?
 		protected bool invert;
 
-		//mxd. Display mode
 		protected ThingsFilterDisplayMode displaymode;
 		
-		// Filter by category
 		protected string categoryname;
 
-		// Filter by properties
-		protected int thingtype;		// -1 indicates not used
-		protected int thingangle;		// -1 indicates not used
-		protected int thingzheight;		// int.MinValue indicates not used
+		protected int thingtype;
+		protected int thingangle;
+		protected int thingzheight;
 		
-		// Filter by fields
 		protected List<string> requiredfields;
 		protected List<string> forbiddenfields;
 		
-		// Filter by action/tag
-		protected int thingaction;		// -1 indicates not used
-		protected int[] thingargs;		// -1 indicates not used
-		protected int thingtag;			// -1 indicates not used
+		protected int thingaction;
+		protected int[] thingargs;
+		protected int thingtag;
 		
-		// Filter by custom fields
 		protected UniFields customfields;
 		
-		// List of things
 		protected List<Thing> visiblethings;
 		protected List<Thing> hiddenthings;
 		protected Dictionary<Thing, bool> thingsvisiblestate;
 		private long visibilityversion;
 		
-		// Disposing
 		protected bool isdisposed;
 
 		#endregion
@@ -88,8 +78,8 @@ namespace CodeImp.DoomBuilder.Editing
 
 		public string Name { get { return name; } internal set { name = value; } }
 		public string CategoryName { get { return categoryname; } internal set { categoryname = value; } }
-		public bool Invert { get { return invert; } internal set { invert = value; } } //mxd
-		public ThingsFilterDisplayMode DisplayMode { get { return displaymode; } internal set { displaymode = value; } } //mxd
+		public bool Invert { get { return invert; } internal set { invert = value; } }
+		public ThingsFilterDisplayMode DisplayMode { get { return displaymode; } internal set { displaymode = value; } }
 		internal int ThingType { get { return thingtype; } set { thingtype = value; } }
 		internal int ThingAngle { get { return thingangle; } set { thingangle = value; } }
 		internal int ThingZHeight { get { return thingzheight; } set { thingzheight = value; } }
@@ -103,20 +93,18 @@ namespace CodeImp.DoomBuilder.Editing
 		public ICollection<Thing> HiddenThings { get { return hiddenthings; } }
 		public long VisibilityVersion { get { return visibilityversion; } }
 		internal bool IsDisposed { get { return isdisposed; } }
-		public const string DEFAULT_NAME = "Unnamed filter"; //mxd
+		public const string DEFAULT_NAME = "Unnamed filter";
 		
 		#endregion
 		
 		#region ================== Constructor / Disposer
 		
-		// Copy constructor
 		internal ThingsFilter(ThingsFilter f)
 		{
-			// Copy
 			name = f.name;
 			categoryname = f.categoryname;
-			invert = f.invert; //mxd
-			displaymode = f.displaymode; //mxd
+			invert = f.invert;
+			displaymode = f.displaymode;
 			thingtype = f.thingtype;
 			thingzheight = f.thingzheight;
 			thingangle = f.thingangle;
@@ -130,24 +118,20 @@ namespace CodeImp.DoomBuilder.Editing
 			
 			AdjustForMapFormat();
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 		
-		// Constructor for filter from configuration
 		internal ThingsFilter(Configuration cfg, string path)
 		{
-			// Initialize
 			requiredfields = new List<string>();
 			forbiddenfields = new List<string>();
 			thingargs = new int[Thing.NUM_ARGS];
 			customfields = new UniFields();
 			
-			// Read settings from config
 			name = cfg.ReadSetting(path + ".name", DEFAULT_NAME);
 			categoryname = cfg.ReadSetting(path + ".category", "");
-			invert = cfg.ReadSetting(path + ".invert", false); //mxd
-			displaymode = (ThingsFilterDisplayMode)cfg.ReadSetting(path + ".displaymode", 0); //mxd
+			invert = cfg.ReadSetting(path + ".invert", false);
+			displaymode = (ThingsFilterDisplayMode)cfg.ReadSetting(path + ".displaymode", 0);
 			thingtype = cfg.ReadSetting(path + ".type", -1);
 			thingangle = cfg.ReadSetting(path + ".angle", -1);
 			thingzheight = cfg.ReadSetting(path + ".zheight", int.MinValue);
@@ -156,20 +140,15 @@ namespace CodeImp.DoomBuilder.Editing
 				thingargs[i] = cfg.ReadSetting(path + ".arg" + i.ToString(CultureInfo.InvariantCulture), -1);
 			thingtag = cfg.ReadSetting(path + ".tag", -1);
 			
-			// Read flags
-			// key is string, value must be boolean which indicates if
-			// its a required field (true) or forbidden field (false).
 			IDictionary fields = cfg.ReadSetting(path + ".fields", new Hashtable());
 			foreach(DictionaryEntry de in fields)
 			{
-				// Add to the corresponding list
 				if((bool)de.Value)
 					requiredfields.Add(de.Key.ToString());
 				else
 					forbiddenfields.Add(de.Key.ToString());
 			}
 			
-			// Custom fields
 			IDictionary fieldvalues = cfg.ReadSetting(path + ".customfieldvalues", new Hashtable());
 			foreach(DictionaryEntry fv in fieldvalues)
 			{
@@ -179,14 +158,11 @@ namespace CodeImp.DoomBuilder.Editing
 			
 			AdjustForMapFormat();
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Constructor for a new filter
 		internal ThingsFilter()
 		{
-			// Initialize everything as <any>
 			requiredfields = new List<string>();
 			forbiddenfields = new List<string>();
 			customfields = new UniFields();
@@ -200,22 +176,17 @@ namespace CodeImp.DoomBuilder.Editing
 			thingtag = -1;
 			name = DEFAULT_NAME;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		internal virtual void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				visiblethings = null;
 				hiddenthings = null;
 				thingsvisiblestate = null;
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -224,12 +195,10 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Methods
 		
-		// This sets some fields to <any> when they are not valid for the current map format
 		private void AdjustForMapFormat()
 		{
 			if((General.Map != null) && (General.Map.FormatInterface != null))
 			{
-				// Adjust as needed for map format
 				if(!General.Map.FormatInterface.HasThingHeight) thingzheight = int.MinValue;
 				if(!General.Map.FormatInterface.HasThingAction) thingaction = -1;
 				if(!General.Map.FormatInterface.HasThingTag) thingtag = -1;
@@ -241,12 +210,10 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		//mxd
 		public void Validate() 
 		{
 			AdjustForMapFormat();
 
-			//mxd. We don't want to keep unknown flags (like flags from different map format)
 			if(General.Map.Config != null && General.Map.Config.ThingFlags != null)
 			{
 				List<String> unknownfields = new List<string>();
@@ -272,12 +239,10 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 			}
 
-			//Integrity check
 			if(!IsValid())
 				General.ErrorLogger.Add(ErrorType.Warning, "Things filter \"" + name + "\" has invalid properties. Configure the things filter to fix this!");
 		}
 
-		//mxd
 		public bool IsValid()
 		{
 			return (!string.IsNullOrEmpty(categoryname) 
@@ -299,14 +264,12 @@ namespace CodeImp.DoomBuilder.Editing
 			return (!t.IsDisposed && thingsvisiblestate[t]);
 		}
 
-		// This writes the filter to configuration
 		internal void WriteSettings(Configuration cfg, string path)
 		{
-			// Write settings to config
 			cfg.WriteSetting(path + ".name", name);
 			cfg.WriteSetting(path + ".category", categoryname);
-			cfg.WriteSetting(path + ".invert", invert); //mxd
-			cfg.WriteSetting(path + ".displaymode", (int)displaymode); //mxd
+			cfg.WriteSetting(path + ".invert", invert);
+			cfg.WriteSetting(path + ".displaymode", (int)displaymode);
 			cfg.WriteSetting(path + ".type", thingtype);
 			cfg.WriteSetting(path + ".angle", thingangle);
 			cfg.WriteSetting(path + ".zheight", thingzheight);
@@ -315,15 +278,12 @@ namespace CodeImp.DoomBuilder.Editing
 				cfg.WriteSetting(path + ".arg" + i.ToString(CultureInfo.InvariantCulture), thingargs[i]);
 			cfg.WriteSetting(path + ".tag", thingtag);
 			
-			// Write required fields to config
 			foreach(string s in requiredfields)
 				cfg.WriteSetting(path + ".fields." + s, true);
 			
-			// Write forbidden fields to config
 			foreach(string s in forbiddenfields)
 				cfg.WriteSetting(path + ".fields." + s, false);
 			
-			// Custom fields
 			foreach(KeyValuePair<string, UniValue> u in customfields)
 			{
 				cfg.WriteSetting(path + ".customfieldtypes." + u.Key, u.Value.Type);
@@ -331,17 +291,13 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This is called when the filter is activated
 		internal virtual void Activate()
 		{
-			// Update the list of things
 			Update();
 		}
 		
-		// This is called when the filter is deactivates
 		internal virtual void Deactivate()
 		{
-			// Clear lists
 			visiblethings = null;
 			hiddenthings = null;
 			thingsvisiblestate = null;
@@ -355,7 +311,6 @@ namespace CodeImp.DoomBuilder.Editing
 			AdjustForMapFormat();
 			Dictionary<Thing, bool> previousstate = thingsvisiblestate;
 			
-			// Make new list
 			visiblethings = new List<Thing>(General.Map.Map.Things.Count);
 			hiddenthings = new List<Thing>(General.Map.Map.Things.Count);
 			thingsvisiblestate = new Dictionary<Thing, bool>(General.Map.Map.Things.Count);
@@ -363,10 +318,8 @@ namespace CodeImp.DoomBuilder.Editing
 			{
 				bool qualifies = true;
 
-				// Get thing info
 				ThingTypeInfo ti = General.Map.Data.GetThingInfo(t.Type);
 				
-				// Check against simple properties
 				qualifies &= (thingtype == -1) || (t.Type == thingtype);
 				qualifies &= (thingangle == -1) || (Angle2D.RealToDoom(t.Angle) == thingangle);
 				qualifies &= (thingzheight == int.MinValue) || ((int)(t.Position.z) == thingzheight);
@@ -375,20 +328,16 @@ namespace CodeImp.DoomBuilder.Editing
 				for(int i = 0; i < thingargs.Length; i++)
 					qualifies &= (thingargs[i] == -1) || (t.Args[i] == thingargs[i]);
 				
-				// Still qualifies?
 				if(qualifies)
 				{
-					// Check thing category
 					if(ti.Category == null)
 						qualifies = (categoryname.Length == 0);
 					else
 						qualifies = ((ti.Category.Name == categoryname) || (categoryname.Length == 0));
 				}
 				
-				// Still qualifies?
 				if(qualifies)
 				{
-					// Go for all required fields
 					foreach(string s in requiredfields)
 					{
 						if(t.Flags.ContainsKey(s))
@@ -407,10 +356,8 @@ namespace CodeImp.DoomBuilder.Editing
 					}
 				}
 
-				// Still qualifies?
 				if(qualifies)
 				{
-					// Go for all forbidden fields
 					foreach(string s in forbiddenfields)
 					{
 						if(t.Flags.ContainsKey(s))
@@ -424,10 +371,8 @@ namespace CodeImp.DoomBuilder.Editing
 					}
 				}
 				
-				// Still qualifies?
 				if(qualifies)
 				{
-					// Go for all required custom fields
 					foreach(KeyValuePair<string, UniValue> kv in customfields)
 					{
 						if(t.Fields.ContainsKey(kv.Key))
@@ -446,18 +391,14 @@ namespace CodeImp.DoomBuilder.Editing
 					}
 				}
 
-				//mxd. Apply inversion
 				qualifies ^= invert;
 				
-				// Put the thing in the lists. mxd: visiblethings and hiddenthings are only used from classic modes, IsThingVisible() is only used from visual mode.
 				if(qualifies || displaymode == ThingsFilterDisplayMode.VISUAL_MODES_ONLY) visiblethings.Add(t); else hiddenthings.Add(t);
 				thingsvisiblestate.Add(t, qualifies || (displaymode == ThingsFilterDisplayMode.CLASSIC_MODES_ONLY));
 			}
 			UpdateVisibilityVersion(previousstate);
 		}
 
-		// Compare once when the filter is evaluated, so stationary visual frames can
-		// detect changed membership in constant time without rescanning all things.
 		protected void UpdateVisibilityVersion(Dictionary<Thing, bool> previousstate)
 		{
 			if(previousstate != null && previousstate.Count == thingsvisiblestate.Count)
@@ -477,7 +418,6 @@ namespace CodeImp.DoomBuilder.Editing
 			visibilityversion++;
 		}
 
-		// String representation
 		public override string ToString()
 		{
 			return name;

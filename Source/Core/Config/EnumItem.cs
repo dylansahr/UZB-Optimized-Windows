@@ -45,10 +45,8 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor
 
-		// Constructor
 		public EnumItem(string value, string title)
 		{
-			// Initialize
 			this.value = value;
 			this.title = title;
 		}
@@ -57,13 +55,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// String representation
 		public override string ToString()
 		{
 			return title;
 		}
 
-		//mxd. This compares against another activate info
 		public int CompareTo(EnumItem other)
 		{
 			int thisval = GetIntValue();
@@ -73,7 +69,6 @@ namespace CodeImp.DoomBuilder.Config
 			return 0;
 		}
 
-		// This returns the value as int
 		public int GetIntValue()
 		{
 			int result;

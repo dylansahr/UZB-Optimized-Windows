@@ -1,4 +1,3 @@
-/// <reference path="../../../udbscript.d.ts" />
 
 `#version 4`;
 
@@ -27,7 +26,6 @@ function assert(condition, expectation, comp_result = true)
 
 try
 {
-    // Addition - Vector2D
     assert('new UDB.Vector2D(2, 3) + new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(4, 5)');
     assert('[ 2, 3 ] + new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(4, 5)');
     assert('{ x: 2, y: 3 } + new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(4, 5)');
@@ -39,7 +37,6 @@ try
     assert('"#" + new UDB.Vector2D(2, 3)', '"#2, 3"');
     assert('"#" + new UDB.Vector2D(2, 3) + "#"', '"#2, 3#"');    
 
-    // Subtraction - Vector2D
     assert('new UDB.Vector2D(2, 3) - new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(0, 1)');
     assert('[ 2, 3 ] - new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(0, 1)');
     assert('{ x: 2, y: 3 } - new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(0, 1)');
@@ -49,7 +46,6 @@ try
     assert('2 - new UDB.Vector2D(2, 3)', 'new UDB.Vector2D(0, -1)');
     assert('-(new UDB.Vector2D(1, 2))', 'new UDB.Vector2D(-1, -2)');
 
-    // Multiplication - Vector2D
     assert('new UDB.Vector2D(2, 3) * new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(4, 6)');
     assert('[ 2, 3 ] * new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(4, 6)');
     assert('{ x: 2, y: 3 } * new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(4, 6)');
@@ -58,7 +54,6 @@ try
     assert('new UDB.Vector2D(2, 3) * 2', 'new UDB.Vector2D(4, 6)');
     assert('2 * new UDB.Vector2D(2, 3)', 'new UDB.Vector2D(4, 6)');
 
-    // Division - Vector2D
     assert('new UDB.Vector2D(4, 6) / new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(2, 3)');
     assert('[ 4, 6 ] / new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(2, 3)');
     assert('{ x: 4, y: 6 } / new UDB.Vector2D(2, 2)', 'new UDB.Vector2D(2, 3)');
@@ -67,7 +62,6 @@ try
     assert('new UDB.Vector2D(2, 8) / 4', 'new UDB.Vector2D(0.5, 2)');
     assert('4 / new UDB.Vector2D(2, 8)', 'new UDB.Vector2D(0.5, 2)');
 
-    // Equality - Vector2D
     assert('new UDB.Vector2D(1, 2)', 'new UDB.Vector2D(1, 2)');
     assert('new UDB.Vector2D(1, 2)', '[ 1, 2 ]');
     assert('new UDB.Vector2D(1, 2)', '{ x: 1, y: 2 }');
@@ -78,7 +72,6 @@ try
     assert('new UDB.Vector2D(2, 1)', '[ 1, 2 ]', false);
     assert('new UDB.Vector2D(2, 1)', '{ x: 1, y: 2 }', false);
 
-    // Addition - Vector3D
     assert('new UDB.Vector3D(2, 3, 4) + new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 5, 6)');
     assert('[ 2, 3, 4 ] + new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 5, 6)');
     assert('{ x: 2, y: 3, z: 4 } + new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 5, 6)');
@@ -96,7 +89,6 @@ try
     assert('"#" + new UDB.Vector3D(2, 3, 4)', '"#2, 3, 4"');
     assert('"#" + new UDB.Vector3D(2, 3, 4) + "#"', '"#2, 3, 4#"');
 
-    // Subtraction - Vector3D
     assert('new UDB.Vector3D(2, 3, 4) - new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(0, 1, 2)');
     assert('[ 2, 3, 4 ] - new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(0, 1, 2)');
     assert('{ x: 2, y: 3, z: 4 } - new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(0, 1, 2)');
@@ -111,7 +103,6 @@ try
     assert('{ x: 2, y: 3 } - new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(0, 1, -2)');
     assert('new UDB.Vector3D(2, 3, 4) - { x: 2,  y: 2 }', 'new UDB.Vector3D(0, 1, 4)');
 
-    // Multiplication - Vector3D
     assert('new UDB.Vector3D(2, 3, 4) * new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 6, 8)');
     assert('[ 2, 3, 4 ] * new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 6, 8)');
     assert('{ x: 2, y: 3, z: 4 } * new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 6, 8)');
@@ -126,7 +117,6 @@ try
     assert('{ x: 2, y: 3 } * new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(4, 6, 0)');
     assert('new UDB.Vector3D(2, 3, 4) * { x: 2,  y: 2 }', 'new UDB.Vector3D(4, 6, 0)');
 
-    // Division - Vector3D
     assert('new UDB.Vector3D(2, 3, 4) / new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(1, 1.5, 2)');
     assert('[ 2, 3, 4 ] / new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(1, 1.5, 2)');
     assert('{ x: 2, y: 3, z: 4 } / new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(1, 1.5, 2)');
@@ -141,7 +131,6 @@ try
     assert('{ x: 2, y: 3 } / new UDB.Vector3D(2, 2, 2)', 'new UDB.Vector3D(1, 1.5, 0)');
     assert('new UDB.Vector3D(2, 3, 4) / { x: 2,  y: 2 }', 'new UDB.Vector3D(1, 1.5, Infinity)');
 
-    // Equality - Vector3D
     assert('new UDB.Vector3D(1, 2, 3)', 'new UDB.Vector3D(1, 2, 3)');
     assert('new UDB.Vector3D(1, 2, 3)', '[ 1, 2, 3 ]');
     assert('new UDB.Vector3D(1, 2, 3)', '{ x: 1, y: 2, z: 3 }');

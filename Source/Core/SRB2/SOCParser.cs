@@ -43,18 +43,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 		
 		#region ================== Variables
 
-		//mxd. Script type
 		internal override ScriptType ScriptType { get { return ScriptType.SOC; } }
 
-		// SRB2 mobjs
 		private Dictionary<int, ActorStructure> mobjs;
 		private Dictionary<string, MapInfo> mapheaders;
 		private Dictionary<string, float> statepreviewscales;
 
-		//mxd. Includes tracking
 		private HashSet<string> parsedlumps;
 
-		//
 		public bool NoWarnings = false;
 
 		#endregion
@@ -71,18 +67,15 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public SOCParser()
 		{
-			// Syntax
-			whitespace = "\n \t\r\u00A0"; //mxd. non-breaking space is also space :)
+			whitespace = "\n \t\r\u00A0";
 			specialtokens = "=\n";
-			skipregions = false; //mxd
+			skipregions = false;
 
             ClearActors();
 		}
 		
-		// Disposer
 		public void Dispose()
 		{
 			mobjs = null;
@@ -101,32 +94,24 @@ namespace CodeImp.DoomBuilder.ZDoom
 			base.LogWarning(message, linenumber);
 		}
 
-		// This parses the given SOC stream
-		// Returns false on errors
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			while (SkipWhitespace(true, true))
 			{
-				// Read a token
 				string token = ReadToken(true, true);
 
 				if (!string.IsNullOrEmpty(token))
 				{
 					token = token.ToLowerInvariant();
 
-					// SOC state. Keep the small amount of deterministic state data that
-					// affects how a placed object looks in the editor.
 					if(token == "state")
 					{
 						SkipWhitespace(true, true);
@@ -137,7 +122,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						else
 							statepreviewscales.Remove(statename);
 					}
-					// SOC object
 					else if (token.StartsWith("thing") || token.EndsWith("mobj") || token.EndsWith("object"))
 					{
 						SkipWhitespace(true, true);
@@ -148,13 +132,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 						string objname = token;
 
-						// Read actor structure
 						ActorStructure mobj = new SOCMobjStructure(this, objname);
 						if (this.HasError) return false;
 
 						mobjs[mobj.DoomEdNum] = mobj;
 					}
-					// Level header
 					else if (token.Equals("level"))
 					{
 						SkipWhitespace(true, true);
@@ -176,7 +158,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			ApplyStatePreviewScales();
 
 
-			// Return true when no errors occurred
 			return (ErrorDescription == null);
 		}
 		
@@ -191,11 +172,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		internal void ClearActors()
         {
-            // Initialize
 			mobjs = new Dictionary<int, ActorStructure>();
 			mapheaders = new Dictionary<string, MapInfo>();
 			statepreviewscales = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
-			parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase); //mxd
+			parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		}
 
 		private bool TryReadStatePreviewScale(out float scale)
@@ -205,8 +185,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			string var1 = string.Empty;
 			string var2 = "0";
 
-			// State headers are followed by a newline. SOC definitions end at the
-			// next empty line, just like object definitions.
 			ReadLine();
 			while(SkipWhitespace(false, true))
 			{
@@ -234,8 +212,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// A_SetScale can target another object through Var2. Only preview the
-			// deterministic self-targeting form; runtime targets cannot be known here.
 			int options;
 			if(!action.Equals("A_SetScale", StringComparison.OrdinalIgnoreCase)
 				|| !TryEvaluateInteger(var2, out options)
@@ -256,8 +232,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					|| !statepreviewscales.TryGetValue(spawnstate, out scale))
 					continue;
 
-				// Keep state action scale separate from the object's configured sprite
-				// scale. The renderer composes both values exactly once.
 				string value = scale.ToString(CultureInfo.InvariantCulture);
 				actor.Properties["$actionscale"] = new List<string> { value };
 			}
@@ -310,8 +284,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			return Math.Abs(value - result) < 0.0000001;
 		}
 
-		// Evaluate the simple constant multiplication/division expressions used by
-		// SOC state Var fields. Deliberately reject names and runtime expressions.
 		private static bool TryEvaluateProduct(string expression, out double result)
 		{
 			result = 0.0;
@@ -357,7 +329,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			{
 				if (number.Length != 2 || number[0] < 'A' || number[0] > 'Z' || !((number[1] >= '0' && number[1] <= '9') || (number[1] >= 'A' && number[1] <= 'Z')))
 				{
-					//ReportError("Invalid level number");
 					return null;
 				}
 				return "MAP" + number;
@@ -368,7 +339,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			if (n <= 0 || n > 1035)
 			{
-				//ReportError("Invalid level number");
 				return null;
 			}
 			if (n < 10)

@@ -44,18 +44,14 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor
 
-		// Constructor
 		public FlagTranslation(DictionaryEntry de)
 		{
-			// Initialize
 			this.fields = new List<string>();
 			this.values = new List<bool>();
 			
-			// Set the flag
 			if(!int.TryParse(de.Key.ToString(), out flag))
 				General.ErrorLogger.Add(ErrorType.Warning, "Invalid flag translation key in configuration. The key must be numeric.");
 
-			// Set the fields
 			string[] fieldstrings = de.Value.ToString().Split(',');
 			foreach(string f in fieldstrings)
 			{
@@ -77,13 +73,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// String representation
 		public override string ToString()
 		{
 			return flag.ToString();
 		}
 
-		// Comparer (highest first)
 		public int CompareTo(FlagTranslation other)
 		{
 			return other.flag - this.flag;

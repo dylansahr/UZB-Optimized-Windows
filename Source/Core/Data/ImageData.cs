@@ -40,7 +40,6 @@ namespace CodeImp.DoomBuilder.Data
 		
 		#region ================== Variables
 		
-		// Properties
 		protected string name;
 		protected long longname;
 		protected int width;
@@ -50,48 +49,42 @@ namespace CodeImp.DoomBuilder.Data
 		protected Vector2D scale;
 		protected bool worldpanning;
 		private bool usecolorcorrection;
-		protected string filepathname; //mxd. Absolute path to the image;
-		protected string shortname; //mxd. Name in uppercase and clamped to DataManager.CLASIC_IMAGE_NAME_LENGTH
-		protected string virtualname; //mxd. Path of this name is used in TextureBrowserForm
-		protected string displayname; //mxd. Name to display in TextureBrowserForm
-		protected bool istranslucent; //mxd. If true, has pixels with alpha > 0 && < 255 
-		protected bool ismasked; //mxd. If true, has pixels with zero alpha
-		protected bool hasLongName; //mxd. Texture name is longer than DataManager.CLASIC_IMAGE_NAME_LENGTH
-		protected bool hasPatchWithSameName; //mxd
-		protected int namewidth; // biwa
-		protected int shortnamewidth; // biwa
-		protected bool wantIndexed; // volte
+		protected string filepathname;
+		protected string shortname;
+		protected string virtualname;
+		protected string displayname;
+		protected bool istranslucent;
+		protected bool ismasked;
+		protected bool hasLongName;
+		protected bool hasPatchWithSameName;
+		protected int namewidth;
+		protected int shortnamewidth;
+		protected bool wantIndexed;
 		protected TextureNamespace texturenamespace;
 
-		//mxd. Hashing
 		private static int hashcounter;
 		private readonly int hashcode;
 
-        // Loading
         private ImageLoadState previewstate;
         private ImageLoadState imagestate;
         private bool loadfailed;
 		private int prioritizeuicompletion;
 		private Action pendinguicompletion;
 
-        // Alpha test
         private BitArray alphatest;
         private int alphatestWidth = 64;
         private int alphatestHeight = 64;
 
-        // GDI bitmap
         private Bitmap loadedbitmap;
         private Bitmap uncorrectedbitmap;
         private Bitmap previewbitmap;
         private Bitmap spritepreviewbitmap;
 
-        // Direct3D texture
-        private int mipmaplevels;	// 0 = all mipmaps
+        private int mipmaplevels;
 		protected bool dynamictexture;
 		private Texture texture;
 		private Texture indexedTexture;
 		
-		// Disposing
 		protected bool isdisposed;
 		
 		#endregion
@@ -100,15 +93,15 @@ namespace CodeImp.DoomBuilder.Data
 		
 		public string Name { get { return name; } }
 		public long LongName { get { return longname; } }
-		public string ShortName { get { return shortname; } } //mxd
-		public string FilePathName { get { return filepathname; } } //mxd
-		public string VirtualName { get { return virtualname; } } //mxd
-		public string DisplayName { get { return displayname; } } //mxd
+		public string ShortName { get { return shortname; } }
+		public string FilePathName { get { return filepathname; } }
+		public string VirtualName { get { return virtualname; } }
+		public string DisplayName { get { return displayname; } }
 		public TextureNamespace TextureNamespace { get { return texturenamespace; } }
-		public bool IsTranslucent { get { return istranslucent; } } //mxd
-		public bool IsMasked { get { return ismasked; } } //mxd
-		public bool HasPatchWithSameName { get { return hasPatchWithSameName; } } //mxd
-		internal bool HasLongName { get { return hasLongName; } } //mxd
+		public bool IsTranslucent { get { return istranslucent; } }
+		public bool IsMasked { get { return ismasked; } }
+		public bool HasPatchWithSameName { get { return hasPatchWithSameName; } }
+		internal bool HasLongName { get { return hasLongName; } }
 		public bool UseColorCorrection { get { return usecolorcorrection; } set { usecolorcorrection = value; } }
 		public Texture Texture { get { return GetTexture(false); } }
 		public Texture IndexedTexture { get { return GetTexture(true); } }
@@ -134,9 +127,6 @@ namespace CodeImp.DoomBuilder.Data
             }
         }
 
-		// Request this image ahead of the map-wide background preload. Visual Mode
-		// and the information panels use this for the surface under the camera, so a
-		// newly viewed texture does not wait behind thousands of unrelated assets.
 		public void RequestPriorityLoad()
 		{
 			if(!isdisposed && imagestate != ImageLoadState.Ready && General.Map != null && General.Map.Data != null)
@@ -166,42 +156,34 @@ namespace CodeImp.DoomBuilder.Data
 		public virtual int Height { get { return height; } }
 		public int OffsetX { get { return offsetx; } }
 		public int OffsetY { get { return offsety; } }
-		//mxd. Scaled texture size is integer in ZDoom.
 		public virtual float ScaledWidth { get { return (float)Math.Round(width * scale.x); } }
 		public virtual float ScaledHeight { get { return (float)Math.Round(height * scale.y); } }
 		public virtual Vector2D Scale { get { return scale; } }
 		public bool WorldPanning { get { return worldpanning; } }
-		public int NameWidth { get { EnsureNamesWidth(); return namewidth; } } // biwa
-		public int ShortNameWidth { get { EnsureNamesWidth(); return shortnamewidth; } } // biwa
+		public int NameWidth { get { EnsureNamesWidth(); return namewidth; } }
+		public int ShortNameWidth { get { EnsureNamesWidth(); return shortnamewidth; } }
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		protected ImageData()
 		{
-			// Defaults
 			usecolorcorrection = true;
 			AllowUnload = true;
 
-			//mxd. Hashing
 			hashcode = hashcounter++;
 		}
 
-		// Destructor
 		~ImageData()
 		{
 			this.Dispose();
 		}
 		
-		// Disposer
 		public virtual void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-                // Clean up
                 loadedbitmap?.Dispose();
                 previewbitmap?.Dispose();
                 uncorrectedbitmap?.Dispose();
@@ -214,7 +196,6 @@ namespace CodeImp.DoomBuilder.Data
                 spritepreviewbitmap = null;
 				texture = null;
 					
-				// Done
 				imagestate = ImageLoadState.None;
 				previewstate = ImageLoadState.None;
 				isdisposed = true;
@@ -225,23 +206,18 @@ namespace CodeImp.DoomBuilder.Data
 		
 		#region ================== Management
 		
-		// This adds a reference
-		// This sets the name
 		protected virtual void SetName(string name)
 		{
 			this.name = name;
-			this.filepathname = name; //mxd
-			this.shortname = name; //mxd
-			this.virtualname = name; //mxd
-			this.displayname = name; //mxd
-			this.longname = Lump.MakeLongName(name); //mxd
+			this.filepathname = name;
+			this.shortname = name;
+			this.virtualname = name;
+			this.displayname = name;
+			this.longname = Lump.MakeLongName(name);
 
-			InvalidateNamesWidth(); // Compute lazily when the texture browser needs it.
+			InvalidateNamesWidth();
 		}
 
-		// Measuring every image name while resources are parsed adds a large amount
-		// of GDI work to map startup. Most names are never visible in the browser, so
-		// defer this until a browser item actually asks for its width.
 		protected void InvalidateNamesWidth()
 		{
 			namewidth = -1;
@@ -251,7 +227,6 @@ namespace CodeImp.DoomBuilder.Data
 		private void EnsureNamesWidth()
 		{
 			if(namewidth >= 0 && shortnamewidth >= 0) return;
-			//mxd. Calculate names width
 			namewidth = (int)Math.Ceiling(General.Interface.MeasureString(name, SystemFonts.MessageBoxFont, 10000, StringFormat.GenericTypographic).Width) + 6;
 			shortnamewidth = (int)Math.Ceiling(General.Interface.MeasureString(shortname, SystemFonts.MessageBoxFont, 10000, StringFormat.GenericTypographic).Width) + 6;
 		}
@@ -296,13 +271,8 @@ namespace CodeImp.DoomBuilder.Data
             return spritepreviewbitmap;
         }
 
-        // Loads the image directly. This is needed by the background loader for some patches.
-		// biwa. Just setting UseGammeCorrection before LocalGetBitmap was not enough, since its
-		// state is subject to race conditions at load time when using a texture as a patch
 		public Bitmap LocalGetBitmap(bool withcolorcorrection)
 		{
-			// Note: if this turns out to be too slow, do NOT try to make it use GetBitmap or bitmap.
-			// Create a cache for the local background loader thread instead.
 
 			LocalLoadResult result = LocalLoadImage();
 			if (result.messages.Any(x => x.Type == ErrorType.Error))
@@ -332,7 +302,6 @@ namespace CodeImp.DoomBuilder.Data
             LoadImage(true, completed);
         }
 
-		// This loads the image
 		protected void LoadImage(bool notify)
 		{
 			LoadImage(notify, null);
@@ -363,7 +332,6 @@ namespace CodeImp.DoomBuilder.Data
 				PrepareLoadResult(loadResult, false);
 			}
 
-            // Save memory by disposing the original image immediately if we only used it to load a preview image
             bool onlyPreview = false;
             if (imagestate != ImageLoadState.Loading)
             {
@@ -390,8 +358,6 @@ namespace CodeImp.DoomBuilder.Data
 			};
 			System.Threading.Volatile.Write(ref pendinguicompletion, applyresult);
 			General.MainWindow.RunOnUIThread(applyresult, prioritycompletion);
-			// A newly aimed image may be promoted between deciding its priority and
-			// posting the callback. Promote the decoded result instead of decoding again.
 			if(System.Threading.Volatile.Read(ref prioritizeuicompletion) != 0)
 				General.MainWindow.PrioritizeQueuedUIAction(applyresult);
         }
@@ -496,18 +462,14 @@ namespace CodeImp.DoomBuilder.Data
 
         void ConvertImageFormat(LocalLoadResult loadResult, bool withcolorcorrection)
 		{
-            // Bitmap loaded successfully?
             Bitmap bitmap = loadResult.bitmap;
 			if(bitmap != null)
 			{
-				// Bitmap has incorrect format?
 				if(bitmap.PixelFormat != PixelFormat.Format32bppArgb)
 				{
-					//General.ErrorLogger.Add(ErrorType.Warning, "Image '" + name + "' does not have A8R8G8B8 pixel format. Conversion was needed.");
 					Bitmap oldbitmap = bitmap;
 					try
 					{
-						// Convert to desired pixel format
 						bitmap = new Bitmap(oldbitmap.Size.Width, oldbitmap.Size.Height, PixelFormat.Format32bppArgb);
 						Graphics g = Graphics.FromImage(bitmap);
 						g.PageUnit = GraphicsUnit.Pixel;
@@ -527,14 +489,12 @@ namespace CodeImp.DoomBuilder.Data
 					}
 				}
 					
-				// This applies brightness correction on the image
 				if(withcolorcorrection)
 				{
 					BitmapData bmpdata = null;
 						
 					try
 					{
-						// Try locking the bitmap
 						bmpdata = bitmap.LockBits(new Rectangle(0, 0, bitmap.Size.Width, bitmap.Size.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
 					}
 					catch(Exception e)
@@ -542,10 +502,8 @@ namespace CodeImp.DoomBuilder.Data
                         loadResult.messages.Add(new LogMessage(ErrorType.Warning, "Cannot lock image \"" + name + "\" for color correction. The image may not be displayed correctly.\n" + e.GetType().Name + ": " + e.Message));
 					}
 
-					// Bitmap locked?
 					if(bmpdata != null)
 					{
-						// Apply color correction
 						PixelColor* pixels = (PixelColor*)(bmpdata.Scan0.ToPointer());
 						General.Colors.ApplyColorCorrection(pixels, bmpdata.Width * bmpdata.Height);
 						bitmap.UnlockBits(bmpdata);
@@ -554,9 +512,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				// Loading failed
-				// We still mark the image as ready so that it will
-				// not try loading again until Reload Resources is used
 				bitmap = new Bitmap(Properties.Resources.Failed);
 			}
 
@@ -565,7 +520,6 @@ namespace CodeImp.DoomBuilder.Data
 				width = bitmap.Size.Width;
 				height = bitmap.Size.Height;
 
-				// Do we still have to set a scale?
 				if((scale.x == 0.0f) && (scale.y == 0.0f))
 				{
 					if((General.Map != null) && (General.Map.Config != null))
@@ -582,7 +536,6 @@ namespace CodeImp.DoomBuilder.Data
 
 				if(!loadfailed)
 				{
-					//mxd. Check translucency and calculate average color?
 					if(General.Map != null && General.Map.Data != null && General.Map.Data.GlowingFlats != null &&
 						General.Map.Data.GlowingFlats.ContainsKey(longname) &&
 						General.Map.Data.GlowingFlats[longname].CalculateTextureColor)
@@ -611,26 +564,22 @@ namespace CodeImp.DoomBuilder.Data
 								g += cp->g;
 								b += cp->b;
 
-								// Also check alpha
 								if(cp->a > 0 && cp->a < 255) istranslucent = true;
 								else if(cp->a == 0) ismasked = true;
 							}
 
-							// Update glow data
 							int br = (int)(r / numpixels);
 							int bg = (int)(g / numpixels);
 							int bb = (int)(b / numpixels);
 
 							int max = Math.Max(br, Math.Max(bg, bb));
 
-							// Black can't glow...
 							if(max == 0)
 							{
 								General.Map.Data.GlowingFlats.Remove(longname);
 							}
 							else
 							{
-								// That's how it's done in GZDoom (and I may be totally wrong about this)
 								br = Math.Min(255, br * 153 / max);
 								bg = Math.Min(255, bg * 153 / max);
 								bb = Math.Min(255, bb * 153 / max);
@@ -640,11 +589,9 @@ namespace CodeImp.DoomBuilder.Data
 								if(!General.Map.Data.GlowingFlats[longname].Fullbright) General.Map.Data.GlowingFlats[longname].Brightness = (br + bg + bb) / 3;
 							}
 
-							// Release the data
 							bitmap.UnlockBits(bmpdata);
 						}
 					}
-					//mxd. Check if the texture is translucent
 					else
 					{
 						BitmapData bmpdata = null;
@@ -664,12 +611,10 @@ namespace CodeImp.DoomBuilder.Data
 
 							for(PixelColor* cp = pixels + numpixels - 1; cp >= pixels; cp--)
 							{
-								// Check alpha
 								if(cp->a > 0 && cp->a < 255) istranslucent = true;
 								else if(cp->a == 0) ismasked = true;
 							}
 
-							// Release the data
 							bitmap.UnlockBits(bmpdata);
 						}
 					}
@@ -679,10 +624,8 @@ namespace CodeImp.DoomBuilder.Data
             loadResult.bitmap = bitmap;
 		}
 
-        // Dimensions of a single preview image
-        const int MAX_PREVIEW_SIZE = 256; //mxd
+        const int MAX_PREVIEW_SIZE = 256;
 
-        // This makes a copy of the image before color correction
         private void MakeUncorrectedImage(LocalLoadResult loadResult)
         {
 	        if (loadResult.bitmap == null)
@@ -690,7 +633,6 @@ namespace CodeImp.DoomBuilder.Data
 	        loadResult.uncorrected = new Bitmap(loadResult.bitmap);
         }
 
-        // This makes a preview for the given image and updates the image settings
         private void MakeImagePreview(LocalLoadResult loadResult)
         {
             if (loadResult.bitmap == null)
@@ -702,7 +644,6 @@ namespace CodeImp.DoomBuilder.Data
             int imagewidth = image.Width;
             int imageheight = image.Height;
 
-            // Determine preview size
             float scalex = (imagewidth > MAX_PREVIEW_SIZE) ? (MAX_PREVIEW_SIZE / (float)imagewidth) : 1.0f;
             float scaley = (imageheight > MAX_PREVIEW_SIZE) ? (MAX_PREVIEW_SIZE / (float)imageheight) : 1.0f;
             float scale = Math.Min(scalex, scaley);
@@ -711,24 +652,18 @@ namespace CodeImp.DoomBuilder.Data
             if (previewwidth < 1) previewwidth = 1;
             if (previewheight < 1) previewheight = 1;
 
-            //mxd. Expected and actual image sizes and format match?
             if (previewwidth == imagewidth && previewheight == imageheight && image.PixelFormat == PixelFormat.Format32bppArgb)
             {
                 preview = new Bitmap(image);
             }
             else
             {
-                // Make new image
                 preview = new Bitmap(previewwidth, previewheight, PixelFormat.Format32bppArgb);
                 Graphics g = Graphics.FromImage(preview);
                 g.PageUnit = GraphicsUnit.Pixel;
-                //g.CompositingQuality = CompositingQuality.HighQuality; //mxd
                 g.InterpolationMode = InterpolationMode.NearestNeighbor;
-                //g.SmoothingMode = SmoothingMode.HighQuality; //mxd
                 g.PixelOffsetMode = PixelOffsetMode.None;
-                //g.Clear(Color.Transparent); //mxd
 
-                // Draw image onto atlas
                 Rectangle atlasrect = new Rectangle(0, 0, previewwidth, previewheight);
                 RectangleF imgrect = General.MakeZoomedRect(new Size(imagewidth, imageheight), atlasrect);
                 if (imgrect.Width < 1.0f)
@@ -758,9 +693,6 @@ namespace CodeImp.DoomBuilder.Data
             loadResult.alphatestWidth = width;
             loadResult.alphatestHeight = height;
 
-			// ConvertImageFormat has already scanned alpha values. Opaque textures are
-			// by far the common case and AlphaTestPixel already treats a null mask as
-			// fully solid, so avoid walking every pixel a second time.
 			if(!ismasked) return;
 
 			BitmapData bmpdata = loadResult.bitmap.LockBits(new Rectangle(0, 0, loadResult.bitmap.Size.Width, loadResult.bitmap.Size.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
@@ -792,7 +724,6 @@ namespace CodeImp.DoomBuilder.Data
 
 			if (indexed && !wantIndexed)
 			{
-				// indexed texture requested, but we didn't generate it, so we have to reload the image
 				ReleaseTexture();
 				imagestate = ImageLoadState.None;
 				wantIndexed = true;
@@ -814,9 +745,6 @@ namespace CodeImp.DoomBuilder.Data
 				return General.Map.Data.LoadingTexture;
 			}
 
-			// Do not turn a large batch of decoded bitmaps into OpenGL textures in one
-			// frame. The renderer refreshes the budget every frame, so this returns the
-			// loading texture only briefly while keeping input and presentation fluid.
 			if(!General.Map.Data.TryBeginTextureUpload(loadedbitmap.Width, loadedbitmap.Height))
 				return General.Map.Data.LoadingTexture;
 
@@ -839,7 +767,7 @@ namespace CodeImp.DoomBuilder.Data
 			}
 
 #if DEBUG
-			texture.Tag = name; //mxd. Helps with tracking undisposed resources...
+			texture.Tag = name;
 #endif
 
 			return indexed ? indexedTexture : texture;
@@ -870,7 +798,6 @@ namespace CodeImp.DoomBuilder.Data
 			return indexed;
 		}
 
-		// This updates a dynamic texture
 		public void UpdateTexture(Bitmap canvas)
 		{
 			if (canvas.PixelFormat != PixelFormat.Format32bppArgb)
@@ -881,7 +808,6 @@ namespace CodeImp.DoomBuilder.Data
             General.Map.Graphics.SetPixels(GetTexture(), canvas);
 		}
 		
-		// This destroys the Direct3D texture
 		public void ReleaseTexture()
 		{
 			texture?.Dispose();
@@ -890,20 +816,15 @@ namespace CodeImp.DoomBuilder.Data
 			indexedTexture = null;
 		}
 
-		// This returns a preview image
 		public virtual Image GetPreview()
 		{
-			// Preview ready?
 			if(previewstate == ImageLoadState.Ready)
 			{
-				// Make a copy
 				return new Bitmap(previewbitmap);
 			}
 
-            // Loading failed?
             if (loadfailed)
 			{
-				// Return error bitmap
 				return Properties.Resources.Failed;
 			}
 
@@ -912,11 +833,9 @@ namespace CodeImp.DoomBuilder.Data
                 General.Map.Data.QueueLoadPreview(this);
             }
 
-            // Return loading bitmap
             return Properties.Resources.Hourglass;
 		}
 
-		//mxd. This greatly speeds up Dictionary lookups
 		public override int GetHashCode()
 		{
 			return hashcode;

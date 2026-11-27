@@ -78,9 +78,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.panel.SuspendLayout();
             this.applypanel.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // groupBox2
-            // 
             groupBox2.Controls.Add(this.cbAbsoluteHeight);
             groupBox2.Controls.Add(this.label2);
             groupBox2.Controls.Add(this.label1);
@@ -94,9 +91,6 @@ namespace CodeImp.DoomBuilder.Windows
             groupBox2.TabIndex = 2;
             groupBox2.TabStop = false;
             groupBox2.Text = " Position ";
-            // 
-            // cbAbsoluteHeight
-            // 
             this.cbAbsoluteHeight.AutoSize = true;
             this.cbAbsoluteHeight.Location = new System.Drawing.Point(12, 111);
             this.cbAbsoluteHeight.Name = "cbAbsoluteHeight";
@@ -105,9 +99,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cbAbsoluteHeight.Text = "Absolute height";
             this.cbAbsoluteHeight.UseVisualStyleBackColor = true;
             this.cbAbsoluteHeight.CheckedChanged += new System.EventHandler(this.cbAbsoluteHeight_CheckedChanged);
-            // 
-            // label2
-            // 
             this.label2.AutoSize = true;
             this.label2.Location = new System.Drawing.Point(5, 21);
             this.label2.Name = "label2";
@@ -115,9 +106,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.label2.TabIndex = 15;
             this.label2.Text = "X:";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // label1
-            // 
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(5, 51);
             this.label1.Name = "label1";
@@ -125,9 +113,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.label1.TabIndex = 14;
             this.label1.Text = "Y:";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // posX
-            // 
             this.posX.AllowDecimal = false;
             this.posX.AllowExpressions = true;
             this.posX.AllowNegative = true;
@@ -144,9 +129,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.posX.StepValues = null;
             this.posX.TabIndex = 13;
             this.posX.WhenTextChanged += new System.EventHandler(this.posX_WhenTextChanged);
-            // 
-            // posY
-            // 
             this.posY.AllowDecimal = false;
             this.posY.AllowExpressions = true;
             this.posY.AllowNegative = true;
@@ -163,9 +145,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.posY.StepValues = null;
             this.posY.TabIndex = 12;
             this.posY.WhenTextChanged += new System.EventHandler(this.posY_WhenTextChanged);
-            // 
-            // posZ
-            // 
             this.posZ.AllowDecimal = false;
             this.posZ.AllowExpressions = true;
             this.posZ.AllowNegative = true;
@@ -182,9 +161,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.posZ.StepValues = null;
             this.posZ.TabIndex = 11;
             this.posZ.WhenTextChanged += new System.EventHandler(this.posZ_WhenTextChanged);
-            // 
-            // zlabel
-            // 
             this.zlabel.AutoSize = true;
             this.zlabel.Location = new System.Drawing.Point(5, 81);
             this.zlabel.Name = "zlabel";
@@ -192,18 +168,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.zlabel.TabIndex = 9;
             this.zlabel.Text = "Height:";
             this.zlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // label7
-            // 
             label7.AutoSize = true;
             label7.Location = new System.Drawing.Point(15, 30);
             label7.Name = "label7";
             label7.Size = new System.Drawing.Size(40, 13);
             label7.TabIndex = 9;
             label7.Text = "Action:";
-            // 
-            // typegroup
-            // 
             this.typegroup.Controls.Add(this.thingtype);
             this.typegroup.Location = new System.Drawing.Point(4, 3);
             this.typegroup.Name = "typegroup";
@@ -211,9 +181,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.typegroup.TabIndex = 0;
             this.typegroup.TabStop = false;
             this.typegroup.Text = " Thing ";
-            // 
-            // thingtype
-            // 
             this.thingtype.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
 			this.thingtype.Location = new System.Drawing.Point(9, 13);
@@ -224,9 +191,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.thingtype.UseMultiSelection = true;
 			this.thingtype.OnTypeChanged += new CodeImp.DoomBuilder.Controls.ThingBrowserControl.TypeChangedDeletegate(this.thingtype_OnTypeChanged);
 			this.thingtype.OnTypeDoubleClicked += new CodeImp.DoomBuilder.Controls.ThingBrowserControl.TypeDoubleClickDeletegate(this.thingtype_OnTypeDoubleClicked);
-			// 
-			// anglecontrol
-			// 
 			this.anglecontrol.Angle = 0;
 			this.anglecontrol.AngleOffset = 0;
 			this.anglecontrol.DoomAngleClamping = false;
@@ -235,9 +199,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.anglecontrol.Size = new System.Drawing.Size(69, 69);
 			this.anglecontrol.TabIndex = 20;
 			this.anglecontrol.AngleChanged += new System.EventHandler(this.anglecontrol_AngleChanged);
-			// 
-			// cbRandomAngle
-			// 
 			this.cbRandomAngle.AutoSize = true;
 			this.cbRandomAngle.Location = new System.Drawing.Point(6, 111);
 			this.cbRandomAngle.Name = "cbRandomAngle";
@@ -246,9 +207,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbRandomAngle.Text = "Random angle";
 			this.cbRandomAngle.UseVisualStyleBackColor = true;
 			this.cbRandomAngle.CheckedChanged += new System.EventHandler(this.cbRandomAngle_CheckedChanged);
-			// 
-			// angle
-			// 
 			this.angle.AllowDecimal = false;
 			this.angle.AllowExpressions = false;
 			this.angle.AllowNegative = true;
@@ -265,9 +223,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.angle.StepValues = null;
 			this.angle.TabIndex = 10;
 			this.angle.WhenTextChanged += new System.EventHandler(this.angle_WhenTextChanged);
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.cbRandomAngle);
 			this.groupBox4.Controls.Add(this.anglecontrol);
 			this.groupBox4.Controls.Add(this.angle);
@@ -277,9 +232,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox4.TabIndex = 3;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = " Angle";
-			// 
-			// settingsgroup
-			// 
 			this.settingsgroup.Controls.Add(this.missingflags);
 			this.settingsgroup.Controls.Add(this.flags);
 			this.settingsgroup.Location = new System.Drawing.Point(260, 3);
@@ -288,9 +240,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.settingsgroup.TabIndex = 1;
 			this.settingsgroup.TabStop = false;
 			this.settingsgroup.Text = " Settings ";
-			// 
-			// missingflags
-			// 
 			this.missingflags.BackColor = System.Drawing.SystemColors.Window;
 			this.missingflags.Image = global::CodeImp.DoomBuilder.Properties.Resources.Warning;
 			this.missingflags.Location = new System.Drawing.Point(55, -2);
@@ -299,9 +248,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.missingflags.TabIndex = 5;
 			this.missingflags.TabStop = false;
 			this.missingflags.Visible = false;
-			// 
-			// flags
-			// 
 			this.flags.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -313,9 +259,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.flags.TabIndex = 0;
 			this.flags.VerticalSpacing = 1;
 			this.flags.OnValueChanged += new System.EventHandler(this.flags_OnValueChanged);
-			// 
-			// actiongroup
-			// 
 			this.actiongroup.Controls.Add(this.argscontrol);
 			this.actiongroup.Controls.Add(this.actionhelp);
 			this.actiongroup.Controls.Add(label7);
@@ -327,23 +270,14 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actiongroup.TabIndex = 22;
 			this.actiongroup.TabStop = false;
 			this.actiongroup.Text = " Action ";
-			// 
-			// argscontrol
-			// 
 			this.argscontrol.Location = new System.Drawing.Point(6, 57);
 			this.argscontrol.Name = "argscontrol";
 			this.argscontrol.Size = new System.Drawing.Size(534, 80);
 			this.argscontrol.TabIndex = 15;
-			// 
-			// actionhelp
-			// 
 			this.actionhelp.Location = new System.Drawing.Point(512, 25);
 			this.actionhelp.Name = "actionhelp";
 			this.actionhelp.Size = new System.Drawing.Size(28, 25);
 			this.actionhelp.TabIndex = 14;
-			// 
-			// action
-			// 
 			this.action.BackColor = System.Drawing.SystemColors.Control;
 			this.action.Cursor = System.Windows.Forms.Cursors.Default;
 			this.action.Empty = false;
@@ -355,9 +289,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.action.TabIndex = 0;
 			this.action.Value = 402;
 			this.action.ValueChanges += new System.EventHandler(this.action_ValueChanges);
-			// 
-			// browseaction
-			// 
 			this.browseaction.Image = global::CodeImp.DoomBuilder.Properties.Resources.List;
 			this.browseaction.Location = new System.Drawing.Point(482, 25);
 			this.browseaction.Name = "browseaction";
@@ -367,9 +298,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tooltip.SetToolTip(this.browseaction, "Browse Action");
 			this.browseaction.UseVisualStyleBackColor = true;
 			this.browseaction.Click += new System.EventHandler(this.browseaction_Click);
-			// 
-			// idgroup
-			// 
 			this.idgroup.Controls.Add(this.tagSelector);
 			this.idgroup.Location = new System.Drawing.Point(4, 533);
 			this.idgroup.Name = "idgroup";
@@ -377,16 +305,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.idgroup.TabIndex = 0;
 			this.idgroup.TabStop = false;
 			this.idgroup.Text = " Identification ";
-			// 
-			// tagSelector
-			// 
 			this.tagSelector.Location = new System.Drawing.Point(6, 19);
 			this.tagSelector.Name = "tagSelector";
 			this.tagSelector.Size = new System.Drawing.Size(534, 35);
 			this.tagSelector.TabIndex = 8;
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(438, 4);
@@ -396,9 +318,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(320, 4);
 			this.apply.Name = "apply";
@@ -407,27 +326,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// hint
-			// 
 			this.hint.Image = global::CodeImp.DoomBuilder.Properties.Resources.Lightbulb;
 			this.hint.Location = new System.Drawing.Point(0, 8);
 			this.hint.Name = "hint";
 			this.hint.Size = new System.Drawing.Size(16, 16);
 			this.hint.TabIndex = 3;
 			this.hint.TabStop = false;
-			// 
-			// hintlabel
-			// 
 			this.hintlabel.AutoSize = true;
 			this.hintlabel.Location = new System.Drawing.Point(18, 3);
 			this.hintlabel.Name = "hintlabel";
 			this.hintlabel.Size = new System.Drawing.Size(195, 26);
 			this.hintlabel.TabIndex = 4;
 			this.hintlabel.Text = "Select categories or several thing types \r\nto randomly assign them to selection";
-			// 
-			// panel
-			// 
 			this.panel.BackColor = System.Drawing.SystemColors.Control;
 			this.panel.Controls.Add(this.actiongroup);
 			this.panel.Controls.Add(this.groupBox4);
@@ -439,9 +349,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.panel.Name = "panel";
 			this.panel.Size = new System.Drawing.Size(553, 606);
 			this.panel.TabIndex = 5;
-			// 
-			// applypanel
-			// 
 			this.applypanel.Controls.Add(this.cancel);
 			this.applypanel.Controls.Add(this.apply);
 			this.applypanel.Controls.Add(this.hintlabel);
@@ -450,9 +357,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.applypanel.Name = "applypanel";
 			this.applypanel.Size = new System.Drawing.Size(553, 32);
 			this.applypanel.TabIndex = 6;
-			// 
-			// ThingEditForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

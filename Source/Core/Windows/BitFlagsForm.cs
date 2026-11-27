@@ -41,10 +41,8 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Constructor
 
-		// Constructor
 		public BitFlagsForm()
 		{
-			// Initialize
 			InitializeComponent();
 		}
 
@@ -52,59 +50,45 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		// When a checkbox is clicked
 		private void box_CheckedChanged(object sender, EventArgs e)
 		{
 			if(!setup)
 			{
-				// Now setting up
 				setup = true;
 
-				// Get this checkbox
 				CheckBox thisbox = (sender as CheckBox);
 				
-				// Checking or unchecking?
 				if(thisbox.Checked)
 				{
-					// Go for all other options
 					foreach(CheckBox b in options.Checkboxes)
 					{
-						// Not the same box?
-						if(b != thisbox)
+						if(b != thisbox && b.Tag is int flag)
 						{
-							// Overlapping bit flags? mxd: box with flag 0 requires special handling...
-							if( (int)b.Tag == 0 || (int)thisbox.Tag == 0 || (((int)b.Tag & (int)thisbox.Tag) != 0) ) 
+							if(flag == 0 || (int)thisbox.Tag == 0 || (flag & (int)thisbox.Tag) != 0)
 							{
-								// Uncheck the other
 								b.Checked = false;
 							}
 						}
 					}
 				}
 
-				// Done
 				setup = false;
 			}
 		}
 		
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Close
 			DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
 			this.value = 0;
 			
-			// Go for all checkboxes to make the final value
 			foreach(CheckBox b in options.Checkboxes)
-				if(b.Checked) value |= (int)b.Tag;
+				if(b.Checked && b.Tag is int flag) value |= flag;
 			
-			// Done
 			DialogResult = DialogResult.OK;
 			this.Close();
 		}
@@ -113,38 +97,29 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Methods
 		
-		// Setup from EnumList
 		public void Setup(EnumList flags, int value)
 		{
 			setup = true;
 			this.value = value;
 			int optionsheight = options.Height;
 			
-			// Make a checkbox for each item
 			foreach(EnumItem item in flags)
 			{
-				// Make the checkbox
-				int flag = item.GetIntValue(); //mxd
+				int flag = item.GetIntValue();
 				CheckBox box = options.Add(flag + ": " + item.Title, item.GetIntValue());
 				
-				// Bind checking event
 				box.CheckedChanged += box_CheckedChanged;
 
-				// Checking the box?
 				if((value & (int)box.Tag) == (int)box.Tag)
 				{
 					box.Checked = true;
 					
-					// Go for all other checkboxes
 					foreach(CheckBox b in options.Checkboxes)
 					{
-						// Not the same box?
-						if(b != box)
+						if(b != box && b.Tag is int otherFlag)
 						{
-							// Overlapping bit flags? mxd: box with flag 0 requires special handling...
-							if( ((int)b.Tag == 0 && value != 0) || ((int)b.Tag & (int)box.Tag) != 0 )
+							if((otherFlag == 0 && value != 0) || (otherFlag & flag) != 0)
 							{
-								// Uncheck the other
 								b.Checked = false;
 							}
 						}
@@ -152,7 +127,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//mxd. Update window size
 			this.Height -= (optionsheight - options.GetHeight());
 			int targetwidth = options.GetWidth();
 			if(targetwidth > options.Width) this.Width += (targetwidth - options.Width);
@@ -160,8 +134,16 @@ namespace CodeImp.DoomBuilder.Windows
 			setup = false;
 		}
 
-		// This shows the dialog
-		// Returns the flags or the same flags when cancelled
+		internal CheckBox AddOption(string title, bool isChecked)
+		{
+			int previousHeight = options.GetHeight();
+			CheckBox box = options.Add(title, null);
+			box.Checked = isChecked;
+			Height += options.GetHeight() - previousHeight;
+			Width += Math.Max(0, options.GetWidth() - options.Width);
+			return box;
+		}
+
 		public static int ShowDialog(IWin32Window owner, EnumList flags, int value)
 		{
 			int result = value;

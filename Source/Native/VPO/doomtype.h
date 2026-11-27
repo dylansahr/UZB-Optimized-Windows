@@ -29,26 +29,17 @@
 #ifndef __DOOMTYPE__
 #define __DOOMTYPE__
 
-// Windows CE is missing some vital ANSI C functions.  We have to
-// use our own replacements.
 
 #ifdef _WIN32_WCE
 #include "libc_wince.h"
 #endif
 
-// C99 integer types; with gcc we just use this.  Other compilers 
-// should add conditional statements that define the C99 types.
 
-// What is really wanted here is stdint.h; however, some old versions
-// of Solaris don't have stdint.h and only have inttypes.h (the 
-// pre-standardisation version).  inttypes.h is also in the C99 
-// standard and defined to include stdint.h, so include this. 
 
 #include <inttypes.h>
 
 #ifdef __cplusplus
 
-// Use builtin bool type with C++.
 
 typedef bool boolean;
 

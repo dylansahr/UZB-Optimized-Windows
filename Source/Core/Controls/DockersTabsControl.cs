@@ -31,7 +31,7 @@ namespace CodeImp.DoomBuilder.Controls
 	{
 		#region ================== Constants
 
-		private const int NOTIFY_BLINK_COUNT = 8; //mxd
+		private const int NOTIFY_BLINK_COUNT = 8;
 
 		#endregion
 
@@ -40,7 +40,6 @@ namespace CodeImp.DoomBuilder.Controls
 		private int highlighttab;
 		private readonly StringFormat stringformat;
 
-		//mxd. Tab notify anmimation
 		private int notifytab;
 		private int notifycounter;
 		private Timer notifytimer;
@@ -49,12 +48,10 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Constructor
 
-		// Constructor
 		public DockersTabsControl()
 		{
 			if(VisualStyleInformation.IsSupportedByOS && VisualStyleInformation.IsEnabledByUser)
 			{
-				// Style settings
 				this.SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.DoubleBuffer, true);
 				this.DrawMode = TabDrawMode.OwnerDrawFixed;
 			}
@@ -62,7 +59,6 @@ namespace CodeImp.DoomBuilder.Controls
 			stringformat = new StringFormat {Alignment = StringAlignment.Center, HotkeyPrefix = HotkeyPrefix.None, LineAlignment = StringAlignment.Center};
 			highlighttab = -1;
 
-			//mxd. Tab notify anmimation
 			notifytimer = new Timer { Interval = 500 };
 			notifytimer.Tick += NotifyTimerOnTick;
 		}
@@ -71,7 +67,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Methods
 
-		//mxd. Start notify animation
 		internal void PlayNotifyAnimation(int tabindex)
 		{
 			notifytab = tabindex;
@@ -79,14 +74,12 @@ namespace CodeImp.DoomBuilder.Controls
 			notifytimer.Start();
 		}
 
-		//mxd
 		private void DrawTab(Graphics graphics, int index)
 		{
 			Rectangle bounds = this.GetTabRect(index);
 			VisualStyleRenderer renderer;
 			bool selected = (index == this.SelectedIndex);
 
-			// Transform bounds?
 			switch(this.Alignment)
 			{
 				case TabAlignment.Right:
@@ -114,13 +107,11 @@ namespace CodeImp.DoomBuilder.Controls
 
 			Bitmap drawimage = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppArgb);
 
-			// Draw tab
 			using(Graphics g = Graphics.FromImage(drawimage))
 			{
 				Rectangle bgbounds = new Rectangle(0, 0, bounds.Width, bounds.Height + 1);
 				bgbounds.Inflate(-1, 0);
 
-				// Use alternate colors on odd numbers
 				if(notifytab == index && notifycounter % 2 != 0)
 				{
 					g.FillRectangle(SystemBrushes.Highlight, bgbounds);
@@ -133,7 +124,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Rotate image?
 			switch(this.Alignment)
 			{
 				case TabAlignment.Right:
@@ -153,16 +143,13 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Events
 
-		//mxd. Stop notify animation if user selects animated tab
 		protected override void OnSelectedIndexChanged(EventArgs e)
 		{
-			// Stop animation 
 			if(notifytab != -1 && this.SelectedIndex == notifytab)
 			{
 				notifytimer.Stop();
 				notifytab = -1;
 
-				// Redraw needed?
 				if(notifycounter % 2 != 0) this.Invalidate();
 				notifycounter = 0;
 			}
@@ -170,19 +157,16 @@ namespace CodeImp.DoomBuilder.Controls
 			base.OnSelectedIndexChanged(e);
 		}
 		
-		//mxd. Redrawing needed
 		protected override void OnPaint(PaintEventArgs e)
 		{
 			if(VisualStyleInformation.IsSupportedByOS && VisualStyleInformation.IsEnabledByUser)
 			{
-				// Draw tabs
 				for(int i = 0; i < this.TabPages.Count; i++)
 				{
 					if(i == this.SelectedIndex) continue;
 					DrawTab(e.Graphics, i);
 				}
 
-				// Draw selected tab
 				if(this.SelectedIndex != -1) DrawTab(e.Graphics, this.SelectedIndex);
 			}
 			else
@@ -191,7 +175,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// Mouse moves
 		protected override void OnMouseMove(MouseEventArgs e)
 		{
 			if(VisualStyleInformation.IsSupportedByOS && VisualStyleInformation.IsEnabledByUser)
@@ -199,7 +182,6 @@ namespace CodeImp.DoomBuilder.Controls
 				int foundindex = -1;
 				Rectangle prect = new Rectangle(e.Location, Size.Empty);
 				
-				// Check in which tab the mouse is
 				for(int i = this.TabPages.Count - 1; i >= 0; i--)
 				{
 					Rectangle tabrect = this.GetTabRect(i);
@@ -211,7 +193,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 				}
 				
-				// Redraw?
 				if(foundindex != highlighttab)
 				{
 					highlighttab = foundindex;
@@ -222,12 +203,10 @@ namespace CodeImp.DoomBuilder.Controls
 			base.OnMouseMove(e);
 		}
 		
-		// Mouse leaves
 		protected override void OnMouseLeave(EventArgs e)
 		{
 			if(VisualStyleInformation.IsSupportedByOS && VisualStyleInformation.IsEnabledByUser)
 			{
-				// Redraw?
 				if(highlighttab != -1)
 				{
 					highlighttab = -1;
@@ -238,27 +217,20 @@ namespace CodeImp.DoomBuilder.Controls
 			base.OnMouseLeave(e);
 		}
 		
-		// Tabs don't process keys
 		protected override void OnKeyDown(KeyEventArgs ke)
 		{
 			DockersControl docker = this.Parent as DockersControl;
 
-			// Only absorb the key press when no focused on an input control, otherwise
-			// the input controls may not receive certain keys such as delete and arrow keys
 			if(docker != null && !docker.IsFocused) ke.Handled = true;
 		}
 
-		// Tabs don't process keys
 		protected override void OnKeyUp(KeyEventArgs e)
 		{
 			DockersControl docker = this.Parent as DockersControl;
 
-			// Only absorb the key press when no focused on an input control, otherwise
-			// the input controls may not receive certain keys such as delete and arrow keys
 			if(docker != null && !docker.IsFocused) e.Handled = true;
 		}
 
-		//mxd. Update notyfy animation
 		private void NotifyTimerOnTick(object sender, EventArgs eventArgs)
 		{
 			if(notifycounter++ == NOTIFY_BLINK_COUNT)
@@ -268,7 +240,6 @@ namespace CodeImp.DoomBuilder.Controls
 				notifytab = -1;
 			}
 
-			// Trigger redraw
 			this.Invalidate();
 		}
 		

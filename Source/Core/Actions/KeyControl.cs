@@ -33,26 +33,20 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public KeyControl(Keys key, string name)
 		{
-			// Initialize
 			this.key = (int)key;
 			this.name = name;
 		}
 
-		// Constructor
 		public KeyControl(SpecialKeys key, string name)
 		{
-			// Initialize
 			this.key = (int)key;
 			this.name = name;
 		}
 
-		// Constructor
 		public KeyControl(int key, string name)
 		{
-			// Initialize
 			this.key = key;
 			this.name = name;
 		}
@@ -61,7 +55,6 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Methods
 
-		// Returns name
 		public override string ToString()
 		{
 			return name;

@@ -30,7 +30,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultObsoleteThing(Thing t, string message) 
 		{
-			// Initialize
 			this.thing = t;
 			this.viewobjects.Add(t);
 			this.hidden = t.IgnoredErrorChecks.Contains(this.GetType());
@@ -45,7 +44,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -54,19 +52,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(thing.IgnoredErrorChecks.Contains(t)) thing.IgnoredErrorChecks.Remove(t);
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString() 
 		{
 			return "Thing " + thing.Index + " (" + General.Map.Data.GetThingInfo(thing.Type).Title + ") at " + thing.Position.x + ", " + thing.Position.y + " is obsolete.";
 		}
 
-		// Rendering
 		public override void  RenderOverlaySelection(IRenderer2D renderer) 
 		{
 			renderer.RenderThing(thing, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 		}
 
-		// This edits the thing
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Edit obsolete thing");
@@ -81,7 +76,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return false;
 		}
 		
-		// This removes the thing
 		public override bool Button2Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Delete obsolete thing");

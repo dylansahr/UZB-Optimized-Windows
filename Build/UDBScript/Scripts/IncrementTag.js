@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -187,20 +186,17 @@ const things = UDB.Map.getSelectedOrHighlightedThings();
 if (sectors.length + lines.length + things.length === 0)
     UDB.die('No map elements selected');
 
-// Sector and line tags
 [...sectors, ...lines].forEach(element => {
     const oldTags = element.getTags().filter(t => t > 0);
     oldTags.forEach(t => element.removeTag(t));
     oldTags.forEach(t => element.addTag(t + UDB.ScriptOptions.tag));
 });
 
-// Thing tags
 things.forEach(thing => {
     if (thing.tag > 0)
         thing.tag += UDB.ScriptOptions.tag;
 });
 
-// Line ID arguments
 lines.forEach(line => {
     lineArgsWithIDs.forEach(allArgs => {
         const args = allArgs.get(line.action);
@@ -211,7 +207,6 @@ lines.forEach(line => {
     });
 });
 
-// Thing ID arguments
 things.forEach(thing => {
     const args = thingArgsWithLineIDs.get(thing.type);
     args?.forEach(arg => {

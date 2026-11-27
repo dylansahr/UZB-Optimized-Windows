@@ -34,7 +34,6 @@ namespace CodeImp.DoomBuilder.Types
 		{
 			base.SetupArgument(attr, arginfo);
 
-			//mxd. We don't want to store this type
 			index = (int)UniversalType.Float;
 		}
 
@@ -42,26 +41,21 @@ namespace CodeImp.DoomBuilder.Types
 		{
 			base.SetupField(attr, fieldinfo);
 
-			//mxd. We don't want to store this type
 			index = (int)UniversalType.Float;
 		}
 
 		public override void SetValue(object value) 
 		{
-			// Null?
 			if(value == null) 
 			{
 				this.value = 0.0f;
 			}
-			// Compatible type?
 			else if((value is int) || (value is float) || (value is bool)) 
 			{
-				// Set directly
 				this.value = Convert.ToSingle(value);
 			} 
 			else
 			{
-				// Try parsing as string
 				float result;
 				if(float.TryParse(value.ToString(), NumberStyles.Float, CultureInfo.CurrentCulture, out result)) 
 				{
@@ -69,7 +63,6 @@ namespace CodeImp.DoomBuilder.Types
 				} 
 				else 
 				{
-					//mxd. Try to parse value as random range
 					string[] parts = value.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
 					if(parts.Length == 2) 
@@ -91,19 +84,19 @@ namespace CodeImp.DoomBuilder.Types
 
 		public override object GetValue() 
 		{
-			if(randomvalue)	return General.Random(min, max); //mxd
+			if(randomvalue)	return General.Random(min, max);
 			return this.value;
 		}
 
 		public override int GetIntValue() 
 		{
-			if(randomvalue)	return (int)General.Random(min, max); //mxd
+			if(randomvalue)	return (int)General.Random(min, max);
 			return (int)this.value;
 		}
 
 		public override string GetStringValue() 
 		{
-			if(randomvalue) return General.Random(min, max).ToString(CultureInfo.InvariantCulture); //mxd
+			if(randomvalue) return General.Random(min, max).ToString(CultureInfo.InvariantCulture);
 			return this.value.ToString(CultureInfo.InvariantCulture);
 		}
 

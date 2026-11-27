@@ -28,13 +28,10 @@ namespace CodeImp.DoomBuilder.Geometry
 	{
 		#region ================== Variables
 		
-		// Position
 		private Vector2D pos;
 		
-		// Along a sidedef?
 		private Sidedef sidedef;
 		
-		// Lists
 		private LinkedListNode<EarClipVertex> vertslink;
 		private LinkedListNode<EarClipVertex> reflexlink;
 		private LinkedListNode<EarClipVertex> eartiplink;
@@ -53,40 +50,30 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		#region ================== Constructor / Disposer
 
-		// Copy constructor
 		internal EarClipVertex(EarClipVertex v)
 		{
-			// Initialize
 			this.pos = v.pos;
 			this.sidedef = v.sidedef;
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Copy constructor
 		internal EarClipVertex(EarClipVertex v, Sidedef sidedef)
 		{
-			// Initialize
 			this.pos = v.pos;
 			this.sidedef = sidedef;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Constructor
 		internal EarClipVertex(Vector2D v, Sidedef sidedef)
 		{
-			// Initialize
 			this.pos = v;
 			this.sidedef = sidedef;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		internal void Dispose()
 		{
 			reflexlink = null;
@@ -99,13 +86,11 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		#region ================== Methods
 
-		// This sets the main linked list node
 		internal void SetVertsLink(LinkedListNode<EarClipVertex> link)
 		{
 			this.vertslink = link;
 		}
 		
-		// This removes the item from all lists
 		internal void Remove()
 		{
 			vertslink.List.Remove(vertslink);
@@ -116,7 +101,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			vertslink = null;
 		}
 
-		// This adds to reflexes list
 		public void AddReflex(LinkedList<EarClipVertex> reflexes)
 		{
 			#if DEBUG
@@ -125,14 +109,12 @@ namespace CodeImp.DoomBuilder.Geometry
 			if(reflexlink == null) reflexlink = reflexes.AddLast(this);
 		}
 
-		// This removes from reflexes list
 		internal void RemoveReflex()
 		{
 			if(reflexlink != null) reflexlink.List.Remove(reflexlink);
 			reflexlink = null;
 		}
 
-		// This adds to eartips list
 		internal void AddEarTip(LinkedList<EarClipVertex> eartips)
 		{
 			#if DEBUG
@@ -141,7 +123,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			if(eartiplink == null) eartiplink = eartips.AddLast(this);
 		}
 
-		// This removes from eartips list
 		internal void RemoveEarTip()
 		{
 			if(eartiplink != null) eartiplink.List.Remove(eartiplink);

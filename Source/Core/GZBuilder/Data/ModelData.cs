@@ -12,8 +12,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 	{
 		#region ================== Constants
 
-		// Keep sage order of extensions as in GZDoom's r_data\models\models.cpp FindGFXFile function. That doesn't
-		// list .dds, but just keep it in here
 		public static readonly string[] SUPPORTED_TEXTURE_EXTENSIONS = { ".png", ".jpg", ".tga", ".pcx", ".dds" };
 
 		#endregion
@@ -36,16 +34,16 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		internal List<Dictionary<int, string>> SurfaceSkinNames;
 		internal List<string> FrameNames;
 		internal List<int> FrameIndices;
-		internal string Path; // biwa
+		internal string Path;
 
 		internal GZModel Model;
 
 		internal Vector3f Scale { get { return scale; } }
 		internal Vector3f RotationCenter { get { return rotationcenter; } set { rotationcenter = value; } }
-		internal Matrix Transform { get { /* return (General.Settings.DOOMStretchView ? transformstretched : transform); */ return transformstretched; } }
+		internal Matrix Transform { get {   return transformstretched; } }
         internal Matrix TransformRotation { get { return transformrotation; } }
-		internal bool OverridePalette; // Used for voxel models only 
-		internal float AngleOffset; // Used for voxel models only
+		internal bool OverridePalette;
+		internal float AngleOffset;
 		internal bool InheritActorPitch;
 		internal bool UseActorPitch;
 		internal bool UseActorRoll;
@@ -53,11 +51,9 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		internal bool IsVoxel;
 
-		// Hashing
 		private static int hashcounter;
 		private readonly int hashcode;
 
-		// Disposing
 		private bool isdisposed;
 
 		public ModelLoadState LoadState { get { return loadstate; } internal set { loadstate = value; } }
@@ -81,10 +77,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		internal void Dispose() 
 		{
-			// Not already disposed?
 			if(!isdisposed) 
 			{
-				// Clean up
 				if(Model != null)
 				{
 					foreach(Mesh mesh in Model.Meshes) mesh.Dispose();
@@ -92,7 +86,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					loadstate = ModelLoadState.None;
 				}
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -105,7 +98,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			transformstretched = Matrix.Scaling(1.0f, 1.0f, General.Map.Data.InvertedVerticalViewStretch) * transform;
 		}
 
-		//mxd. This greatly speeds up Dictionary lookups
 		public override int GetHashCode()
 		{
 			return hashcode;

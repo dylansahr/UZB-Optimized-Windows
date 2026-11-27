@@ -69,7 +69,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls {
 			button4.Visible = !use;
 		}
 
-//events
 		private void trackBar1_ValueChanged(object sender, EventArgs e) 
 		{
 			numericUpDown1.Value = ((TrackBar)sender).Value;
@@ -88,7 +87,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls {
 			}
 
 			blockEvents = true;
-			trackBar1.Value = General.Clamp(val, trackBar1.Minimum, trackBar1.Maximum); //clamp it!
+			trackBar1.Value = General.Clamp(val, trackBar1.Minimum, trackBar1.Maximum);
 			blockEvents = blockEventsStatus;
 		}
 

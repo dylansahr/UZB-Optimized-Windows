@@ -30,7 +30,6 @@ namespace CodeImp.DoomBuilder.Actions
 	{
 		#region ================== Variables
 
-		// Mouse input
 		private RawMouse mouse;
 		private bool firstProcess = true;
 		private bool processing;
@@ -65,12 +64,10 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public MouseInput(Control source)
 		{
 			this.source = source;
 
-			// Start mouse input
 			try
 			{
 				mouse = new RawMouse(source);
@@ -84,19 +81,14 @@ namespace CodeImp.DoomBuilder.Actions
 			MouseInput_ShowCursor(false);
 			#endif
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public void Dispose()
 		{
 			if(disposed) return;
 			disposed = true;
 
-			// Clear the field before destroying the native input window. DestroyWindow
-			// can dispatch focus/window messages, so a nested frame must not see this
-			// MouseInput as usable while Alt+Tab is tearing it down.
 			RawMouse oldmouse = mouse;
 			mouse = null;
 			if(oldmouse != null) oldmouse.Dispose();
@@ -114,10 +106,6 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Processing
 
-		// Rendering a very large view can keep the UI thread busy long enough for raw
-		// mouse messages to accumulate. Process every pending delta before polling the
-		// native accumulator, so old motion is coalesced into this frame instead of
-		// being replayed for several seconds after the user stops moving the mouse.
 		private static void DrainPendingRawMouseInput()
 		{
 			NativeMessage message;
@@ -125,12 +113,8 @@ namespace CodeImp.DoomBuilder.Actions
 				DispatchMessage(ref message);
 		}
 
-		// This processes the input
 		public Vector2D Process()
 		{
-			// ProcessFrame can be entered again while pending native input is dispatched.
-			// Focus loss disposes this object, so nested or post-disposal processing must
-			// return a neutral delta instead of touching a released RawMouse instance.
 			if(disposed || processing) return new Vector2D();
 
 			processing = true;
@@ -138,12 +122,10 @@ namespace CodeImp.DoomBuilder.Actions
 			{
 				float msX, msY;
 				RawMouse currentmouse = mouse;
-				if(currentmouse != null) // Windows version where RawInput is available
+				if(currentmouse != null)
 				{
 					DrainPendingRawMouseInput();
 
-					// Dispatching WM_INPUT can indirectly process an Alt+Tab/deactivate
-					// message and dispose the device. Re-read it after the dispatch.
 					currentmouse = mouse;
 					if(disposed || currentmouse == null || currentmouse.Disposed)
 						return new Vector2D();
@@ -152,14 +134,14 @@ namespace CodeImp.DoomBuilder.Actions
 					msX = ms.X;
 					msY = ms.Y;
 				}
-				else // Fallback implementation for unix
+				else
 				{
 					if(source == null || source.IsDisposed || !source.IsHandleCreated)
 						return new Vector2D();
 
 					Point pos = Cursor.Position;
 
-					Rectangle clipBox = source.RectangleToScreen(source.ClientRectangle); //Cursor.Clip;
+					Rectangle clipBox = source.RectangleToScreen(source.ClientRectangle);
 					Cursor.Position = new Point(clipBox.X + clipBox.Width / 2, clipBox.Y + clipBox.Height / 2);
 
 					if(firstProcess)
@@ -173,7 +155,6 @@ namespace CodeImp.DoomBuilder.Actions
 					lastPos = Cursor.Position;
 				}
 
-				// Calculate changes depending on sensitivity
 				float changex = msX * General.Settings.VisualMouseSensX * General.Settings.MouseSpeed * 0.01f;
 				float changey = msY * General.Settings.VisualMouseSensY * General.Settings.MouseSpeed * 0.01f;
 

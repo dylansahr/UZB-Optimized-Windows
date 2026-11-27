@@ -6,10 +6,9 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 {
 	public sealed class ThingCopyData 
 	{
-		// Properties
 		private readonly int type;
 		private readonly Vector3D pos;
-		private readonly int angledoom;	// Angle as entered / stored in file
+		private readonly int angledoom;
 		private readonly Dictionary<string, bool> flags;
 		private readonly int tag;
 		private readonly int action;

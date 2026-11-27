@@ -27,40 +27,10 @@
 #ifndef __R_PLANE__
 #define __R_PLANE__
 
-/*
-// Visplane related.
-extern  short * lastopening;
 
+#define MAXVISPLANES	512
 
-typedef void (*planefunction_t) (int top, int bottom);
+#define MAXOPENINGS	SCREENWIDTH*256
 
-extern short		floorclip[SCREENWIDTH];
-extern short		ceilingclip[SCREENWIDTH];
-
-extern fixed_t		yslope[SCREENHEIGHT];
-extern fixed_t		distscale[SCREENWIDTH];
-
-void R_ClearPlanes (void);
-
-void R_MapPlane ( int y, int x1, int x2 );
-void R_MakeSpans ( int x, int t1, int b1, int t2, int b2 );
-void R_DrawPlanes (void);
-
-visplane_t* R_FindPlane ( fixed_t height, int picnum, int lightlevel );
-visplane_t* R_CheckPlane ( visplane_t* pl, int start, int stop );
-*/
-
-// #define MAXVISPLANES	128
-#define MAXVISPLANES	512   // andrewj: increased for Visplane Explorer
-
-// #define MAXOPENINGS	SCREENWIDTH*64
-#define MAXOPENINGS	SCREENWIDTH*256  // andrewj: increased for Visplane Explorer
-
-/*
-extern int total_visplanes;
-extern int total_drawsegs;
-extern int total_openings;
-extern int   max_solidsegs;
-*/
 
 #endif

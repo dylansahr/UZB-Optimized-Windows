@@ -11,20 +11,16 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			InitializeComponent();
 		}
 
-		// This invokes an action from control event
 		private void InvokeTaggedAction(object sender, EventArgs e) 
 		{
 			General.Interface.InvokeTaggedAction(sender, e);
 		}
 
-		// This registers with the core
 		public void Register() 
 		{
-			// Add the menus to the core
 			General.Interface.BeginToolbarUpdate();
 
 #if MONO_WINFORMS
-			// Mono fix
 			menuStrip.Items.Clear();
 			toolStrip.Items.Clear();
 			stripimport.DropDownItems.Clear();
@@ -40,10 +36,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			General.Interface.EndToolbarUpdate();
 		}
 
-		// This unregisters from the core
 		public void Unregister() 
 		{
-			// Remove the menus from the core
 			General.Interface.BeginToolbarUpdate();
 
 			General.Interface.RemoveMenu(menujitter);

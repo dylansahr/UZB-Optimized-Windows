@@ -42,12 +42,12 @@ namespace CodeImp.DoomBuilder.Types
 		AngleDegreesFloat = 17,
 		ThingType = 18,
 		ThingClass = 19,
-		RandomInteger = 20, //mxd
-		RandomFloat = 21, //mxd
-		AngleByte = 22, //mxd
-		ThingRadius = 23, //mxd
-		ThingHeight = 24, //mxd
-		PolyobjectNumber = 25, //mxd
-		EnumOptionAndBits = 26, //mxd
+		RandomInteger = 20,
+		RandomFloat = 21,
+		AngleByte = 22,
+		ThingRadius = 23,
+		ThingHeight = 24,
+		PolyobjectNumber = 25,
+		EnumOptionAndBits = 26,
 	}
 }

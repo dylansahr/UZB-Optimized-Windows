@@ -1,24 +1,4 @@
-﻿/*
-**  BuilderNative Renderer
-**  Copyright (c) 2019 Magnus Norddahl
-**
-**  This software is provided 'as-is', without any express or implied
-**  warranty.  In no event will the authors be held liable for any damages
-**  arising from the use of this software.
-**
-**  Permission is granted to anyone to use this software for any purpose,
-**  including commercial applications, and to alter it and redistribute it
-**  freely, subject to the following restrictions:
-**
-**  1. The origin of this software must not be misrepresented; you must not
-**     claim that you wrote the original software. If you use this software
-**     in a product, an acknowledgment in the product documentation would be
-**     appreciated but is not required.
-**  2. Altered source versions must be plainly marked as such, and must not be
-**     misrepresented as being the original software.
-**  3. This notice may not be removed or altered from any source distribution.
-*/
-
+﻿
 #include "Precomp.h"
 #include "GLRenderDevice.h"
 #include "GLVertexBuffer.h"
@@ -50,8 +30,10 @@ GLRenderDevice::GLRenderDevice(void* disp, void* window, bool debug)
 	if (Context)
 	{
 		Context->MakeCurrent();
+		GLint samples = 0;
+		glGetIntegerv(GL_SAMPLES, &samples);
+		mVisualDepthSupported = glClipControl != nullptr && samples == 0;
 
-//#ifdef _DEBUG
 		if (debug)
 		{
 			FILE* f = fopen("OpenGLDebug.log", "wb");
@@ -67,7 +49,6 @@ GLRenderDevice::GLRenderDevice(void* disp, void* window, bool debug)
 				glDebugMessageCallback(&GLLogCallback, nullptr);
 			}
 		}
-//#endif
 
 		glGenVertexArrays(1, &mStreamVAO);
 		glGenBuffers(1, &mStreamVertexBuffer);
@@ -125,6 +106,7 @@ GLRenderDevice::~GLRenderDevice()
 		    }
 		}
 
+		DestroyVisualFramebuffer();
 		mShaderManager->ReleaseResources();
 		Context->ClearCurrent();
 	}
@@ -408,9 +390,65 @@ void GLRenderDevice::CheckContext()
 	mContextIsCurrent = true;
 }
 
-bool GLRenderDevice::StartRendering(bool clear, int backcolor, Texture* itarget, bool usedepthbuffer)
+void GLRenderDevice::DestroyVisualFramebuffer()
+{
+	if (mVisualFramebuffer) glDeleteFramebuffers(1, &mVisualFramebuffer);
+	if (mVisualColor) glDeleteRenderbuffers(1, &mVisualColor);
+	if (mVisualDepth) glDeleteRenderbuffers(1, &mVisualDepth);
+	mVisualFramebuffer = mVisualColor = mVisualDepth = 0;
+}
+
+bool GLRenderDevice::PrepareVisualDepth()
+{
+	if (!mVisualDepthSupported) return false;
+	const int width = Context->GetWidth();
+	const int height = Context->GetHeight();
+	if (width <= 0 || height <= 0) return false;
+	if (mVisualFramebuffer && width == mVisualWidth && height == mVisualHeight) return true;
+
+	RequireContext();
+	DestroyVisualFramebuffer();
+	glGenFramebuffers(1, &mVisualFramebuffer);
+	glBindFramebuffer(GL_FRAMEBUFFER, mVisualFramebuffer);
+
+	glGenRenderbuffers(1, &mVisualColor);
+	glBindRenderbuffer(GL_RENDERBUFFER, mVisualColor);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, width, height);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, mVisualColor);
+
+	glGenRenderbuffers(1, &mVisualDepth);
+	glBindRenderbuffer(GL_RENDERBUFFER, mVisualDepth);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT32F, width, height);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, mVisualDepth);
+
+	const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+	const GLenum error = glGetError();
+	glBindRenderbuffer(GL_RENDERBUFFER, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	if (!complete || error != GL_NO_ERROR)
+	{
+		DestroyVisualFramebuffer();
+		mVisualDepthSupported = false;
+		return false;
+	}
+
+	mVisualWidth = width;
+	mVisualHeight = height;
+	return true;
+}
+
+void GLRenderDevice::SetReversedDepth(bool reversed)
+{
+	if (mReversedDepth == reversed) return;
+	glClipControl(GL_LOWER_LEFT, reversed ? GL_ZERO_TO_ONE : GL_NEGATIVE_ONE_TO_ONE);
+	mReversedDepth = reversed;
+	mDepthStateChanged = true;
+}
+
+bool GLRenderDevice::StartRendering(bool clear, int backcolor, Texture* itarget, bool usedepthbuffer, bool reversedDepth)
 {
 	RequireContext();
+	SetReversedDepth(reversedDepth);
 
 	GLTexture* target = static_cast<GLTexture*>(itarget);
 	if (target)
@@ -432,9 +470,9 @@ bool GLRenderDevice::StartRendering(bool clear, int backcolor, Texture* itarget,
 	}
 	else
 	{
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-		mViewportWidth = Context->GetWidth();
-		mViewportHeight = Context->GetHeight();
+		glBindFramebuffer(GL_FRAMEBUFFER, mReversedDepth ? mVisualFramebuffer : 0);
+		mViewportWidth = mReversedDepth ? mVisualWidth : Context->GetWidth();
+		mViewportHeight = mReversedDepth ? mVisualHeight : Context->GetHeight();
 		if (!ApplyViewport()) return false;
 	}
 
@@ -443,7 +481,7 @@ bool GLRenderDevice::StartRendering(bool clear, int backcolor, Texture* itarget,
 		glEnable(GL_DEPTH_TEST);
 		glDepthMask(GL_TRUE);
 		glClearColor(RPART(backcolor) / 255.0f, GPART(backcolor) / 255.0f, BPART(backcolor) / 255.0f, APART(backcolor) / 255.0f);
-		glClearDepthf(1.0f);
+		glClearDepthf(mReversedDepth ? 0.0f : 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 	else if (clear)
@@ -474,6 +512,15 @@ bool GLRenderDevice::FinishRendering()
 bool GLRenderDevice::Present()
 {
 	Context->MakeCurrent();
+	if (mReversedDepth)
+	{
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, mVisualFramebuffer);
+		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+		glBlitFramebuffer(0, 0, mVisualWidth, mVisualHeight, 0, 0, Context->GetWidth(), Context->GetHeight(),
+			GL_COLOR_BUFFER_BIT, GL_NEAREST);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		SetReversedDepth(false);
+	}
 	Context->SwapBuffers();
 	ProcessDeleteList();
 	return CheckGLError();
@@ -522,7 +569,6 @@ void GLRenderDevice::GarbageCollectBuffer(int size, VertexFormat format)
 	for (GLVertexBuffer* buf : sharedbuf->VertexBuffers)
 		totalSize += buf->Size;
 
-	// If buffer is only half full we only need to GC. Otherwise we also need to expand the buffer size.
 	int newSize = std::max(totalSize, sharedbuf->Size);
 	if (newSize < totalSize * 2) newSize *= 2;
 
@@ -538,7 +584,6 @@ void GLRenderDevice::GarbageCollectBuffer(int size, VertexFormat format)
 
 	glBindBuffer(GL_COPY_READ_BUFFER, old->GetBuffer());
 
-	// Copy all ranges still in use to the new buffer
 	int stride = (format == VertexFormat::Flat ? VertexBuffer::FlatStride : VertexBuffer::WorldStride);
 	int readPos = 0;
 	int writePos = 0;
@@ -747,7 +792,6 @@ void GLRenderDevice::SetShader(ShaderName name)
 
 void GLRenderDevice::SetUniform(UniformName name, const void* values, int count, int bytesize)
 {
-	// "count" should be in bytes now
 	UniformInfo& info = mUniformInfo[(int)name];
 	info.Count = count;
 	info.Data.resize(bytesize);
@@ -843,7 +887,7 @@ bool GLRenderDevice::ApplyDepthState()
 	if (mDepthTest)
 	{
 		glEnable(GL_DEPTH_TEST);
-		glDepthFunc(GL_LEQUAL);
+		glDepthFunc(mReversedDepth ? GL_GEQUAL : GL_LEQUAL);
 		glDepthMask(mDepthWrite ? GL_TRUE : GL_FALSE);
 	}
 	else

@@ -64,15 +64,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			UniversalType.SectorTag,
 			UniversalType.ThingTag,
 			UniversalType.LinedefTag,
-			//UniversalType.EnumStrings,
 			UniversalType.AngleDegreesFloat,
 			UniversalType.ThingType,
 			UniversalType.ThingClass,
-			//UniversalType.RandomInteger,
-			//UniversalType.RandomFloat,
 			UniversalType.AngleByte,
-			//UniversalType.ThingRadius,
-			//UniversalType.ThingHeight,
 			UniversalType.PolyobjectNumber
 		};
 
@@ -87,7 +82,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			this.type = type;
 			this.enumvalues = enumvalues;
 
-			// If it's an enum try to get the default value from default value number
 			if(enumvalues != null && enumvalues.Count > 0)
 			{
 				foreach (DictionaryEntry de in enumvalues)
@@ -113,14 +107,13 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		#region ================== Methods
 
-		/// <summary>
-		/// Reloads the type handler. This is necessary so that changed enums (like sector tags) are updated
-		/// </summary>
+		
+
+
 		public void ReloadTypeHandler()
 		{
 			object tmpvalue = typehandler.GetValue();
 
-			// This only needs to be done if it's an enum
 			if (typehandler.IsEnumerable)
 			{
 				typehandler = General.Types.GetFieldHandler(type, defaultvalue);
@@ -129,9 +122,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Fills the enum list
-		/// </summary>
+		
+
+
 		private void FillEnumList()
 		{
 			if (enumvalues != null)

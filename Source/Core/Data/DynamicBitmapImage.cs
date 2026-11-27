@@ -33,30 +33,23 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public DynamicBitmapImage(Bitmap img, string name) : base(img, name)
 		{
 			if (img.PixelFormat != PixelFormat.Format32bppArgb)
 				throw new Exception("Dynamic images must be in 32 bits ARGB format.");
 
-			// Initialize
 			this.UseColorCorrection = false;
 			this.dynamictexture = true;
 
-			// This resource is volatile
 			General.Map.Graphics.RegisterResource(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				General.Map.Graphics.UnregisterResource(this);
 
-				// Done
 				base.Dispose();
 			}
 		}
@@ -65,13 +58,11 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		// Unload the resource because Direct3D says so
 		public void UnloadResource()
 		{
 			ReleaseTexture();
 		}
 
-		// Reload the resource
 		public void ReloadResource()
 		{
 		}

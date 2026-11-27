@@ -27,11 +27,6 @@ using CodeImp.DoomBuilder.Editing;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	// No action or button for this mode, it is automatic.
-	// The EditMode attribute does not have to be specified unless the
-	// mode must be activated by class name rather than direct instance.
-	// In that case, just specifying the attribute like this is enough:
-	// [EditMode]
 
 	[EditMode(DisplayName = "Linedefs",
 			  AllowCopyPaste = false,
@@ -56,10 +51,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor to start dragging immediately
 		public DragLinedefsMode(Vector2D dragstartmappos, ICollection<Linedef> lines)
 		{
-			// Mark what we are dragging
 			General.Map.Map.ClearAllMarks(false);
 
 			draglines = new List<Linedef>(lines.Count);
@@ -72,26 +65,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ICollection<Vertex> verts = General.Map.Map.GetVerticesFromLinesMarks(true);
 			foreach (Vertex v in verts) v.Marked = true;
 
-			// Get line collections
 			unmovinglines = General.Map.Map.GetSelectedLinedefs(false);
 
-			// Initialize
 			base.StartDrag(dragstartmappos);
-			undodescription = (draglines.Count == 1 ? "Drag linedef" : "Drag " + draglines.Count + " linedefs"); //mxd
+			undodescription = (draglines.Count == 1 ? "Drag linedef" : "Drag " + draglines.Count + " linedefs");
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 
-				// Done
 				base.Dispose();
 			}
 		}
@@ -100,7 +86,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 		
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
@@ -109,7 +94,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(CheckViewChanged())
 			{
-				// Start rendering things
 				if(renderer.StartThings(true))
 				{
 					renderer.RenderThingSet(General.Map.Map.Things, General.Settings.ActiveThingsAlpha);
@@ -121,13 +105,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.Present();
 		}
 
-		// This redraws only the required things
 		protected override void UpdateRedraw()
 		{
-			// Start rendering structure
 			if(renderer.StartPlotter(true))
 			{
-				// Render lines and vertices
 				renderer.PlotLinedefSet(unmovinglines);
 
 				foreach (Linedef ld in draglines)
@@ -140,16 +121,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				renderer.PlotVerticesSet(General.Map.Map.Vertices);
 
-				// Draw the dragged item highlighted
-				// This is important to know, because this item is used
-				// for snapping to the grid and snapping to nearest items
 				renderer.PlotVertex(dragitem, ColorCollection.HIGHLIGHT);
 
-				// Done
 				renderer.Finish();
 			}
 
-			//mxd. Render things
 			if(renderer.StartThings(true)) 
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha);
@@ -159,7 +135,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Redraw overlay
 			if(renderer.StartOverlay(true))
 			{
 				renderer.RenderText(labels);

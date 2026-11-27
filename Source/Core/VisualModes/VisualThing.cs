@@ -21,7 +21,7 @@ using System.Collections.Generic;
 using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Geometry;
-using CodeImp.DoomBuilder.GZBuilder.Data; //mxd
+using CodeImp.DoomBuilder.GZBuilder.Data;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Rendering;
 using CodeImp.DoomBuilder.GZBuilder;
@@ -35,105 +35,81 @@ namespace CodeImp.DoomBuilder.VisualModes
 	{
 		#region ================== Constants
 
-		protected const int FIXED_RADIUS = 8; //mxd. Used to render things with zero width and radius
+		protected const int FIXED_RADIUS = 8;
 		private const float DYNLIGHT_INTENSITY_SCALER = 255.0f;
-		private const float SUBLIGHT_INTENSITY_SCALER = 255.0f * 1.5f; // Scaler for subtractive dynamic lights
+		private const float SUBLIGHT_INTENSITY_SCALER = 255.0f * 1.5f;
 
 		#endregion
 		
 		#region ================== Variables
 		
-		// Thing
 		private readonly Thing thing;
 
-		//mxd. Info
 		protected ThingTypeInfo info;
 		
-		// Textures
 		protected ImageData[] textures;
 		
-		// Geometry
-		private WorldVertex[][] vertices;
-		private VertexBuffer[] geobuffers;
+		private WorldVertex[] vertices;
+		private VertexBuffer geobuffer;
+		private int[] spritevertexoffsets;
 		private ImageData coronatexture;
 		private WorldVertex[] coronavertices;
 		private VertexBuffer coronabuffer;
 		private int coronatriangles;
-		private VertexBuffer cagebuffer; //mxd
-		private int cagelength; //mxd
+		private Vector3f[] cagevertices;
 		private bool updategeo;
-		private bool updatecage; //mxd
-		private int[] triangles;
-		private int spriteframe; //mxd
+		private bool updatecage;
+		private int spriteframe;
 		
-		// Rendering
 		private RenderPass renderpass;
 		private Matrix position;
 		private double cameradistance;
-		private Color4 cagecolor;
-		protected bool sizeless; //mxd. Used to render visual things with 0 width and height
-		protected float fogfactor; //mxd
+		private PixelColor cagecolor;
+		protected bool sizeless;
+		protected float fogfactor;
 
-		// Selected?
 		protected bool selected;
 
-		// Disposing
 		private bool isdisposed;
 
-		//mxd
 		protected float thingheight;
 
-		//mxd. light properties
 		private GZGeneral.LightData lightType;
 		private Color4 lightColor;
-		private float lightRadius; //current radius. used in light animation
+		private float lightRadius;
         private float lightSpotRadius1;
         private float lightSpotRadius2;
         private float lightPrimaryRadius;
 		private float lightSecondaryRadius;
 		private Vector3f position_v3;
-		private float lightDelta; //used in light animation
+		private float lightDelta;
 		private Vector3D[] boundingBox;
 
 		private float lightLinearity;
 		
-		//gldefs light
 		private Vector3f lightOffset;
 		private int lightInterval;
 		private bool isGldefsLight;
 
-        // [ZZ]
         protected PixelColor stencilColor;
 		
 		#endregion
 		
 		#region ================== Properties
 		
-		internal VertexBuffer GeometryBuffer { get {
-				if (geobuffers != null)
-				{
-					return geobuffers[spriteframe];
-				}
-				else
-				{
-					return null;
-				}
-			}
-		}
-		internal VertexBuffer CageBuffer { get { return cagebuffer; } } //mxd
+		internal VertexBuffer GeometryBuffer { get { return geobuffer; } }
 		internal ImageData CoronaTexture { get { return coronatexture; } }
 		internal VertexBuffer CoronaBuffer { get { return coronabuffer; } }
 		internal int CoronaTriangles { get { return coronatriangles; } }
 		internal bool HasCoronaPreview { get { return coronatexture != null && coronavertices != null; } }
-		internal int CageLength { get { return cagelength; } } //mxd
 		internal bool NeedsUpdateGeo { get { return updategeo; } }
-		internal int Triangles { get { return triangles[spriteframe]; } }
+		internal int Triangles { get { return (spritevertexoffsets[spriteframe + 1] - SpriteVertexOffset) / 3; } }
+		internal int SpriteVertexOffset { get { return spritevertexoffsets[spriteframe]; } }
 		internal Matrix Position { get { return position; } }
-		internal Color4 CageColor { get { return cagecolor; } }
-		public ThingTypeInfo Info { get { return info; } } //mxd
+		internal PixelColor CageColor { get { return cagecolor; } }
+		public ThingTypeInfo Info { get { return info; } }
 		
-		//mxd
-		internal int VertexColor { get { return vertices.Length > 0 && vertices[0].Length > 0 ? vertices[0][0].c : 0; } }
+		internal int VertexColor { get { return spritevertexoffsets.Length > 1 && spritevertexoffsets[1] > 0 ? vertices[0].c : 0; } }
 		public double CameraDistance { get { return cameradistance; } }
 		internal double SortDistance { get; set; }
 		public float FogFactor { get { return fogfactor; } }
@@ -142,16 +118,15 @@ namespace CodeImp.DoomBuilder.VisualModes
 			get
 			{
                 if (isGldefsLight) return position_v3 + lightOffset;
-                else if (Thing.DynamicLightType != null) return position_v3; // fixes GZDoomBuilder-Bugfix#137
+                else if (Thing.DynamicLightType != null) return position_v3;
 				return new Vector3f(position_v3.X, position_v3.Y, position_v3.Z + thingheight / 2f); 
 			} 
 		}
 		public Vector3D CenterV3D { get { return RenderDevice.V3D(Center); } }
-		public float LocalCenterZ { get { return thingheight / 2f; } } //mxd
+		public float LocalCenterZ { get { return thingheight / 2f; } }
 		public Vector3f PositionV3 { get { return position_v3; } }
 		public Vector3D[] BoundingBox { get { return boundingBox; } }
 		
-		//mxd. light properties
 		public GZGeneral.LightData LightType { get { return lightType; } }
 		public float LightRadius { get { return lightRadius; } }
 		public float LightLinearity { get { return lightLinearity; } }
@@ -159,15 +134,12 @@ namespace CodeImp.DoomBuilder.VisualModes
         public float LightSpotRadius2 { get { return lightSpotRadius2; } }
         public Color4 LightColor { get { return lightColor; } }
 
-        // [ZZ]
         public PixelColor StencilColor { get { return stencilColor; } }
 
-        // [ZZ] this is used for spotlights
         public Vector3f VectorLookAt
         {
             get
             {
-                // this esoteric value (1.5708) is 90 degrees but in radians
                 return new Vector3f((float)(Math.Cos(Thing.Angle+1.5708) * Math.Cos(Angle2D.DegToRad(Thing.Pitch))), (float)(Math.Sin(Thing.Angle+1.5708) * Math.Cos(Angle2D.DegToRad(Thing.Pitch))), (float)Math.Sin(Angle2D.DegToRad(Thing.Pitch)));
             }
         }
@@ -201,15 +173,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		protected VisualThing(Thing t)
 		{
-			// Initialize
 			this.thing = t;
 			this.renderpass = RenderPass.Mask;
 			this.position = Matrix.Identity;
 
-            //mxd
             lightType = null;
 			lightPrimaryRadius = -1;
 			lightSecondaryRadius = -1;
@@ -217,32 +186,21 @@ namespace CodeImp.DoomBuilder.VisualModes
 			lightColor = new Color4();
 			boundingBox = new Vector3D[9];
 			
-			// Register as resource
 			General.Map.Graphics.RegisterResource(this);
 		}
 
-		// Disposer
 		public virtual void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
-				if(geobuffers != null) //mxd
-				{
-					foreach(VertexBuffer buffer in geobuffers) buffer.Dispose();
-					geobuffers = null;
-				}
-
-				if(cagebuffer != null) cagebuffer.Dispose(); //mxd
-				cagebuffer = null; //mxd
+				if(geobuffer != null) geobuffer.Dispose();
+				geobuffer = null;
+				cagevertices = null;
 				if(coronabuffer != null) coronabuffer.Dispose();
 				coronabuffer = null;
 
-				// Unregister resource
 				General.Map.Graphics.UnregisterResource(this);
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -251,36 +209,22 @@ namespace CodeImp.DoomBuilder.VisualModes
 		
 		#region ================== Methods
 
-		//mxd
 		internal void CalculateCameraDistance(Vector3D campos) 
 		{
 			cameradistance = (CenterV3D - campos).GetLengthSq();
 		}
 		
-		// This is called before a device is reset (when resized or display adapter was changed)
 		public void UnloadResource()
 		{
-			// Trash geometry buffers
-			if(geobuffers != null) //mxd
-			{
-				foreach(VertexBuffer buffer in geobuffers) buffer.Dispose();
-				geobuffers = null;
-			}
-
-			if(cagebuffer != null) cagebuffer.Dispose(); //mxd
-			cagebuffer = null; //mxd
+			if(geobuffer != null) geobuffer.Dispose();
+			geobuffer = null;
 			if(coronabuffer != null) coronabuffer.Dispose();
 			coronabuffer = null;
 			updategeo = true;
-			updatecage = true; //mxd
 		}
 		
-		// This is called resets when the device is reset
-		// (when resized or display adapter was changed)
 		public void ReloadResource()
 		{
-			// Make new geometry
-			//Update();
 		}
 
 		/// <summary>
@@ -288,7 +232,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		protected void SetCageColor(PixelColor color)
 		{
-			cagecolor = color.ToColorValue();
+			cagecolor = color;
 			updatecage = true;
 		}
 
@@ -297,75 +241,58 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		public void SetPosition(Vector3D pos)
 		{
-			position_v3 = RenderDevice.V3(pos); //mxd
+			position_v3 = RenderDevice.V3(pos);
 			position = Matrix.Translation(position_v3);
 			updategeo = true;
-			updatecage = true; //mxd
+			updatecage = true;
 
-			//mxd. update bounding box?
             if (lightType != null && lightRadius > thing.Size)
 			{
 				UpdateBoundingBox(lightRadius, lightRadius * 2);
 			} 
 		}
 
-		// This sets the vertices for the thing sprite
-		protected void SetVertices(WorldVertex[][] verts, Vector2D[] offsets/*, Plane floor, Plane ceiling*/)
+		protected void SetVertices(WorldVertex[][] verts, Vector2D[] offsets )
 		{
-			// Copy vertices
-			vertices = new WorldVertex[verts.Length][];
-			triangles = new int[verts.Length];
-
-			//mxd
+			spritevertexoffsets = new int[verts.Length + 1];
 			for(int i = 0; i < verts.Length; i++)
-			{
-				vertices[i] = new WorldVertex[verts[i].Length];
-				verts[i].CopyTo(vertices[i], 0);
-				triangles[i] = vertices[i].Length / 3;
-			}
+				spritevertexoffsets[i + 1] = spritevertexoffsets[i] + verts[i].Length;
+			vertices = new WorldVertex[spritevertexoffsets[verts.Length]];
 
 			updategeo = true;
 			
-			// Use the raw map angles for sprite preview. Thing.PitchRad and RollRad are
-			// deliberately filtered by MODELDEF/actor flags, which is correct for model
-			// rendering but used to make the UDMF pitch and roll controls appear broken
-			// for ordinary and paper sprites in visual mode.
 			float spritepitch = (float)Angle2D.DegToRad(thing.Pitch);
 			float spriteroll = (float)Angle2D.DegToRad(thing.Roll);
 
-			//mxd. Do some special GZDoom rendering shenanigans...
-			for(int c = 0; c < vertices.Length; c++)
+			for(int c = 0; c < verts.Length; c++)
 			{
-				if(triangles[c] < 2) continue;
+				int start = spritevertexoffsets[c];
+				int end = spritevertexoffsets[c + 1];
+				verts[c].CopyTo(vertices, start);
+				if(end - start < 6) continue;
 
 				Matrix transform, rotation;
 				double centerx, centerz;
 
-				// ROLLCENTER flag support
 				if(info.RollSprite && info.RollCenter && thing.Roll != 0)
 				{
-					// Rotate around sprite center
 					centerx = offsets[c].x;
-					centerz = vertices[c][1].z * 0.5f - offsets[c].y;
+					centerz = vertices[start + 1].z * 0.5f - offsets[c].y;
 				}
 				else
 				{
-					// Sprite center is already where it needs to be
 					centerx = 0f;
 					centerz = 0f;
 				}
 
 				switch(thing.RenderMode)
 				{
-					// Don't do anything
 					case ThingRenderMode.MODEL: break;
 					case ThingRenderMode.VOXEL: break;
 					
-					// Actor becomes a flat sprite which can be tilted with the use of the Pitch actor property.
 					case ThingRenderMode.FLATSPRITE:
 						transform = Matrix.Scaling((float)thing.ScaleX, (float)thing.ScaleX, (float)thing.ScaleY);
 
-						// Apply roll?
 						if(thing.Roll != 0)
 						{
 							if(info.RollCenter)
@@ -375,170 +302,72 @@ namespace CodeImp.DoomBuilder.VisualModes
 							}
 							else
 							{
-								// Sprite center is already where it needs to be
 								transform *= Matrix.RotationY(-spriteroll);
 							}
 						}
 
-						// Apply pitch
 						transform *= Matrix.RotationX((float)(spritepitch + Angle2D.PIHALF));
 
-						// Apply angle
 						transform *= Matrix.RotationZ((float)thing.Angle);
 
-						// Apply transform
-						float zoffset = ((thing.Pitch == 0f && thing.Position.z == 0f) ? 0.1f : 0f); // Slight offset to avoid z-fighting...
-						for(int i = 0; i < vertices[c].Length; i++)
+						float zoffset = ((thing.Pitch == 0f && thing.Position.z == 0f) ? 0.1f : 0f);
+						for(int i = start; i < end; i++)
 						{
-							Vector4f transformed = Vector3f.Transform(new Vector3f(vertices[c][i].x, vertices[c][i].y, vertices[c][i].z), transform);
-							vertices[c][i].x = transformed.X;
-							vertices[c][i].y = transformed.Y;
-							vertices[c][i].z = transformed.Z + zoffset;
+							Vector4f transformed = Vector3f.Transform(new Vector3f(vertices[i].x, vertices[i].y, vertices[i].z), transform);
+							vertices[i].x = transformed.X;
+							vertices[i].y = transformed.Y;
+							vertices[i].z = transformed.Z + zoffset;
 						}
 						break;
 
-					// Similar to FLATSPRITE but is not affected by pitch.
 					case ThingRenderMode.WALLSPRITE:
 						transform = Matrix.Scaling((float)thing.ScaleX, (float)thing.ScaleX, (float)thing.ScaleY);
 
 						float paperspriteangle = (float)(thing.Angle + Angle2D.PIHALF);
 
-						// Pitch and roll are actor-local, then yaw turns the paper sprite
-						// into its final map direction. This also makes the dialog preview
-						// respond to all three orientation controls.
 						if(thing.Roll != 0 || thing.Pitch != 0)
 						{
 							rotation = Matrix.RotationY(-spriteroll) * Matrix.RotationX(-spritepitch) * Matrix.RotationZ(paperspriteangle);
 							if(info.RollCenter)
 								transform *= Matrix.Translation((float)-centerx, (float)-centerx, (float)-centerz) * rotation * Matrix.Translation((float)centerx, (float)centerx, (float)centerz);
 							else
-								transform *= rotation; // Sprite center is already where it needs to be
+								transform *= rotation;
 						}
 						else
 						{
 							transform *= Matrix.RotationZ(paperspriteangle);
 						}
 
-						// Apply transform
-						for(int i = 0; i < vertices[c].Length; i++)
+						for(int i = start; i < end; i++)
 						{
-							Vector4f transformed = Vector3f.Transform(new Vector3f(vertices[c][i].x, vertices[c][i].y, vertices[c][i].z), transform);
-							vertices[c][i].x = transformed.X;
-							vertices[c][i].y = transformed.Y;
-							vertices[c][i].z = transformed.Z;
+							Vector4f transformed = Vector3f.Transform(new Vector3f(vertices[i].x, vertices[i].y, vertices[i].z), transform);
+							vertices[i].x = transformed.X;
+							vertices[i].y = transformed.Y;
+							vertices[i].z = transformed.Z;
 						}
 						break;
 
 					#region Some old GLOOME FLOOR_SPRITE/CEILING_SPRITE support code
-					/*case Thing.SpriteRenderMode.FLOOR_SPRITE:
-						Matrix floorrotation = Matrix.RotationZ(info.RollSprite ? Thing.RollRad : 0f)
-											 * Matrix.RotationY(Thing.Angle)
-											 * Matrix.RotationX(Angle2D.PIHALF);
-
-						m = Matrix.Translation(0f, 0f, -localcenterz) * floorrotation * Matrix.Translation(0f, 0f, localcenterz);
-
-						for(int i = 0; i < vertices[c].Length; i++)
-						{
-							Vector4 transformed = Vector3.Transform(new Vector3(vertices[c][i].x, vertices[c][i].y, vertices[c][i].z), m);
-							vertices[c][i].x = transformed.X;
-							vertices[c][i].y = transformed.Y;
-							vertices[c][i].z = transformed.Z;
-						}
-
-						// TODO: this won't work on things with AbsoluteZ flag
-						// TODO: +ROLLSPRITE implies +STICKTOPLANE?
-						if(info.StickToPlane || info.RollSprite)
-						{
-							// Calculate vertical offset
-							float floorz = floor.GetZ(Thing.Position);
-							float ceilz = ceiling.GetZ(Thing.Position);
-
-							if(!float.IsNaN(floorz) && !float.IsNaN(ceilz))
-							{
-								float voffset;
-								if(info.Hangs)
-								{
-									float thingz = ceilz - Thing.Position.z + Thing.Height;
-									voffset = 0.01f - floorz - General.Clamp(thingz, 0, ceilz - floorz);
-								}
-								else
-								{
-									voffset = 0.01f - floorz - General.Clamp(Thing.Position.z, 0, ceilz - floorz);
-								}
-
-								// Apply it
-								for(int i = 0; i < vertices[c].Length; i++)
-									vertices[c][i].z = floor.GetZ(vertices[c][i].x + Thing.Position.x, vertices[c][i].y + Thing.Position.y) + voffset;
-							}
-						}
-						break;
-
-					case Thing.SpriteRenderMode.CEILING_SPRITE:
-						Matrix ceilrotation = Matrix.RotationZ(info.RollSprite ? Thing.RollRad : 0f)
-											* Matrix.RotationY(Thing.Angle)
-											* Matrix.RotationX(Angle2D.PIHALF);
-
-						m = Matrix.Translation(0f, 0f, -localcenterz) * ceilrotation * Matrix.Translation(0f, 0f, localcenterz);
-
-						for(int i = 0; i < vertices[c].Length; i++)
-						{
-							Vector4 transformed = Vector3.Transform(new Vector3(vertices[c][i].x, vertices[c][i].y, vertices[c][i].z), m);
-							vertices[c][i].x = transformed.X;
-							vertices[c][i].y = transformed.Y;
-							vertices[c][i].z = transformed.Z;
-						}
-
-						// TODO: this won't work on things with AbsoluteZ flag
-						// TODO: +ROLLSPRITE implies +STICKTOPLANE?
-						if(info.StickToPlane || info.RollSprite)
-						{
-							// Calculate vertical offset
-							float floorz = floor.GetZ(Thing.Position);
-							float ceilz = ceiling.GetZ(Thing.Position);
-
-							if(!float.IsNaN(floorz) && !float.IsNaN(ceilz))
-							{
-								float voffset;
-								if(info.Hangs)
-								{
-									float thingz = ceilz - Math.Max(0, Thing.Position.z) - Thing.Height;
-									voffset = -0.01f - General.Clamp(thingz, 0, ceilz - floorz);
-								}
-								else
-								{
-									voffset = -0.01f - floorz - General.Clamp(Thing.Position.z, 0, ceilz - floorz);
-								}
-
-								// Apply it
-								for(int i = 0; i < vertices[c].Length; i++)
-									vertices[c][i].z = ceiling.GetZ(vertices[c][i].x + Thing.Position.x, vertices[c][i].y + Thing.Position.y) + voffset;
-							}
-						}
-						break;*/
 					#endregion
 
 					case ThingRenderMode.NORMAL:
 						transform = Matrix.Scaling((float)thing.ScaleX, (float)thing.ScaleX, (float)thing.ScaleY);
 
-						// A normal sprite remains camera-facing, but preview its local pitch
-						// and roll so UDMF orientation edits are visible immediately. Angle
-						// still chooses the directional sprite frame, matching SRB2.
 						if(thing.Roll != 0 || thing.Pitch != 0)
 						{
 							rotation = Matrix.RotationY(-spriteroll) * Matrix.RotationX(-spritepitch);
 							if(info.RollCenter)
 								transform *= Matrix.Translation((float)-centerx, (float)-centerx, (float)-centerz) * rotation * Matrix.Translation((float)centerx, (float)centerx, (float)centerz);
 							else
-								transform *= rotation; // Sprite center is already where it needs to be
+								transform *= rotation;
 						}
 
-						// Apply transform
-						for(int i = 0; i < vertices[c].Length; i++)
+						for(int i = start; i < end; i++)
 						{
-							Vector4f transformed = Vector3f.Transform(new Vector3f(vertices[c][i].x, vertices[c][i].y, vertices[c][i].z), transform);
-							vertices[c][i].x = transformed.X;
-							vertices[c][i].y = transformed.Y;
-							vertices[c][i].z = transformed.Z;
+							Vector4f transformed = Vector3f.Transform(new Vector3f(vertices[i].x, vertices[i].y, vertices[i].z), transform);
+							vertices[i].x = transformed.X;
+							vertices[i].y = transformed.Y;
+							vertices[i].z = transformed.Z;
 						}
 						break;
 
@@ -569,35 +398,24 @@ namespace CodeImp.DoomBuilder.VisualModes
 			updategeo = true;
 		}
 		
-		// This updates the visual thing
 		public virtual void Update()
 		{
             RenderDevice graphics = General.Map.Graphics;
 
-			// Do we need to update the geometry buffer?
 			if(updategeo)
 			{
-				//mxd. Trash geometry buffers
-				if(geobuffers != null)
-					foreach(VertexBuffer geobuffer in geobuffers) geobuffer.Dispose();
+				if(geobuffer != null) geobuffer.Dispose();
+				geobuffer = null;
 				if(coronabuffer != null)
 				{
 					coronabuffer.Dispose();
 					coronabuffer = null;
 				}
 
-				// Any vertics?
-				if(vertices.Length > 0) 
+				if(vertices.Length > 0)
 				{
-					geobuffers = new VertexBuffer[vertices.Length];
-					for(int i = 0; i < vertices.Length; i++)
-					{
-						// Make a new buffer
-						geobuffers[i] = new VertexBuffer();
-
-                        // Fill the buffer
-                        graphics.SetBufferData(geobuffers[i], vertices[i]);
-					}
+					geobuffer = new VertexBuffer();
+					graphics.SetBufferData(geobuffer, vertices);
 				}
 
 				if(coronavertices != null && coronavertices.Length > 0)
@@ -606,109 +424,92 @@ namespace CodeImp.DoomBuilder.VisualModes
 					graphics.SetBufferData(coronabuffer, coronavertices);
 				}
 				
-				//mxd. Check if thing is light
 				CheckLightState();
 
-				// Done
 				updategeo = false;
-			}
-
-			//mxd. Need to update thing cage?
-			if(updatecage)
-			{
-				// Trash cage buffer
-				if(cagebuffer != null) cagebuffer.Dispose();
-				cagebuffer = null;
-				//float thingsize = thing.Size * (float)UniFields.GetFloat(Thing.Fields, "mobjscale", 1.0f);
-				//float thingheight = thing.Height * (float)UniFields.GetFloat(Thing.Fields, "mobjscale", 1.0f);
-
-				// Make a new cage
-				List <WorldVertex> cageverts;
-				if(sizeless)
-				{
-					WorldVertex v0 = new WorldVertex(-thing.Size + position_v3.X, -thing.Size + position_v3.Y, position_v3.Z);
-					WorldVertex v1 = new WorldVertex(thing.Size + position_v3.X, thing.Size + position_v3.Y, position_v3.Z);
-					WorldVertex v2 = new WorldVertex(thing.Size + position_v3.X, -thing.Size + position_v3.Y, position_v3.Z);
-					WorldVertex v3 = new WorldVertex(-thing.Size + position_v3.X, thing.Size + position_v3.Y, position_v3.Z);
-					WorldVertex v4 = new WorldVertex(position_v3.X, position_v3.Y, thing.Size + position_v3.Z);
-					WorldVertex v5 = new WorldVertex(position_v3.X, position_v3.Y, -thing.Size + position_v3.Z);
-
-					cageverts = new List<WorldVertex>(new[] { v0, v1, v2, v3, v4, v5 });
-				}
-				else
-				{
-					float top = position_v3.Z + (info.CenterHitbox ? thing.Height / 2 : thing.Height);
-					float bottom = position_v3.Z - (info.CenterHitbox ? thing.Height / 2 : 0);
-
-					WorldVertex v0 = new WorldVertex(-thing.Size + position_v3.X, -thing.Size + position_v3.Y, bottom);
-					WorldVertex v1 = new WorldVertex(-thing.Size + position_v3.X, thing.Size + position_v3.Y, bottom);
-					WorldVertex v2 = new WorldVertex(thing.Size + position_v3.X, thing.Size + position_v3.Y, bottom);
-					WorldVertex v3 = new WorldVertex(thing.Size + position_v3.X, -thing.Size + position_v3.Y, bottom);
-
-					WorldVertex v4 = new WorldVertex(-thing.Size + position_v3.X, -thing.Size + position_v3.Y, top);
-					WorldVertex v5 = new WorldVertex(-thing.Size + position_v3.X, thing.Size + position_v3.Y, top);
-					WorldVertex v6 = new WorldVertex(thing.Size + position_v3.X, thing.Size + position_v3.Y, top);
-					WorldVertex v7 = new WorldVertex(thing.Size + position_v3.X, -thing.Size + position_v3.Y, top);
-
-					cageverts = new List<WorldVertex>(new[] { v0, v1,	
-															  v1, v2,
-															  v2, v3,
-															  v3, v0,
-															  v4, v5, 
-															  v5, v6,
-															  v6, v7,
-															  v7, v4,
-															  v0, v4,
-															  v1, v5,
-															  v2, v6,
-															  v3, v7 });
-				}
-
-				// Make new arrow
-				if(Thing.IsDirectional)
-				{
-					float previewpitch = (float)Angle2D.DegToRad(Thing.Pitch);
-					float previewroll = (float)Angle2D.DegToRad(Thing.Roll);
-					Matrix transform = Matrix.Scaling(thing.Size, thing.Size, thing.Size)
-						* (Matrix.RotationY(-previewroll) * Matrix.RotationX(-previewpitch) * Matrix.RotationZ((float)Thing.Angle))
-						* ((sizeless || info.CenterHitbox) ? position : position * Matrix.Translation(0.0f, 0.0f, thing.Height / 2f));
-
-					WorldVertex a0 = new WorldVertex(Vector3D.Transform(0.0f, 0.0f, 0.0f, transform)); //start
-					WorldVertex a1 = new WorldVertex(Vector3D.Transform(0.0f, -1.5f, 0.0f, transform)); //end
-					WorldVertex a2 = new WorldVertex(Vector3D.Transform(0.2f, -1.1f, 0.2f, transform));
-					WorldVertex a3 = new WorldVertex(Vector3D.Transform(-0.2f, -1.1f, 0.2f, transform));
-					WorldVertex a4 = new WorldVertex(Vector3D.Transform(0.2f, -1.1f, -0.2f, transform));
-					WorldVertex a5 = new WorldVertex(Vector3D.Transform(-0.2f, -1.1f, -0.2f, transform));
-
-					cageverts.AddRange(new[] { a0, a1,
-											   a1, a2,
-											   a1, a3,
-											   a1, a4,
-											   a1, a5 });
-				}
-
-				// Create buffer
-				WorldVertex[] cv = cageverts.ToArray();
-				cagelength = cv.Length / 2;
-				cagebuffer = new VertexBuffer();
-                graphics.SetBufferData(cagebuffer, cv);
-
-				// Done
-				updatecage = false;
 			}
 		}
 
-		//mxd
+		internal Vector3f[] GetCageVertices()
+		{
+			if(!updatecage) return cagevertices;
+
+			List<Vector3f> cageverts;
+			if(sizeless)
+			{
+				Vector3f v0 = new Vector3f(-thing.Size + position_v3.X, -thing.Size + position_v3.Y, position_v3.Z);
+				Vector3f v1 = new Vector3f(thing.Size + position_v3.X, thing.Size + position_v3.Y, position_v3.Z);
+				Vector3f v2 = new Vector3f(thing.Size + position_v3.X, -thing.Size + position_v3.Y, position_v3.Z);
+				Vector3f v3 = new Vector3f(-thing.Size + position_v3.X, thing.Size + position_v3.Y, position_v3.Z);
+				Vector3f v4 = new Vector3f(position_v3.X, position_v3.Y, thing.Size + position_v3.Z);
+				Vector3f v5 = new Vector3f(position_v3.X, position_v3.Y, -thing.Size + position_v3.Z);
+
+				cageverts = new List<Vector3f>(new[] { v0, v1, v2, v3, v4, v5 });
+			}
+			else
+			{
+				float top = position_v3.Z + (info.CenterHitbox ? thing.Height / 2 : thing.Height);
+				float bottom = position_v3.Z - (info.CenterHitbox ? thing.Height / 2 : 0);
+
+				Vector3f v0 = new Vector3f(-thing.Size + position_v3.X, -thing.Size + position_v3.Y, bottom);
+				Vector3f v1 = new Vector3f(-thing.Size + position_v3.X, thing.Size + position_v3.Y, bottom);
+				Vector3f v2 = new Vector3f(thing.Size + position_v3.X, thing.Size + position_v3.Y, bottom);
+				Vector3f v3 = new Vector3f(thing.Size + position_v3.X, -thing.Size + position_v3.Y, bottom);
+
+				Vector3f v4 = new Vector3f(-thing.Size + position_v3.X, -thing.Size + position_v3.Y, top);
+				Vector3f v5 = new Vector3f(-thing.Size + position_v3.X, thing.Size + position_v3.Y, top);
+				Vector3f v6 = new Vector3f(thing.Size + position_v3.X, thing.Size + position_v3.Y, top);
+				Vector3f v7 = new Vector3f(thing.Size + position_v3.X, -thing.Size + position_v3.Y, top);
+
+				cageverts = new List<Vector3f>(new[] { v0, v1,
+														  v1, v2,
+														  v2, v3,
+														  v3, v0,
+														  v4, v5,
+														  v5, v6,
+														  v6, v7,
+														  v7, v4,
+														  v0, v4,
+														  v1, v5,
+														  v2, v6,
+														  v3, v7 });
+			}
+
+			if(Thing.IsDirectional)
+			{
+				float previewpitch = (float)Angle2D.DegToRad(Thing.Pitch);
+				float previewroll = (float)Angle2D.DegToRad(Thing.Roll);
+				Matrix transform = Matrix.Scaling(thing.Size, thing.Size, thing.Size)
+					* (Matrix.RotationY(-previewroll) * Matrix.RotationX(-previewpitch) * Matrix.RotationZ((float)Thing.Angle))
+					* ((sizeless || info.CenterHitbox) ? position : position * Matrix.Translation(0.0f, 0.0f, thing.Height / 2f));
+
+				Vector3f a0 = RenderDevice.V3(Vector3D.Transform(0.0f, 0.0f, 0.0f, transform));
+				Vector3f a1 = RenderDevice.V3(Vector3D.Transform(0.0f, -1.5f, 0.0f, transform));
+				Vector3f a2 = RenderDevice.V3(Vector3D.Transform(0.2f, -1.1f, 0.2f, transform));
+				Vector3f a3 = RenderDevice.V3(Vector3D.Transform(-0.2f, -1.1f, 0.2f, transform));
+				Vector3f a4 = RenderDevice.V3(Vector3D.Transform(0.2f, -1.1f, -0.2f, transform));
+				Vector3f a5 = RenderDevice.V3(Vector3D.Transform(-0.2f, -1.1f, -0.2f, transform));
+
+				cageverts.AddRange(new[] { a0, a1,
+										   a1, a2,
+										   a1, a3,
+										   a1, a4,
+										   a1, a5 });
+			}
+
+			cagevertices = cageverts.ToArray();
+			updatecage = false;
+			return cagevertices;
+		}
+
 		protected void CheckLightState() 
 		{
-            //mxd. Check if thing is light
             if (thing.DynamicLightType != null)
 			{
 				isGldefsLight = false;
 				lightInterval = -1;
 				UpdateLight();
 			}
-			//check if we have light from GLDEFS
 			else if(General.Map.Data.GldefsEntries.ContainsKey(thing.Type)) 
 			{
 				isGldefsLight = true;
@@ -729,7 +530,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 		}
 
-		//mxd. Update light info
 		public void UpdateLight()
 		{
 			lightLinearity = (float)thing.Fields.GetValue("light_linearity", 0.0);
@@ -739,23 +539,21 @@ namespace CodeImp.DoomBuilder.VisualModes
                 return;
             GZGeneral.LightData ld = lightType;
 			if (ld.LightDef != GZGeneral.LightDef.VAVOOM_GENERIC &&
-                ld.LightDef != GZGeneral.LightDef.VAVOOM_COLORED) //if it's gzdoom light
+                ld.LightDef != GZGeneral.LightDef.VAVOOM_COLORED)
 			{
                 if (ld.LightType == GZGeneral.LightType.POINT)
                 {
-                    if (ld.LightDef != GZGeneral.LightDef.POINT_SUBTRACTIVE) // normal, additive, attenuated
+                    if (ld.LightDef != GZGeneral.LightDef.POINT_SUBTRACTIVE)
                     {
-						// ALL lights have an intensity that's set through the thing's alpha value
 						float intensity = (float)thing.Fields.GetValue("alpha", 1.0);
 
-                        //lightColor.Alpha used in shader to perform some calculations based on light type
                         lightColor = new Color4(
                             thing.Args[0] / DYNLIGHT_INTENSITY_SCALER * intensity,
                             thing.Args[1] / DYNLIGHT_INTENSITY_SCALER * intensity,
                             thing.Args[2] / DYNLIGHT_INTENSITY_SCALER * intensity,
                             (float)ld.LightRenderStyle / 100.0f);
                     }
-                    else // negative
+                    else
                     {
                         lightColor = new Color4(
                             thing.Args[0] / SUBLIGHT_INTENSITY_SCALER,
@@ -784,7 +582,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
                     if (ld.LightDef != GZGeneral.LightDef.SPOT_SUBTRACTIVE)
                     {
-						// ZDRay static lights have an intensity that's set through the thing's alpha value
 						float intensity = ld.LightRenderStyle == GZGeneral.LightRenderStyle.LIGHTMAP ? (float)thing.Fields.GetValue("alpha", 1.0) : 1.0f;
 
 						lightColor = new Color4(
@@ -811,7 +608,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 				} 
 				else 
 				{
-					lightPrimaryRadius = (thing.Args[3] * 2); //works... that.. way in GZDoom
+					lightPrimaryRadius = (thing.Args[3] * 2);
                     if (lightType.LightAnimated)
 					    lightSecondaryRadius = (thing.Args[4] * 2);
 				}
@@ -822,7 +619,7 @@ namespace CodeImp.DoomBuilder.VisualModes
                     lightSpotRadius2 = (thing.Args[2]);
                 }
 			}
-			else //it's one of vavoom lights
+			else
 			{ 
 				if(lightType.LightDef == GZGeneral.LightDef.VAVOOM_COLORED)
 				{
@@ -844,13 +641,11 @@ namespace CodeImp.DoomBuilder.VisualModes
             UpdateBoundingBox(lightRadius, lightRadius * 2);
         }
 
-		//mxd
 		private void UpdateGldefsLight() 
 		{
 			DynamicLightData light = General.Map.Data.GldefsEntries[thing.Type];
             GZGeneral.LightData ld = light.Type;
 
-            //apply settings
 			lightColor = new Color4(light.Color.Red, light.Color.Green, light.Color.Blue, (float)ld.LightRenderStyle / 100.0f);
 			Vector2D o = new Vector2D(light.Offset.X, light.Offset.Y).GetRotated(thing.Angle - Angle2D.PIHALF);
 			lightOffset = new Vector3f((float)o.x, (float)o.y, light.Offset.Z);
@@ -870,13 +665,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 			UpdateLightRadius(lightInterval);
 		}
 
-		//mxd
 		public void UpdateLightRadius() 
 		{
 			UpdateLightRadius( (lightInterval != -1 ? lightInterval : thing.AngleDoom) );
 		}
 
-		//mxd
 		private void UpdateLightRadius(int interval) 
 		{
 			if(lightType == null) return;
@@ -900,12 +693,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 			switch(lightType.LightModifier) 
 			{
 				case GZGeneral.LightModifier.PULSE:
-					lightDelta = ((float)Math.Sin(Clock.CurrentTime / (interval * 4.0f)) + 1.0f) / 2.0f; //just playing by the eye here... in [0.0 ... 1.0] interval
+					lightDelta = ((float)Math.Sin(Clock.CurrentTime / (interval * 4.0f)) + 1.0f) / 2.0f;
 					lightRadius = rMin + diff * lightDelta;
 					break;
 
 				case GZGeneral.LightModifier.FLICKER:
-					float fdelta = (float)Math.Sin(Clock.CurrentTime / 0.1f); //just playing by the eye here...
+					float fdelta = (float)Math.Sin(Clock.CurrentTime / 0.1f);
 					if(Math.Sign(fdelta) != Math.Sign(lightDelta)) 
 					{
 						lightDelta = fdelta;
@@ -914,7 +707,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 					break;
 
 				case GZGeneral.LightModifier.FLICKERRANDOM:
-					float rdelta = (float)Math.Sin(Clock.CurrentTime / (interval * 9.0f)); //just playing by the eye here...
+					float rdelta = (float)Math.Sin(Clock.CurrentTime / (interval * 9.0f));
 					if(Math.Sign(rdelta) != Math.Sign(lightDelta)) 
 					{
 						lightRadius = rMin + (General.Random(0, (int) (diff * 10))) / 10.0f;
@@ -924,7 +717,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 		}
 
-		//mxd. update bounding box
 		public void UpdateBoundingBox() 
 		{
 			if(lightType != null && lightRadius > thing.Size)
@@ -933,8 +725,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		private void UpdateBoundingBox(float width, float height) 
 		{
-			// Animated lights can update this every rendered frame. Reuse the fixed-size
-			// array instead of creating garbage continuously for every visible light.
 			if(boundingBox == null || boundingBox.Length != 9) boundingBox = new Vector3D[9];
 			boundingBox[0] = CenterV3D;
 
@@ -983,13 +773,12 @@ namespace CodeImp.DoomBuilder.VisualModes
             }
 		}
 
-		//mxd. This updates the sprite frame to be rendered
 		internal void UpdateSpriteFrame()
 		{
 			if(textures.Length != 8)
 				spriteframe = 0;
 			else
-				spriteframe = (General.ClampAngle((int)Angle2D.RadToDeg((General.Map.VisualCamera.Position - thing.Position).GetAngleXY()) - thing.AngleDoom + 292)) / 45; // Convert to [0..7] range; 292 == 270 + 45/2
+				spriteframe = (General.ClampAngle((int)Angle2D.RadToDeg((General.Map.VisualCamera.Position - thing.Position).GetAngleXY()) - thing.AngleDoom + 292)) / 45;
 		}
 		
 		/// <summary>

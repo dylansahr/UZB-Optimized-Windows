@@ -1,9 +1,3 @@
-/*
-
-   The following declarations are based on the declarations found in the
-   zdefs.acs and zspecial.acs files, both shipped with the acc compiler.
-
-*/
 
 region std {
 
@@ -923,8 +917,6 @@ enum {
 enum DB_ORDER_DESC = false;
 enum DB_ORDER_ASC = true;
 
-// Action specials
-// Tail format: = <action-special-number> , <script-callable>
 int Polyobj_StartLine( int, int, int, int ) = 1, 0;
 int Polyobj_RotateLeft( int, int, int ) = 2, 1;
 int Polyobj_RotateRight( int, int, int ) = 3, 1;
@@ -1155,8 +1147,6 @@ int Ceiling_LowerToFloor( int, int ) = 254, 1;
 int Ceiling_CrushRaiseAndStaySilA( int, int, int, int,
    int = 0 ) = 255, 1;
 
-// Extension functions
-// Tail format: -= <function-index>
 int GetLineUdmfInt( int, str ) -= 1;
 int GetLineUdmfFixed( int, str ) -= 2;
 int GetThingUdmfInt( int, str ) -= 3;
@@ -1266,8 +1256,6 @@ int RequestScriptPuke( int, int = 0, int = 0, int = 0 ) -= 122;
 int GetTeamScore( int ) -= 19620;
 void SetTeamScore( int, int ) -= 19621;
 
-// Dedicated functions
-// Tail format: += <opcode> , <is-latent>
 void Delay( int ) += 55, 1;
 int Random( int, int ) += 57, 0;
 int ThingCount( int, int = 0 ) += 59, 0;
@@ -1404,8 +1392,6 @@ int UnmorphActor( int, int = 0 ) += 346, 0;
 int GetPlayerInput( int, int ) += 347, 0;
 int ClassifyActor( int ) += 348, 0;
 
-// Format functions
-// Tail format: *= <terminating-opcode>
 void Print( {} ) *= 86;
 void PrintBold( {} ) *= 101;
 void HudMessage( {}, int, int, int, int, int, int, int = 0.0,
@@ -1415,8 +1401,6 @@ void HudMessageBold( {}, int, int, int, int, int, int, int = 0.0,
 void Log( {} ) *= 270;
 str StrParam( {} ) *= 352;
 
-// Internal functions
-// Tail format: /= <function-id>
 void Acs_ExecuteWait( int, int = 0, int = 0, int = 0, int = 0 ) /= 0;
 
 }

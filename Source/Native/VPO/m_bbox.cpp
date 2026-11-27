@@ -58,5 +58,5 @@ Context::M_AddToBox
 
 
 
-} // namespace vpo
+}
 

@@ -25,13 +25,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultShortLinedef(Linedef l)
 		{
-			// Initialize
 			line = l;
 			viewobjects.Add(l);
-			hidden = l.IgnoredErrorChecks.Contains(this.GetType()); //mxd
+			hidden = l.IgnoredErrorChecks.Contains(this.GetType());
 			description = "This linedef is shorter than 1 map unit. This can potentially cause nodebuilding errors.";
 		}
 		
@@ -39,7 +37,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide)
 		{
 			hidden = hide;
@@ -48,13 +45,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(line.IgnoredErrorChecks.Contains(t)) line.IgnoredErrorChecks.Remove(t);
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Linedef " + line.Index + " is shorter than 1 mu.";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(line, General.Colors.Selection);
@@ -62,16 +57,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(line.End, ColorCollection.VERTICES);
 		}
 
-		// We must zoom in way more than usual...
 		public override RectangleF GetZoomArea()
 		{
-			// Get Area
 			RectangleF area = base.GetZoomArea();
 
-			// Remove padding
 			area.Inflate(-97f, -97f);
 
-			// Return area
 			return area;
 		}
 		

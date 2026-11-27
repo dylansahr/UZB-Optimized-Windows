@@ -33,10 +33,9 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Variables
 
-		//private Stream stream;
 		private readonly BinaryWriter writer;
 		private readonly Dictionary<string, ushort> stringstable;
-		private bool isdisposed; //mxd
+		private bool isdisposed;
 
 		#endregion
 
@@ -48,19 +47,14 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public SerializerStream(Stream stream)
 		{
-			// Initialize
-			//this.stream = stream;
 			this.writer = new BinaryWriter(stream);
 			this.stringstable = new Dictionary<string, ushort>(StringComparer.Ordinal);
 		}
 
-		//mxd
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
 				if(writer != null) writer.Close();
@@ -72,28 +66,23 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Methods
 
-		// Management
 		public void Begin()
 		{
-			// First 4 bytes are reserved for the offset of the strings table
 			const int offset = 0;
 			writer.Write(offset);
 		}
 
 		public void End()
 		{
-			// Write the offset bytes
 			int offset = (int)writer.BaseStream.Length;
 			writer.Seek(0, SeekOrigin.Begin);
 			writer.Write(offset);
 
-			// Write the strings
 			writer.Seek(0, SeekOrigin.End);
 			foreach(KeyValuePair<string, ushort> str in stringstable)
 				writer.Write(str.Key);
 		}
 
-		// Bidirectional
 		public void rwInt(ref int v) { writer.Write(v); }
 
 		public void rwByte(ref byte v) { writer.Write(v); }
@@ -137,7 +126,6 @@ namespace CodeImp.DoomBuilder.IO
 			writer.Write(v.z);
 		}
 
-		// Write-only
 		public void wInt(int v) { writer.Write(v); }
 
 		public void wByte(byte v) { writer.Write(v); }
@@ -181,7 +169,6 @@ namespace CodeImp.DoomBuilder.IO
 			writer.Write(v.z);
 		}
 
-		// Read-only is not supported
 		public void rInt(out int v) { v = 0; General.Fail("Read-only is not supported on serialization stream. Consider passing the element by reference for bidirectional support."); }
 
 		public void rByte(out byte v) { v = 0; General.Fail("Read-only is not supported on serialization stream. Consider passing the element by reference for bidirectional support."); }

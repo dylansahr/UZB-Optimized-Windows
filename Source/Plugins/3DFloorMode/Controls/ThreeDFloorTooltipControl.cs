@@ -18,23 +18,23 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private void ThreeDFloorHelperTooltipElementControl_Paint(object sender, PaintEventArgs e)
 		{
-			Color c = Color.FromArgb(0, 192, 0); //  Color.FromArgb(255, Color.Green);
+			Color c = Color.FromArgb(0, 192, 0);
 
 			ControlPaint.DrawBorder(
 				e.Graphics,
 				this.ClientRectangle,
-				c, // leftColor
-				5, // leftWidth
-				highlighted ? ButtonBorderStyle.Solid : ButtonBorderStyle.None, // leftStyle
-				c, // topColor
-				0, // topWidth
-				ButtonBorderStyle.None, // topStyle
-				c, // rightColor
-				0, // rightWidth
-				ButtonBorderStyle.None, // rightStyle
-				c, // bottomColor
-				0, // bottomWidth
-				ButtonBorderStyle.None // bottomStyle
+				c,
+				5,
+				highlighted ? ButtonBorderStyle.Solid : ButtonBorderStyle.None,
+				c,
+				0,
+				ButtonBorderStyle.None,
+				c,
+				0,
+				ButtonBorderStyle.None,
+				c,
+				0,
+				ButtonBorderStyle.None
 			);
 		}
 	}

@@ -19,20 +19,17 @@ namespace CodeImp.DoomBuilder.ZDoom
 
     internal enum ZScriptTokenType
     {
-        // generic tokens
-        Identifier, // meow
-        Integer, // -666
-        Double, // 1.3
-        String, // "..."
-        Name, // '...'
+        Identifier,
+        Integer,
+        Double,
+        String,
+        Name,
 
-        // comments
-        LineComment, // // blablabla
-        BlockComment, // /* blablabla */
-        Whitespace, // whitespace is a legit token.
+        LineComment,
+        BlockComment,
+        Whitespace,
         Region, // #region, #endregion
 
-        // invalid token
         Invalid,
 
         [ZScriptTokenString("#")] Preprocessor,
@@ -50,7 +47,6 @@ namespace CodeImp.DoomBuilder.ZDoom
         [ZScriptTokenString(".")] Dot,
         [ZScriptTokenString(",")] Comma,
 
-        // == != < > <= >=
         [ZScriptTokenString("==")] OpEquals,
         [ZScriptTokenString("~==")] OpEqualsCaseInsensitive,
         [ZScriptTokenString("!=")] OpNotEquals,
@@ -59,12 +55,10 @@ namespace CodeImp.DoomBuilder.ZDoom
         [ZScriptTokenString("<=")] OpLessOrEqual,
         [ZScriptTokenString(">=")] OpGreaterOrEqual,
 
-        // ternary operator (x ? y : z), also the colon after state labels
         [ZScriptTokenString("?")] Questionmark,
         [ZScriptTokenString(":")] Colon,
         [ZScriptTokenString("::")] DoubleColon,
 
-        // + - * / << >> ~ ^ & |
         [ZScriptTokenString("+")] OpAdd,
         [ZScriptTokenString("-")] OpSubtract,
         [ZScriptTokenString("*")] OpMultiply,
@@ -77,7 +71,6 @@ namespace CodeImp.DoomBuilder.ZDoom
         [ZScriptTokenString("|")] OpOr,
         [ZScriptTokenString("..")] OpStringConcat,
 
-        // = += -= *= /= <<= >>= ~= ^= &= |=
         [ZScriptTokenString("=")] OpAssign,
         [ZScriptTokenString("+=")] OpAssignAdd,
         [ZScriptTokenString("-=")] OpAssignSubtract,
@@ -90,10 +83,8 @@ namespace CodeImp.DoomBuilder.ZDoom
         [ZScriptTokenString("&=")] OpAssignAnd,
         [ZScriptTokenString("|=")] OpAssignOr,
 
-        // unary: !
         [ZScriptTokenString("!")] OpUnaryNot,
 
-        // semicolon
         [ZScriptTokenString(";")] Semicolon
     }
 
@@ -133,9 +124,9 @@ namespace CodeImp.DoomBuilder.ZDoom
     internal class ZScriptTokenizer
     {
         private BinaryReader reader;
-        private static Dictionary<string, ZScriptTokenType> namedtokentypes; // these are tokens that have precise equivalent in the enum (like operators)
-        private static Dictionary<ZScriptTokenType, string> namedtokentypesreverse; // these are tokens that have precise equivalent in the enum (like operators)
-        private static List<string> namedtokentypesorder; // this is the list of said tokens ordered by length.
+        private static Dictionary<string, ZScriptTokenType> namedtokentypes;
+        private static Dictionary<ZScriptTokenType, string> namedtokentypesreverse;
+        private static List<string> namedtokentypesorder;
         private StringBuilder SB = new StringBuilder();
 
         public BinaryReader Reader { get { return reader; } }
@@ -163,15 +154,12 @@ namespace CodeImp.DoomBuilder.ZDoom
                 namedtokentypes = new Dictionary<string, ZScriptTokenType>();
                 namedtokentypesreverse = new Dictionary<ZScriptTokenType, string>();
                 namedtokentypesorder = new List<string>();
-                // initialize the token type list.
                 IEnumerable<ZScriptTokenType> tokentypes = Enum.GetValues(typeof(ZScriptTokenType)).Cast<ZScriptTokenType>();
                 foreach (ZScriptTokenType tokentype in tokentypes)
                 {
-                    // 
                     FieldInfo fi = typeof(ZScriptTokenType).GetField(tokentype.ToString());
                     ZScriptTokenString[] attrs = (ZScriptTokenString[])fi.GetCustomAttributes(typeof(ZScriptTokenString), false);
                     if (attrs.Length == 0) continue;
-                    // 
                     namedtokentypes.Add(attrs[0].Value, tokentype);
                     namedtokentypesreverse.Add(tokentype, attrs[0].Value);
                     namedtokentypesorder.Add(attrs[0].Value);
@@ -196,7 +184,7 @@ namespace CodeImp.DoomBuilder.ZDoom
             return LinePositions.Count;
         }
 
-        public void SkipWhitespace() // note that this skips both whitespace, newlines AND comments
+        public void SkipWhitespace()
         {
             while (true)
             {
@@ -218,13 +206,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return null;
             }
 
-            // 
             string whitespace = " \r\t\u00A0";
 
-            // check whitespace
             if (whitespace.Contains(c))
             {
-                //string ws_content = "";
                 SB.Length = 0;
                 SB.Append(c);
                 while (true)
@@ -272,7 +257,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return null;
             }
 
-            // check identifier
             if ((c >= 'a' && c <= 'z') ||
                 (c >= 'A' && c <= 'Z') ||
                 (c == '_'))
@@ -327,13 +311,12 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return null;
             }
 
-            // check integer
             if ((c >= '0' && c <= '9') || c == '.')
             {
                 bool isint = true;
                 bool isdouble = (c == '.');
                 bool isexponent = false;
-                if (isdouble) // make sure next character is an integer, otherwise its probably a member access
+                if (isdouble)
                 {
                     char cnext = reader.ReadChar();
                     if (!(cnext >= '0' && cnext <= '9'))
@@ -389,7 +372,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                             catch (EndOfStreamException)
                             {
                                 reader.BaseStream.Position = cpos;
-                                return null; // bad exponent notation
+                                return null;
                             }
                             if (cnext == '-') SB.Append('-');
                             else reader.BaseStream.Position--;
@@ -422,7 +405,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                             tok.ValueInt = (int)tok.ValueDouble;
                         }
                     }
-					catch (OverflowException) // biwa. If the value is too small or too big set it to the min or max, and set a warning message
+					catch (OverflowException)
 					{
 						tok.WarningMessage = "Number " + tok.Value + " too " + (tok.Value[0] == '-' ? "small" : "big") + ". Set to ";
 
@@ -476,7 +459,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 
             switch (c)
             {
-                case '/': // comment
+                case '/':
                     {
                         if (!allowblock && !allowline) break;
                         char cnext;
@@ -486,12 +469,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                         }
                         catch (EndOfStreamException)
                         {
-                            break; // invalid
+                            break;
                         }
                         if (cnext == '/')
                         {
                             if (!allowline) break;
-                            // line comment: read until newline but not including it
                             SB.Length = 0;
                             while (true)
                             {
@@ -521,7 +503,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         else if (cnext == '*')
                         {
                             if (!allowblock) break;
-                            // block comment: read until closing sequence
                             SB.Length = 0;
                             while (true)
                             {
@@ -559,7 +540,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         char cnext;
                         SB.Length = 0;
 
-                        // Read until the end of the line
                         while (true)
                         {
                             try
@@ -581,8 +561,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                         string line = SB.ToString();
 
-                        // GZDoom actually doesn't care what's coming after #region or #endregion, so something like #regionlalala is valid.
-                        // But they have to be in lower case
                         if (line.StartsWith("region") || line.StartsWith("endregion"))
                             return new ZScriptToken() { Position = cpos, Type = ZScriptTokenType.Region, Value = "" };
 
@@ -598,9 +576,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                         {
                             try
                             {
-                                // todo: parse escape sequences properly
                                 char cnext = reader.ReadChar();
-                                if (cnext == '\\') // escape sequence. right now, do nothing
+                                if (cnext == '\\')
                                 {
                                     cnext = reader.ReadChar();
                                     SB.Append(cnext);
@@ -617,7 +594,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                             } catch (EndOfStreamException)
                             {
                                 reader.BaseStream.Position = cpos;
-                                return null; // bad string, unterminated and ends with EOF
+                                return null;
                             }
                         }
                     }
@@ -631,14 +608,12 @@ namespace CodeImp.DoomBuilder.ZDoom
         {
             long cpos = LastPosition = reader.BaseStream.Position;
 
-            // named tokens
             char[] namedtoken_buf = reader.ReadChars(namedtokentypesorder[0].Length);
             string namedtoken = new string(namedtoken_buf);
             foreach (string namedtokentype in namedtokentypesorder)
             {
                 if (namedtoken.StartsWith(namedtokentype))
                 {
-                    // found the token.
                     reader.BaseStream.Position = cpos + namedtokentype.Length;
                     ZScriptToken tok = new ZScriptToken();
                     tok.Position = cpos;
@@ -658,14 +633,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 
             try
             {
-                // try to expect whitespace
                 if (oneof.Contains(ZScriptTokenType.Whitespace))
                 {
                     ZScriptToken tok = TryReadWhitespace();
                     if (tok != null) return tok;
                 }
 
-                // try to expect an identifier
                 if (oneof.Contains(ZScriptTokenType.Identifier))
                 {
                     ZScriptToken tok = TryReadIdentifier();
@@ -680,31 +653,25 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                 if (bstring || bname || bblockcomment || blinecomment || bregion)
                 {
-                    // try to expect a string
                     ZScriptToken tok = TryReadStringOrComment(bstring, bname, bblockcomment, blinecomment, bregion);
                     if (tok != null) return tok;
                 }
 
-                // if we are expecting a number (double or int), try to read it
                 if (oneof.Contains(ZScriptTokenType.Integer) || oneof.Contains(ZScriptTokenType.Double))
                 {
                     ZScriptToken tok = TryReadNumber();
                     if (tok != null && oneof.Contains(tok.Type)) return tok;
                 }
 
-                // try to expect special tokens
-                // read max
                 char[] namedtoken_buf = reader.ReadChars(namedtokentypesorder[0].Length);
                 string namedtoken = new string(namedtoken_buf);
                 foreach (ZScriptTokenType expected in oneof)
                 {
-                    // check if there is a value for this one
                     if (!namedtokentypesreverse.ContainsKey(expected))
                         continue;
                     string namedtokentype = namedtokentypesreverse[expected];
                     if (namedtoken.StartsWith(namedtokentype))
                     {
-                        // found the token.
                         reader.BaseStream.Position = cpos + namedtokentype.Length;
                         ZScriptToken tok = new ZScriptToken();
                         tok.Position = cpos;
@@ -722,13 +689,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
                 catch (Exception)
                 {
-                    /* ... */
                 }
 
                 return null;
             }
 
-            // token was not found, try to read the token that was actually found and return that
             reader.BaseStream.Position = cpos;
             ZScriptToken invalid = ReadToken();
             if (invalid != null) invalid.IsValid = false;
@@ -736,14 +701,12 @@ namespace CodeImp.DoomBuilder.ZDoom
             return invalid;
         }
 
-        // short_circuit only checks for string literals and "everything else", reporting "everything else" as invalid tokens
         public ZScriptToken ReadToken(bool short_circuit = false)
         {
             try
             {
                 ZScriptToken tok;
 
-                // 
                 tok = TryReadWhitespace();
                 if (tok != null) return tok;
 
@@ -765,7 +728,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     if (tok != null) return tok;
                 }
 
-                // token not found.
                 tok = new ZScriptToken();
                 tok.Position = reader.BaseStream.Position;
                 tok.Type = ZScriptTokenType.Invalid;

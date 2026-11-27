@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -121,7 +120,6 @@ else if(UDB.showMessageYesNo(report))
 
 	if(UDB.ScriptOptions.mergeduplicatevertices)
 	{
-		// Recalculate after deleting degenerate lines so every wrapper is current.
 		getDuplicateVertexGroups().forEach(group => {
 			let keeper = group[0];
 			for(let i = 1; i < group.length; i++)
@@ -131,7 +129,6 @@ else if(UDB.showMessageYesNo(report))
 			}
 		});
 
-		// Joining coincident vertices can expose additional degenerate lines.
 		if(UDB.ScriptOptions.removezerolength)
 		{
 			getZeroLengthLinedefs().forEach(line => {
@@ -151,8 +148,6 @@ else if(UDB.showMessageYesNo(report))
 
 	if(UDB.ScriptOptions.removeorphansectors)
 	{
-		// Recalculate after line cleanup. A zero-length line can be the final stale
-		// reference keeping an otherwise unreachable sector in the map structure.
 		getOrphanSectors().forEach(sector => {
 			sector.delete();
 			removedSectors++;

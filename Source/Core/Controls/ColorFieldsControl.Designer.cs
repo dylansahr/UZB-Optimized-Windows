@@ -34,9 +34,6 @@
 			this.tbColor = new CodeImp.DoomBuilder.Controls.AutoSelectTextbox();
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.SuspendLayout();
-			// 
-			// bReset
-			// 
 			this.bReset.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reset;
 			this.bReset.Location = new System.Drawing.Point(179, 3);
 			this.bReset.Name = "bReset";
@@ -46,9 +43,6 @@
 			this.bReset.UseVisualStyleBackColor = true;
 			this.bReset.Visible = false;
 			this.bReset.Click += new System.EventHandler(this.bReset_Click);
-			// 
-			// cpColor
-			// 
 			this.cpColor.BackColor = System.Drawing.Color.Transparent;
 			this.cpColor.Label = "Light:";
 			this.cpColor.Location = new System.Drawing.Point(3, 3);
@@ -58,17 +52,11 @@
 			this.cpColor.Size = new System.Drawing.Size(100, 23);
 			this.cpColor.TabIndex = 41;
 			this.cpColor.ColorChanged += new System.EventHandler(this.cpColor_ColorChanged);
-			// 
-			// tbColor
-			// 
 			this.tbColor.Location = new System.Drawing.Point(109, 5);
 			this.tbColor.Name = "tbColor";
 			this.tbColor.Size = new System.Drawing.Size(64, 20);
 			this.tbColor.TabIndex = 45;
 			this.tbColor.TextChanged += new System.EventHandler(this.tbColor_TextChanged);
-			// 
-			// ColorFieldsControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.tbColor);

@@ -57,9 +57,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabs.SuspendLayout();
             this.tabcustom.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // tabproperties
-            // 
             tabproperties.Controls.Add(this.groupposition);
             tabproperties.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             tabproperties.Location = new System.Drawing.Point(4, 22);
@@ -69,9 +66,6 @@ namespace CodeImp.DoomBuilder.Windows
             tabproperties.TabIndex = 0;
             tabproperties.Text = "Properties";
             tabproperties.UseVisualStyleBackColor = true;
-            // 
-            // groupposition
-            // 
             this.groupposition.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -86,9 +80,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.groupposition.TabIndex = 0;
             this.groupposition.TabStop = false;
             this.groupposition.Text = " Position ";
-            // 
-            // panelHeightControls
-            // 
             this.panelHeightControls.Controls.Add(this.clearZFloor);
             this.panelHeightControls.Controls.Add(this.clearZCeiling);
             this.panelHeightControls.Controls.Add(this.zceiling);
@@ -99,9 +90,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.panelHeightControls.Name = "panelHeightControls";
             this.panelHeightControls.Size = new System.Drawing.Size(361, 116);
             this.panelHeightControls.TabIndex = 30;
-            // 
-            // clearZFloor
-            // 
             this.clearZFloor.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
             this.clearZFloor.Location = new System.Drawing.Point(314, 32);
             this.clearZFloor.Name = "clearZFloor";
@@ -109,9 +97,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.clearZFloor.TabIndex = 31;
             this.clearZFloor.UseVisualStyleBackColor = true;
             this.clearZFloor.Click += new System.EventHandler(this.clearZFloor_Click);
-            // 
-            // clearZCeiling
-            // 
             this.clearZCeiling.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
             this.clearZCeiling.Location = new System.Drawing.Point(314, 0);
             this.clearZCeiling.Name = "clearZCeiling";
@@ -119,9 +104,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.clearZCeiling.TabIndex = 30;
             this.clearZCeiling.UseVisualStyleBackColor = true;
             this.clearZCeiling.Click += new System.EventHandler(this.clearZCeiling_Click);
-            // 
-            // zceiling
-            // 
             this.zceiling.AllowDecimal = false;
             this.zceiling.AllowExpressions = true;
             this.zceiling.AllowNegative = true;
@@ -138,9 +120,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.zceiling.StepValues = null;
             this.zceiling.TabIndex = 28;
             this.zceiling.WhenTextChanged += new System.EventHandler(this.zceiling_WhenTextChanged);
-            // 
-            // zfloor
-            // 
             this.zfloor.AllowDecimal = false;
             this.zfloor.AllowExpressions = true;
             this.zfloor.AllowNegative = true;
@@ -157,25 +136,16 @@ namespace CodeImp.DoomBuilder.Windows
             this.zfloor.StepValues = null;
             this.zfloor.TabIndex = 29;
             this.zfloor.WhenTextChanged += new System.EventHandler(this.zfloor_WhenTextChanged);
-            // 
-            // label2
-            // 
             label2.Location = new System.Drawing.Point(68, 35);
             label2.Name = "label2";
             label2.Size = new System.Drawing.Size(106, 17);
             label2.TabIndex = 26;
             label2.Text = "Absolute floor height:";
-            // 
-            // label3
-            // 
             label3.Location = new System.Drawing.Point(60, 3);
             label3.Name = "label3";
             label3.Size = new System.Drawing.Size(116, 17);
             label3.TabIndex = 27;
             label3.Text = "Absolute ceiling height:";
-            // 
-            // positiony
-            // 
             this.positiony.AllowDecimal = false;
             this.positiony.AllowExpressions = true;
             this.positiony.AllowNegative = true;
@@ -192,9 +162,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.positiony.StepValues = null;
             this.positiony.TabIndex = 25;
             this.positiony.WhenTextChanged += new System.EventHandler(this.positiony_WhenTextChanged);
-            // 
-            // positionx
-            // 
             this.positionx.AllowDecimal = false;
             this.positionx.AllowExpressions = true;
             this.positionx.AllowNegative = true;
@@ -211,25 +178,16 @@ namespace CodeImp.DoomBuilder.Windows
             this.positionx.StepValues = null;
             this.positionx.TabIndex = 24;
             this.positionx.WhenTextChanged += new System.EventHandler(this.positionx_WhenTextChanged);
-            // 
-            // label1
-            // 
             label1.Location = new System.Drawing.Point(212, 37);
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(17, 17);
             label1.TabIndex = 23;
             label1.Text = "&Y:";
-            // 
-            // label6
-            // 
             label6.Location = new System.Drawing.Point(45, 37);
             label6.Name = "label6";
             label6.Size = new System.Drawing.Size(17, 17);
             label6.TabIndex = 21;
             label6.Text = "&X:";
-            // 
-            // tabs
-            // 
             this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -243,9 +201,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabs.SelectedIndex = 0;
             this.tabs.Size = new System.Drawing.Size(436, 229);
             this.tabs.TabIndex = 0;
-            // 
-            // tabcustom
-            // 
             this.tabcustom.Controls.Add(this.fieldslist);
             this.tabcustom.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.tabcustom.Location = new System.Drawing.Point(4, 22);
@@ -256,9 +211,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabcustom.Text = "Custom";
             this.tabcustom.UseVisualStyleBackColor = true;
             this.tabcustom.MouseEnter += new System.EventHandler(this.tabcustom_MouseEnter);
-            // 
-            // fieldslist
-            // 
             this.fieldslist.AllowInsert = true;
             this.fieldslist.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -276,9 +228,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.fieldslist.TypeColumnVisible = true;
             this.fieldslist.TypeColumnWidth = 100;
             this.fieldslist.ValueColumnVisible = true;
-            // 
-            // cancel
-            // 
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(332, 243);
@@ -288,9 +237,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
             this.cancel.Click += new System.EventHandler(this.cancel_Click);
-            // 
-            // apply
-            // 
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Location = new System.Drawing.Point(214, 243);
             this.apply.Name = "apply";
@@ -299,9 +245,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Click);
-            // 
-            // VertexEditForm
-            // 
             this.AcceptButton = this.apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

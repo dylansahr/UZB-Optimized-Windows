@@ -18,9 +18,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		internal int CursorPosition { get { return cursorposition; } }
 		internal bool IsInclude { get { return isinclude; } }
 		internal bool HasCustomName { get { return customname; } }
-		internal bool Skip { get { return skip; } } // Used to not display the script in the list of scripts in the action control
+		internal bool Skip { get { return skip; } }
 
-		// Constructor for misc usage
 		internal ScriptItem(string name, int cursorposition, bool isinclude)
 		{
 			this.name = name;
@@ -32,7 +31,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			this.skip = false;
 		}
 
-		// Constructor for numbered script
 		internal ScriptItem(int index, string name, List<string> argnames, int cursorposition, bool isinclude, bool customname, bool skip)
 		{
 			this.name = name;
@@ -44,7 +42,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			this.skip = skip;
 		}
 
-		// Constructor for named script
 		internal ScriptItem(string name, List<string> argnames, int cursorposition, bool isinclude, bool skip)
 		{
 			this.name = name;
@@ -88,8 +85,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			return -1;
 		}
 
-		// God awful, but will do...
-        // [ZZ] for backwards compatibility with broken maxed's code
         internal string[] GetArgumentsDescriptions(int action)
         {
             int first;
@@ -101,25 +96,25 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
             first = 0;
 			switch(action)
 			{
-				case 80:        //ACS_Execute (script, map, s_arg1, s_arg2, s_arg3)
-				case 226: //ACS_ExecuteAlways (script, map, s_arg1, s_arg2, s_arg3)
+				case 80:
+				case 226:
 					argnames.CopyTo(0, result, 2, argnames.Count < 3 ? argnames.Count : 3);
                     first = 2;
 					break;
 
-				case 83:     //ACS_LockedExecute (script, map, s_arg1, s_arg2, lock)
-				case 85: //ACS_LockedExecuteDoor (script, map, s_arg1, s_arg2, lock)
+				case 83:
+				case 85:
 					argnames.CopyTo(0, result, 2, argnames.Count < 2 ? argnames.Count : 2);
                     first = 2;
 					break;
 
-				case 84: //ACS_ExecuteWithResult (script, s_arg1, s_arg2, s_arg3, s_arg4)
+				case 84:
 					argnames.CopyTo(0, result, 1, argnames.Count < 4 ? argnames.Count : 4);
                     first = 1;
 					break;
 
-				case 81:   //ACS_Suspend (script, map)
-				case 82: //ACS_Terminate (script, map)
+				case 81:
+				case 82:
 					return result;
 
 				default:

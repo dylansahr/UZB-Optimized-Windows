@@ -29,9 +29,6 @@
 			this.button = new System.Windows.Forms.Button();
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.SuspendLayout();
-			// 
-			// button
-			// 
 			this.button.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.button.Image = global::CodeImp.DoomBuilder.Properties.Resources.Help;
 			this.button.Location = new System.Drawing.Point(0, 0);
@@ -42,9 +39,6 @@
 			this.tooltip.SetToolTip(this.button, "Open Action Reference");
 			this.button.UseVisualStyleBackColor = true;
 			this.button.Click += new System.EventHandler(this.button_Click);
-			// 
-			// ActionSpecialHelpButton
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.button);

@@ -33,17 +33,14 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	internal partial class ResourceOptionsForm : DelayedForm
 	{
-		// Variables
 		private DataLocation res;
         private string startPath;
         private Controls.FolderSelectDialog dirdialog;
 		private List<string> requiredarchives;
 
-        // Properties
         public DataLocation ResourceLocation { get { return res; } }
 		public GameConfiguration GameConfiguration { get; set; }
 
-		//
 		private bool _ischeckingrequiredarchives = false;
 		private bool IsCheckingRequiredArchives
         {
@@ -77,14 +74,11 @@ namespace CodeImp.DoomBuilder.Windows
             }
         }
 
-		// Constructor
-		public ResourceOptionsForm(DataLocation settings, string caption, string startPath) //mxd. added startPath
+		public ResourceOptionsForm(DataLocation settings, string caption, string startPath)
 		{
-			// Initialize
 			InitializeComponent();
 
 #if NO_WIN32
-			// No easy way to have case-insesitivity for non-Windows platforms
 			wadfiledialog.Filter = "Doom WAD Files (*.wad)|*.wad;*.Wad;*.wAd;*.WAd;*.waD;*.WaD;*.wAD;*.WAD";
 			pk3filedialog.Filter = "Doom PK3/PKE/PK7 Files (*.pk3;*.pke;*.pk7;*.ipk3;*.ipk7)|" +
 				"*.pk3;*.Pk3;*.pK3;*.PK3;" +
@@ -94,39 +88,31 @@ namespace CodeImp.DoomBuilder.Windows
 				"*.ipk7;*.iPk7;*.ipK7;*.iPK7;*.Ipk7;*.IPk7;*.IpK7;*.IPK7";
 #endif
 
-			// Set caption
 			this.Text = caption;
 
-			//
 			this.requiredarchives = new List<string>();
 
-			// Apply settings from ResourceLocation
 			this.res = settings;
 			switch(res.type)
 			{
-				// Setup for WAD File
 				case DataLocation.RESOURCE_WAD:
 					wadlocation.Text = res.location;
 					strictpatches.Checked = res.option1;
 					break;
 
-				// Setup for Directory
 				case DataLocation.RESOURCE_DIRECTORY:
 					dirlocation.Text = res.location;
 					dir_textures.Checked = res.option1;
 					dir_flats.Checked = res.option2;
 					break;
 					
-				// Setup for PK3 File
 				case DataLocation.RESOURCE_PK3:
 					pk3location.Text = res.location;
 					break;
 			}
 			
-			// Select appropriate tab
 			tabs.SelectedIndex = res.type;
 			
-			// Checkbox
 			notfortesting.Checked = res.notfortesting;
 
             this.startPath = startPath;
@@ -186,17 +172,14 @@ namespace CodeImp.DoomBuilder.Windows
                             {
 								classes = new HashSet<string>();
 
-								// load ZScript
 								var zscript = new ZScriptParser {
 									NoWarnings = true,
 									OnInclude = (parser, location) => {
 										IEnumerable<TextResourceData> includeStreams = dr.GetZScriptData(location, true);
 										foreach (TextResourceData data in includeStreams)
 										{
-											// Parse this data
 											parser.Parse(data, false);
 
-											//mxd. DECORATE lumps are interdepandable. Can't carry on...
 											if (parser.HasError)
 												break;
 										}
@@ -205,7 +188,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 								foreach (TextResourceData data in dr.GetZScriptData("ZSCRIPT", false))
 								{
-									// Parse the data
 									data.Stream.Seek(0, SeekOrigin.Begin);
 									zscript.Parse(data, true);
 
@@ -221,17 +203,14 @@ namespace CodeImp.DoomBuilder.Windows
 									General.WriteLogLine(string.Format("CRA({0}): ZScript error: {1}", loc.location, zscript.ErrorDescription));
 #endif
 
-								// load DECORATE
 								var decorate = new DecorateParser(zscript.AllActorsByClass) {
 									NoWarnings = true,
 									OnInclude = (parser, location) => {
 										IEnumerable<TextResourceData> includeStreams = dr.GetDecorateData(location, true);
 										foreach (TextResourceData data in includeStreams)
 										{
-											// Parse this data
 											parser.Parse(data, false);
 
-											//mxd. DECORATE lumps are interdepandable. Can't carry on...
 											if (parser.HasError)
 												break;
 										}
@@ -240,7 +219,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 								foreach (TextResourceData data in dr.GetDecorateData("DECORATE", false))
 								{
-									// Parse the data
 									data.Stream.Seek(0, SeekOrigin.Begin);
 									decorate.Parse(data, true);
 
@@ -300,7 +278,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private List<string> RunCheckRequiredArchives()
         {
-			// thanks ms for making this a struct
 			CancellationTokenSource dummySource = new CancellationTokenSource();
 			List<string> output = CheckRequiredArchives(GameConfiguration, ToDataLocation(), dummySource.Token);
 			dummySource.Dispose();
@@ -330,7 +307,6 @@ namespace CodeImp.DoomBuilder.Windows
 			dir_textures.Checked = false;
 			dir_flats.Checked = false;
 			notfortesting.Checked = false;
-			// if any of the detected required archives implies "not for testing" � disable it by default
 			foreach (var arc in GameConfiguration.RequiredArchives)
             {
 				if (requiredarchives.Contains(arc.ID) && arc.ExcludeFromTesting)
@@ -344,13 +320,10 @@ namespace CodeImp.DoomBuilder.Windows
 			res.location = "";
 			res.requiredarchives = requiredarchives;
 
-			// Apply settings to ResourceLocation
 			switch (tabs.SelectedIndex)
 			{
-				// Setup WAD File
 				case DataLocation.RESOURCE_WAD:
 
-					// Check if file is specified
 					if ((wadlocation.Text.Length == 0) ||
 					   (!File.Exists(wadlocation.Text)))
 					{
@@ -358,7 +331,6 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					else
 					{
-						// Apply settings
 						res.type = DataLocation.RESOURCE_WAD;
 						res.location = wadlocation.Text;
 						res.option1 = strictpatches.Checked;
@@ -367,10 +339,8 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					break;
 
-				// Setup Directory
 				case DataLocation.RESOURCE_DIRECTORY:
 
-					// Check if directory is specified
 					if ((dirlocation.Text.Length == 0) ||
 					   (!Directory.Exists(dirlocation.Text)))
 					{
@@ -378,7 +348,6 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					else
 					{
-						// Apply settings
 						res.type = DataLocation.RESOURCE_DIRECTORY;
 						res.location = dirlocation.Text;
 						res.option1 = dir_textures.Checked;
@@ -387,10 +356,8 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					break;
 
-				// Setup PK3 File
 				case DataLocation.RESOURCE_PK3:
 
-					// Check if file is specified
 					if ((pk3location.Text.Length == 0) ||
 					   (!File.Exists(pk3location.Text)))
 					{
@@ -398,7 +365,6 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					else
 					{
-						// Apply settings
 						res.type = DataLocation.RESOURCE_PK3;
 						res.location = pk3location.Text;
 						res.option1 = false;
@@ -411,7 +377,6 @@ namespace CodeImp.DoomBuilder.Windows
 			return res;
 		}
 
-        // OK clicked
         private void apply_Click(object sender, EventArgs e)
 		{
 			res = ToDataLocation();
@@ -439,36 +404,28 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Just hide
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// Browse WAD File clicked
 		private void browsewad_Click(object sender, EventArgs e)
 		{
-			// Browse for WAD File
 			if(wadfiledialog.ShowDialog(this) == DialogResult.OK)
 			{
-				// Use this file
 				wadlocation.Text = wadfiledialog.FileName;
 				StartRequiredArchivesCheck();
 			}
 		}
 
-		// Browse Directory clicked
 		private void browsedir_Click(object sender, EventArgs e)
 		{
-            // Browse for Directory
             dirdialog = new Controls.FolderSelectDialog();
             dirdialog.Title = "Select Resource Folder";
 
             if (string.IsNullOrEmpty(dirlocation.Text) || !Directory.Exists(dirlocation.Text))
             {
-                //mxd
                 if (!string.IsNullOrEmpty(startPath))
                 {
                     string startDir = Path.GetDirectoryName(startPath);
@@ -482,26 +439,21 @@ namespace CodeImp.DoomBuilder.Windows
 
             if (dirdialog.ShowDialog(this.Handle))
 			{
-                // Use this directory
                 dirlocation.Text = dirdialog.FileName;
 				StartRequiredArchivesCheck();
                 dirdialog = null;
 			}
 		}
 
-		// Browse PK3 File clicked
 		private void browsepk3_Click(object sender, EventArgs e)
 		{
-			// Browse for PK3 File
 			if(pk3filedialog.ShowDialog(this) == DialogResult.OK)
 			{
-				// Use this file
 				pk3location.Text = pk3filedialog.FileName;
 				StartRequiredArchivesCheck();
 			}
 		}
 
-		// Link clicked
 		private void pk3_link_Click(object sender, LinkLabelLinkClickedEventArgs e)
 		{
 			General.OpenWebsite("http://www.zdoom.org/wiki/Using_ZIPs_as_WAD_replacement");
@@ -512,7 +464,6 @@ namespace CodeImp.DoomBuilder.Windows
 			General.OpenWebsite("https://eternity.youfailit.net/wiki/ZIP");
 		}
 
-		// Help
 		private void ResourceOptionsForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_resourceoptions.html");
@@ -521,19 +472,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void wadlocation_Enter(object sender, EventArgs e)
 		{
-			// Stop textbox control from getting focus
 			browsewad.Focus();
 		}
 
 		private void dirlocation_Enter(object sender, EventArgs e)
 		{
-			// Stop textbox control from getting focus
 			browsedir.Focus();
 		}
 
 		private void pk3location_Enter(object sender, EventArgs e)
 		{
-			// Stop textbox control from getting focus
 			browsepk3.Focus();
 		}
 	}

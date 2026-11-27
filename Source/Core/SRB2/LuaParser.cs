@@ -45,17 +45,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 		
 		#region ================== Variables
 
-		//mxd. Script type
 		internal override ScriptType ScriptType { get { return ScriptType.LUA; } }
 
-		// SRB2 mobjs
 		private Dictionary<int, ActorStructure> mobjs;
 		private Dictionary<string, float> statepreviewscales;
 
-		//mxd. Includes tracking
 		private HashSet<string> parsedlumps;
 
-		//
 		public bool NoWarnings = false;
 
 		#endregion
@@ -71,18 +67,15 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public LuaParser()
 		{
-			// Syntax
-			whitespace = "\n \t\r\u00A0"; //mxd. non-breaking space is also space :)
+			whitespace = "\n \t\r\u00A0";
 			specialtokens = "=\n";
-			skipregions = false; //mxd
+			skipregions = false;
 
             ClearActors();
 		}
 		
-		// Disposer
 		public void Dispose()
 		{
 			mobjs = null;
@@ -100,24 +93,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 			base.LogWarning(message, linenumber);
 		}
 
-		// This parses the given Lua stream
-		// Returns false on errors
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			while (SkipWhitespace(true))
 			{
-				// Read a token
 				string token = ReadToken();
 
 				if (!string.IsNullOrEmpty(token))
@@ -177,7 +164,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						return false;
 					}
 
-					// Read actor structure
 					ActorStructure mobj = new LuaMobjStructure(this, objname, editnum);
 					if (this.HasError) return false;
 
@@ -187,7 +173,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 			ApplyStatePreviewScales();
 
-			// Return true when no errors occurred
 			return (ErrorDescription == null);
 		}
 		
@@ -202,10 +187,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		internal void ClearActors()
 		{
-			// Initialize
 			mobjs = new Dictionary<int, ActorStructure>();
 			statepreviewscales = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
-			parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase); //mxd
+			parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		}
 
 		private string ReadLuaTable()
@@ -261,8 +245,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// Standard SRB2 Lua state layout:
-			// sprite, frame, tics, action, var1, var2, nextstate.
 			if(action.Length == 0 && positional.Count >= 6)
 			{
 				action = positional[3];

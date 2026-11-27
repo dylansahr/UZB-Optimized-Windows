@@ -41,9 +41,9 @@ namespace CodeImp.DoomBuilder.TagExplorer
 	{
 		private struct SectorEffectData
 		{
-			public int Effect; //1024
-			public string CategoryName; // "Secret"
-			public string EffectName; // "Secret: Yes"
+			public int Effect;
+			public string CategoryName;
+			public string EffectName;
 			public bool IsGeneralized;
 		}
 		
@@ -109,7 +109,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			}
 		}
 
-		// Disposer
 		protected override void Dispose(bool disposing) 
 		{
 			General.Settings.WritePluginSetting("sortmode", cbSortMode.SelectedIndex);
@@ -139,7 +138,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			if(this.ParentForm != null) this.ParentForm.Activated -= ParentForm_Activated;
 		}
 
-		// This sets the timer to update the list very soon (because we'll have problems if we just call updateTree now)
 		public void UpdateTreeSoon() 
 		{
 			updatetimer.Stop();
@@ -172,12 +170,11 @@ namespace CodeImp.DoomBuilder.TagExplorer
 
 			List<TreeNode> nodes = new List<TreeNode>();
 
-			//add things
 			if(General.Map.FormatInterface.HasThingAction || General.Map.FormatInterface.HasThingTag) 
 			{
 				ICollection<Thing> things = General.Map.Map.Things;
 
-				if(!(things is MapElementCollection<Thing>)) //don't want to enumerate when array is locked
+				if(!(things is MapElementCollection<Thing>))
 				{ 
 					foreach(Thing t in things) 
 					{
@@ -216,10 +213,8 @@ namespace CodeImp.DoomBuilder.TagExplorer
 						}
 					}
 
-					//sort nodes
 					Sort(ref nodes, currentSortMode);
 
-					//add "things" category
 					if(nodes.Count > 0) 
 					{
 						switch(currentSortMode)
@@ -336,11 +331,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				}
 			}
 
-			//add sectors
 			nodes = new List<TreeNode>();
 			ICollection<Sector> sectors = General.Map.Map.Sectors;
 
-			if(currentDisplayMode != DISPLAY_POLYOBJECTS && !(sectors is MapElementCollection<Sector>)) //don't want to enumerate when array is locked
+			if(currentDisplayMode != DISPLAY_POLYOBJECTS && !(sectors is MapElementCollection<Sector>))
 			{ 
 				foreach(Sector s in sectors) 
 				{
@@ -369,7 +363,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 					}
 				}
 
-				// Add category
 				if(nodes.Count > 0) 
 				{
 					switch(currentSortMode)
@@ -392,7 +385,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 								List<SectorEffectData> effects = GetSectorEffects(info.Action);
 								if(effects.Count == 1 && !effects[0].IsGeneralized)
 								{
-									// The first node is already has all relevant data. Just add it
 									if(!categories.ContainsKey(effects[0].Effect))
 									{
 										TreeNode catnode = new TreeNode(effects[0].Effect + " - " + effects[0].CategoryName, 2, 2, new[] {node});
@@ -406,13 +398,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 								}
 								else
 								{
-									// Add generalized effects
 									foreach(SectorEffectData data in effects)
 									{
-										// Create NodeInfo for each effect... 
 										NodeInfo geninfo = new NodeInfo(info, data.Effect);
 										
-										// Copy the initial node, otherwise it won't be added several times
 										string name = geninfo.GetName(ref comment, currentSortMode);
 										TreeNode nodecopy = new TreeNode(name, node.ImageIndex, node.SelectedImageIndex)
 										{
@@ -434,11 +423,9 @@ namespace CodeImp.DoomBuilder.TagExplorer
 								}
 							}
 
-							// Because of generalized effects shenanigans, category and nodes resortings are required...
 							TreeNode[] catnodes = new TreeNode[categories.Values.Count];
 							categories.Values.CopyTo(catnodes, 0);
 
-							// Sort categories
 							Array.Sort(catnodes, delegate(TreeNode t1, TreeNode t2)
 							{
 								int effect1 = (int)t1.Tag;
@@ -449,7 +436,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 								return -1;
 							});
 
-							// Sort nodes
 							foreach(TreeNode n in catnodes)
 							{
 								if(n.Nodes.Count > 0)
@@ -475,7 +461,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 							Dictionary<int, TreeNode> categories = new Dictionary<int, TreeNode>();
 							TreeNode noTag = new TreeNode("No Tag", 2, 2);
 
-							// Sort nodes
 							Sort(ref nodes, currentSortMode);
 
 							foreach(TreeNode node in nodes) 
@@ -512,7 +497,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 						break;
 
 						default:
-							// Sort nodes
 							Sort(ref nodes, currentSortMode);
 
 							treeView.Nodes.Add(new TreeNode(CAT_SECTORS, 2, 2, nodes.ToArray()));
@@ -521,11 +505,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				}
 			}
 
-			//add linedefs
 			nodes = new List<TreeNode>();
 			ICollection<Linedef> linedefs = General.Map.Map.Linedefs;
 
-			if(!(linedefs is MapElementCollection<Linedef>)) //don't want to enumerate when array is locked
+			if(!(linedefs is MapElementCollection<Linedef>))
 			{ 
 				foreach(Linedef l in linedefs) 
 				{
@@ -568,10 +551,8 @@ namespace CodeImp.DoomBuilder.TagExplorer
 					}
 				}
 
-				//sort nodes
 				Sort(ref nodes, currentSortMode);
 
-				//add category
 				if(nodes.Count > 0) 
 				{
 					switch(currentSortMode)
@@ -651,7 +632,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				}
 			}
 
-			//expand top level nodes
 			foreach(TreeNode t in treeView.Nodes) t.Expand();
 
 			if(selectedNode != null)
@@ -661,14 +641,11 @@ namespace CodeImp.DoomBuilder.TagExplorer
 
 			this.ResumeLayout();
 
-			//update Export button
 			bExportToFile.Enabled = (treeView.Nodes != null && treeView.Nodes.Count > 0);
 
-			// Loose focus when the main windows is active
 			if(focusDisplay) General.Interface.FocusDisplay();
 		}
 
-//tag/action search
 		private static void GetSpecialValues(string serachstr, ref HashSet<int> filteredtags, ref HashSet<int> filteredactions, ref HashSet<int> filteredpolyobjects) 
 		{
 			if(serachstr.Length == 0) return;
@@ -750,10 +727,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			NodeInfo i2 = t2.Tag as NodeInfo;
 
 			if(i1.Action == i2.Action) return SortByTag(t1, t2);
-			if(i1.Action == 0) return 1; //push items with no action to the end of the list
-			if(i2.Action == 0) return -1; //push items with no action to the end of the list
+			if(i1.Action == 0) return 1;
+			if(i2.Action == 0) return -1;
 			if(i1.Action > i2.Action) return 1;
-			return -1; //should be i1 < i2
+			return -1;
 		}
 
 		private static int SortByTag(TreeNode t1, TreeNode t2) 
@@ -762,10 +739,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			NodeInfo i2 = t2.Tag as NodeInfo;
 
 			if(i1.Tag == i2.Tag) return SortByIndex(t1, t2);
-			if(i1.Tag == 0) return 1; //push items with no tag to the end of the list
-			if(i2.Tag == 0) return -1; //push items with no tag to the end of the list
+			if(i1.Tag == 0) return 1;
+			if(i2.Tag == 0) return -1;
 			if(i1.Tag > i2.Tag) return 1;
-			return -1; //should be i1 < i2
+			return -1;
 		}
 
 		private static int SortByIndex(TreeNode t1, TreeNode t2) 
@@ -789,17 +766,14 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			return -1;
 		}
 
-		// This returns information on a sector effect
 		private static List<SectorEffectData> GetSectorEffects(int effect)
 		{
 			List<SectorEffectData> result = new List<SectorEffectData>(1);
 			
-			// No effect?
 			if(effect == 0)
 			{
 				result.Add(new SectorEffectData { Effect = 0, CategoryName = "None", EffectName = "None" });
 			}
-			// Known effect?
 			else if(General.Map.Config.SectorEffects.ContainsKey(effect))
 			{
 				string title = General.Map.Config.SectorEffects[effect].Title;
@@ -807,10 +781,8 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			}
 			else
 			{
-				// Generalized effect(s)?
 				int initialeffect = effect;
 
-				// Check all effects, in bigger to smaller order
 				for(int i = General.Map.Config.GenEffectOptions.Count - 1; i > -1; i--)
 				{
 					for(int j = General.Map.Config.GenEffectOptions[i].Bits.Count - 1; j > -1; j--)
@@ -831,7 +803,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 					}
 				}
 
-				// Add combined effect?
 				if(result.Count > 0 && initialeffect > 0)
 				{
 					string combinedeffect = General.Map.Config.GetGeneralizedSectorEffectName(effect);
@@ -840,7 +811,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 
 				if(initialeffect > 0)
 				{
-					// Insert non-generalized effect as the first one
 					if(General.Map.Config.SectorEffects.ContainsKey(initialeffect))
 					{
 						string title = General.Map.Config.SectorEffects[initialeffect].Title;
@@ -848,13 +818,11 @@ namespace CodeImp.DoomBuilder.TagExplorer
 					}
 					else
 					{
-						// Unknown effect...
 						result.Insert(0, new SectorEffectData { Effect = initialeffect, CategoryName = "Unknown", EffectName = "Unknown" });
 					}
 				}
 				else if(result.Count == 0)
 				{
-					// Unknown effect...
 					result.Add(new SectorEffectData { Effect = effect, CategoryName = "Unknown", EffectName = "Unknown" });
 				}
 			}
@@ -883,11 +851,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			NodeInfo info = e.Node.Tag as NodeInfo;
 			if(info == null) return;
 
-			//store selection
 			selection.Type = info.Type;
 			selection.Index = info.Index;
 
-			if(e.Button == MouseButtons.Right) //open element properties
+			if(e.Button == MouseButtons.Right)
 			{ 
 				bool updateDisplay = false;
 				
@@ -915,7 +882,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 
 				if(updateDisplay) 
 				{
-					// Update entire display
 					General.Map.Map.Update();
 					General.Interface.RedrawDisplay();
 					UpdateTree(true);
@@ -924,14 +890,11 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			} 
 			else 
 			{
-				//select element?
 				if(cbSelectOnClick.Checked) 
 				{
-					// Leave any volatile mode
 					General.Editing.CancelVolatileMode();
 					General.Map.Map.ClearAllSelected();
 
-					//make selection
 					switch(info.Type)
 					{
 						case NodeInfoType.THING:
@@ -964,7 +927,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 					}
 				}
 
-				//focus on element?
 				if(cbCenterOnSelected.Checked) 
 				{
 					List<Vector2D> points = new List<Vector2D>();
@@ -1008,10 +970,8 @@ namespace CodeImp.DoomBuilder.TagExplorer
 							break;
 					}
 
-					// Make a view area from the points
 					foreach(Vector2D p in points) area = MapSet.IncreaseArea(area, p);
 
-					// Make the area square, using the largest side
 					if(area.Width > area.Height) 
 					{
 						float delta = area.Width - area.Height;
@@ -1025,15 +985,12 @@ namespace CodeImp.DoomBuilder.TagExplorer
 						area.Width += delta;
 					}
 
-					// Add padding
 					area.Inflate(100f, 100f);
 
-					// Zoom to area
 					ClassicMode editmode = (General.Editing.Mode as ClassicMode);
 					editmode.CenterOnArea(area, 0.6f);
 				}
 
-				// Update info and view
 				General.Editing.Mode.UpdateSelectionInfo();
 				General.Interface.RedrawDisplay();
 			}
@@ -1041,45 +998,38 @@ namespace CodeImp.DoomBuilder.TagExplorer
 
 		private void treeView_NodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e) 
 		{
-			//edit comment
 			if(udmf && currentDisplayMode != DISPLAY_POLYOBJECTS) 
 			{
 				NodeInfo info = e.Node.Tag as NodeInfo;
 				if(info == null) return;
 
 				treeView.LabelEdit = true;
-				e.Node.Text = info.Comment; //set node text to comment
-				e.Node.BeginEdit(); //begin editing
+				e.Node.Text = info.Comment;
+				e.Node.BeginEdit();
 			}
 		}
 
-		//we don't want to edit categories if we are in UDMF
 		private void treeView_BeforeLabelEdit(object sender, NodeLabelEditEventArgs e) 
 		{
 			if(!udmf || !treeView.LabelEdit || e.Node.Tag == null) e.CancelEdit = true;
 		}
 
-		//map should be in UDMF format, or we wouldn't be here
 		private void treeView_AfterLabelEdit(object sender, NodeLabelEditEventArgs e) 
 		{
 			NodeInfo info = e.Node.Tag as NodeInfo;
 			string comment = "";
 
-			//to set comment manually we actually have to cancel edit...
 			e.CancelEdit = true;
 			e.Node.EndEdit(true);
 			treeView.LabelEdit = false;
 
-			//apply comment
 			if(e.Label != null)	info.Comment = e.Label;
 			e.Node.Text = info.GetName(ref comment, currentSortMode);
 			e.Node.ForeColor = string.IsNullOrEmpty(info.Comment) ? Color.Black : commentColor;
 
-			// Because of multiple tags, several nodes can link to the same sector/linedef
 			UpdateTree(false);
 		}
 
-		//It is called every time a dialog window closes.
 		private void ParentForm_Activated(object sender, EventArgs e)
 		{
 			UpdateTreeSoon();
@@ -1114,16 +1064,13 @@ namespace CodeImp.DoomBuilder.TagExplorer
 		{
 			if(treeView.Nodes == null || treeView.Nodes.Count == 0) return;
 
-			// Show save dialog
 			string path = Path.GetDirectoryName(General.Map.FilePathName);
 			saveFileDialog.InitialDirectory = path;
 			saveFileDialog.FileName = Path.GetFileNameWithoutExtension(General.Map.FileTitle) + "_info.txt";
 			if(saveFileDialog.ShowDialog(this) == DialogResult.Cancel) return;
 
-			// Generate stuff
 			StringBuilder sb = new StringBuilder();
 
-			//top level
 			foreach(TreeNode n in treeView.Nodes) 
 			{
 				if(n.Nodes.Count == 0) continue;
@@ -1131,10 +1078,8 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				if(sb.Length > 0) sb.AppendLine(Environment.NewLine);
 				sb.AppendLine(n.Text.Replace(":", " (" + currentSortMode.ToLowerInvariant() + "):"));
 
-				//second level
 				foreach(TreeNode cn in n.Nodes) 
 				{
-					//third level
 					if(cn.Nodes.Count > 0) 
 					{
 						sb.AppendLine("  " + cn.Text + ":");
@@ -1147,7 +1092,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				}
 			}
 			
-			// Save to file
 			try
 			{
 				using(StreamWriter sw = File.CreateText(saveFileDialog.FileName)) sw.Write(sb.ToString());

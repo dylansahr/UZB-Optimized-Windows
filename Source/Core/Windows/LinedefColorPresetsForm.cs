@@ -27,14 +27,12 @@ namespace CodeImp.DoomBuilder.Windows
 			public readonly LinedefColorPreset Preset;
 			public const string DEFAULT_NAME = "Unnamed preset";
 
-			// Constructor for a new preset
 			public PresetItem()
 			{
 				Preset = new LinedefColorPreset(DEFAULT_NAME, General.Colors.BrightColors[General.Random(0, General.Colors.BrightColors.Length - 1)]);
 				color = Preset.Color.ToColor();
 			}
 
-			// Constructor for existing preset
 			public PresetItem(LinedefColorPreset preset)
 			{
 				Preset = new LinedefColorPreset(preset);
@@ -63,7 +61,6 @@ namespace CodeImp.DoomBuilder.Windows
 			
 			InitializeComponent();
 
-			// Fill filters list
 			foreach(LinedefColorPreset preset in General.Map.ConfigSettings.LinedefColorPresets)
 			{
 				PresetItem pi = new PresetItem(preset);
@@ -72,8 +69,6 @@ namespace CodeImp.DoomBuilder.Windows
 				if(preset.Enabled) colorpresets.SetItemChecked(index, true);
 			}
 
-			// Setup preset controls
-			// Add flags
 			foreach(KeyValuePair<string, string> lf in General.Map.Config.LinedefFlags)
 			{
 				CheckBox box = flags.Add(lf.Value, lf.Key);
@@ -81,7 +76,6 @@ namespace CodeImp.DoomBuilder.Windows
 				box.CheckStateChanged += flags_OnCheckStateChanged;
 			}
 
-			// Fill actions list
 			action.GeneralizedCategories = General.Map.Config.GenActionCategories;
 
 			List<LinedefActionInfo> infos = new List<LinedefActionInfo> { new LinedefActionInfo(-1, "Any action", true, false) };
@@ -90,11 +84,9 @@ namespace CodeImp.DoomBuilder.Windows
 			action.AddInfo(infos.ToArray());
 			action.Value = -1;
 
-			//activations
 			udmfactivates.Visible = General.Map.UDMF;
 			activation.Visible = !General.Map.UDMF;
 
-			//get activates
 			List<LinedefActivateInfo> activations = new List<LinedefActivateInfo>(General.Map.Config.LinedefActivates);
 
 			if(activations.Count > 0)
@@ -123,7 +115,6 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdatePresetsListControls();
 			preventchanges = false;
 
-			// Select first preset or disable controls
 			if(colorpresets.Items.Count > 0)
 				colorpresets.SelectedIndex = 0;
 			else
@@ -135,7 +126,6 @@ namespace CodeImp.DoomBuilder.Windows
 			bool warningstate = item.ShowWarning;
 			string warning = string.Empty;
 
-			// Validate
 			if(!item.Preset.IsValid())
 			{
 				item.ShowWarning = true;
@@ -148,7 +138,6 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				item.ShowWarning = false;
 				
-				// Check for duplicates
 				foreach(var otheritem in colorpresets.Items)
 				{
 					PresetItem other = (PresetItem)otheritem;
@@ -179,7 +168,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 					if(gotmismatch) continue;
 
-					//we have a match
 					warning = "Preset matches \"" + other.Preset.Name + "\"!";
 					item.ShowWarning = true;
 					break;
@@ -188,10 +176,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 			if(!preventchanges)
 			{
-				// Redraw presets list?
 				if(warningstate != item.ShowWarning) colorpresets.Invalidate();
 
-				// Update error description
 				errordescription.Visible = item.ShowWarning;
 				erroricon.Visible = item.ShowWarning;
 				errordescription.Text = warning;
@@ -288,25 +274,21 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// Replace all presets
 			LinedefColorPreset[] newpresets = new LinedefColorPreset[colorpresets.Items.Count];
 			for(int i = 0; i < colorpresets.Items.Count; i++)
 				newpresets[i] = ((PresetItem)colorpresets.Items[i]).Preset;
 			General.Map.ConfigSettings.LinedefColorPresets = newpresets;
 			
-			// Update stuff
 			General.Map.Map.UpdateCustomLinedefColors();
 			General.MainWindow.UpdateLinedefColorPresets();
 			General.Map.ConfigSettings.Changed = true;
 			
-			// Close
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Close
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
@@ -325,7 +307,6 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(preventchanges) return;
 			
-			// Disable controls
 			if(colorpresets.SelectedIndex == -1)
 			{
 				curpresetgroup.Enabled = false;
@@ -337,21 +318,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 			PresetItem item = (PresetItem) colorpresets.SelectedItem;
 
-			// Update name
 			presetname.Text = item.ToString();
 
-			// Update color
 			presetcolor.Color = item.Preset.Color;
 
-			// Update flags
 			ApplyFlagsToControl(item.Preset, flags, useflags);
 
-			// Update action
 			action.Value = item.Preset.Action;
 			useaction.Checked = (item.Preset.Action != 0);
 			action.Enabled = (item.Preset.Action != 0);
 
-			// Update activation
 			if(General.Map.UDMF)
 			{
 				ApplyFlagsToControl(item.Preset, udmfactivates, useactivation);
@@ -381,41 +357,33 @@ namespace CodeImp.DoomBuilder.Windows
 
 			preventchanges = false;
 
-			// Update warning description
 			ValidatePreset(item);
 
-			// Update controls
 			UpdatePresetsListControls();
 		}
 
 		private void addpreset_Click(object sender, EventArgs e)
 		{
-			// Add new item
 			PresetItem item = new PresetItem();
 			int index = Math.Max(0, colorpresets.SelectedIndex);
 			colorpresets.Items.Insert(index, item);
 			colorpresets.SetItemChecked(index, true);
 			
-			// Select it
 			colorpresets.SelectedItem = item;
 
-			// Update controls
 			UpdatePresetsListControls();
 		}
 
 		private void deletepreset_Click(object sender, EventArgs e)
 		{
-			if(colorpresets.SelectedItem == null) return; //sanity check
+			if(colorpresets.SelectedItem == null) return;
 
-			// Remove item
 			int index = colorpresets.SelectedIndex;
 			colorpresets.Items.RemoveAt(index);
 			
-			// Select previous item, if possible
 			if(colorpresets.Items.Count > 0)
 				colorpresets.SelectedIndex = (index >= colorpresets.Items.Count ? colorpresets.Items.Count - 1 : index);
 
-			// Update controls
 			UpdatePresetsListControls();
 		}
 

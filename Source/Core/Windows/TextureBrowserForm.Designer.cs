@@ -43,9 +43,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.splitter.Panel2.SuspendLayout();
             this.splitter.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // cancel
-            // 
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(682, 409);
@@ -56,9 +53,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
             this.cancel.Click += new System.EventHandler(this.cancel_Click);
-            // 
-            // apply
-            // 
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.apply.Location = new System.Drawing.Point(682, 377);
@@ -69,9 +63,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Click);
-            // 
-            // smallimages
-            // 
             this.smallimages.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("smallimages.ImageStream")));
             this.smallimages.TransparentColor = System.Drawing.Color.Transparent;
             this.smallimages.Images.SetKeyName(0, "KnownTextureSet2.ico");
@@ -83,9 +74,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.smallimages.Images.SetKeyName(6, "FolderImage.png");
             this.smallimages.Images.SetKeyName(7, "ArchiveImage.png");
             this.smallimages.Images.SetKeyName(8, "TextLump.png");
-            // 
-            // tvTextureSets
-            // 
             this.tvTextureSets.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -103,9 +91,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tvTextureSets.TabStop = false;
             this.tvTextureSets.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.tvTextureSets_NodeMouseClick);
             this.tvTextureSets.KeyUp += new System.Windows.Forms.KeyEventHandler(this.tvTextureSets_KeyUp);
-            // 
-            // browser
-            // 
             this.browser.Dock = System.Windows.Forms.DockStyle.Fill;
             this.browser.HideInputBox = false;
             this.browser.ImageSize = 0;
@@ -119,29 +104,17 @@ namespace CodeImp.DoomBuilder.Windows
             this.browser.TabStop = false;
             this.browser.SelectedItemChanged += new CodeImp.DoomBuilder.Controls.ImageBrowserControl.SelectedItemChangedDelegate(this.browser_SelectedItemChanged);
             this.browser.SelectedItemDoubleClicked += new CodeImp.DoomBuilder.Controls.ImageBrowserControl.SelectedItemDoubleClickDelegate(this.browser_SelectedItemDoubleClicked);
-            // 
-            // panel
-            // 
             this.panel.Controls.Add(this.tvTextureSets);
             this.panel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel.Location = new System.Drawing.Point(0, 0);
             this.panel.Name = "panel";
             this.panel.Size = new System.Drawing.Size(203, 434);
             this.panel.TabIndex = 6;
-            // 
-            // splitter
-            // 
             this.splitter.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitter.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
             this.splitter.Location = new System.Drawing.Point(0, 0);
             this.splitter.Name = "splitter";
-            // 
-            // splitter.Panel1
-            // 
             this.splitter.Panel1.Controls.Add(this.browser);
-            // 
-            // splitter.Panel2
-            // 
             this.splitter.Panel2.Controls.Add(this.panel);
             this.splitter.Panel2MinSize = 100;
             this.splitter.Size = new System.Drawing.Size(784, 434);
@@ -149,9 +122,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.splitter.SplitterWidth = 8;
             this.splitter.TabIndex = 0;
             this.splitter.TabStop = false;
-            // 
-            // TextureBrowserForm
-            // 
             this.AcceptButton = this.apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

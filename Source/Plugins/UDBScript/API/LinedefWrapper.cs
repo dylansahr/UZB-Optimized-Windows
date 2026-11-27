@@ -245,16 +245,13 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 					o.Add(kvp.Key, kvp.Value);
 				}
 
-				// Create event that gets called when a property is changed. This sets the flag
 				((INotifyPropertyChanged)eo).PropertyChanged += new PropertyChangedEventHandler((sender, ea) => {
 					PropertyChangedEventArgs pcea = ea as PropertyChangedEventArgs;
 					IDictionary<string, object> so = sender as IDictionary<string, object>;
 
-					// Only allow known flags to be set
 					if (!General.Map.Config.LinedefFlags.Keys.Contains(pcea.PropertyName) && !General.Map.Config.LinedefActivates.Any(lai => lai.Key == pcea.PropertyName))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag name '" + pcea.PropertyName + "' is not valid.");
 
-					// New value must be bool
 					if (!(so[pcea.PropertyName] is bool))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag values must be bool.");
 
@@ -709,8 +706,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			if (linedef.Tags.Contains(tag))
 				return false;
 
-			// We have to take the detour by creating a new list and assigning that because otherwise the
-			// BeforePropsChange will not be triggered
 			List<int> tags = new List<int>(linedef.Tags);
 			tags.Add(tag);
 			tags.Remove(0);
@@ -729,13 +724,10 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 		{
 			if (linedef.Tags.Contains(tag))
 			{
-				// If it's the only tag just set it to 0, otherwise remove the tag completely
 				if (linedef.Tags.Count == 1)
 					linedef.Tag = 0;
 				else
 				{
-					// We have to take the detour by creating a new list and assigning that because otherwise the
-					// BeforePropsChange will not be triggered
 					List<int> tags = new List<int>(linedef.Tags);
 					tags.Remove(tag);
 					linedef.Tags = tags;

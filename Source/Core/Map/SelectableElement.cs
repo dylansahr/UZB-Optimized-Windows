@@ -28,10 +28,8 @@ namespace CodeImp.DoomBuilder.Map
 		
 		#region ================== Variables
 		
-		// Selected or not?
 		private bool selected;
 		
-		// Group bitmask
 		private int groups;
 		
 		#endregion
@@ -44,16 +42,12 @@ namespace CodeImp.DoomBuilder.Map
 		
 		#region ================== Constructor / Disposer
 		
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Remove from selection
 				if(selected) Selected = false;
 
-				// Done
 				base.Dispose();
 			}
 		}
@@ -62,19 +56,16 @@ namespace CodeImp.DoomBuilder.Map
 		
 		#region ================== Methods
 
-		// This makes the selection
 		protected virtual void DoSelect()
 		{
 			selected = true;
 		}
 
-		// This removes the selection
 		protected virtual void DoUnselect()
 		{
 			selected = false;
 		}
 		
-		// This copies properties to any other element
 		public void CopyPropertiesTo(SelectableElement element)
 		{
 			element.groups = this.groups;
@@ -82,25 +73,21 @@ namespace CodeImp.DoomBuilder.Map
 			base.CopyPropertiesTo(element);
 		}
 		
-		// This adds the element to one or more groups
 		public void AddToGroup(int groupsmask)
 		{
 			groups |= groupsmask;
 		}
 		
-		// This removes the elements from one or more groups
 		public void RemoveFromGroup(int groupsmask)
 		{
 			groups &= ~groupsmask;
 		}
 		
-		// This selects by group
 		public void SelectByGroup(int groupsmask)
 		{
 			this.Selected = ((groups & groupsmask) != 0);
 		}
 
-		//mxd. This checks if given element belongs to a particular group
 		public bool IsInGroup(int groupsmask) 
 		{
 			return ((groups & groupsmask) != 0);

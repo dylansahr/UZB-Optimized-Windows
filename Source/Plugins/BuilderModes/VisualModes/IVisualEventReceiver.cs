@@ -25,11 +25,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	internal interface IVisualEventReceiver
 	{
-		//mxd. Properties
 		bool Selected { get; }
 		MapElement3D AsMapElement3D { get; }
 
-		// The events that must be handled
 		void OnSelectBegin();
 		void OnSelectEnd();
 		void OnEditBegin();
@@ -38,18 +36,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		void OnChangeTargetHeight(int amount);
 		void OnChangeTargetBrightness(bool up, bool local);
 		bool OnChangeTextureOffset(int horizontal, int vertical, bool doSurfaceAngleCorrection);
-		void OnChangeScale(int incrementX, int incrementY); //mxd
+		void OnChangeScale(int incrementX, int incrementY);
 		void OnResetTextureOffset();
-		void OnResetLocalTextureOffset(); //mxd. This should reset upper/middle/lower offsets (UDMF only)
+		void OnResetLocalTextureOffset();
 		void OnSelectTexture();
 		void OnCopyTexture();
 		void OnPasteTexture();
 		void OnCopyTextureOffsets();
 		void OnPasteTextureOffsets();
 		void OnCopyProperties();
-		void OnPasteProperties(bool usecopysettings); //mxd. Added "usecopysettings"
+		void OnPasteProperties(bool usecopysettings);
 		void OnTextureAlign(bool alignx, bool aligny);
-		void OnTextureFit(FitTextureOptions options); //mxd
+		void OnTextureFit(FitTextureOptions options);
 		void OnTextureFloodfill();
 		void OnToggleUpperUnpegged();
 		void OnToggleLowerUnpegged();
@@ -58,17 +56,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		void OnProcess(long deltatime);
 		void OnInsert();
 		void OnDelete();
-		void OnPaintSelectBegin(); // biwa
-		void OnPaintSelectEnd(); // biwa
+		void OnPaintSelectBegin();
+		void OnPaintSelectEnd();
 
-		// Assist functions
 		void ApplyTexture(string texture);
 		void ApplyUpperUnpegged(bool set);
 		void ApplyLowerUnpegged(bool set);
 		void ApplyLineFlag(string flag, string name);
 
-		// Other methods
 		string GetTextureName();
-		void SelectNeighbours(bool select, bool matchtexture, bool matchheight, bool stopatselected); //mxd
+		void SelectNeighbours(bool select, bool matchtexture, bool matchheight, bool stopatselected);
 	}
 }

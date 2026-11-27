@@ -64,17 +64,14 @@ used for this purpose! Do not edit or delete it!</span></li>
 
 			General.Map.Map.ClearAllMarks(false);
 
-			// DrawLines automatically marks the new sector, so we don't have to do it manually
 			if (Tools.DrawLines(drawnvertices) == false)
 			{
 				MessageBox.Show("Could not draw new sector", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				return;
 			}
 
-			// Update textures
 			General.Map.Data.UpdateUsedTextures();
 
-			// Update caches
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 			General.Map.IsChanged = true;

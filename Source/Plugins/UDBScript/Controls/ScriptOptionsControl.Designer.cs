@@ -2,15 +2,15 @@
 {
 	partial class ScriptOptionsControl
 	{
-		/// <summary> 
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary> 
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Component Designer generated code
 
-		/// <summary> 
-		/// Required method for Designer support - do not modify 
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.parametersview = new System.Windows.Forms.DataGridView();
@@ -35,9 +35,6 @@
 			this.browsebutton = new System.Windows.Forms.Button();
 			((System.ComponentModel.ISupportInitialize)(this.parametersview)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// parametersview
-			// 
 			this.parametersview.AllowUserToAddRows = false;
 			this.parametersview.AllowUserToDeleteRows = false;
 			this.parametersview.AllowUserToResizeRows = false;
@@ -61,35 +58,23 @@
 			this.parametersview.SelectionChanged += new System.EventHandler(this.parametersview_SelectionChanged);
 			this.parametersview.MouseUp += new System.Windows.Forms.MouseEventHandler(this.parametersview_MouseUp);
 			this.parametersview.Resize += new System.EventHandler(this.parametersview_Resize);
-			// 
-			// Description
-			// 
 			this.Description.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
 			this.Description.FillWeight = 70F;
 			this.Description.HeaderText = "Description";
 			this.Description.Name = "Description";
 			this.Description.ReadOnly = true;
 			this.Description.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-			// 
-			// Value
-			// 
 			this.Value.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
 			this.Value.FillWeight = 30F;
 			this.Value.HeaderText = "Value";
 			this.Value.Name = "Value";
 			this.Value.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-			// 
-			// enumscombo
-			// 
 			this.enumscombo.FormattingEnabled = true;
 			this.enumscombo.Location = new System.Drawing.Point(177, 256);
 			this.enumscombo.Name = "enumscombo";
 			this.enumscombo.Size = new System.Drawing.Size(121, 21);
 			this.enumscombo.TabIndex = 27;
 			this.enumscombo.Validating += new System.ComponentModel.CancelEventHandler(this.enumscombo_Validating);
-			// 
-			// browsebutton
-			// 
 			this.browsebutton.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
 			this.browsebutton.Location = new System.Drawing.Point(319, 168);
 			this.browsebutton.Name = "browsebutton";
@@ -98,9 +83,6 @@
 			this.browsebutton.TabStop = false;
 			this.browsebutton.UseVisualStyleBackColor = true;
 			this.browsebutton.Click += new System.EventHandler(this.browsebutton_Click);
-			// 
-			// ScriptOptionsControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.Controls.Add(this.browsebutton);

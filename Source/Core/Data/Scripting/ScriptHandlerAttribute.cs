@@ -26,10 +26,8 @@ namespace CodeImp.DoomBuilder.Data.Scripting
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public ScriptHandlerAttribute(ScriptType scripttype)
 		{
-			// Initialize
 			this.scripttype = scripttype;
 		}
 

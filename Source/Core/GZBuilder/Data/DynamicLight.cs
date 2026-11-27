@@ -4,7 +4,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 {
 	public sealed class DynamicLightData 
 	{
-		public GZGeneral.LightData Type; //holds DynamicLightType
+		public GZGeneral.LightData Type;
 		public Color3 Color;
 		public int PrimaryRadius;
 		public int SecondaryRadius;

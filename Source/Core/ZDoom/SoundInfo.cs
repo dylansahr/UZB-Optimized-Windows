@@ -41,7 +41,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		public List<SoundInfo> Children { get { return children; } }
 		public SoundInfoType Type { get { return type; } internal set { type = value; } }
 
-		// Sound settings
 		public string LumpName;
 		public float Volume;
 		public float Attenuation;
@@ -60,7 +59,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			children = new List<SoundInfo>();
 			type = SoundInfoType.SOUND;
 
-			// Set non-existent settings
 			Volume = float.MinValue;
 			Attenuation = float.MinValue;
 			MinimumDistance = int.MinValue;
@@ -69,20 +67,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 			RolloffFactor = float.MinValue;
 		}
 
-		// Default props constructor
 		internal SoundInfo()
 		{
 			this.name = "#GLOBAL_PROPERTIES#";
 			children = new List<SoundInfo>();
 			type = SoundInfoType.SOUND;
 
-			// Set non-existent settings
 			Volume = 1.0f;
 			Attenuation = 1.0f;
 			MinimumDistance = 200;
 			MaximumDistance = 1200;
 			Rolloff = RolloffType.NONE;
-			RolloffFactor = 1.0f; // Is this the default value?
+			RolloffFactor = 1.0f;
 		}
 
 		#endregion

@@ -30,14 +30,6 @@
 namespace vpo
 {
 
-//
-// R_RenderSegLoop
-// Draws zero, one, or two textures (and possibly a masked
-//  texture) for walls.
-// Can draw or mark the starting pixel of floor and ceiling
-//  textures.
-// CALLED: CORE LOOPING ROUTINE.
-//
 #define HEIGHTBITS		12
 #define HEIGHTUNIT		(1<<HEIGHTBITS)
 
@@ -53,10 +45,8 @@ void Context::R_RenderSegLoop (void)
 
   for ( ; rw_x < rw_stopx ; rw_x++)
   {
-    // mark floor / ceiling areas
     yl = (topfrac+HEIGHTUNIT-1)>>HEIGHTBITS;
 
-    // no space above wall?
     if (yl < ceilingclip[rw_x]+1)
       yl = ceilingclip[rw_x]+1;
 
@@ -93,10 +83,8 @@ void Context::R_RenderSegLoop (void)
       }
     }
 
-    // texturecolumn and lighting are independent of wall tiers
     if (segtextured)
     {
-      // calculate texture offset
       angle = (rw_centerangle + xtoviewangle[rw_x])>>ANGLETOFINESHIFT;
       texturecolumn = rw_offset-FixedMul(finetangent[angle],rw_distance);
       texturecolumn >>= FRACBITS;
@@ -106,29 +94,22 @@ void Context::R_RenderSegLoop (void)
     }
     else
     {
-      // purely to shut up the compiler
 
       texturecolumn = 0;
     }
 
-    // draw the wall tiers
     if (midtexture)
     {
-      // single sided line
       dc_yl = yl;
       dc_yh = yh;
       dc_texturemid = rw_midtexturemid;
-      ///---	    dc_source = R_GetColumn(midtexture,texturecolumn);
-      ///---	    colfunc ();
       ceilingclip[rw_x] = viewheight;
       floorclip[rw_x] = -1;
     }
     else
     {
-      // two sided line
       if (toptexture)
       {
-        // top wall
         mid = pixhigh>>HEIGHTBITS;
         pixhigh += pixhighstep;
 
@@ -140,8 +121,6 @@ void Context::R_RenderSegLoop (void)
           dc_yl = yl;
           dc_yh = mid;
           dc_texturemid = rw_toptexturemid;
-          ///---		    dc_source = R_GetColumn(toptexture,texturecolumn);
-          ///---		    colfunc ();
           ceilingclip[rw_x] = mid;
         }
         else
@@ -149,18 +128,15 @@ void Context::R_RenderSegLoop (void)
       }
       else
       {
-        // no top wall
         if (markceiling)
           ceilingclip[rw_x] = yl-1;
       }
 
       if (bottomtexture)
       {
-        // bottom wall
         mid = (pixlow+HEIGHTUNIT-1)>>HEIGHTBITS;
         pixlow += pixlowstep;
 
-        // no space above wall?
         if (mid <= ceilingclip[rw_x])
           mid = ceilingclip[rw_x]+1;
 
@@ -169,8 +145,6 @@ void Context::R_RenderSegLoop (void)
           dc_yl = mid;
           dc_yh = yh;
           dc_texturemid = rw_bottomtexturemid;
-///---          dc_source = R_GetColumn(bottomtexture, texturecolumn);
-///---          colfunc ();
           floorclip[rw_x] = mid;
         }
         else
@@ -178,15 +152,12 @@ void Context::R_RenderSegLoop (void)
       }
       else
       {
-        // no bottom wall
         if (markfloor)
           floorclip[rw_x] = yh+1;
       }
 
       if (maskedtexture)
       {
-        // save texturecol
-        //  for backdrawing of masked mid texture
         maskedtexturecol[rw_x] = texturecolumn;
       }
     }
@@ -200,11 +171,6 @@ void Context::R_RenderSegLoop (void)
 
 
 
-//
-// R_StoreWallRange
-// A wall segment will be drawn
-//  between start and stop pixels (inclusive).
-//
 void Context::R_StoreWallRange ( int	start, int	stop )
 {
   fixed_t		hyp;
@@ -212,7 +178,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
   angle_t		distangle, offsetangle;
   fixed_t		vtop;
 
-  // don't overflow and crash
   total_drawsegs++;
 
   if (total_drawsegs >= MAXDRAWSEGS)
@@ -226,10 +191,8 @@ void Context::R_StoreWallRange ( int	start, int	stop )
   sidedef = curline->sidedef;
   linedef = curline->linedef;
 
-  // mark the segment as visible for auto map
   linedef->flags |= ML_MAPPED;
 
-  // calculate rw_distance for scale calculation
   rw_normalangle = curline->angle + ANG90;
   offsetangle = abs((int)rw_normalangle-rw_angle1);
 
@@ -247,7 +210,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
   ds_p->curline = curline;
   rw_stopx = stop+1;
 
-  // calculate scale at both ends and step
   ds_p->scale1 = rw_scale = 
     R_ScaleFromGlobalAngle (viewangle + xtoviewangle[start]);
 
@@ -262,8 +224,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     ds_p->scale2 = ds_p->scale1;
   }
 
-  // calculate texture boundaries
-  //  and decide if floor / ceiling marks are needed
   worldtop = frontsector->ceilingheight - viewz;
   worldbottom = frontsector->floorheight - viewz;
 
@@ -272,20 +232,16 @@ void Context::R_StoreWallRange ( int	start, int	stop )
 
   if (!backsector)
   {
-    // single sided line
     midtexture = sidedef->midtexture;
-    // a single sided line is terminal, so it must mark ends
     markfloor = markceiling = true;
     if (linedef->flags & ML_DONTPEGBOTTOM)
     {
       vtop = frontsector->floorheight
-             + 128; ///??? textureheight[sidedef->midtexture];
-      // bottom of texture at bottom
+             + 128;
       rw_midtexturemid = vtop - viewz;	
     }
     else
     {
-      // top of texture at top
       rw_midtexturemid = worldtop;
     }
     rw_midtexturemid += sidedef->rowoffset;
@@ -298,7 +254,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
   }
   else
   {
-    // two sided line
     ds_p->sprtopclip = ds_p->sprbottomclip = NULL;
     ds_p->silhouette = 0;
 
@@ -311,7 +266,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     {
       ds_p->silhouette = SIL_BOTTOM;
       ds_p->bsilheight = INT_MAX;
-      // ds_p->sprbottomclip = negonearray;
     }
 
     if (frontsector->ceilingheight < backsector->ceilingheight)
@@ -323,7 +277,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     {
       ds_p->silhouette |= SIL_TOP;
       ds_p->tsilheight = INT_MIN;
-      // ds_p->sprtopclip = screenheightarray;
     }
 
     if (backsector->ceilingheight <= frontsector->floorheight)
@@ -343,7 +296,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     worldhigh = backsector->ceilingheight - viewz;
     worldlow = backsector->floorheight - viewz;
 
-    // hack to allow height changes in outdoor areas
     if (frontsector->ceilingpic == skyflatnum 
         && backsector->ceilingpic == skyflatnum)
     {
@@ -359,7 +311,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     }
     else
     {
-      // same plane on both sides
       markfloor = false;
     }
 
@@ -372,57 +323,47 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     }
     else
     {
-      // same plane on both sides
       markceiling = false;
     }
 
     if (backsector->ceilingheight <= frontsector->floorheight
         || backsector->floorheight >= frontsector->ceilingheight)
     {
-      // closed door
       markceiling = markfloor = true;
     }
 
 
     if (worldhigh < worldtop)
     {
-      // top texture
       toptexture = sidedef->toptexture;
       if (linedef->flags & ML_DONTPEGTOP)
       {
-        // top of texture at top
         rw_toptexturemid = worldtop;
       }
       else
       {
         vtop = backsector->ceilingheight
-               + 128; ///???  textureheight[sidedef->toptexture];
+               + 128;
 
-        // bottom of texture
         rw_toptexturemid = vtop - viewz;	
       }
     }
     if (worldlow > worldbottom)
     {
-      // bottom texture
       bottomtexture = sidedef->bottomtexture;
 
       if (linedef->flags & ML_DONTPEGBOTTOM )
       {
-        // bottom of texture at bottom
-        // top of texture at top
         rw_bottomtexturemid = worldtop;
       }
-      else	// top of texture at top
+      else
         rw_bottomtexturemid = worldlow;
     }
     rw_toptexturemid += sidedef->rowoffset;
     rw_bottomtexturemid += sidedef->rowoffset;
 
-    // allocate space for masked texture tables
     if (sidedef->midtexture)
     {
-      // masked midtexture
       maskedtexture = true;
       ds_p->maskedtexturecol = maskedtexturecol = lastopening - rw_x;
       lastopening += rw_stopx - rw_x;
@@ -433,7 +374,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     }
   }
 
-  // calculate rw_offset (only needed for textured lines)
   segtextured = midtexture | toptexture | bottomtexture | (int)maskedtexture;
 
   if (segtextured)
@@ -457,26 +397,20 @@ void Context::R_StoreWallRange ( int	start, int	stop )
 
   }
 
-  // if a floor / ceiling plane is on the wrong side
-  //  of the view plane, it is definitely invisible
-  //  and doesn't need to be marked.
 
 
   if (frontsector->floorheight >= viewz)
   {
-    // above view plane
     markfloor = false;
   }
 
   if (frontsector->ceilingheight <= viewz 
       && frontsector->ceilingpic != skyflatnum)
   {
-    // below view plane
     markceiling = false;
   }
 
 
-  // calculate incremental stepping values for texture edges
   worldtop >>= 4;
   worldbottom >>= 4;
 
@@ -504,11 +438,9 @@ void Context::R_StoreWallRange ( int	start, int	stop )
     }
   }
 
-  // andrewj: make sure floorplane/ceilingplane are not NULL (prevent a crash)
   if (!   floorplane) markfloor   = false;
   if (! ceilingplane) markceiling = false;
 
-  // render it
   if (markceiling)
     ceilingplane = R_CheckPlane (ceilingplane, rw_x, rw_stopx-1);
 
@@ -518,7 +450,6 @@ void Context::R_StoreWallRange ( int	start, int	stop )
   R_RenderSegLoop ();
 
 
-  // save sprite clipping info
   if ( ((ds_p->silhouette & SIL_TOP) || maskedtexture)
       && !ds_p->sprtopclip)
   {
@@ -557,5 +488,5 @@ void Context::R_StoreWallRange ( int	start, int	stop )
 }
 
 
-} // namespace vpo
+}
 

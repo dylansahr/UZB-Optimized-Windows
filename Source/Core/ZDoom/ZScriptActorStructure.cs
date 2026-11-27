@@ -28,10 +28,8 @@ namespace CodeImp.DoomBuilder.ZDoom
             if (string.IsNullOrWhiteSpace(text))
                 return false;
             text = text.Trim();
-            // check if it's a GZDB comment
             if (text[0] != '$')
                 return false;
-            // check next occurrence of " \t\r\u00A0", then put everything else as property without parsing
             int nextWhitespace = text.IndexOfAny(new char[] { ' ', '\t', '\r', '\u00A0' });
 
             string propertyname = text;
@@ -58,7 +56,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
             ZScriptTokenType[] whitespacetypes = new ZScriptTokenType[] { ZScriptTokenType.Newline, ZScriptTokenType.Whitespace, ZScriptTokenType.BlockComment, ZScriptTokenType.LineComment };
 
-            // todo parse defaults block
             while (true)
             {
                 long cpos = stream.Position;
@@ -69,8 +66,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     return false;
                 }
 
-                //if (ClassName == "Enforcer")
-                //    parser.LogWarning(token.ToString());
 
                 if (token.Type == ZScriptTokenType.CloseCurly)
                     break;
@@ -86,7 +81,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         ParseGZDBComment(props, token.Value);
                         break;
 
-                    // flag definition (+/-)
                     case ZScriptTokenType.OpAdd:
                     case ZScriptTokenType.OpSubtract:
                         {
@@ -94,13 +88,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                             string flagname = parser.ParseDottedIdentifier();
                             if (flagname == null) return false;
 
-                            //parser.LogWarning(string.Format("{0}{1}", (flagset ? '+' : '-'), flagname));
-                            // set flag
                             flags[flagname] = flagset;
                             break;
                         }
 
-                    // property or combo definition
                     case ZScriptTokenType.Identifier:
                         {
                             stream.Position = cpos;
@@ -108,7 +99,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                             if (propertyname == null) return false;
                             List<string> propertyvalues = new List<string>();
 
-                            // read in property values, until semicolon reached
                             while (true)
                             {
                                 tokenizer.SkipWhitespace();
@@ -127,9 +117,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                                     break;
                             }
 
-                            //parser.LogWarning(string.Format("{0} = [{1}]", propertyname, string.Join(", ", propertyvalues.ToArray())));
-                            // set property
-                            // translate "scale" to x and y scale
                             if (propertyname == "scale")
                             {
                                 props["xscale"] = props["yscale"] = propertyvalues;
@@ -157,7 +144,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return false;
             }
 
-            // we can have some weirdass class name list after States keyword. handle that here.
             if (token.Type == ZScriptTokenType.OpenParen)
             {
                 parser.ParseExpression(true);
@@ -178,7 +164,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // todo parse states block
             stream.Position--;
             token = tokenizer.ExpectToken(ZScriptTokenType.OpenCurly);
             if (token == null || !token.IsValid)
@@ -190,8 +175,6 @@ namespace CodeImp.DoomBuilder.ZDoom
             string statelabel = "";
             while (true)
             {
-                // parse a state block.
-                // this is a seriously broken approach, but let it be for now.
                 StateStructure st = new ZScriptStateStructure(this, parser);
                 parser.tokenizer = tokenizer;
                 if (parser.HasError) return false;
@@ -214,8 +197,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                 if (statelabel == null)
                     return false;
 
-				// otherwise expect a colon
-				tokenizer.SkipWhitespace(); // Skip whitepace because there might be whitepsace between the state label and the colon. See https://github.com/jewalky/UltimateDoomBuilder/issues/631
+				tokenizer.SkipWhitespace();
 				token = tokenizer.ExpectToken(ZScriptTokenType.Colon);
                 if (token == null || !token.IsValid)
                 {
@@ -243,7 +225,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 			long cpos = stream.Position;
 			tokenizer.SkipWhitespace();
 			token = tokenizer.ReadToken();
-			if (token != null && token.Type == ZScriptTokenType.OpLessThan) // <
+			if (token != null && token.Type == ZScriptTokenType.OpLessThan)
 			{
 				return ParseGenericTemplate(outs);
 			}
@@ -261,10 +243,9 @@ namespace CodeImp.DoomBuilder.ZDoom
             {
                 tokenizer.SkipWhitespace();
                 ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.OpenSquare);
-                if (token == null || !token.IsValid) // array dimensions ended.
+                if (token == null || !token.IsValid)
                     return dimensions;
 
-                // parse identifier or int (identifier is a constant, we don't parse this yet)
                 tokenizer.SkipWhitespace();
                 long cpos = stream.Position;
                 token = tokenizer.ExpectToken(ZScriptTokenType.Integer, ZScriptTokenType.Identifier, ZScriptTokenType.CloseSquare);
@@ -279,12 +260,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                     arraylen = token.ValueInt;
                 else if (token.Type == ZScriptTokenType.CloseSquare)
                 {
-                    /* todo determine this somehow... not for now */
-                    stream.Position = cpos; // code later expects close square
+                    stream.Position = cpos;
                 }
                 else
                 {
-                    // we can have more identifiers (dotted)
                     while (true)
                     {
                         cpos = stream.Position;
@@ -308,7 +287,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                 dimensions.Add(arraylen);
 
-                // closing square
                 tokenizer.SkipWhitespace();
                 token = tokenizer.ExpectToken(ZScriptTokenType.CloseSquare);
                 if (token == null || !token.IsValid)
@@ -321,7 +299,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         private bool ParseFlagdef()
         {
-            // flagdef identifier: variable, bitnum;
             tokenizer.SkipWhitespace();
             ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
             if (token == null || !token.IsValid)
@@ -375,7 +352,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		private bool ParseMixin()
 		{
-			// mixin identifier;
 			tokenizer.SkipWhitespace();
 			ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
 			if (token == null || !token.IsValid)
@@ -399,7 +375,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		private string ParseFunctionPointer()
 		{
-			// Begin parsing from <
 			tokenizer.SkipWhitespace();
 			ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.OpLessThan);
 			if (token == null || !token.IsValid)
@@ -408,14 +383,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return null;
 			}
 
-			// Parse scope and Function<void> case
 			tokenizer.SkipWhitespace();
 			token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
 			string scope = null;
 			if (token != null && token.IsValid)
 			{
 				string tokenString = token.Value.ToLowerInvariant();
-				if (tokenString == "void") // Void without a scope means it's a void pointer, expect '>'
+				if (tokenString == "void")
 				{
 					tokenizer.SkipWhitespace();
 					token = tokenizer.ExpectToken(ZScriptTokenType.OpGreaterThan);
@@ -437,7 +411,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// Parse return types
 			List<string> returnTypes = new List<string>();
 			while (true)
 			{
@@ -462,10 +435,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 					break;
 			}
 
-			// Parse argument types
 			List<string> argumentTypes = new List<string>();
 			tokenizer.SkipWhitespace();
-			token = tokenizer.ExpectToken(ZScriptTokenType.CloseParen); // Handle empty argument list
+			token = tokenizer.ExpectToken(ZScriptTokenType.CloseParen);
 			if (token == null || !token.IsValid)
 			{
 				while (true)
@@ -492,7 +464,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// Template parsing done, expect '>'
 			tokenizer.SkipWhitespace();
 			token = tokenizer.ExpectToken(ZScriptTokenType.OpGreaterThan);
 			if (token == null || !token.IsValid)
@@ -543,7 +514,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		private bool ParseProperty()
         {
-            // property identifier: identifier, identifier, identifier, ...;
             tokenizer.SkipWhitespace();
             ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
             if (token == null || !token.IsValid)
@@ -562,8 +532,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
             while (true)
             {
-                // expect identifier, then either a comma or a semicolon.
-                // semicolon means end of definition, comma means we parse next identifier.
                 tokenizer.SkipWhitespace();
                 token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
                 if (token == null || !token.IsValid)
@@ -589,7 +557,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		private string ParseVersion(bool required)
 		{
-			// read in the version.
 			tokenizer.SkipWhitespace();
 			ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.OpenParen);
 			if (token == null || !token.IsValid)
@@ -610,8 +577,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			string version = token.Value.Trim();
 			tokenizer.SkipWhitespace();
 
-			// As of https://github.com/coelckers/gzdoom/commit/7a141f3aa3b67b5b1d326f5d9b3904da1b65f847
-			// there can be helper messages as the 2nd parameter
 			token = tokenizer.ExpectToken(ZScriptTokenType.CloseParen, ZScriptTokenType.Comma);
 			if (token == null || !token.IsValid)
 			{
@@ -670,7 +635,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		internal ZScriptActorStructure(ZDTextParser zdparser, DecorateCategoryInfo catinfo, string _classname, string _replacesname, string _parentname)
         {
-            this.catinfo = catinfo; //mxd
+            this.catinfo = catinfo;
 
             parser = (ZScriptParser)zdparser;
             stream = parser.DataStream;
@@ -679,7 +644,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
             classname = _classname;
             replaceclass = _replacesname;
-			//baseclass = parser.GetArchivedActorByName(_parentname); // this is not guaranteed to work here
 
 			mixins = new List<string>();
 
@@ -690,21 +654,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return;
             }
 
-            // this dict holds temporary user settings per field (function, etc)
             Dictionary<string, List<string>> var_props = new Dictionary<string, List<string>>();
 
-			// in the class definition, we can have the following:
-			// - Defaults block
-			// - States block
-			// - method signature: [native] [action] <type [, type [...]]> <name> (<arguments>);
-			// - method: <method signature (except native)> <block>
-			// - field declaration: [native] <type> <name>;
-			// - arrays: <type> <name>[];
-			//           <type>[] <name>;
-			//           static const <type> <name>[] = { <values> };
-			//           static const <type>[] <name> = { <values> };
-			// - enum definition: enum <name> <block>;
-			// we are skipping everything, except Defaults and States.
 			while (true)
             {
                 var_props.Clear();
@@ -718,7 +669,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         ParseGZDBComment(var_props, tt.Value);
                 }
 
-                //tokenizer.SkipWhitespace();
                 long ocpos = stream.Position;
                 ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier, ZScriptTokenType.CloseCurly);
                 if (token == null || !token.IsValid)
@@ -733,7 +683,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                         return;
                     }
                 }
-                if (token.Type == ZScriptTokenType.CloseCurly) // end of class
+                if (token.Type == ZScriptTokenType.CloseCurly)
                     break;
 
                 string b_lower = token.Value.ToLowerInvariant();
@@ -759,25 +709,21 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return;
                         continue;
 
-                    // apparently we can have a struct inside a class, but not another class.
                     case "struct":
                         if (!parser.ParseClassOrStruct(true, false, false, null))
                             return;
                         continue;
 
-                    // new properties syntax
                     case "property":
                         if (!ParseProperty())
                             return;
                         continue;
 
-                    // new flags syntax
                     case "flagdef":
                         if (!ParseFlagdef())
                             return;
                         continue;
 
-					// mixins
 					case "mixin":
 						if (!ParseMixin())
 							return;
@@ -788,7 +734,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         break;
                 }
 
-                // try to read in a variable/method.
                 bool bmethod = false;
                 string[] availablemodifiers = new string[] { "static", "native", "action", "internal", "readonly", "protected", "private", "virtual", "override", "meta", "transient", "deprecated", "final", "play", "ui", "clearscope", "virtualscope", "version", "const", "abstract", "norollback" };
                 string[] versionedmodifiers = new string[] { "version", "deprecated" };
@@ -798,7 +743,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                 List<List<int>> typearraylens = new List<List<int>>();
                 List<string> names = new List<string>();
                 List<List<int>> arraylens = new List<List<int>>();
-                List<ZScriptToken> args = null; // this is for the future
+                List<ZScriptToken> args = null;
 				bool isarray = false;
 
 				while (true)
@@ -814,10 +759,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 					b_lower = token.Value.ToLowerInvariant();
 
-					// readonly is a special case, it can be used as a modifier like 'readonly int x' or as a type like 'readonly<int> x'
 					if (b_lower == "readonly")
 					{
-						// Peek ahead and parse it as a type if we see a '<'
 						token = tokenizer.ExpectToken(ZScriptTokenType.OpLessThan);
 						if (token != null && token.IsValid)
 						{
@@ -839,7 +782,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                         if (versionedmodifiers.Contains(b_lower))
                         {
-                            string version = ParseVersion(b_lower == "version"); // deprecated doesn't require version string for historical reasons. (compatibility with old gzdoom.pk3)
+                            string version = ParseVersion(b_lower == "version");
                             if (version == null && b_lower == "version")
                                 return;
                         }
@@ -860,10 +803,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     }
                 }
 
-                // read in the type name(s)
-                // type name can be:
-                //  - identifier
-                //  - identifier<identifier>
                 while (true)
                 {
                     tokenizer.SkipWhitespace();
@@ -889,7 +828,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                         if (token.Type == ZScriptTokenType.OpenSquare)
                         {
                             List<int> typelens = ParseArrayDimensions();
-                            if (typelens == null) // error
+                            if (typelens == null)
                                 return;
                             typearraylens[typearraylens.Count - 1] = typelens;
 							isarray = true;
@@ -903,7 +842,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     string name = null;
                     List<int> lens = null;
 
-                    // read in the method/field name
                     tokenizer.SkipWhitespace();
                     token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
                     if (token == null || !token.IsValid)
@@ -913,12 +851,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                     }
                     name = token.Value.ToLowerInvariant();
 
-                    // check the token. if it's a (, then it's a method. if it's a ;, then it's a field, if it's a [ it's an array field.
-                    // if it's a field and bmethod=true, report error.
                     tokenizer.SkipWhitespace();
                     long cpos = stream.Position;
 
-					if (!isarray) // Not an array yet, so it *might* be an array
+					if (!isarray)
 					{
 						token = tokenizer.ExpectToken(ZScriptTokenType.Comma, ZScriptTokenType.OpenParen, ZScriptTokenType.OpenSquare, ZScriptTokenType.Semicolon);
 						if (token == null || !token.IsValid)
@@ -927,7 +863,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return;
 						}
 					}
-					else // It's an array, so it can not be defined as an array again
+					else
 					{
 						token = tokenizer.ExpectToken(ZScriptTokenType.Comma, ZScriptTokenType.Semicolon, ZScriptTokenType.OpAssign);
 						if (token == null || !token.IsValid)
@@ -939,7 +875,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                     if (token.Type == ZScriptTokenType.OpenParen)
                     {
-                        // if we have multiple names
                         if (names.Count > 0)
                         {
                             parser.ReportError("Cannot have multiple names in a method");
@@ -947,7 +882,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         }
 
                         bmethod = true;
-                        // now, I could parse this properly, but it won't be used anyway, so I'll do it as a fake expression.
                         args = parser.ParseExpression(true);
                         token = tokenizer.ExpectToken(ZScriptTokenType.CloseParen);
                         if (token == null || !token.IsValid)
@@ -956,7 +890,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return;
                         }
 
-                        // also get the body block, if any.
                         tokenizer.SkipWhitespace();
                         cpos = stream.Position;
                         token = tokenizer.ExpectToken(ZScriptTokenType.Semicolon, ZScriptTokenType.OpenCurly, ZScriptTokenType.Identifier);
@@ -966,7 +899,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return;
                         }
 
-                        //
                         if (token.Type == ZScriptTokenType.Identifier)
                         {
                             if (token.Value.ToLowerInvariant() != "const")
@@ -989,10 +921,9 @@ namespace CodeImp.DoomBuilder.ZDoom
                         {
                             stream.Position = cpos;
                             parser.SkipBlock();
-                            //body = parser.ParseBlock(false);
                         }
 
-                        break; // end method parsing
+                        break;
                     }
                     else
                     {
@@ -1002,16 +933,14 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return;
                         }
 
-                        // array
                         if (token.Type == ZScriptTokenType.OpenSquare || token.Type == ZScriptTokenType.OpAssign)
                         {
                             stream.Position = cpos;
 
-							// If it's not known to be an array yet check if it's an array
 							if (!isarray)
 							{
 								lens = ParseArrayDimensions();
-								if (lens == null) // error
+								if (lens == null)
 									return;
 							}
 
@@ -1027,10 +956,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                                 return;
                             }
 
-                            // "static int A[] = {1, 2, 3};"
                             if (token.Type == ZScriptTokenType.OpAssign)
                             {
-                                // read in array data
                                 tokenizer.SkipWhitespace();
                                 parser.SkipBlock(false);
                                 tokenizer.SkipWhitespace();
@@ -1047,12 +974,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                     names.Add(name);
                     arraylens.Add(lens);
 
-                    if (token.Type != ZScriptTokenType.Comma) // next name
+                    if (token.Type != ZScriptTokenType.Comma)
                         break;
                 }
 
-                // validate modifiers here.
-                // protected and private cannot be combined.
                 if (bmethod)
                 {
                     if (modifiers.Contains("protected") && modifiers.Contains("private"))
@@ -1060,7 +985,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         parser.ReportError("Cannot have protected and private on the same method");
                         return;
                     }
-                    // virtual and override cannot be combined.
                     int cvirtual = modifiers.Contains("virtual") ? 1 : 0;
                     cvirtual += modifiers.Contains("override") ? 1 : 0;
                     cvirtual += modifiers.Contains("final") ? 1 : 0;
@@ -1069,7 +993,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                         parser.ReportError("Cannot have virtual, override and final on the same method");
                         return;
                     }
-                    // meta (what the fuck is that?) probably cant be on a method
                     if (modifiers.Contains("meta"))
                     {
                         parser.ReportError("Cannot have meta on a method");
@@ -1077,26 +1000,9 @@ namespace CodeImp.DoomBuilder.ZDoom
                     }
                 }
 
-                // finished method or field parsing.
-                /*for (int i = 0; i < names.Count; i++)
-                {
-                    string name = names[i];
-                    int arraylen = arraylens[i];
 
-                    string _args = "";
-                    if (args != null) _args = " (" + ZScriptTokenizer.TokensToString(args) + ")";
-                    else if (arraylen != -1) _args = " [" + arraylen.ToString() + "]";
-                    parser.LogWarning(string.Format("{0} {1} {2}{3}", string.Join(" ", modifiers.ToArray()), string.Join(", ", types.ToArray()), name, _args));
-                }*/
-
-                // update 08.02.17: add user variables from ZScript actors.
-                if (args == null && types.Count == 1) // it's a field
+                if (args == null && types.Count == 1)
                 {
-                    // we support:
-                    //  - float
-                    //  - int
-                    //  - double
-                    //  - bool
                     string type = types[0];
                     UniversalType utype;
                     object udefault = null;
@@ -1120,9 +1026,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                         case "string":
                             utype = UniversalType.String;
                             break;
-                            // todo test if class names and colors will work
                         default:
-                            continue; // go read next field
+                            continue;
                     }
 
                     UniversalType utype_reinterpret = utype;
@@ -1196,10 +1101,9 @@ namespace CodeImp.DoomBuilder.ZDoom
                     {
                         string name = names[i];
                         if (arraylens[i] != null || typearraylens[0] != null)
-                            continue; // we don't process arrays
+                            continue;
                         if (!name.StartsWith("user_"))
-                            continue; // we don't process non-user_ fields (because ZScript won't pick them up anyway)
-                        // parent class is not guaranteed to be loaded already, so handle collisions later
+                            continue;
                         uservars.Add(name, utype_reinterpret);
                         if (udefault != null)
                             uservar_defaults.Add(name, udefault);
@@ -1207,7 +1111,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // parsing done, process thing arguments
             ParseCustomArguments();
         }
     }

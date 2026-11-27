@@ -1,358 +1,275 @@
-﻿#region ================== Namespaces
-
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
-using System.Net;
-using System.Text;
+using System.Net.Http;
+using System.Threading;
 using System.Windows.Forms;
-using System.Xml;
-using SharpCompress.Archives.SevenZip;
-//using SharpCompress.Common;
-using SharpCompress.Readers;
-
-#endregion
+using CodeImp.DoomBuilder.Windows;
+using Microsoft.Win32;
 
 namespace CodeImp.DoomBuilder
 {
 	internal static class UpdateChecker
 	{
-#if NO_UPDATER
-		internal static void PerformCheck(bool verbosemode)
+		private const string EditorMutexName = "ultimatezonebuilder";
+		private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{36c5ad8a-1415-43f1-9677-67f079eef10b}_is1";
+		private const string DownloadPrefix = "uzb-update-";
+		private static Mutex editormutex;
+		private static bool checking;
+		private static PendingUpdate pending;
+		private static bool installonshutdown;
+
+		private sealed class PendingUpdate
 		{
-			if(verbosemode) MessageBox.Show("Automatic updates are not configured for this custom build.");
-		}
-#else
-		private delegate DialogResult ShowWarningMessageDelegate(string message, MessageBoxButtons buttons);
-		
-		private const string NO_UPDATE_REQUIRED = "Your version is up to date.";
-		
-		private static BackgroundWorker worker;
-		private static bool verbose;
-
-		internal static void PerformCheck(bool verbosemode)
-		{
-			// Update check already runing?
-			if(worker != null && worker.IsBusy)
-			{
-				if(verbosemode) General.ShowWarningMessage("Update check is already running!", MessageBoxButtons.OK);
-				return;
-			}
-
-			// Check if we have write access...
-			if(!General.CheckWritePremissions(General.AppPath))
-			{
-				string msg = "Cannot perform update: your user account does not have write access to the destination folder \"" + General.AppPath + "\"\n" 
-					+ "Move the editor to a folder with write access, or run it as Administrator.";
-
-				if(verbosemode) General.ShowWarningMessage(msg, MessageBoxButtons.OK);
-				else General.ErrorLogger.Add(ErrorType.Error, msg);
-				return;
-			}
-
-			// Start checking
-			verbose = verbosemode;
-			worker = new BackgroundWorker();
-			worker.DoWork += DoWork;
-			worker.RunWorkerCompleted += RunWorkerCompleted;
-			worker.WorkerSupportsCancellation = true;
-			worker.RunWorkerAsync();
-        }
-
-		private static void DoWork(object sender, DoWorkEventArgs e)
-		{
-            try
-            {
-                string updaterpath = Path.Combine(General.AppPath, "Updater.exe");
-                if (!File.Exists(updaterpath))
-                {
-                    ShowResult("Update check failed: \"" + updaterpath + "\" does not exist!");
-                    e.Cancel = true;
-                    return;
-                }
-
-                string inipath = Path.Combine(General.AppPath, "Updater.ini");
-                if (!File.Exists(inipath))
-                {
-                    ShowResult("Update check failed: \"" + inipath + "\" does not exist!");
-                    e.Cancel = true;
-                    return;
-                }
-
-                // Get some ini values...
-                string url = string.Empty;
-                string updaterpackname = string.Empty;
-                string[] inilines = File.ReadAllLines(inipath);
-                foreach (string line in inilines)
-                {
-                    string cplatform = (Environment.Is64BitProcess ? "x64" : "x86");
-                    if (line.StartsWith("URL")) url = line.Substring(3).Trim();
-                    else if (line.StartsWith("UpdaterName")) updaterpackname = line.Substring(11).Trim().Replace("[PLATFORM]", cplatform);
-                }
-
-                if (string.IsNullOrEmpty(url))
-                {
-                    ShowResult("Update check failed: failed to get update url from Updater.ini!");
-                    e.Cancel = true;
-                    return;
-                }
-
-                if (string.IsNullOrEmpty(updaterpackname))
-                {
-                    ShowResult("Update check failed: failed to get updater pack name from Updater.ini!");
-                    e.Cancel = true;
-                    return;
-                }
-
-                // Get local revision number
-                int localrev = General.ThisAssembly.GetName().Version.Revision;
-                int actuallocalrev = localrev;
-                if (!verbose) localrev = Math.Max(localrev, General.Settings.IgnoredRemoteRevision);
-
-                // Get remote revision numbers
-                int remoterev, remoteupdaterrev;
-                MemoryStream stream = DownloadWebFile(Path.Combine(url, "Versions.txt"));
-                if (stream == null)
-                {
-                    ShowResult("Update check failed: failed to retrieve remote revision info.\nCheck your Internet connection and try again.");
-                    e.Cancel = true;
-                    return;
-                }
-
-                List<string> lines = new List<string>(2);
-                using (StreamReader reader = new StreamReader(stream))
-                {
-                    while (!reader.EndOfStream) lines.Add(reader.ReadLine());
-                }
-
-                if (lines.Count != 2)
-                {
-                    ShowResult("Update check failed: invalid remote revision number.");
-                    e.Cancel = true;
-                    return;
-                }
-
-                if (!int.TryParse(lines[0], out remoterev))
-                {
-                    ShowResult("Update check failed: failed to retrieve remote revision number.");
-                    e.Cancel = true;
-                    return;
-                }
-
-                if (!int.TryParse(lines[1], out remoteupdaterrev))
-                {
-                    ShowResult("Update check failed: failed to retrieve remote updater revision number.");
-                    e.Cancel = true;
-                    return;
-                }
-
-                // Update the updater!
-                string result = UpdateUpdater(url, updaterpackname, remoteupdaterrev);
-                if (!string.IsNullOrEmpty(result))
-                {
-                    ShowResult("Update check failed: " + result);
-                    e.Cancel = true;
-                    return;
-                }
-
-                if (remoterev > localrev)
-                {
-                    // Get changelog info
-                    string changelog = GetChangelog(url, actuallocalrev);
-
-                    if (string.IsNullOrEmpty(changelog))
-                    {
-                        ShowResult("Update check failed: failed to retrieve changelog.\nCheck your Internet connection and try again.");
-                        e.Cancel = true;
-                        return;
-                    }
-
-                    // Pass data to MainForm
-                    General.MainWindow.UpdateAvailable(remoterev, changelog);
-                }
-                else if (verbose)
-                {
-                    ShowResult(NO_UPDATE_REQUIRED);
-                }
-            }
-            catch (Exception ex)
-            {
-                General.ErrorLogger.Add(ErrorType.Warning, string.Format("Update check failed:\n\n{0}", ex.ToString()));
-            }
+			internal WorkshopUpdateRelease Release;
+			internal string Path;
+			internal string Checksum;
+			internal bool AllUsers;
+			internal bool Silent;
+			internal bool Restart;
 		}
 
-		private static string UpdateUpdater(string url, string updaterpackname, int remoterev)
+		internal static void Initialize(bool checkatstartup)
 		{
-			// Check if updater is running...
-			try
-			{
-				Process[] processes = Process.GetProcesses();
+			try { editormutex = new Mutex(false, EditorMutexName); }
+			catch(UnauthorizedAccessException) { }
+			if(checkatstartup) Application.Idle += CheckAtStartup;
+		}
 
-				// Abort if it's running...
-				foreach(Process process in processes)
-				{
-					if(process.ProcessName == "Updater" &&
-					   Path.GetDirectoryName(process.MainModule.FileName) == Application.StartupPath)
-					{
-						return "Updater.exe is already running.";
-					}
-				}
-			}
-			catch(Exception e)
-			{
-				return "failed to check Updater process: " + e.Message;
-			}
+		private static void CheckAtStartup(object sender, EventArgs e)
+		{
+			Application.Idle -= CheckAtStartup;
+			PerformCheck(false);
+		}
 
-			// Check local revision
-			int localrev = FileVersionInfo.GetVersionInfo("Updater.exe").ProductPrivatePart;
-			if(localrev < remoterev)
-			{
-				// Download update
-				MemoryStream stream = DownloadWebFile(Path.Combine(url, updaterpackname));
-				if(stream == null)
-				{
-					return "failed to download Updater package.";
-				}
+		internal static bool CanInstallHere()
+		{
+			return TryGetInstallation(out _);
+		}
 
-				// Unpack update
+		private static bool TryGetInstallation(out bool allusers)
+		{
+			allusers = false;
+			if(!Environment.Is64BitProcess) return false;
+
+			foreach(RegistryHive hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
+			{
 				try
 				{
-					using(SevenZipArchive arc = SevenZipArchive.Open(stream))
+					using(RegistryKey root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64))
+					using(RegistryKey key = root.OpenSubKey(UninstallKey))
 					{
-						if(!arc.IsComplete) return "downloaded Updater package is not complete.";
-						IReader reader = arc.ExtractAllEntries();
+						var location = key?.GetValue("InstallLocation") as string;
+						if(string.IsNullOrEmpty(location)) continue;
 
-						// Unpack all
-						while(reader.MoveToNextEntry())
+						string installed = Path.GetFullPath(location).TrimEnd('\\', '/');
+						string running = Path.GetFullPath(General.AppPath).TrimEnd('\\', '/');
+						if(!string.Equals(installed, running, StringComparison.OrdinalIgnoreCase)) continue;
+
+						allusers = hive == RegistryHive.LocalMachine;
+						return true;
+					}
+				}
+				catch(Exception ex) when (ex is IOException || ex is UnauthorizedAccessException
+					|| ex is System.Security.SecurityException || ex is ArgumentException)
+				{
+				}
+			}
+			return false;
+		}
+
+		internal static async void PerformCheck(bool manual)
+		{
+			MainForm window = General.MainWindow;
+			if(window == null || window.IsDisposed || !Environment.Is64BitProcess) return;
+			if(checking || pending != null)
+			{
+				if(manual) window.DisplayStatus(StatusType.Info, pending == null
+					? "An update check or download is in progress."
+					: "The update is ready and will install when you close UZB.");
+				return;
+			}
+
+			checking = true;
+			string download = null;
+			bool requesteddownload = false;
+			try
+			{
+				using(HttpClient client = WorkshopUpdateRelease.CreateClient())
+				{
+					Version installed = General.ThisAssembly.GetName().Version;
+					WorkshopUpdateRelease release;
+					using(var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12)))
+						release = await WorkshopUpdateRelease.CheckAsync(client, installed, timeout.Token);
+
+					if(window.IsDisposed) return;
+					if(release == null)
+					{
+						if(manual) MessageBox.Show(window, "No update's avaiable", "UZB updates",
+							MessageBoxButtons.OK, MessageBoxIcon.Information);
+						return;
+					}
+
+					bool caninstall = TryGetInstallation(out bool allusers);
+					bool automatic = !manual && caninstall && General.Settings.InstallUpdatesAutomatically;
+					string destination = null;
+					if(!automatic)
+					{
+						using(var prompt = new UpdateForm(release.Version, caninstall))
+							if(prompt.ShowDialog(window) != DialogResult.OK) return;
+
+						if(!caninstall)
 						{
-							if(reader.Entry.IsDirectory) continue; // Shouldn't be there, but who knows...
-							reader.WriteEntryToDirectory(General.AppPath, new ExtractionOptions() { ExtractFullPath = true, Overwrite = true });
+							using(var dialog = new SaveFileDialog())
+							{
+								dialog.Title = "Save the UZB update";
+								dialog.Filter = "Windows installer (*.exe)|*.exe";
+								dialog.FileName = WorkshopUpdateRelease.InstallerName;
+								if(dialog.ShowDialog(window) != DialogResult.OK) return;
+								destination = dialog.FileName;
+							}
 						}
 					}
-				}
-				catch(Exception e)
-				{
-					return "failed to unpack the Updater: " + e.Message;
-				}
-			}
 
-			return string.Empty;
-		}
+					requesteddownload = !automatic;
+					window.DisplayStatus(StatusType.Info, "Downloading UZB " + release.Version + "...");
+					string folder = Path.Combine(General.SettingsPath, "UpdateCache");
+					Directory.CreateDirectory(folder);
+					PruneDownloads(folder);
+					download = Path.Combine(folder, DownloadPrefix + Guid.NewGuid().ToString("N") + ".part");
+					string checksum;
+					using(var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5)))
+						checksum = await release.DownloadAsync(client, download, installed, timeout.Token);
 
-		private static void ShowResult(string message)
-		{
-			if(!string.IsNullOrEmpty(message))
-			{
-				if(verbose)
-				{
-					if(General.MainWindow.InvokeRequired)
-						General.MainWindow.Invoke(new ShowWarningMessageDelegate(General.ShowWarningMessage), new object[] { message, MessageBoxButtons.OK });
-					else
-						General.ShowWarningMessage(message, MessageBoxButtons.OK);
-				}
-				else if(message != NO_UPDATE_REQUIRED)
-				{
-					General.ErrorLogger.Add(ErrorType.Error, message);
-				}
-			}
-		}
-
-		private static void RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
-		{
-			worker = null;
-		}
-
-		private static string GetChangelog(string url, int localrev)
-		{
-			StringBuilder sb = new StringBuilder(@"{\rtf1");
-			
-			using(MemoryStream stream = DownloadWebFile(Path.Combine(url, "Changelog.xml")))
-			{
-				if(stream == null) return string.Empty;
-				
-				XmlDocument doc = new XmlDocument();
-				doc.Load(stream);
-
-				// Revision infos go in descending order
-				if(doc.ChildNodes.Count == 0) return string.Empty;
-				foreach(XmlNode log in doc.ChildNodes)
-				{
-					if(log.ChildNodes.Count == 0) continue;
-					foreach(XmlNode logentry in log.ChildNodes)
+					if(window.IsDisposed) return;
+					if(destination != null)
 					{
-						if(logentry.Attributes == null) continue;
-						var revnode = logentry.Attributes.GetNamedItem("revision");
-						var comnode = logentry.Attributes.GetNamedItem("commit");
-						if(revnode == null || comnode == null) continue;
-
-						int noderev;
-						if(!int.TryParse(revnode.Value, out noderev)) continue;
-						if(noderev <= localrev) break;
-
-						string commit = comnode.Value;
-						string message = string.Empty;
-						XmlNode msgnode = logentry["msg"];
-						if(msgnode != null) message = msgnode.InnerText.Trim().Replace(Environment.NewLine, @"\par ");
-
-						// Add info
-						sb.Append(@"{\b R")
-							.Append(noderev)
-							.Append(" | ")
-							.Append(commit)
-							.Append(@":}\par ")
-							.Append(message)
-							.Append(@"\par\par ");
+						File.Copy(download, destination, true);
+						window.DisplayStatus(StatusType.Info, "Saved the UZB update to " + destination);
+						return;
 					}
+
+					if(automatic && !General.Settings.InstallUpdatesAutomatically) return;
+					string verified = Path.ChangeExtension(download, ".exe");
+					File.Move(download, verified);
+					pending = new PendingUpdate
+					{
+						Release = release, Path = verified, Checksum = checksum, AllUsers = allusers, Silent = automatic
+					};
+					download = null;
+					if(General.Map == null && Form.ActiveForm == window)
+					{
+						pending.Restart = true;
+						window.Close();
+						if(pending != null) pending.Restart = false;
+					}
+					if(pending != null)
+						General.ToastManager.ShowToast(ToastType.INFO, "UZB update ready", "The update will install when you close UZB.");
 				}
 			}
-
-			sb.Append("}");
-			return sb.ToString();
+			catch(Exception ex)
+			{
+				General.WriteLogLine("UZB update check or download failed: " + ex.Message);
+				if(!window.IsDisposed && (manual || requesteddownload))
+					MessageBox.Show(window, "UZB couldn't complete the update. You can retry from Help > Check for updates or visit SRB2 Workshop.",
+						"UZB updates", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+			finally
+			{
+				if(download != null) DeleteDownload(download);
+				checking = false;
+			}
 		}
 
-		private static MemoryStream DownloadWebFile(string url)
+		internal static void ConfirmEditorClosed()
 		{
-			// Open a data stream from the supplied URL
-			WebRequest request = WebRequest.Create(url);
-			WebResponse response;
+			installonshutdown = true;
+		}
+
+		internal static void FinishShutdown()
+		{
+			PendingUpdate update = pending;
+			pending = null;
+			if(update == null) return;
+			if(!installonshutdown || (update.Silent && !General.Settings.InstallUpdatesAutomatically))
+			{
+				DeleteDownload(update.Path);
+				return;
+			}
 
 			try
 			{
-				response = request.GetResponse();
+				using(FileStream installerfile = File.OpenRead(update.Path))
+				using(Process editor = Process.GetCurrentProcess())
+				{
+					if(update.Release.GetVerifiedChecksum(update.Path, General.ThisAssembly.GetName().Version) != update.Checksum)
+						throw new InvalidDataException("The UZB installer changed after it was downloaded.");
+					if(!TryGetInstallation(out bool allusers) || allusers != update.AllUsers)
+						throw new IOException("The registered UZB installation changed after the download.");
+
+					string directory = Path.GetFullPath(General.AppPath);
+					if(directory.EndsWith("\\", StringComparison.Ordinal)) directory += "\\";
+					string arguments = "/DIR=\"" + directory + "\" /NORESTART /NOCLOSEAPPLICATIONS"
+						+ (allusers ? " /ALLUSERS" : " /CURRENTUSER")
+						+ " /UZBUPDATEPID=" + editor.Id.ToString(CultureInfo.InvariantCulture)
+						+ (update.Restart ? " /UZBRESTART=1" : string.Empty)
+						+ (update.Silent ? " /VERYSILENT /SUPPRESSMSGBOXES" : string.Empty);
+					editormutex?.Dispose();
+					using(Process installer = Process.Start(new ProcessStartInfo
+					{
+						FileName = update.Path,
+						Arguments = arguments,
+						WorkingDirectory = Path.GetDirectoryName(update.Path),
+						UseShellExecute = true
+					})) { }
+				}
 			}
-			catch(WebException /*e*/)
+			catch(Exception ex)
 			{
-                //General.ErrorLogger.Add(ErrorType.Warning, e.ToString());
-				return null;
+				General.WriteLogLine("Could not launch the UZB installer: " + ex.Message);
+				DeleteDownload(update.Path);
+				if(!(ex is System.ComponentModel.Win32Exception win32 && win32.NativeErrorCode == 1223))
+					MessageBox.Show("UZB couldn't start its update installer. Open UZB again to retry.",
+						"UZB updates", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				if(update.Restart)
+				{
+					try
+					{
+						using(Process editor = Process.Start(new ProcessStartInfo
+						{
+							FileName = Application.ExecutablePath,
+							Arguments = "-skipupdate",
+							WorkingDirectory = General.AppPath,
+							UseShellExecute = true
+						})) { }
+					}
+					catch(Exception restartError)
+					{
+						General.WriteLogLine("Could not reopen UZB: " + restartError.Message);
+					}
+				}
 			}
-			
-			Stream source = response.GetResponseStream();
-			if(source == null) return null;
-
-			// Download the data in chuncks
-			byte[] buffer = new byte[1024];
-
-			// Download the data
-			MemoryStream result = new MemoryStream();
-			while(!General.MainWindow.IsDisposed)
-			{
-				// Let's try and read the data
-				int numbytes = source.Read(buffer, 0, buffer.Length);
-				if(numbytes == 0) break; // Download complete
-
-				// Write the downloaded data
-				result.Write(buffer, 0, numbytes);
-			}
-
-			// Release resources
-			source.Close();
-
-			// Rewind and return the stream
-			result.Position = 0;
-			return result;
 		}
-#endif
+
+		private static void PruneDownloads(string folder)
+		{
+			foreach(string file in Directory.EnumerateFiles(folder, DownloadPrefix + "*"))
+			{
+				string name = Path.GetFileNameWithoutExtension(file);
+				string extension = Path.GetExtension(file);
+				if((extension == ".exe" || extension == ".part") && name.StartsWith(DownloadPrefix, StringComparison.Ordinal)
+					&& Guid.TryParseExact(name.Substring(DownloadPrefix.Length), "N", out _)
+					&& File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-7))
+					DeleteDownload(file);
+			}
+		}
+
+		private static void DeleteDownload(string file)
+		{
+			try { File.Delete(file); }
+			catch(IOException) { }
+			catch(UnauthorizedAccessException) { }
+		}
 	}
 }

@@ -28,39 +28,32 @@ namespace CodeImp.DoomBuilder.Controls
 {
 	public partial class ActionSelectorControl : UserControl
 	{
-		// Events
 		public event EventHandler ValueChanges;
 		
-		// Variables
 		private List<GeneralizedCategory> generalizedcategories;
-		private List<GeneralizedOption> generalizedoptions; //mxd
+		private List<GeneralizedOption> generalizedoptions;
 		private bool controlpressed;
 		private readonly Dictionary<int, int> itemindices;
 		private readonly Timer valuechangetimer;
 		
-		// Constants
 		private const string NUMBER_SEPERATOR = "\t";
 		
-		// Properties
 		public bool Empty { get { return (number.Text.Length == 0); } set { if(value) number.Text = ""; } }
 		public int Value { get { return GetValue(); } set { number.Text = value.ToString(); } }
 		public List<GeneralizedCategory> GeneralizedCategories { get { return generalizedcategories; } set { generalizedcategories = value; } }
-		public List<GeneralizedOption> GeneralizedOptions { get { return generalizedoptions; } set { generalizedoptions = value; } } //mxd
+		public List<GeneralizedOption> GeneralizedOptions { get { return generalizedoptions; } set { generalizedoptions = value; } }
 		
-		// Constructor
 		public ActionSelectorControl()
 		{
-			// Initialize
 			InitializeComponent();
 			itemindices = new Dictionary<int, int>();
 			valuechangetimer = new Timer { Interval = 120 };
 			valuechangetimer.Tick += valuechangetimer_Tick;
 			number.Leave += number_Leave;
 			Disposed += ActionSelectorControl_Disposed;
-			number.MouseWheel += number_OnMouseWheel; //mxd
+			number.MouseWheel += number_OnMouseWheel;
 		}
 
-		// This returns the numeric value
 		public int GetValue()
 		{
 			int val = 0;
@@ -77,17 +70,14 @@ namespace CodeImp.DoomBuilder.Controls
 			return val;
 		}
 
-		// This clears all information
 		public void ClearInfo()
 		{
 			list.Items.Clear();
 			itemindices.Clear();
 		}
 		
-		// This adds information to display
 		public void AddInfo(INumberedTitle[] infolist)
 		{
-			// Add to list
 			int firstindex = list.Items.Count;
 			list.Items.AddRange(infolist);
 			for(int i = 0; i < infolist.Length; i++)
@@ -95,80 +85,65 @@ namespace CodeImp.DoomBuilder.Controls
 					itemindices.Add(infolist[i].Index, firstindex + i);
 		}
 
-		// Resized
 		private void ActionSelectorControl_Resize(object sender, EventArgs e)
 		{
 			list.Width = ClientRectangle.Width - list.Left;
 			ClientSize = new Size(ClientSize.Width, list.Height);
 		}
 
-		// Layout change
 		private void ActionSelectorControl_Layout(object sender, LayoutEventArgs e)
 		{
 			ActionSelectorControl_Resize(sender, e);
 		}
 
-		// This draws an item in the combobox
 		private void list_DrawItem(object sender, DrawItemEventArgs e)
 		{
 			Brush displaybrush = SystemBrushes.WindowText;
 			Brush backbrush = SystemBrushes.Window;
 			string displayname = string.Empty;
 
-			// Only when running
 			if(!this.DesignMode)
 			{
-				// Unknow item?
 				if(e.Index < 0)
 				{
-					// Grayed
 					displaybrush = new SolidBrush(SystemColors.GrayText);
 					backbrush = new SolidBrush(SystemColors.Window);
 
-					// Try getting integral number
 					int intnumber;
 					int.TryParse(number.Text, out intnumber);
 
-					// Check what to display
 					if(number.Text.Length == 0)
 						displayname = "";
 					else if(intnumber == 0)
 						displayname = "None";
 					else if((generalizedcategories != null) && GameConfiguration.IsGeneralized(intnumber, generalizedcategories))
 						displayname = "Generalized (" + General.Map.Config.GetGeneralizedActionCategory(intnumber) + ")";
-					else if((generalizedoptions != null) && GameConfiguration.IsGeneralizedSectorEffect(intnumber, generalizedoptions)) //mxd
-						displayname = General.Map.Config.GetGeneralizedSectorEffectName(intnumber); //mxd
+					else if((generalizedoptions != null) && GameConfiguration.IsGeneralizedSectorEffect(intnumber, generalizedoptions))
+						displayname = General.Map.Config.GetGeneralizedSectorEffectName(intnumber);
 					else
 						displayname = "Unknown";
 				}
-				// In the display part of the combobox?
 				else if((e.State & DrawItemState.ComboBoxEdit) != 0)
 				{
-					// Show without number
 					INumberedTitle item = (INumberedTitle)list.Items[e.Index];
 					displayname = item.Title.Trim();
 
-					// Determine colors to use
 					if(item.Index == 0)
 					{
-						// Grayed
 						displaybrush = new SolidBrush(SystemColors.GrayText);
 						backbrush = new SolidBrush(SystemColors.Window);
 					}
 					else
 					{
-						// Normal color
 						displaybrush = new SolidBrush(list.ForeColor);
 						backbrush = new SolidBrush(SystemColors.Window);
 					}
 				}
 				else
 				{
-					// Use number and description
 					INumberedTitle item = (INumberedTitle)list.Items[e.Index];
 					displayname = item.Index + NUMBER_SEPERATOR + item.Title;
 
-					// Determine colors to use
 					if((e.State & DrawItemState.Focus) != 0)
 					{
 						displaybrush = new SolidBrush(SystemColors.HighlightText);
@@ -182,11 +157,9 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Draw item
 			e.Graphics.FillRectangle(backbrush, e.Bounds);
 			e.Graphics.DrawString(displayname, list.Font, displaybrush, e.Bounds.X, e.Bounds.Y);
 
-			//mxd. Dispose brushes
 			if(!this.DesignMode)
 			{
 				backbrush.Dispose();
@@ -194,20 +167,16 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// List closed
 		private void list_DropDownClosed(object sender, EventArgs e)
 		{
-			// Focus to number box
 			number.SelectAll();
 			number.Focus();
 		}
 
-		// Number changes
 		private void number_TextChanged(object sender, EventArgs e)
 		{
 			int itemindex = -1;
 
-			// Not nothing?
 			if(number.Text.Length > 0)
 			{
 				int enteredvalue;
@@ -218,22 +187,16 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Select item
 			if(list.SelectedIndex != itemindex)
 			{
 				list.SelectedIndex = itemindex;
-				list.Refresh();
+				list.Invalidate();
 			}
-			//mxd. This may be generalized effect, and it may've changed
 			else if(itemindex == -1)
 			{
-				list.Refresh();
+				list.Invalidate();
 			}
 
-			// Updating all action argument controls for every intermediate digit makes
-			// values such as 100 visibly crawl through 1 and 10. Programmatic changes
-			// and list selections remain immediate; keyboard entry is coalesced.
-			// This still fires immediately during edit-form setup, which TypeHandlers require.
 			if(number.Focused)
 			{
 				valuechangetimer.Stop();
@@ -268,15 +231,19 @@ namespace CodeImp.DoomBuilder.Controls
 			valuechangetimer.Dispose();
 		}
 
-		// Keys pressed in number box
 		private void number_KeyDown(object sender, KeyEventArgs e)
 		{
 			controlpressed = e.Control;
 
-			// Allow CTRL+X, CTRL+C and CTRL+V
+			if(e.KeyData == (Keys.Control | Keys.A))
+			{
+				number.SelectAll();
+				e.SuppressKeyPress = true;
+				return;
+			}
+
 			if(controlpressed && ((e.KeyCode == Keys.X) || (e.KeyCode == Keys.C) || (e.KeyCode == Keys.V))) return;
 
-			//mxd. Scroll action list using arrow keys
 			if(e.KeyCode == Keys.Down)
 			{
 				if(list.SelectedIndex > 0)
@@ -284,7 +251,6 @@ namespace CodeImp.DoomBuilder.Controls
 					list.SelectedIndex--;
 					list_SelectionChangeCommitted(list, EventArgs.Empty);
 				}
-				// Cancel this
 				e.Handled = true;
 				return;
 			}
@@ -295,36 +261,28 @@ namespace CodeImp.DoomBuilder.Controls
 					list.SelectedIndex++;
 					list_SelectionChangeCommitted(list, EventArgs.Empty);
 				}
-				// Cancel this
 				e.Handled = true;
 				return;
 			}
 
-			// Not numeric or control key?
 			if(((e.KeyValue < 48) || (e.KeyValue > 57)) &&
 			   (e.KeyCode != Keys.Back) && (e.KeyCode != Keys.Left) &&
 			   (e.KeyCode != Keys.Right) && (e.KeyCode != Keys.Delete))
 			{
-				// Cancel this
 				e.Handled = true;
 			}
 		}
 
-		// Keys pressed in number box
 		private void number_KeyPress(object sender, KeyPressEventArgs e)
 		{
-			// Allow CTRL+X, CTRL+C and CTRL+V
 			if(controlpressed && ((e.KeyChar == '\u0018') || (e.KeyChar == '\u0003') || (e.KeyChar == '\u0016'))) return;
 			
-			// Not numeric or control key?
 			if(((e.KeyChar < 48) || (e.KeyChar > 57)) && (e.KeyChar != 8))
 			{
-				// Cancel this
 				e.Handled = true;
 			}
 		}
 
-		//mxd. Scrolls action list using mouse wheel
 		private void number_OnMouseWheel(object sender, MouseEventArgs e) 
 		{
 			if(e.Delta < 0 && list.SelectedIndex > 0)
@@ -339,7 +297,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// Selection made
 		private void list_SelectionChangeCommitted(object sender, EventArgs e)
 		{
 			INumberedTitle item = (INumberedTitle)list.SelectedItem;

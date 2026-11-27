@@ -50,7 +50,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#endregion
 
-		// Constructor
 		internal StaticLimits(Configuration cfg)
 		{
 			visplanes = (uint)cfg.ReadSetting("staticlimits.visplanes", DEFAULT_MAX_VISPLANES);
@@ -59,8 +58,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This interpolates the supported visplane count to default range 1-255
-		// where 128 is the configured static limit.
 		public byte InterpolateVisplanes(byte value)
 		{
 			if (visplanes == DEFAULT_MAX_VISPLANES) return value;

@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Rendering;
@@ -30,8 +31,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Make Sectors Mode",
 			  SwitchAction = "makesectormode",
-			  ButtonImage = "NewSector2.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 302,	// Position of the button (lower is more to the left)
+			  ButtonImage = "NewSector2.png",
+			  ButtonOrder = int.MinValue + 302,
 			  ButtonGroup = "000_editing",
 			  UseByDefault = true)]
 
@@ -45,21 +46,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Variables
 
-		// Nearest sidedef
 		private LinedefSide editside;
 		private LinedefSide nearestside;
 		private List<LinedefSide> allsides;
+		private long traceversion = -1;
+		private Dictionary<Vertex, Vertex> coincidentcorners;
+		private readonly Dictionary<Vertex, Vertex> cornersToJoin = new Dictionary<Vertex, Vertex>();
 		private List<Linedef> alllines;
 		
-		// Flash polygon
 		private FlatVertex[] flashpolygon;
 		private float flashintensity;
 		private long flashstarttime;
 		
-		// Interface
 		new private bool editpressed;
 
-		//mxd. Used in overlay rendering
 		private Dictionary<Sector, Sector> associates;
 
 		#endregion
@@ -70,22 +70,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public MakeSectorMode()
 		{
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				nearestside = null;
 				allsides = null;
 				
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -94,17 +89,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This draws the geometry
 		private void DrawGeometry()
 		{
 			associates = new Dictionary<Sector, Sector>();
 			
-			// Render lines and vertices
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
 				
-				// Render sector indication
 				if(allsides != null)
 				{
 					foreach(LinedefSide sd in allsides)
@@ -134,7 +126,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 				
-				// Render highlight
 				if(alllines != null)
 				{
 					foreach(Linedef l in alllines) renderer.PlotLinedef(l, General.Colors.Highlight);
@@ -145,17 +136,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This draws the overlay
 		private void DrawOverlay()
 		{
-			// Redraw overlay
 			if(renderer.StartOverlay(true))
 			{
 				if((flashpolygon != null) && (flashintensity > 0.0f))
 				{
 					renderer.RenderGeometry(flashpolygon, null, true);
 				} 
-				else if(General.Settings.UseHighlight) //mxd
+				else if(General.Settings.UseHighlight)
 				{
 					int color = General.Colors.Indication.WithAlpha(64).ToInt();
 					foreach(Sector s in associates.Keys)
@@ -168,26 +157,29 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This highlights a new region
-		private void Highlight(bool buttonspressed)
+		private void Highlight(bool buttonspressed, bool redraw = true)
 		{
-			// Mouse inside?
+			long currentversion = General.Map.ChangeVersion;
+			if(traceversion != currentversion)
+			{
+				ClearSectorTrace();
+				traceversion = currentversion;
+			}
+
 			if(mouseinside)
 			{
-				// Highlighting from a new sidedef?
 				Linedef nl = General.Map.Map.NearestLinedef(mousemappos);
 				if(nl != null)
 				{
-					bool front = (nl.SideOfLine(mousemappos) <= 0.0f); //mxd
+					bool front = (nl.SideOfLine(mousemappos) <= 0.0f);
 					LinedefSide newnearest = new LinedefSide(nl, front);
 					if(newnearest != nearestside)
 					{
-						// Only change when buttons are not pressed
 						if(!buttonspressed || (editside == newnearest))
 						{
-							// Find new sector
 							nearestside = newnearest;
-							allsides = Tools.FindPotentialSectorAt(nl, front); //mxd
+							if(coincidentcorners == null) coincidentcorners = FindCoincidentCorners();
+							allsides = Tools.FindPotentialSectorAt(nl, front, coincidentcorners, cornersToJoin);
 							if(allsides != null)
 							{
 								alllines = new List<Linedef>(allsides.Count);
@@ -200,56 +192,93 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						else
 						{
-							// Don't highlight this one
 							nearestside = null;
 							allsides = null;
 							alllines = null;
 						}
 
-						// Redraw overlay
-						DrawGeometry();
-						DrawOverlay(); //mxd
-						renderer.Present();
+						if(redraw)
+						{
+							DrawGeometry();
+							DrawOverlay();
+							renderer.Present();
+						}
 					}
 				}
 			}
 			else
 			{
-				// No valid region
 				nearestside = null;
 				allsides = null;
 				alllines = null;
 
-				// Redraw overlay
-				DrawGeometry();
-				renderer.Present();
+				if(redraw)
+				{
+					DrawGeometry();
+					renderer.Present();
+				}
 			}
 		}
 
-		// This makes this highlighted potential sector
+		private void ClearSectorTrace()
+		{
+			editside = null;
+			nearestside = null;
+			allsides = null;
+			alllines = null;
+			traceversion = -1;
+			coincidentcorners = null;
+			cornersToJoin.Clear();
+		}
+
+		private static Dictionary<Vertex, Vertex> FindCoincidentCorners()
+		{
+			Dictionary<Vertex, Vertex> corners = new Dictionary<Vertex, Vertex>();
+			var positions = General.Map.Map.Vertices.Where(v => v.Linedefs.Count > 0)
+				.GroupBy(v => (v.Position.x, v.Position.y));
+
+			foreach(var matches in positions)
+			{
+				if(matches.Count() != 2) continue;
+				Vertex a = matches.First();
+				Vertex b = matches.Last();
+				if(a.Fields.Count != 0 || b.Fields.Count != 0 || !a.ZFloor.Equals(b.ZFloor)
+					|| !a.ZCeiling.Equals(b.ZCeiling)) continue;
+
+				int aEdges = a.Linedefs.Count(l => l.Start.Position != l.End.Position);
+				int bEdges = b.Linedefs.Count(l => l.Start.Position != l.End.Position);
+				int connectors = a.Linedefs.Count - aEdges;
+				if(aEdges == 0 || bEdges == 0 || (aEdges != 1 && bEdges != 1) || connectors > 1
+					|| b.Linedefs.Count - bEdges != connectors) continue;
+				if(connectors == 1 && !a.Linedefs.Any(l => l.Start == b || l.End == b)) continue;
+
+				corners.Add(a, b);
+				corners.Add(b, a);
+			}
+			return corners;
+		}
+
 		private Sector MakeSector()
 		{
 			General.Interface.SetCursor(Cursors.WaitCursor);
 			General.Settings.FindDefaultDrawSettings();
 			General.Map.UndoRedo.CreateUndo("Make Sector");
 			
-			// Mark the lines we are going to use for this sector
 			General.Map.Map.ClearAllMarks(true);
 			foreach(LinedefSide ls in allsides) ls.Line.Marked = false;
 			List<Linedef> oldlines = General.Map.Map.GetMarkedLinedefs(true);
 			
-			// Make the sector
 			Sector s = Tools.MakeSector(allsides, oldlines, false);
 			if(s != null)
 			{
-				// Now we go for all the lines along the sector to
-				// see if they only have a back side. In that case we want
-				// to flip the linedef to that it only has a front side.
+				foreach(KeyValuePair<Vertex, Vertex> corner in cornersToJoin)
+					corner.Key.Join(corner.Value);
+				ClearSectorTrace();
+
 				foreach(Sidedef sd in s.Sidedefs)
 				{
 					if((sd.Line.Front == null) && (sd.Line.Back != null))
 					{
-						// Flip linedef
 						sd.Line.FlipVertices();
 						sd.Line.FlipSidedefs();
 					}
@@ -275,32 +304,29 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.ShowHelp("e_makesectors.html");
 		}
 
-		// When the mapset changes (undo/redo)
 		public override void OnMapSetChangeBegin()
 		{
-			// No valid region
-			nearestside = null;
-			allsides = null;
-			alllines = null;
-			
+			ClearSectorTrace();
 			base.OnMapSetChangeBegin();
 		}
 
-		// Cancel mode
+		public override void OnScriptRunEnd()
+		{
+			ClearSectorTrace();
+			base.OnScriptRunEnd();
+		}
+
 		public override void OnCancel()
 		{
 			base.OnCancel();
 			
-			// Return to base mode
 			General.Editing.ChangeMode(new SectorsMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 
-			// Make customized presentation
 			CustomPresentation p = new CustomPresentation();
 			p.AddLayer(new PresentLayer(RendererLayer.Background, BlendingMode.Mask, General.Settings.BackgroundAlpha));
 			p.AddLayer(new PresentLayer(RendererLayer.Surface, BlendingMode.Mask));
@@ -312,34 +338,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Map.Map.SelectionType = SelectionType.All;
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
-			// Check which mode we are switching to
 			if(General.Editing.NewMode is VerticesMode || General.Editing.NewMode is LinedefsMode)
 			{
-				// Clear selected sectors
 				General.Map.Map.ClearSelectedSectors();
 			}
 
-			// Hide highlight info
 			General.Interface.HideInfo();
 
-			// Stop processing
 			General.Interface.DisableProcessing();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
+			if(traceversion != General.Map.ChangeVersion) Highlight(false, false);
 			renderer.RedrawSurface();
 			
-			// Render lines and vertices
 			DrawGeometry();
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha);
@@ -348,34 +367,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render overlay
 			DrawOverlay();
 			renderer.Present();
 		}
 
-		// Start select
 		protected override void OnSelectBegin()
 		{
-			// Select pressed in this mode
+			Highlight(false);
 			selectpressed = true;
 			editside = nearestside;
 			base.OnEditBegin();
 		}
 		
-		// Done selecting
 		protected override void OnSelectEnd()
 		{
-			// Select was pressed in this mode?
 			if(selectpressed && (editside == nearestside) && (nearestside != null))
 			{
-				// Possible to make a sector?
 				if(allsides != null)
 				{
-					// Make the sector
 					Sector s = MakeSector();
 					if(s != null)
 					{
-						// Quickly flash this sector to indicate it was created
 						General.Map.IsChanged = true;
 						General.Map.Map.Update();
 						General.Interface.RedrawDisplay();
@@ -386,7 +398,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						General.Interface.EnableProcessing();
 					}
 					
-					// Redraw overlay
 					DrawGeometry();
 					DrawOverlay();
 					renderer.Present();
@@ -396,35 +407,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnSelectEnd();
 		}
 		
-		// Start editing
 		protected override void OnEditBegin()
 		{
-			// Edit pressed in this mode
+			Highlight(false);
 			editpressed = true;
 			editside = nearestside;
 			base.OnEditBegin();
 		}
 
-		// Done editing
 		protected override void OnEditEnd()
 		{
-			// Edit was pressed in this mode?
-			if(editpressed && (editside == nearestside) && (nearestside != null))
+			if(editpressed && !EditReleaseInterrupted && (editside == nearestside) && (nearestside != null))
 			{
-				// Possible to make a sector?
 				if(allsides != null)
 				{
-					// Make the sector
 					Sector s = MakeSector();
 					if(s != null)
 					{
 						General.Map.Map.Update();
 
-						// Edit the sector
 						List<Sector> secs = new List<Sector>(); secs.Add(s);
 						if(General.Interface.ShowEditSectors(secs) == DialogResult.OK)
 						{
-							// Quickly flash this sector to indicate it was created
 							General.Map.IsChanged = true;
 							General.Map.Map.Update();
 							flashpolygon = new FlatVertex[s.FlatVertices.Length];
@@ -435,12 +439,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						else
 						{
-							// Undo
 							General.Map.UndoRedo.WithdrawUndo();
 						}
 					}
 					
-					// Redraw overlay
 					DrawGeometry();
 					DrawOverlay();
 					renderer.Present();
@@ -451,77 +453,53 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnEditEnd();
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
-			if(panning) return; //mxd. Skip all this jazz while panning
+			if(panning) return;
 
-			// Highlight the region
 			Highlight(e.Button != MouseButtons.None);
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(false);
 		}
 		
-		// Something is undone
 		public override void OnUndoEnd()
 		{
+			ClearSectorTrace();
 			base.OnUndoEnd();
-
-			editside = null;
-			nearestside = null;
-			if(alllines != null)
-				alllines.Clear();
-			if(allsides != null)
-				allsides.Clear();
 		}
 
-		// Something is redone
 		public override void OnRedoEnd()
 		{
+			ClearSectorTrace();
 			base.OnRedoEnd();
-
-			editside = null;
-			nearestside = null;
-			if(alllines != null)
-				alllines.Clear();
-			if(allsides != null)
-				allsides.Clear();
 		}
 
-		// Processing
 		public override void OnProcess(long deltatime)
 		{
 			base.OnProcess(deltatime);
 
-			// Process flash
 			if(flashpolygon != null)
 			{
-				// Determine the intensity of the flash by time elapsed
 				flashintensity = 1f - ((Clock.CurrentTime - flashstarttime) / FLASH_DURATION);
 				if(flashintensity > 0.0f)
 				{
-					// Update vertices in polygon
 					PixelColor pc = new PixelColor((byte)(flashintensity * 255.0f), 255, 255, 255);
 					int intcolor = pc.ToInt();
 					for(int i = 0; i < flashpolygon.Length; i++) flashpolygon[i].c = intcolor;
 				}
 				else
 				{
-					// End of flash, trash the polygon
 					flashpolygon = null;
 					flashintensity = 0.0f;
 					General.Interface.DisableProcessing();
 				}
 
-				// Redraw overlay
 				DrawOverlay();
 				renderer.Present();
 			}

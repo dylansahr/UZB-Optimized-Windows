@@ -36,7 +36,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			FillThreeDFloorPanel(threedfloors);
 		}
 
-		// Gets a control from the pool or creates a new one
 		private ThreeDFloorHelperControl GetThreeDFloorControl()
 		{
 			ThreeDFloorHelperControl ctrl = controlpool.FirstOrDefault(o => o.Used == false);
@@ -101,17 +100,16 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			threeDFloorPanel.ScrollControlIntoView(dup);
 		}
 
-		/// <summary>
-		/// Splits the 3D floor, creating a new 3D floor for every checked sector
-		/// </summary>
-		/// <param name="ctrl">The control for the 3D floor that's to be split</param>
+		
+
+
+
 		public void SplitThreeDFloor(ThreeDFloorHelperControl ctrl)
 		{
 			List<int> items = new List<int>();
 			List<ThreeDFloorHelperControl> controls = new List<ThreeDFloorHelperControl>() { ctrl };
 			int numsplits = 0;
 
-			// Create a list of all checked sectors
 			for (int i = 0; i < ctrl.checkedListBoxSectors.Items.Count; i++)
 			{
 				if(ctrl.checkedListBoxSectors.GetItemCheckState(i) == CheckState.Checked)
@@ -120,21 +118,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			int useitem = items.Count - 1;
 
-			/*
-			Case 1: all tagged sectors are also selected sectors. In this case we can reuse
-				the original control, so one less additional control is needed
-			Case 2: multiple tagged sectors are also selected sectors. In this case we can
-				reuse the original control, so one less additional control is needed
-			Case 3: only one tagged sector is also the selected sector. In this case we
-				have to add exactly one additional control
-			*/
 
 			if (items.Count == 1)
 				numsplits = 1;
 			else
 				numsplits = items.Count - 1;
 
-			// Get new controls for the additional 3D floors
 			for (int i = 0; i < numsplits; i++)
 			{
 				var newctrl = GetThreeDFloorControl();
@@ -143,21 +132,17 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				controls.Add(newctrl);
 			}
 
-			// Update the ckeckboxes of the controls to reflect the split 3D floors
 			for (int i = controls.Count - 1; i >= 0 ; i--)
 			{
-				// Uncheck all sectors...
 				for (int j = 0; j < items.Count; j++)
 					controls[i].checkedListBoxSectors.SetItemChecked(items[j], false);
 
-				// ... and only check a single one
 				if (useitem >= 0)
 					controls[i].checkedListBoxSectors.SetItemChecked(items[useitem], true);
 
 				useitem--;
 			}
 
-			// Show the new controls
 			foreach (Control c in controls)
 				c.Show();
 		}
@@ -183,7 +168,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			if (threedfloors.Count > 0)
 			{
-				// Create a new controller instance for each linedef and set its properties
 				foreach (ThreeDFloor tdf in threedfloors.OrderByDescending(o => o.TopHeight).ToList())
 				{
 					ThreeDFloorHelperControl ctrl = GetThreeDFloorControl();
@@ -198,7 +182,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				no3dfloorspanel.Show();
 			}
 
-			// Hide all unused pool controls
 			if (controlpool.Count - threedfloors.Count > 0)
 			{
 				foreach (ThreeDFloorHelperControl ctrl in controlpool.Skip(threedfloors.Count))
@@ -221,8 +204,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				{
 					foreach (ThreeDFloorHelperControl ctrl in threeDFloorPanel.Controls.OfType<ThreeDFloorHelperControl>())
 					{
-						// If the selected sector is not in the control's tagged sectors the control
-						// should be hidden
 						if (!ctrl.ThreeDFloor.TaggedSectors.Contains(s))
 							hideControls.Add(ctrl);
 					}
@@ -230,7 +211,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				foreach (ThreeDFloorHelperControl ctrl in hideControls)
 				{
-					// Hide controls, unless they are new
 					if (ctrl.IsNew == false)
 						ctrl.Hide();
 				}
@@ -245,7 +225,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private void ThreeDFloorEditorWindow_FormClosed(object sender, FormClosedEventArgs e)
 		{
-			// Get rid of dummy sectors and makes all controls available
 			foreach (ThreeDFloorHelperControl ctrl in threeDFloorPanel.Controls.OfType<ThreeDFloorHelperControl>().ToList())
 			{
 				if (ctrl.Sector != null)

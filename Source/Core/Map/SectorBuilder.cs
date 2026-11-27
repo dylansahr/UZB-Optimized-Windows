@@ -7,9 +7,6 @@ using CodeImp.DoomBuilder.Geometry;
 
 namespace CodeImp.DoomBuilder.Map
 {
-	//mxd. Shameless Slade 3 SectorBuilder::SectorBuilder ripoff...
-	//TODO: There are lots of overlaps with already existing code.
-	//TODO: Replace with existing implementations if results are the same & existing code performs faster
 	internal sealed class SectorBuilder
 	{
 		#region ================== Variables
@@ -17,7 +14,6 @@ namespace CodeImp.DoomBuilder.Map
 		private List<LinedefSide> sector_edges;
 		private HashSet<Vertex> vertex_valid;
 
-		// Current outline
 		private List<LinedefSide> o_edges;
 
 		#endregion
@@ -50,8 +46,6 @@ namespace CodeImp.DoomBuilder.Map
 				return false;
 			}
 
-            // [ZZ] There indeed already was an implementation of this.
-            //      To do: make sure this works correctly. I don't understand what the old SectorBuilder was doing exactly, but from the looks of it FindPotentialSectorAt should be ok here.
             sector_edges.Clear();
             List<LinedefSide> edges = Tools.FindPotentialSectorAt(line, front);
             if (edges == null)
@@ -67,41 +61,33 @@ namespace CodeImp.DoomBuilder.Map
 			foreach(LinedefSide edge in sector_edges)
 				if(edge.Line == null || edge.Line.IsDisposed) return false;
 
-			// Get first edge's sector
 			Sector sector = (sector_edges[0].Front ?
 				(sector_edges[0].Line.Front != null ? sector_edges[0].Line.Front.Sector : null) :
 				(sector_edges[0].Line.Back != null ? sector_edges[0].Line.Back.Sector : null));
 
-			// Sector is invalid if any edge has no current sector
 			if(sector == null) return false; 
 
-			// Go through subsequent edges
 			for(int a = 1; a < sector_edges.Count; a++)
 			{
-				// Get edge sector
 				Sector ssector = (sector_edges[a].Front ? 
 					(sector_edges[a].Line.Front != null ? sector_edges[a].Line.Front.Sector : null) :
 					(sector_edges[a].Line.Back != null ? sector_edges[a].Line.Back.Sector : null));
 
-				// Check if different
 				if(sector != ssector) return false;
 			}
 
-			// Return true if the entire sector was traced
 			return (sector.Sidedefs.Count == sector_edges.Count);
 		}
 
 		/// <summary>Finds any existing sector that is already part of the traced new sector</summary>
 		internal Sector FindExistingSector(HashSet<Sidedef> sides_ignore)
 		{
-			// Go through new sector edges
 			Sector sector = null;
 			Sector sector_priority = null;
 			foreach(LinedefSide edge in sector_edges)
 			{
 				if(edge.Line == null || edge.Line.IsDisposed) continue;
 
-				// Check if the edge's corresponding MapSide has a front sector
 				if(edge.Front && edge.Line.Front != null && edge.Line.Front.Sector != null)
 				{
 					if(sides_ignore.Contains(edge.Line.Front))
@@ -110,7 +96,6 @@ namespace CodeImp.DoomBuilder.Map
 						sector_priority = edge.Line.Front.Sector;
 				}
 
-				// Check if the edge's corresponding MapSide has a back sector
 				if(!edge.Front && edge.Line.Back != null && edge.Line.Back.Sector != null)
 				{
 					if(sides_ignore.Contains(edge.Line.Back))
@@ -127,31 +112,21 @@ namespace CodeImp.DoomBuilder.Map
 		/// from [sector_copy] if none given</summary>
 		internal void CreateSector(Sector sector, Sector sector_copy)
 		{
-			// An incomplete trace can be invalidated by geometry correction before
-			// sector creation runs. Abort cleanly instead of dereferencing a stale
-			// edge while the mapper is trying to close an unclosed sector (#85).
 			if(sector_edges.Count == 0) return;
 			foreach(LinedefSide edge in sector_edges)
 				if(edge.Line == null || edge.Line.IsDisposed || edge.Line.Start == null || edge.Line.End == null) return;
 
-			// Create the sector if needed
 			if(sector == null)
 			{
 				sector = General.Map.Map.CreateSector();
 				if(sector == null) return;
-				sector.Marked = true; //mxd
+				sector.Marked = true;
 
-				// Find potential sector to copy if none specified
 				if(sector_copy == null) sector_copy = FindCopySector();
 				if(sector_copy != null) sector_copy.CopyPropertiesTo(sector);
 			}
 
-			//DebugConsole.WriteLine(" ");
-			//DebugConsole.WriteLine("Creating sector " + sector.Index + " from " + sector_edges.Count + " lines");
-			//DebugConsole.WriteLine("*************************************************************");
-			//DebugConsole.WriteLine(" ");
 
-			// Set sides to new sector
 			foreach(LinedefSide edge in sector_edges)
 			{
 				if(edge.Line == null || edge.Line.IsDisposed) continue;
@@ -162,24 +137,20 @@ namespace CodeImp.DoomBuilder.Map
 					if(target.Sector != sector)
 					{
 						bool targetwas2s = (target.Other != null);
-						target.SetSector(sector); //mxd. Reattach side
+						target.SetSector(sector);
 
-						//mxd. Mark for texture adjustments if sidedness was changed.
-						//mxd. Also keep existing mark if the side was already marked.
 						target.Marked |= ((targetwas2s && target.Other == null) || (!targetwas2s && target.Other != null));
 					}
 				}
 				else
 				{
-					target = General.Map.Map.CreateSidedef(edge.Line, edge.Front, sector); //mxd. Create new side
+					target = General.Map.Map.CreateSidedef(edge.Line, edge.Front, sector);
 					if(target == null) return;
-					target.Marked = true; //mxd. Mark it for texture adjustments
+					target.Marked = true;
 					if(target.Other != null)
 					{
-						//mxd. Better than nothing
 						target.Other.CopyPropertiesTo(target);
 
-						//mxd. Other was singlesided. We'll need to adjust it's textures as well
 						target.Other.Marked = true; 
 					}
 				}
@@ -189,29 +160,22 @@ namespace CodeImp.DoomBuilder.Map
 		/// <summary>Finds an appropriate existing sector to copy properties from, for the new sector being built</summary>
 		private Sector FindCopySector()
 		{
-			// Go through new sector edges
 			Sector sector_copy = null;
 			foreach(LinedefSide edge in sector_edges)
 			{
 				if(edge.Line == null || edge.Line.IsDisposed) continue;
 
-				// Check if the edge's corresponding MapSide has a front sector
 				if(edge.Line.Front != null && edge.Line.Front.Sector != null)
 				{
-					// Set sector to copy
 					sector_copy = edge.Line.Front.Sector;
 
-					// If the edge is a front edge, use this sector and ignore all else
 					if(edge.Front) break;
 				}
 
-				// Check if the edge's corresponding MapSide has a back sector
 				if(edge.Line.Back != null && edge.Line.Back.Sector != null)
 				{
-					// Set sector to copy
 					sector_copy = edge.Line.Back.Sector;
 
-					// If the edge is a back edge, use this sector and ignore all else
 					if(!edge.Front) break;
 				}
 			}

@@ -22,17 +22,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			int locknum = -1;
 			string locktitle = string.Empty;
 			string game = string.Empty;
@@ -59,7 +56,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						}
 						break;
 
-					// LOCK locknumber [game]
 					case "lock":
 						SkipWhitespace(false);
 						if(!ReadSignedInt(ref locknum))
@@ -74,16 +70,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return false;
 						}
 
-						// In Hexen format locks can only be specified as line action arguments,
-						// and they are limited to up to 255 in Hexen format
-						// We'll keep parsing, and just not add the lock when the closing curly
-						// is parsed. But we log the warning here to get the correct line number
 						if (locknum > 255 && General.Map != null && !General.Map.UDMF)
 						{
 							LogWarning($"Lock number {locknum} is too big for the used map format. Maximum is 255. The lock will be ignored");
 						}
 
-						// Store position
 						lockstartpos = datastream.Position;
 
 						SkipWhitespace(true);
@@ -94,7 +85,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							{
 								bracelevel++;
 							}
-							//Should be game
 							else if(!GameType.GameTypes.Contains(token))
 							{
 								LogWarning("Lock " + locknum + " is defined for unknown game \"" + token + "\"");
@@ -111,7 +101,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						locktitle = StripQuotes(ReadToken(false));
 						break;
 
-					// Mapcolor r g b
 					case "mapcolor":
 						int r = 0;
 						int g = 0;
@@ -163,19 +152,15 @@ namespace CodeImp.DoomBuilder.ZDoom
 					case "}":
 						if(--bracelevel > 0) continue;
 
-						// Add to collection?
 						if(locknum > 0 && (string.IsNullOrEmpty(game) || General.Map.Config.BaseGame == game))
 						{
-							// No custom title given?
 							if(string.IsNullOrEmpty(locktitle))
 							{
 								locktitle = "Lock " + locknum;
 							}
 
-							// Lock already defined?
 							if(locks.ContainsKey(locknum))
 							{
-								// Do some stream poition hacking to make the warning point to the correct line
 								long curpos = datastream.Position;
 								if(lockstartpos != -1) datastream.Position = lockstartpos;
 								LogWarning("Lock " + locknum + " is double-defined as \"" + locks[locknum] + "\" and \"" + locktitle + "\"");
@@ -183,20 +168,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 							}
 
 
-							// In Hexen format locks can only be specified as line action arguments,
-							// and they are limited to up to 255 in Hexen format, so only add the lock
-							// if the number can be used.
-							// We're not logging a warning here, because we already did that when initially
-							// parsing the lock number, so that we have the correct line number
 							if ((General.Map != null && General.Map.UDMF) || (locknum > 0 && locknum < 255))
 							{
-								// Add to collections
 								locks[locknum] = locktitle;
 								if (mapcolor.a == 255) mapcolors[locknum] = mapcolor;
 							}
 						}
 
-						// Reset values
 						locknum = -1;
 						locktitle = string.Empty;
 						game = string.Empty;

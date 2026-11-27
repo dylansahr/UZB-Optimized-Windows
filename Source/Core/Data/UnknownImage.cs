@@ -32,10 +32,8 @@ namespace CodeImp.DoomBuilder.Data
 		
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public UnknownImage()
 		{
-			// Initialize
 			this.width = 0;
 			this.height = 0;
 			this.loadbitmap = new Bitmap(Properties.Resources.UnknownImage);
@@ -48,16 +46,13 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 		
-		// This 'loads' the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
             return new LocalLoadResult(new Bitmap(loadbitmap));
         }
 
-        // This returns a preview image
         public override Image GetPreview()
 		{
-			// To do: do we actually need a copy here?
 			return new Bitmap(loadbitmap);
 		}
 

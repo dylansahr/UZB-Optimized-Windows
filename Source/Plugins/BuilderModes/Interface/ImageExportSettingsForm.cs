@@ -111,9 +111,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		{
 			switch(cbImageFormat.SelectedIndex)
 			{
-				case 1: // JPG
+				case 1:
 					return ImageFormat.Jpeg;
-				default: // PNG
+				default:
 					return ImageFormat.Png;
 			}
 		}
@@ -122,18 +122,18 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		{
 			switch(cbPixelFormat.SelectedIndex)
 			{
-				case 1: // 24 bit
+				case 1:
 					return PixelFormat.Format24bppRgb;
-				case 2: // 16 bit
+				case 2:
 					return PixelFormat.Format16bppRgb555;
-				default: // 32 bit
+				default:
 					return PixelFormat.Format32bppArgb;
 			}
 		}
 
-		/// <summary>
-		/// Starts exporting the image(s). Disables all controls and starts the thread that does the actual exporting.
-		/// </summary>
+		
+
+
 		private void StartExport()
 		{
 			ICollection<Sector> sectors = General.Map.Map.SelectedSectorsCount == 0 ? General.Map.Map.Sectors : General.Map.Map.GetSelectedSectors(true);
@@ -141,7 +141,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			exporting = true;
 			cancelexport = false;
 
-			progress.Maximum = 100; //sectors.Count * (Brightmap ? 2 : 1);
+			progress.Maximum = 100;
 			progress.Value = 0;
 			progress.Visible = true;
 
@@ -167,10 +167,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			exportthread.Start();
 		}
 
-		/// <summary>
-		/// Enables all controls. This has to be called when the export is finished (either successfully or unsuccessfully)
-		/// </summary>
-		/// <param name="ier">Image export result</param>
+		
+
+
+
 		private void StopExport(ImageExportResult ier)
 		{
 			if (this.InvokeRequired)
@@ -209,10 +209,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			return cancelexport;
 		}
 
-		/// <summary>
-		/// Shows the current phase in textual form. Is called by the exporter
-		/// </summary>
-		/// <param name="text"></param>
+		
+
+
+
 		private void ShowPhase(string text)
 		{
 			if (this.InvokeRequired)
@@ -226,9 +226,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			}
 		}
 
-		/// <summary>
-		/// Adds progress to the progress bar. Is called by the exporter
-		/// </summary>
+		
+
+
 		private void AddProgress()
 		{
 			if (progress.InvokeRequired)
@@ -239,7 +239,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			}
 			else
 			{
-				// Just winforms things to make the progress bar animation not lag behind
 				int value = progress.Value + 1;
 				progress.Value = value;
 				progress.Value = value - 1;
@@ -247,10 +246,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			}
 		}
 
-		/// <summary>
-		/// Runs the actual exporter
-		/// </summary>
-		/// <param name="settings">Export settings</param>
+		
+
+
+
 		private void RunExport(ImageExportSettings settings)
 		{
 			ICollection<Sector> sectors = General.Map.Map.SelectedSectorsCount == 0 ? General.Map.Map.Sectors : General.Map.Map.GetSelectedSectors(true);
@@ -261,7 +260,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			{
 				exporter.Export();
 			}
-			catch (ArgumentException) // Happens if there's not enough consecutive memory to create the file
+			catch (ArgumentException)
 			{
 				StopExport(ImageExportResult.OutOfMemory);
 				return;
@@ -326,12 +325,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				General.Settings.WritePluginSetting("imageexporttiles", cbTiles.Checked);
 				General.Settings.WritePluginSetting("imageexportscale", cbScale.SelectedIndex);
 
-				// Exporting works like this:
-				// In here StartExport() is called
-				// StartExport() disables all controls and creates a thread that runs RunExport() in the background; then the StartExport method ends
-				// RunExport() creates an instance of ImageExporter and starts the actual export
-				// When ImageExporter finishes its job it runs StopExport()
-				// StopExport() enables all controls again
 
 				StartExport();
 			}
@@ -343,10 +336,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 			switch (cbImageFormat.SelectedIndex)
 			{
-				case 1: // JPG
+				case 1:
 					newextension = ".jpg";
 					break;
-				default: // PNG
+				default:
 					newextension = ".png";
 					break;
 			}
@@ -357,7 +350,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void ImageExportSettingsForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			// Do not allow closing the form while the export is running
 			if (exporting)
 				e.Cancel = true;
 		}

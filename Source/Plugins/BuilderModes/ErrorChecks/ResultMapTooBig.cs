@@ -28,7 +28,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.ErrorChecks
 
 		public ResultMapTooBig(Vector2D min, Vector2D max) 
 		{
-			// Initialize
 			this.min = min;
 			this.max = max;
 			this.toowide = max.x - min.x > General.Map.Config.SafeBoundary;
@@ -46,13 +45,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.ErrorChecks
 			return new RectangleF((float)min.x * scaler, (float)min.y * scaler, (float)(max.x - min.x) * scaler, (float)(max.y - min.y) * scaler);
 		}
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide)
 		{
 			hidden = hide;
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			if(toowide && toohigh) return "Map's width and height is bigger than " + General.Map.Config.SafeBoundary + " m.u. This can cause rendering and physics issues.";

@@ -20,14 +20,11 @@ using System.Runtime.InteropServices;
 
 namespace CodeImp.DoomBuilder.Rendering
 {
-    // FlatVertex
     [StructLayout(LayoutKind.Sequential)]
     public struct FlatVertex
 	{
-		// Vertex format
-		public const int Stride = 24; //6 * 4
+		public const int Stride = 24;
 
-		// Members
 		public float x;
 		public float y;
 		public float z;

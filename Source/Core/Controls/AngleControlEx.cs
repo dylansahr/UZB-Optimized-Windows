@@ -1,8 +1,5 @@
 ﻿#region Namespaces
 
-//Downloaded from
-//Visual C# Kicks - http://vckicks.110mb.com
-//The Code Project - http://www.codeproject.com
 
 using System;
 using System.ComponentModel;
@@ -29,7 +26,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private bool doomangleclamping;
 
-		//UI colors
 		private readonly Color fillColor = SystemColors.Window;
 		private readonly Color fillInactiveColor = SystemColors.Control;
 		private readonly Color outlineColor = SystemColors.WindowFrame;
@@ -108,7 +104,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void AngleSelector_SizeChanged(object sender, EventArgs e) 
 		{
-			this.Height = this.Width; // Keep it there and keep it square!
+			this.Height = this.Width;
 			SetDrawRegion();
 		}
 
@@ -141,12 +137,10 @@ namespace CodeImp.DoomBuilder.Controls
 
 			Rectangle originSquare = new Rectangle(origin.X - 1, origin.Y - 1, 3, 3);
 
-			//Draw circle
 			g.SmoothingMode = SmoothingMode.AntiAlias;
 			g.DrawEllipse(outline, drawRegion);
 			g.FillEllipse(fill, drawRegion);
 
-			// Draw angle marks
 			int offset = this.Height / markScaler;
 			for(int i = 0; i < 360; i += 45) 
 			{
@@ -155,17 +149,15 @@ namespace CodeImp.DoomBuilder.Controls
 				g.DrawLine(marks, p1, p2);
 			}
 
-			// Draw needle
 			if(angle != NO_ANGLE) 
 			{
 				PointF anglePoint = DegreesToXY(angle, origin.X - 4, origin);
 				g.DrawLine(needle, origin, anglePoint);
 			}
 
-			g.SmoothingMode = SmoothingMode.HighSpeed; //Make the square edges sharp
+			g.SmoothingMode = SmoothingMode.HighSpeed;
 			g.FillRectangle(center, originSquare);
 
-			//mxd. Dispose brushes
 			fill.Dispose();
 			center.Dispose();
 			outline.Dispose();
@@ -188,7 +180,7 @@ namespace CodeImp.DoomBuilder.Controls
 			if(thisAngle != angle) 
 			{
 				angle = thisAngle;
-				if(!this.DesignMode && AngleChanged != null) AngleChanged(this, EventArgs.Empty); //Raise event
+				if(!this.DesignMode && AngleChanged != null) AngleChanged(this, EventArgs.Empty);
 				this.Refresh();
 			}
 		}
@@ -208,7 +200,7 @@ namespace CodeImp.DoomBuilder.Controls
 				if(thisAngle != angle) 
 				{
 					angle = thisAngle;
-					if(!this.DesignMode && AngleChanged != null) AngleChanged(this, EventArgs.Empty); //Raise event
+					if(!this.DesignMode && AngleChanged != null) AngleChanged(this, EventArgs.Empty);
 					this.Refresh();
 				}
 			}

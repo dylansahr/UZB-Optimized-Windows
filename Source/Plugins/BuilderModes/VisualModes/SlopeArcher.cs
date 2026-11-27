@@ -72,27 +72,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			baseheightoffset = 0.0;
 		}
 
-		/// <summary>
-		/// Applies the slopes to the sectors.
-		/// 
-		/// We have:
-		/// - theta
-		/// - offset angle ("offset")
-		/// - horizontal line length ("length")
-		///
-		/// What we need to compute:
-		/// - x coordinate where the line starts in the circle ("left", this is cos(theta + offset angle))
-		/// - x coordinate where the line ends in the circle ("middle", this is cos(offset angle))
-		///
-		/// With this data we can calculate some more required variables:
-		/// - radius: length / (middle - left)
-		/// - left delimiter: cos(offset + theta) * radius
-		/// - right delimiter: cos(rotation) * radius (should be same as left delimiter + length)
-		/// - section start, in map units: cos(offset + theta) * radius
-		/// - base height offset (where the slope starts)
-		///
-		/// Then we can simply use pythagoras to compute the y position for an x position on the length
-		/// </summary>
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		public void ApplySlope()
 		{
 			double left = Math.Cos(theta + offsetangle);
@@ -118,7 +118,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					vertices.Add(sd.Line.End);
 				}
 
-				// Get the two points that are the furthest apart on the line between the slope handles
 				foreach(Vertex v in vertices)
 				{
 					double intersection = handleline.GetNearestOnLine(v.Position);
@@ -129,7 +128,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						u2 = intersection;
 				}
 
-				// Compute the x position and the corrosponding height of the coordinates
 				double xpos1 = sectionstart + (u1 * length);
 				double xpos2 = sectionstart + (u2 * length);
 				double height1 = Math.Sqrt(radius * radius - xpos1 * xpos1) * scale;
@@ -141,14 +139,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if (double.IsNaN(height2))
 					height2 = 0.0;
 
-				// Adjust the heights
 				height1 = height1 - baseheightoffset + baseheight + heightoffset;
 				height2 = height2 - baseheightoffset + baseheight + heightoffset;
 
-				// Get the angle of the slope. We cheat a bit and substitute the y value of the vectors with the height of the points
 				double slopeangle = Vector2D.GetAngle(new Vector2D(xpos1, height1), new Vector2D(xpos2, height2));
 
-				// Always let the plane point up, VisualSidedefSlope.ApplySlope will invert it if necessary
 				Plane plane = new Plane(new Vector3D(handleline.GetCoordinatesAt(u1), height1), handleline.GetAngle() + Angle2D.PIHALF, slopeangle, true);
 
 				VisualSidedefSlope.ApplySlope(bvgs.Level, plane, mode);

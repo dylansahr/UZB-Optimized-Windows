@@ -32,8 +32,6 @@ def gen_dts_function(data, isclass):
     outstr += f'{data["name"]}('
     for p in data['parameters']:
         outstr += f'{p["name"]}: {convert_type_to_js(p["type"])}'
-        #if p['default'] is not None:
-        #    outstr += f' = {p["default"]}'
         outstr += ', '
     if outstr.endswith(', '):
         outstr = outstr[:-2]
@@ -89,10 +87,7 @@ def convert_type_to_js(text):
     return text
 
 def determine_text_type(text):
-    #print('----------')
-    #print(f'text: {text}')
     signature = text.replace('public ', '').replace('static ', '').replace('override', '').replace('Wrapper', '')
-    #print(f'signature: {signature}')
     parameters = []
     if 'internal' in signature:
         return 'internal', None, None, None
@@ -108,7 +103,6 @@ def determine_text_type(text):
     signaturefields = signature.split('(')
     if signaturefields[1] != ')':
         for sf in signaturefields[1].rstrip(')').split(','):
-            #print(f'### {sf}')
             ptype, pname = sf.strip().split(' ', 1)
             if '=' in pname:
                 defaultvalue = pname.split('=')[1].strip()
@@ -116,16 +110,9 @@ def determine_text_type(text):
             else:
                 defaultvalue = None
             parameters.append({ 'name': pname, 'type': ptype, 'default': defaultvalue })
-    #print('parametertypes:')
-    #for pt in parametertypes:
-    #    print(f'\t{pt}')
     returntype = signaturefields[0].strip().split(' ')[0]
     name = re.sub(r'[^\s]+\s+', r'', signaturefields[0].strip())
-    #print(f'name: {name}')
-    #for p in parameters:
-    #    print(f'pname: {p["name"]}, ptype: {p["type"]}')
     signature = re.sub(r'[^\s]+\s+', r'', signaturefields[0]) + '(' + re.sub(r'([^\s]+) ([^,]+)(,?\s*)', r'\2\3', signaturefields[1])
-    #print(f'signature: {signature}')
     fields = text.split()
     if fields[0] == 'public' and ('Wrapper(' in fields[1] or 'QueryOptions(' in fields[1]):
         return 'constructors', name, parameters, returntype
@@ -333,7 +320,6 @@ for topic in topics:
     outfile.close()
 
 
-# Create the .d.ts file
 dtsoutstr = 'declare namespace UDB {\n'
 for key in dtsdata:
     if key == 'UDB':
@@ -349,13 +335,10 @@ for key in dtsdata:
 
         if len(dtsdata[key]['constructors']) > 0 or len(dtsdata[key]['methods']) > 0 or len(dtsdata[key]['properties']) > 0:
             dtsoutstr += f'\t{blocktype} {key} {{\n'
-            # constructors
             for c in dtsdata[key]['constructors']:
                 dtsoutstr += gen_dts_function(c, isclass) + '\n'
-            # methods
             for m in dtsdata[key]['methods']:
                 dtsoutstr += gen_dts_function(m, isclass) + '\n'
-            # properties
             for p in dtsdata[key]['properties']:
                 if not (p['name'] in topics and p['name'] == p['returntype']):
                     dtsoutstr += gen_dts_property(p, isclass) + '\n'
@@ -364,7 +347,6 @@ for key in dtsdata:
                     
             dtsoutstr += '\t}\n'
 
-        # static methods and enums
         if len(dtsdata[key]['staticmethods']) > 0 or len(dtsdata[key]['enums']) > 0:
             dtsoutstr += f'\tnamespace {key} {{\n'
             if len(dtsdata[key]['staticmethods']) > 0:

@@ -36,13 +36,10 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Variables
 
-		// WAD File
 		protected WAD wad;
 
-		// Map manager
 		protected MapManager manager;
 
-		//mxd
 		protected Dictionary<MapElementType, Dictionary<string, UniversalType>> uifields;
 
 		#endregion
@@ -86,64 +83,52 @@ namespace CodeImp.DoomBuilder.IO
 		public abstract float MinCoordinate { get; }
 		public abstract int MaxThingAngle { get; }
 		public abstract int MinThingAngle { get; }
-		public abstract Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get; } //mxd
+		public abstract Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get; }
 		
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		protected MapSetIO(WAD wad, MapManager manager)
 		{
-			// Initialize
 			this.wad = wad;
 			this.manager = manager;
-			this.uifields = new Dictionary<MapElementType, Dictionary<string, UniversalType>>(); //mxd
+			this.uifields = new Dictionary<MapElementType, Dictionary<string, UniversalType>>();
 		}
 		
 		#endregion
 
 		#region ================== Static Methods
 
-		// This returns and instance of the specified IO class
 		public static MapSetIO Create(string classname)
 		{
 			return Create(classname, null, null);
 		}
 		
-		// This returns and instance of the specified IO class
 		public static MapSetIO Create(string classname, WAD wadfile, MapManager manager)
 		{
 			try
 			{
-				// Create arguments
 				object[] args = new object[2];
 				args[0] = wadfile;
 				args[1] = manager;
 				
-				// Make the full class name
 				string fullname = "CodeImp.DoomBuilder.IO." + classname;
 				
-				// Create IO class
 				MapSetIO result = (MapSetIO)General.ThisAssembly.CreateInstance(fullname, false,
 					BindingFlags.Default, null, args, CultureInfo.CurrentCulture, new object[0]);
 				
-				// Check result
 				if(result != null)
 				{
-					// Success
 					return result;
 				}
 				else
 				{
-					// No such class
 					throw new ArgumentException("No such map format interface found: \"" + classname + "\"");
 				}
 			}
-			// Catch errors
 			catch(TargetInvocationException e)
 			{
-				// Throw the actual exception
 				Debug.WriteLine(DateTime.Now.ToShortDateString() + " " + DateTime.Now.ToShortTimeString());
 				Debug.WriteLine(e.InnerException.Source + " throws " + e.InnerException.GetType().Name + ":");
 				Debug.WriteLine(e.InnerException.Message);
@@ -156,11 +141,9 @@ namespace CodeImp.DoomBuilder.IO
 		
 		#region ================== Methods
 
-		// Required implementations
 		public abstract MapSet Read(MapSet map, string mapname);
 		public abstract void Write(MapSet map, string mapname, int position);
 
-		//mxd.
 		public string GetElementName(MapElementType elementtype)
 		{
 			switch(elementtype)

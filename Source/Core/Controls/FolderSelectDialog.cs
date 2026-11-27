@@ -2,12 +2,7 @@
 using System.Reflection;
 using System.Windows.Forms;
 
-// ------------------------------------------------------------------
-// Wraps System.Windows.Forms.OpenFileDialog to make it present
-// a vista-style dialog.
-// ------------------------------------------------------------------
 
-// [ZZ] taken from https://www.lyquidity.com/devblog/?p=136
 
 namespace CodeImp.DoomBuilder.Controls
 {
@@ -198,7 +193,6 @@ namespace CodeImp.DoomBuilder.Controls
 
     public class FolderSelectDialog
     {
-        // Wrapped dialog
         System.Windows.Forms.OpenFileDialog ofd = null;
 
         /// <summary>

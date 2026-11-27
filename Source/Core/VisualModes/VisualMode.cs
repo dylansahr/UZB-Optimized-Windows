@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Windows;
 using CodeImp.DoomBuilder.Map;
@@ -55,18 +56,14 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Variables
 		
-		// Graphics
 		protected IRenderer3D renderer;
 		
-		// Options
 		private bool processgeometry;
 		private bool processthings;
 		
-		// Mouse status
 		protected Vector2D mousepos;
 		protected Vector3D mouseworlddir;
 
-		// Input
 		private bool keyforward;
 		private bool keybackward;
 		private bool keyleft;
@@ -76,12 +73,10 @@ namespace CodeImp.DoomBuilder.VisualModes
 		private bool orbit;
 		protected bool cursorunlocked;
 
-		//mxd
 		private List<VisualThing> selectedVisualThings;
 		private List<VisualSector> selectedVisualSectors;
 		protected Dictionary<Vertex, VisualVertexPair> vertices;
 		private Vector2D initialcameraposition;
-		//used in "Play From Here" Action
 		private Thing playerStart;
 		private Vector3D playerStartPosition;
 		private double playerStartAngle;
@@ -92,10 +87,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 		private double orbitRadius;
 		private bool orbitPointPicked;
 
-		// For picking
 		protected PickingMode pickingmode;
 
-		// Map
 		protected VisualBlockMap blockmap;
 		protected Dictionary<Thing, VisualThing> allthings;
 		protected Dictionary<Sector, VisualSector> allsectors;
@@ -111,12 +104,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 		protected List<VisualThing> skyboxvisiblethings;
 		protected List<VisualGeometry> skyboxvisiblegeometry;
 		private List<VisualBlockEntry> skyboxcandidatevisibleblocks;
+		private List<Linedef> skyboxvisiblelines;
 		protected HashSet<VisualSlope> usedslopehandles;
 
-		// Reused culling/picking scratch collections. Visual mode runs these paths
-		// continuously, and allocating them every pass causes avoidable GC stalls on
-		// large maps.
 		protected List<Linedef> visiblelines;
+		private HashSet<Linedef> visiblelinelookup;
+		private bool visiblelinelookupcurrent;
 		private List<VisualBlockEntry> pickblocks;
 		private HashSet<Linedef> picklines;
 		private HashSet<Sector> picksectors;
@@ -127,7 +120,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		private List<VisualBlockEntry> sectorqueryblocks;
 		private List<Sector> sectorquerysectors;
 		private HashSet<Linedef> sectorquerylinedefs;
-		private HashSet<Linedef> cullmovementlines;
 		private HashSet<VisualBlockEntry> blockmemberscratch;
 		private bool blockmapiscurrent;
 		private long blockmapchangeversion;
@@ -167,7 +159,17 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Properties
 
-		public bool ProcessGeometry { get { return processgeometry; } set { processgeometry = value; } }
+		public bool ProcessGeometry
+		{
+			get { return processgeometry; }
+			set
+			{
+				if(processgeometry == value) return;
+				processgeometry = value;
+				haslastcullcamera = false;
+				InvalidateSkyboxVisibility();
+			}
+		}
 		public bool ProcessThings { get { return processthings; } set { processthings = value; } }
 		public VisualBlockMap BlockMap { get { return blockmap; } }
 		protected bool BlockMapIsCurrent { get { return blockmapiscurrent; } }
@@ -176,7 +178,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 			if(blockmapiscurrent && blockmapchangeversion == previousversion)
 				blockmapchangeversion = General.Map.ChangeVersion;
 		}
-		public Dictionary<Vertex, VisualVertexPair> VisualVertices { get { return vertices; } } //mxd
+		public Dictionary<Vertex, VisualVertexPair> VisualVertices { get { return vertices; } }
 		public Dictionary<Sector, List<VisualSlope>> AllSlopeHandles { get { return allslopehandles; } }
 		public Dictionary<Sector, List<VisualSlope>> SidedefSlopeHandles { get { return sidedefslopehandles; } }
 		public Dictionary<Sector, List<VisualSlope>> VertexSlopeHandles { get { return vertexslopehandles; } }
@@ -187,7 +189,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				mouseworlddir :
 				General.Map.VisualCamera.Target - General.Map.VisualCamera.Position;
 
-		// Rendering
 		public IRenderer3D Renderer { get { return renderer; } }
 		
 		#endregion
@@ -199,7 +200,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		protected VisualMode()
 		{
-			// Initialize
 			this.renderer = General.Map.Renderer3D;
 			this.blockmap = General.Map.AcquireVisualBlockMap(out this.blockmapiscurrent);
 			this.blockmapchangeversion = (this.blockmapiscurrent ? General.Map.ChangeVersion : -1);
@@ -208,8 +208,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			this.allslopehandles = new Dictionary<Sector, List<VisualSlope>>(General.Map.Map.Sectors.Count);
 			this.sidedefslopehandles = new Dictionary<Sector, List<VisualSlope>>(General.Map.Map.Sectors.Count);
 			this.vertexslopehandles = new Dictionary<Sector, List<VisualSlope>>(General.Map.Map.Sectors.Count);
-			// Reserve realistic working-set sizes once. Large maps otherwise repeatedly
-			// grow and copy these lists during the first few camera turns.
 			int sectorcapacity = Math.Min(General.Map.Map.Sectors.Count, 1024);
 			int linecapacity = Math.Min(General.Map.Map.Linedefs.Count, 4096);
 			int thingcapacity = Math.Min(General.Map.Map.Things.Count, 1024);
@@ -222,6 +220,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 			this.skyboxvisiblethings = new List<VisualThing>(Math.Max(100, thingcapacity));
 			this.skyboxvisiblegeometry = new List<VisualGeometry>(Math.Max(200, linecapacity * 2));
 			this.skyboxcandidatevisibleblocks = new List<VisualBlockEntry>(Math.Max(64, linecapacity / 4));
+			this.skyboxvisiblelines = new List<Linedef>(Math.Max(200, linecapacity));
 			this.usedslopehandles = new HashSet<VisualSlope>();
 			this.visiblelines = new List<Linedef>(Math.Max(200, linecapacity));
 			this.pickblocks = new List<VisualBlockEntry>(32);
@@ -234,7 +233,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			this.sectorqueryblocks = new List<VisualBlockEntry>(16);
 			this.sectorquerysectors = new List<Sector>(4);
 			this.sectorquerylinedefs = new HashSet<Linedef>();
-			this.cullmovementlines = new HashSet<Linedef>();
 			this.blockmemberscratch = new HashSet<VisualBlockEntry>();
 			this.lastsectorqueryposition = new Vector2D(double.NaN, double.NaN);
 			this.haslastsectorqueryposition = false;
@@ -244,15 +242,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 			this.processthings = true;
 			this.mousepos = new Vector2D(float.NaN, float.NaN);
 			this.mouseworlddir = new Vector3D(float.NaN, float.NaN, float.NaN);
-			this.vertices = new Dictionary<Vertex, VisualVertexPair>(); //mxd
+			this.vertices = new Dictionary<Vertex, VisualVertexPair>();
 			this.pickingmode = PickingMode.Default;
 
 			UpdateInitialCameraPosition(General.Editing.Mode);
 		}
 
-		// Geometry can be retained between 2D/Visual mode switches, but the requested
-		// entry point cannot. Refresh it from the outgoing 2D mode on every switch so
-		// moving across the map in 2D never reopens Visual mode at an old location.
 		internal void UpdateInitialCameraPosition(EditMode sourcemode)
 		{
 			if(!General.Settings.GZSynchCameras || !(sourcemode is ClassicMode)) return;
@@ -265,13 +260,10 @@ namespace CodeImp.DoomBuilder.VisualModes
 					General.Map.CRenderer2D.Viewport.Top + General.Map.CRenderer2D.Viewport.Height / 2.0f);
 		}
 		
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				if(allsectors != null)
 				{
 					foreach(KeyValuePair<Sector, VisualSector> s in allsectors)
@@ -283,9 +275,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 						if(t.Value != null) t.Value.Dispose();
 				}
 
-				// A late application shutdown can clear General.Map before the editing
-				// manager disposes its active mode. Release the map-owned cache while the
-				// map exists; otherwise dispose the detached index directly.
 				if(General.Map != null)
 					General.Map.ReleaseVisualBlockMap(blockmap,
 						blockmapiscurrent && blockmapchangeversion == General.Map.ChangeVersion);
@@ -300,7 +289,9 @@ namespace CodeImp.DoomBuilder.VisualModes
 				skyboxcandidatevisibleblocks = null;
 				skyboxvisiblethings = null;
 				skyboxvisiblegeometry = null;
+				skyboxvisiblelines = null;
 				visiblelines = null;
+				visiblelinelookup = null;
 				pickblocks = null;
 				picklines = null;
 				picksectors = null;
@@ -311,17 +302,14 @@ namespace CodeImp.DoomBuilder.VisualModes
 				sectorqueryblocks = null;
 				sectorquerysectors = null;
 				sectorquerylinedefs = null;
-				cullmovementlines = null;
 				blockmemberscratch = null;
 				allsectors = null;
 				allthings = null;
 				blockmap = null;
 
-				//mxd
 				selectedVisualSectors = null;
 				selectedVisualThings = null;
 				
-				// Done
 				base.Dispose();
 			}
 		}
@@ -330,31 +318,21 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Start / Stop
 
-		// Mode is engaged
 		public override void OnEngage()
 		{
 			base.OnEngage();
 			haslastsectorqueryposition = false;
 			haslastcullcamera = false;
 
-			// Update projection (mxd)
 			General.Map.CRenderer3D.CreateProjection();
 			
-			// Used-texture state is maintained by map editing actions. Re-scanning every
-			// sidedef and sector here made entering visual mode scale with the whole map
-			// even when no texture had changed.
 
-			// A derived mode may need the blockmap before it can call this base
-			// implementation. Do not build the same all-map index twice on entry.
 			if(!blockmapiscurrent) FillBlockMap();
 
-			//mxd. Synch camera position to cursor position or center of the screen in 2d-mode
 			if(General.Settings.GZSynchCameras) 
 			{
-				// Keep previous camera position if Control is held and camera was previously moved in Visual mode
 				if(!General.Interface.CtrlState || General.Map.VisualCamera.Position.GetLengthSq() == 0)
 				{
-					//If initial position is inside or nearby a sector - adjust camera.z accordingly
 					double posz = General.Map.VisualCamera.Position.z;
 					Sector nearestsector = General.Map.Map.GetSectorByCoordinates(initialcameraposition, blockmap);
 
@@ -364,7 +342,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 						if(sectorheight < 48)
 							posz = nearestsector.FloorHeight + Math.Max(16, sectorheight / 2);
 						else if(General.Map.VisualCamera.Position.z < nearestsector.FloorHeight + 41)
-							posz = nearestsector.FloorHeight + 41; // same as in doom
+							posz = nearestsector.FloorHeight + 41;
 						else if(General.Map.VisualCamera.Position.z > nearestsector.CeilHeight)
 							posz = nearestsector.CeilHeight - 4;
 					}
@@ -377,18 +355,13 @@ namespace CodeImp.DoomBuilder.VisualModes
 				General.Map.VisualCamera.PositionAtThing();
 			}
 
-			// Start special input mode
 			General.Interface.EnableProcessing();
 			if(!cursorunlocked)
 				General.Interface.StartExclusiveMouseInput();
 		}
 
-		// Mode is disengaged
 		public override void OnDisengage()
 		{
-			// Visual Mode instances are cached for quick 2D/3D round-trips. Key-up
-			// messages can arrive after this mode has disengaged, so never cache its
-			// transient movement state or the camera will move by itself next time.
 			keyforward = false;
 			keybackward = false;
 			keyleft = false;
@@ -400,20 +373,15 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 			base.OnDisengage();
 			
-			// Apply camera position to thing
 			General.Map.VisualCamera.ApplyToThing();
 			
-			// Do not leave the sector on the camera
 			General.Map.VisualCamera.Sector = null;
 
-			//mxd
 			selectedVisualSectors = null;
 			selectedVisualThings = null;
 
-			//mxd. Extra floors may've been edited
 			General.Map.Renderer2D.UpdateExtraFloorFlag();
 			
-			// Stop special input mode
 			General.Interface.DisableProcessing();
 			General.Interface.StopExclusiveMouseInput();
 		}
@@ -469,18 +437,15 @@ namespace CodeImp.DoomBuilder.VisualModes
 			ResourcesReloaded();
 		}
 
-		//mxd
 		public override bool OnMapTestBegin(bool testFromCurrentPosition) 
 		{
 			if(testFromCurrentPosition) 
 			{
-				//find Single Player Start. Should have Type 1 in all games
 				Thing start = null;
 				foreach(Thing t in General.Map.Map.Things) 
 				{
 					if(t.Type == 1) 
 					{
-						//store thing and position
 						start = t;
 						break;
 					}
@@ -492,7 +457,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 					return false;
 				}
 
-				//now check if camera is located inside a sector
 				Vector3D camPos = General.Map.VisualCamera.Position;
 				Sector s = General.Map.Map.GetSectorByCoordinates(new Vector2D(camPos.x, camPos.y), blockmap);
 
@@ -502,37 +466,31 @@ namespace CodeImp.DoomBuilder.VisualModes
 					return false;
 				}
 
-				//41 = player's height in Doom. Is that so in all other games as well?
 				if(s.CeilHeight - s.FloorHeight < 48) 
 				{
 					General.MainWindow.DisplayStatus(StatusType.Warning, "Can't test from current position: sector is too low!");
 					return false;
 				}
 
-				//check camera Z
 				double pz = camPos.z - s.FloorHeight;
-				int ceilRel = s.CeilHeight - s.FloorHeight - 41; //relative ceiling height
-				if(pz > ceilRel) pz = ceilRel; //above ceiling?
-				else if(pz < 0) pz = 0; //below floor?
+				int ceilRel = s.CeilHeight - s.FloorHeight - 41;
+				if(pz > ceilRel) pz = ceilRel;
+				else if(pz < 0) pz = 0;
 
-				//store initial position
 				playerStart = start;
 				playerStartPosition = start.Position;
 				playerStartAngle = start.Angle;
 
-				//everything should be valid, let's move player start here
 				start.Move(new Vector3D(camPos.x, camPos.y, pz));
-				start.Rotate(General.Map.VisualCamera.AngleXY - Angle2D.PI);// (float)Math.PI);
+				start.Rotate(General.Map.VisualCamera.AngleXY - Angle2D.PI);
 			}
 			return true;
 		}
 
-		//mxd
 		public override void OnMapTestEnd(bool testFromCurrentPosition) 
 		{
 			if(testFromCurrentPosition) 
 			{
-				//restore position
 				playerStart.Move(playerStartPosition);
 				playerStart.Rotate(playerStartAngle);
 				playerStart = null;
@@ -543,29 +501,22 @@ namespace CodeImp.DoomBuilder.VisualModes
 		
 		#region ================== Input
 
-		// Mouse leaves the display
 		public override void OnMouseLeave(EventArgs e)
 		{
-			// Mouse is outside the display
 			mousepos = new Vector2D(float.NaN, float.NaN);
 			mouseworlddir = new Vector3D(float.NaN, float.NaN, float.NaN);
 
-			// Let the base class know
 			base.OnMouseLeave(e);
 		}
 
-		// Mouse moved inside the display
 		public override void OnMouseMove(MouseEventArgs e)
 		{
-			// Record last position
 			mousepos = new Vector2D(e.X, e.Y);
 			mouseworlddir = renderer.DisplayToWorld(mousepos);
 
-			// Let the base class know
 			base.OnMouseMove(e);
 		}
 
-		// Mouse input
 		public override void OnMouseInput(Vector2D delta)
 		{
 			base.OnMouseInput(delta);
@@ -592,7 +543,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 					orbitZ = -pickDelta.GetNormal().GetAngleZ();
 				}
 				
-				// Change camera angles with the mouse changes
 				orbitXY -= delta.x * VisualCamera.ANGLE_FROM_MOUSE;
 				if(General.Settings.InvertYAxis)
 					orbitZ -= delta.y * VisualCamera.ANGLE_FROM_MOUSE;
@@ -613,7 +563,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				General.Map.VisualCamera.Position += positionUpdate * General.Map.VisualCamera.MoveMultiplier;
 				start = General.Map.VisualCamera.Position;
 				
-				// Recalculate angles to ensure we're always looking at the orbit point
 				Vector3D updatedDelta = start - orbitPoint;
 				orbitXY = updatedDelta.GetNormal().GetAngleXY();
 				orbitZ = -updatedDelta.GetNormal().GetAngleZ();
@@ -751,32 +700,27 @@ namespace CodeImp.DoomBuilder.VisualModes
 		}
 
 
-		//mxd
 		[BeginAction("movethingleft", BaseAction = true)]
 		protected void MoveSelectedThingsLeft() 
 		{
 			MoveSelectedThings(new Vector2D(0f, -General.Map.Grid.GridSizeF), false);
 		}
-		//mxd
 		[BeginAction("movethingright", BaseAction = true)]
 		protected void MoveSelectedThingsRight() 
 		{
 			MoveSelectedThings(new Vector2D(0f, General.Map.Grid.GridSizeF), false);
 		}
-		//mxd
 		[BeginAction("movethingfwd", BaseAction = true)]
 		protected void MoveSelectedThingsForward() 
 		{
 			MoveSelectedThings(new Vector2D(-General.Map.Grid.GridSizeF, 0f), false);
 		}
-		//mxd
 		[BeginAction("movethingback", BaseAction = true)]
 		protected void MoveSelectedThingsBackward() 
 		{
 			MoveSelectedThings(new Vector2D(General.Map.Grid.GridSizeF, 0f), false);
 		}
 
-		//mxd
 		[BeginAction("placethingatcursor", BaseAction = true)]
 		protected void PlaceThingAtCursor() 
 		{
@@ -790,7 +734,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			MoveSelectedThings(new Vector2D(Math.Round(hitpos.x), Math.Round(hitpos.y)), true);
 		}
 
-		//mxd. 
 		public Vector3D GetHitPosition() 
 		{
 			Vector3D start = General.Map.VisualCamera.Position;
@@ -800,7 +743,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 			if(target.picked == null) return new Vector3D(double.NaN, double.NaN, double.NaN);
 
-			// Now find where exactly did we hit
 			VisualGeometry vg = target.picked as VisualGeometry;
 			if(vg != null) return GetIntersection(start, start + delta, vg.BoundingBox[0], new Vector3D(vg.Vertices[0].nx, vg.Vertices[0].ny, vg.Vertices[0].nz));
 
@@ -817,25 +759,21 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return new Vector3D(double.NaN, double.NaN, double.NaN);
 		}
 
-		//mxd. This checks intersection between line and plane 
 		private static Vector3D GetIntersection(Vector3D start, Vector3D end, Vector3D planeCenter, Vector3D planeNormal) 
 		{
 			Vector3D delta = new Vector3D(planeCenter.x - start.x, planeCenter.y - start.y, planeCenter.z - start.z);
 			return start + Vector3D.DotProduct(planeNormal, delta) / Vector3D.DotProduct(planeNormal, end - start) * (end - start);
 		}
 
-		//mxd. Should move selected things in specified direction
 		protected virtual void MoveSelectedThings(Vector2D direction, bool absolutePosition) { }
 
         #endregion
 
         #region ================== Visibility Culling
 
-		int lastProcessed = 0;
+		private static int processingstamp;
+		private int lastProcessed;
 
-		// Near-first traversal order can change as the camera moves across a quadtree
-		// midpoint even when the frustum still contains exactly the same blocks. Compare
-		// membership, since the final geometry is sorted independently of block order.
 		private bool SameBlockMembership(List<VisualBlockEntry> left, List<VisualBlockEntry> right)
 		{
 			if(left.Count != right.Count) return false;
@@ -846,42 +784,34 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return blockmemberscratch.Count == 0;
 		}
 
-		// Sidedef visibility is chosen from the camera's side of each visible line.
-		// Test every line in the retained block set, not only finite line segments
-		// touched by the movement path. Moving around a linedef endpoint can cross its
-		// infinite side plane without crossing the segment itself; missing that change
-		// reused the old face and made the newly visible wall disappear temporarily.
-		private bool MovementChangedLineSide(Vector2D from, Vector2D to, List<VisualBlockEntry> blocks)
+		private bool MovementChangedLineSide(Vector2D from, Vector2D to, List<Linedef> lines, List<VisualBlockEntry> blocks)
 		{
 			if(from == to) return false;
-			cullmovementlines.Clear();
+			if(processgeometry) return AnyChangedLineSide(from, to, lines);
+
 			foreach(VisualBlockEntry block in blocks)
+				if(AnyChangedLineSide(from, to, block.Lines)) return true;
+			return false;
+		}
+
+		private static bool AnyChangedLineSide(Vector2D from, Vector2D to, List<Linedef> lines)
+		{
+			foreach(Linedef line in lines)
 			{
-				foreach(Linedef line in block.Lines)
-				{
-					if(!cullmovementlines.Add(line)) continue;
-					double first = line.SideOfLine(from);
-					double second = line.SideOfLine(to);
-					int firstside = (first < -0.000001 ? -1 : (first > 0.000001 ? 1 : 0));
-					int secondside = (second < -0.000001 ? -1 : (second > 0.000001 ? 1 : 0));
-					if(firstside != secondside) return true;
-				}
+				double first = line.SideOfLine(from);
+				double second = line.SideOfLine(to);
+				int firstside = (first < -0.000001 ? -1 : (first > 0.000001 ? 1 : 0));
+				int secondside = (second < -0.000001 ? -1 : (second > 0.000001 ? 1 : 0));
+				if(firstside != secondside) return true;
 			}
 			return false;
 		}
 
-		// This performs visibility culling. Normal processing may reuse the completed
-		// result while only the camera direction changes and the frustum still covers
-		// exactly the same spatial blocks. Forced/editor refreshes always rebuild it.
 		protected void DoCulling(bool allowunchangedblockreuse = false)
 		{
 			long cullstart = Clock.CurrentTime;
 			Vector2D campos2d = General.Map.VisualCamera.Position;
 
-			// Query into a second retained list so the prior result remains available for
-			// comparison. This is particularly effective while looking around in one spot:
-			// the quadtree query is cheap, while walking thousands of lines, rebuilding
-			// geometry lists and sorting them was the expensive part of the cull.
 			blockmap.GetFrustumRange(renderer.Frustum2D, campos2d, candidatevisibleblocks);
 			long blockquerydone = Clock.CurrentTime;
 			bool positionunchanged = haslastcullcamera
@@ -890,7 +820,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 			bool sameblockmembership = allowunchangedblockreuse && haslastcullcamera
 				&& SameBlockMembership(candidatevisibleblocks, visibleblocks);
 			if(sameblockmembership && (positionunchanged
-				|| !MovementChangedLineSide(lastcullcameraposition, campos2d, visibleblocks)))
+				|| !MovementChangedLineSide(lastcullcameraposition, campos2d, visiblelines, visibleblocks)))
 			{
 				RefreshThingsFilter();
 				lastcullcost = blockquerydone - cullstart;
@@ -903,17 +833,14 @@ namespace CodeImp.DoomBuilder.VisualModes
 			candidatevisibleblocks.Clear();
 
 			if(!allowunchangedblockreuse) InvalidateSkyboxVisibility();
-			lastProcessed++;
+			lastProcessed = Interlocked.Increment(ref processingstamp);
 			visiblelines.Clear();
-			// Preserve collection capacity between frames. Replacing these lists on
-			// every tick was a major source of garbage collections on large maps.
+			visiblelinelookup?.Clear();
+			visiblelinelookupcurrent = false;
 			visiblesectors.Clear();
 			visiblegeometry.Clear();
 			visiblethings.Clear();
 
-			// Find the camera sector before traversing the frustum so its floor and
-			// ceiling are the first resources built. Looking around does not change the
-			// camera sector, so avoid repeating this point-in-sector query on mouse frames.
 			bool positionchanged = !haslastsectorqueryposition
 				|| lastsectorqueryposition.x != campos2d.x
 				|| lastsectorqueryposition.y != campos2d.y;
@@ -927,30 +854,23 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 			if(camsector != null && !allsectors.ContainsKey(camsector)) CreateVisualSector(camsector);
 
-			// Fill collections with geometry and things
 			foreach(VisualBlockEntry block in visibleblocks)
 			{
 				if(processgeometry)
 				{
-					// Lines
 					foreach(Linedef ld in block.Lines)
 					{
-						// Line not already processed?
 						if (ld.LastProcessed != lastProcessed)
 						{
-                            // Add line if not added yet
                             ld.LastProcessed = lastProcessed;
                             visiblelines.Add(ld);
 
-							// Which side of the line is the camera on?
 							if(ld.SideOfLine(campos2d) < 0)
 							{
-								// Do front of line
 								if(ld.Front != null) ProcessSidedefCulling(ld.Front);
 							}
 							else
 							{
-								// Do back of line
 								if(ld.Back != null) ProcessSidedefCulling(ld.Back);
 							}
 						}
@@ -959,14 +879,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 				if(processthings)
 				{
-					// Things
 					foreach(Thing t in block.Things)
 					{
                         if (t.LastProcessed == lastProcessed) continue;
 
                         t.LastProcessed = lastProcessed;
 
-						// Not filtered out?
 						if(!General.Map.ThingsFilter.IsThingVisible(t)) continue;
 
 						VisualThing vt;
@@ -986,18 +904,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 			if(processgeometry && positionchanged && camsector == null)
 			{
-				// When geometry is visible, use its nearest line to determine the side
-				// of the map the camera is on. If no lines are in view the camera is
-				// outside the map; never fall back to an O(all linedefs) scan.
 				Linedef nearestvisibleline = MapSet.NearestLinedef(visiblelines, campos2d);
 				General.Map.VisualCamera.Sector = (nearestvisibleline != null
 					? GetCameraSectorFromLinedef(nearestvisibleline) : null);
 			}
 			else if(processgeometry && camsector != null && visiblelines.Count == 0)
 			{
-				// Large sectors can contain the camera while every boundary lies outside
-				// the projected frustum. Add their inward-facing boundaries explicitly so
-				// the floor, ceiling and editable walls never disappear in that case.
 				foreach(Sidedef sd in camsector.Sidedefs)
 				{
 					double side = sd.Line.SideOfLine(campos2d);
@@ -1008,9 +920,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 			long collectiondone = Clock.CurrentTime;
 
-			// The renderer groups this stable list by texture on every rendered frame.
-			// Sorting it once per cull preserves sector order in every texture subset,
-			// eliminating repeated per-texture sorts at high frame caps.
 			if(visiblegeometry.Count > 1)
 				visiblegeometry.Sort(VisualGeometrySectorComparer.Instance);
 			visiblegeometryversion++;
@@ -1037,10 +946,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 		}
 
-		// This finds and adds visible sectors
 		private void ProcessSidedefCulling(Sidedef sd)
 		{
-            // Do nothing if we already added it.
 			if (sd.LastProcessed == lastProcessed)
                 return;
 
@@ -1048,9 +955,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 			VisualSector vs;
 
-			// Find the visual sector and create it before this frame is rendered.
-			// This restores the original UZB guarantee that visible geometry is also
-			// immediately available to the picker.
 			if(!allsectors.TryGetValue(sd.Sector, out vs))
 				vs = CreateVisualSector(sd.Sector);
 			
@@ -1069,7 +973,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 		}
 
-		// This returns the camera sector from linedef
 		private static Sector GetCameraSectorFromLinedef(Linedef ld)
 		{
 			if(ld.SideOfLine(General.Map.VisualCamera.Position) < 0)
@@ -1084,20 +987,16 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Object Picking
 
-		// This picks an object from the scene
 		public VisualPickResult PickObject(Vector3D from, Vector3D to)
 		{
 			VisualPickResult result = new VisualPickResult();
 			Line2D ray2d = new Line2D(from, to);
 			Vector3D delta = to - from;
 			
-			// Setup no result
 			result.picked = null;
 			result.hitpos = new Vector3D();
 			result.u_ray = 1.0f;
 			
-			// Reuse the picking collections. Picking is performed continuously in
-			// visual mode, so per-pick dictionaries and lists quickly become GC churn.
 			blockmap.GetLineBlocks(from, to, pickblocks);
 			picklines.Clear();
 			picksectors.Clear();
@@ -1106,7 +1005,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			pickables.Clear();
 			potentialpicks.Clear();
 
-			// Add geometry from the camera sector
 			VisualSector vs;
 			if((General.Map.VisualCamera.Sector != null) &&
 			   allsectors.TryGetValue(General.Map.VisualCamera.Sector, out vs))
@@ -1114,7 +1012,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				picksectors.Add(General.Map.VisualCamera.Sector);
 				foreach(VisualGeometry g in vs.FixedGeometry) pickables.Add(g);
 
-				// Add slope handles
 				if (General.Map.UDMF)
 				{
 					if (pickingmode == PickingMode.SidedefSlopeHandles && sidedefslopehandles.ContainsKey(General.Map.VisualCamera.Sector))
@@ -1124,45 +1021,31 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 			
-			// Go for all lines to see which ones we intersect
-			// We will collect geometry from the sectors and sidedefs
 			foreach(VisualBlockEntry b in pickblocks)
 			{
 				foreach(Linedef ld in b.Lines)
 				{
-					// Make sure we don't test a line twice
 					if(picklines.Add(ld))
 					{
-						// Intersecting?
 						double u;
 						if(ld.Line.GetIntersection(ray2d, out u))
 						{
-							// Check on which side we are
 							double side = ld.SideOfLine(ray2d.v1);
 							
-							// Calculate intersection point
 							Vector3D intersect = from + delta * u;
 							
-							// We must add the sectors of both sides of the line
-							// If we wouldn't, then aiming at a sector that is just within range
-							// could result in an incorrect hit (because the far line of the
-							// sector may not be included in this loop)
 							if(ld.Front != null)
 							{
-								// Find the visualsector
 								if(allsectors.TryGetValue(ld.Front.Sector, out vs))
 								{
-									// Add sector if not already added
 									if(picksectors.Add(ld.Front.Sector))
 									{
 										foreach (VisualGeometry g in vs.FixedGeometry)
 										{
-											// Must have content
 											if (g.Triangles > 0)
 												pickables.Add(g);
 										}
 
-										// Add slope handles
 										if (General.Map.UDMF)
 										{
 											if (pickingmode == PickingMode.SidedefSlopeHandles && sidedefslopehandles.ContainsKey(ld.Front.Sector))
@@ -1172,13 +1055,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 										}
 									}
 									
-									// Add sidedef if on the front side
 									if(side < 0.0f)
 									{
 										List<VisualGeometry> sidedefgeo = vs.GetSidedefGeometry(ld.Front);
 										foreach(VisualGeometry g in sidedefgeo)
 										{
-											// Must have content
 											if(g.Triangles > 0)
 											{
 												g.SetPickResults(intersect, u);
@@ -1189,23 +1070,18 @@ namespace CodeImp.DoomBuilder.VisualModes
 								}
 							}
 							
-							// Add back side also
 							if(ld.Back != null)
 							{
-								// Find the visualsector
 								if(allsectors.TryGetValue(ld.Back.Sector, out vs))
 								{
-									// Add sector if not already added
 									if(picksectors.Add(ld.Back.Sector))
 									{
 										foreach (VisualGeometry g in vs.FixedGeometry)
 										{
-											// Must have content
 											if (g.Triangles > 0)
 												pickables.Add(g);
 										}
 
-										// Add slope handles
 										if (General.Map.UDMF)
 										{
 											if (pickingmode == PickingMode.SidedefSlopeHandles && sidedefslopehandles.ContainsKey(ld.Back.Sector))
@@ -1215,13 +1091,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 										}
 									}
 
-									// Add sidedef if on the front side
 									if(side > 0.0f)
 									{
 										List<VisualGeometry> sidedefgeo = vs.GetSidedefGeometry(ld.Back);
 										foreach(VisualGeometry g in sidedefgeo)
 										{
-											// Must have content
 											if(g.Triangles > 0)
 											{
 												g.SetPickResults(intersect, u);
@@ -1235,8 +1109,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 					}
 				}
 
-				// Only things in blocks touched by the picking ray can be hit. Testing all
-				// things in the camera frustum caused noticeable spikes on populated maps.
 				foreach(Thing t in b.Things)
 				{
 					VisualThing vt;
@@ -1246,9 +1118,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 
-			// Visual vertices are attached to map lines. Restrict them to the blocks
-			// touched by the picking ray instead of testing every visual vertex in the
-			// map on each pick interval.
 			if (General.Map.UDMF && General.Settings.GZShowVisualVertices)
 			{
 				foreach(Linedef ld in picklines)
@@ -1261,9 +1130,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 			
-			// Now we have a list of potential geometry that lies along the trace line.
-			// We still don't know what geometry actually hits, but we ruled out that which doesn't get even close.
-			// This is still too much for accurate intersection testing, so we do a fast reject pass first.
 			Vector3D direction = to - from;
 			direction = direction.GetNormal();
 			foreach(IVisualPickable p in pickables)
@@ -1271,18 +1137,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 				if(p.PickFastReject(from, to, direction)) potentialpicks.Add(p);
 			}
 			
-			// Now we do an accurate intersection test for all resulting geometry
-			// We keep only the closest hit!
 			foreach(IVisualPickable p in potentialpicks)
 			{
 				double u = result.u_ray;
 				if(p.PickAccurate(from, to, direction, ref u))
 				{
-					// Closer than the previous find? A regular middle texture and a 3D-floor
-					// side can occupy exactly the same plane. In that tie, prefer the 3D-floor
-					// surface, matching its later draw order and allowing its control-side
-					// texture offsets/alignment to be edited instead of silently selecting the
-					// normal middle texture beneath it.
 					VisualGeometry candidategeometry = p as VisualGeometry;
 					VisualGeometry currentgeometry = result.picked as VisualGeometry;
 					bool prefer3dfloor = candidategeometry != null && currentgeometry != null
@@ -1297,15 +1156,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 			
-			// Setup final result
 			result.hitpos = from + delta * result.u_ray;
 
-			// If picking mode is for slope handles only return slope handles. We have to do it this
-			// way because otherwise it's possible to pick slope handles through other geometry
 			if (pickingmode != PickingMode.Default && !(result.picked is VisualSlope))
 				result.picked = null;
 
-			// Done
 			return result;
 		}
 		
@@ -1318,30 +1173,24 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		protected virtual void ResourcesReloaded()
 		{
-			// Dispose
 			foreach(KeyValuePair<Sector, VisualSector> vs in allsectors)
 				if(vs.Value != null) vs.Value.Dispose();
 				
 			foreach(KeyValuePair<Thing, VisualThing> vt in allthings)
 				if(vt.Value != null) vt.Value.Dispose();
 				
-			// Clear collections
 			allsectors.Clear();
 			allthings.Clear();
 			visiblesectors.Clear();
 			visibleblocks.Clear();
 			visiblegeometry.Clear();
 			visiblethings.Clear();
-			vertices.Clear(); //mxd
+			vertices.Clear();
 			
-			// Make new blockmap
 			FillBlockMap();
 
-			// Specialized modes may cache map-format and effect information which must
-			// be current before DoCulling creates replacement sectors and things.
 			PrepareReloadResources();
 
-			// Visibility culling (this re-creates the needed resources)
 			DoCulling();
 		}
 
@@ -1384,7 +1233,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		{
 			Dictionary<Sector, VisualSector> newsectors = new Dictionary<Sector,VisualSector>(allsectors.Count);
 			
-			// Neighbour sectors must be updated as well
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
 				if(s.Marked)
@@ -1394,11 +1242,9 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 			
-			// Go for all sidedefs to mark sectors that need updating
 			foreach(Sidedef sd in General.Map.Map.Sidedefs)
 				if(sd.Marked) sd.Sector.Marked = true;
 			
-			// Go for all vertices to mark linedefs that need updating
 			foreach(Vertex v in General.Map.Map.Vertices)
 			{
 				if(v.Marked)
@@ -1408,7 +1254,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 			
-			// Go for all linedefs to mark sectors that need updating
 			foreach(Linedef ld in General.Map.Map.Linedefs)
 			{
 				if(ld.Marked)
@@ -1418,14 +1263,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 
-			// Specialized modes can extend the marked set with sectors which depend on
-			// changed control sectors, things or vertices. This must happen before the
-			// old visual resources are retained or disposed.
 			ExpandPartialReloadMarks();
 
-			// Dispose invalid sources. Specialized visual modes may retain a marked
-			// resource until its replacement is ready, preventing a visible hole between
-			// the partial reload and the next frame-budgeted rebuild.
 			foreach(KeyValuePair<Sector, VisualSector> vs in allsectors)
 			{
 				if(vs.Value != null)
@@ -1444,8 +1283,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 			
-			// Preserve unaffected things. Rebuilding every visible sprite/model after a
-			// one-sector edit caused a second burst of decoding and GPU uploads.
 			Dictionary<Thing, VisualThing> newthings = new Dictionary<Thing, VisualThing>(allthings.Count);
 			foreach(KeyValuePair<Thing, VisualThing> vt in allthings)
 			{
@@ -1468,26 +1305,19 @@ namespace CodeImp.DoomBuilder.VisualModes
 					newthings.Add(vt.Key, vt.Value);
 				}
 			}
-			// Apply new lists
 			allsectors = newsectors;
 			allthings = newthings;
 			
-			// Clear visibility collections
 			visiblesectors.Clear();
 			visibleblocks.Clear();
 			visiblegeometry.Clear();
 			visiblethings.Clear();
 			
-			// Texture, brightness and thing-property changes do not invalidate the
-			// spatial index. Rebuild it only for actual geometry/population changes.
 			if(General.Map.UndoRedo.GeometryChanged || General.Map.UndoRedo.PopulationChanged)
 				FillBlockMap();
 
-			// SRB2/GZDoom effects depend on the up-to-date blockmap. Rebuild those
-			// relationships before DoCulling queues any replacement sector geometry.
 			PreparePartialReloadResources();
 
-			// Visibility culling (this re-creates the needed resources)
 			DoCulling();
 		}
 		
@@ -1506,7 +1336,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		public VisualSector GetVisualSector(Sector s) 
 		{
-			if(!allsectors.ContainsKey(s)) return CreateVisualSector(s); //mxd
+			if(!allsectors.ContainsKey(s)) return CreateVisualSector(s);
 			return allsectors[s]; 
 		}
 		
@@ -1515,7 +1345,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		public VisualThing GetVisualThing(Thing t) { return allthings[t]; }
 
-		//mxd
 		public List<VisualThing> GetSelectedVisualThings(bool refreshSelection) 
 		{
 			if(refreshSelection || selectedVisualThings == null) 
@@ -1527,7 +1356,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 						selectedVisualThings.Add(group.Value);
 				}
 
-				//if nothing is selected - try to get thing from highlighted object
 				if(selectedVisualThings.Count == 0) 
 				{
 					Vector3D start = General.Map.VisualCamera.Position;
@@ -1535,7 +1363,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 					delta = delta.GetFixedLength(General.Settings.ViewDistance * 0.98f);
 					VisualPickResult target = PickObject(start, start + delta);
 
-					//not appropriate way to do this, but...
 					if(target.picked is VisualThing)
 						selectedVisualThings.Add((VisualThing)target.picked);
 				}
@@ -1564,7 +1391,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 					}
 				}
 
-				//if nothing is selected - try to get sector from hilighted object
 				if(selectedVisualSectors.Count == 0) 
 				{
 					VisualGeometry vg = GetHilightedSurface();
@@ -1588,7 +1414,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 
-			//if nothing is selected - try to get hilighted surface
 			if(selectedSurfaces.Count == 0) 
 			{
 				VisualGeometry vg = GetHilightedSurface();
@@ -1597,7 +1422,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return selectedSurfaces;
 		}
 
-		//mxd
 		private VisualGeometry GetHilightedSurface() 
 		{
 			Vector3D start = General.Map.VisualCamera.Position;
@@ -1630,7 +1454,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		protected virtual void FillBlockMap()
 		{
-			blockmap.Clear();//mxd
+			blockmap.Clear();
 			blockmap.AddLinedefsSet(General.Map.Map.Linedefs);
 			blockmap.AddThingsSet(General.Map.Map.Things);
 			blockmap.AddSectorsSet(General.Map.Map.Sectors);
@@ -1641,25 +1465,16 @@ namespace CodeImp.DoomBuilder.VisualModes
 			InvalidateSkyboxVisibility();
 		}
 
-		// A skybox visibility result contains references to the current visual-sector
-		// and visual-thing instances. Any map/resource refresh must force it to be
-		// rebuilt even if the next camera view happens to cover the same blocks.
 		protected void InvalidateSkyboxVisibility()
 		{
 			hasskyboxvisibility = false;
-			// These collections own references to the visual objects produced by the
-			// previous map state. Undo/redo may dispose those objects before the next
-			// skybox cull, so release them immediately instead of allowing a redraw to
-			// submit stale geometry to Renderer3D.
 			if(skyboxvisiblegeometry != null) skyboxvisiblegeometry.Clear();
+			if(skyboxvisiblelines != null) skyboxvisiblelines.Clear();
 			if(skyboxvisiblethings != null) skyboxvisiblethings.Clear();
 			if(skyboxvisibleblocks != null) skyboxvisibleblocks.Clear();
 			if(skyboxcandidatevisibleblocks != null) skyboxcandidatevisibleblocks.Clear();
 		}
 
-		// Filtering changes the visible actors, not sector geometry or block bounds.
-		// Refresh from the retained blocks even when the camera has not moved, and
-		// keep the ordinary stationary-frame check independent of the map size.
 		protected bool RefreshThingsFilter()
 		{
 			ThingsFilter filter = General.Map.ThingsFilter;
@@ -1667,7 +1482,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 				&& lastthingsfilterversion == filter.VisibilityVersion) return false;
 
 			visiblethings.Clear();
-			lastProcessed++;
+			lastProcessed = Interlocked.Increment(ref processingstamp);
 			if(processthings)
 			{
 				foreach(VisualBlockEntry block in visibleblocks)
@@ -1696,16 +1511,23 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		protected virtual void OnThingsFilterChanged() { }
 
-		// Rebuilding a visual sector replaces its VisualGeometry objects. Keep the
-		// current visibility set pointing at the replacements without an expensive
-		// all-map cull. This makes newly exposed walls appear on the same edit frame.
+		protected bool IsLineVisible(Linedef line)
+		{
+			if(!visiblelinelookupcurrent)
+			{
+				if(visiblelinelookup == null) visiblelinelookup = new HashSet<Linedef>(visiblelines);
+				else visiblelinelookup.UnionWith(visiblelines);
+				visiblelinelookupcurrent = true;
+			}
+			return visiblelinelookup.Contains(line);
+		}
+
 		protected void RefreshVisibleSectorGeometry(ICollection<VisualSector> rebuiltsectors)
 		{
 			if(rebuiltsectors == null || rebuiltsectors.Count == 0 || visiblegeometry == null) return;
 			InvalidateSkyboxVisibility();
 
 			HashSet<VisualSector> rebuilt = new HashSet<VisualSector>(rebuiltsectors);
-			HashSet<Linedef> currentlines = new HashSet<Linedef>(visiblelines);
 			Vector2D cameraposition = General.Map.VisualCamera.Position;
 			visiblegeometry.RemoveAll(g => rebuilt.Contains(g.Sector));
 
@@ -1718,7 +1540,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 				foreach(Sidedef sidedef in sector.Sector.Sidedefs)
 				{
 					bool includeside = false;
-					if(currentlines.Contains(sidedef.Line))
+					if(IsLineVisible(sidedef.Line))
 					{
 						Sidedef visibleside = (sidedef.Line.SideOfLine(cameraposition) < 0.0
 							? sidedef.Line.Front : sidedef.Line.Back);
@@ -1740,8 +1562,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			visiblegeometryversion++;
 		}
 
-		// Build a separate visibility set for SRB2's live skybox camera without
-		// disturbing the normal camera's retained cull lists or picking state.
 		protected void UpdateSkyboxVisibility(Vector3D position)
 		{
 			long cullstart = Clock.CurrentTime;
@@ -1760,7 +1580,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 				&& lastskyboxvisibilityposition.x == position2d.x
 				&& lastskyboxvisibilityposition.y == position2d.y;
 			if(sameblockmembership && (positionunchanged
-				|| !MovementChangedLineSide(lastskyboxvisibilityposition, position2d, skyboxvisibleblocks)))
+				|| !MovementChangedLineSide(lastskyboxvisibilityposition, position2d, skyboxvisiblelines, skyboxvisibleblocks)))
 			{
 				lastskyboxvisibilitytime = Clock.CurrentTime;
 				lastskyboxvisibilitycost = lastskyboxvisibilitytime - cullstart;
@@ -1772,8 +1592,9 @@ namespace CodeImp.DoomBuilder.VisualModes
 			skyboxcandidatevisibleblocks = previousblocks;
 			skyboxcandidatevisibleblocks.Clear();
 
-			lastProcessed++;
+			lastProcessed = Interlocked.Increment(ref processingstamp);
 			skyboxvisiblegeometry.Clear();
+			skyboxvisiblelines.Clear();
 			skyboxvisiblethings.Clear();
 
 			Sector camsector = blockmap.GetSectorAt(position2d, sectorqueryblocks, sectorquerysectors, sectorquerylinedefs);
@@ -1787,6 +1608,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 					{
 						if(ld.LastProcessed == lastProcessed) continue;
 						ld.LastProcessed = lastProcessed;
+						skyboxvisiblelines.Add(ld);
 						Sidedef sd = (ld.SideOfLine(position2d) < 0 ? ld.Front : ld.Back);
 						if(sd == null || sd.LastProcessed == lastProcessed) continue;
 						sd.LastProcessed = lastProcessed;
@@ -1813,7 +1635,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 					{
 						if(thing.LastProcessed == lastProcessed) continue;
 						thing.LastProcessed = lastProcessed;
-						if(thing.Type == 780) continue; // SRB2 skybox controllers are invisible in-game.
+						if(thing.Type == 780) continue;
 						if(!General.Map.ThingsFilter.IsThingVisible(thing)) continue;
 
 						VisualThing visualthing;
@@ -1850,6 +1672,10 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 		}
 		
+		public virtual void OnPropertyPreview(long deltatime) { }
+
+		protected virtual void ProcessPendingPreviewUpdates(long deltatime) { }
+
 		/// <summary>
 		/// While this mode is active, this is called continuously to process whatever needs processing.
 		/// </summary>
@@ -1858,7 +1684,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			base.OnProcess(deltatime);
 			RefreshThingsFilter();
 			
-			// Camera vectors
 			Vector3D camvec = Vector3D.FromAngleXYZ(General.Map.VisualCamera.AngleXY, General.Map.VisualCamera.AngleZ);
 			Vector3D camvecstrafe = Vector3D.FromAngleXY(General.Map.VisualCamera.AngleXY + Angle2D.PIHALF);
 			Vector3D cammovemul = General.Map.VisualCamera.MoveMultiplier;
@@ -1879,7 +1704,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 			else
 			{
-				// Move the camera
 				
 				if(keyforward) camdeltapos += camvec * cammovemul * General.Settings.MoveSpeed * multiplier * deltatime;
 				if(keybackward) camdeltapos -= camvec * cammovemul * General.Settings.MoveSpeed * multiplier * deltatime;
@@ -1888,17 +1712,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 				if(keyup) camdeltapos += upvec * cammovemul * General.Settings.MoveSpeed * multiplier * deltatime;
 				if(keydown) camdeltapos += -upvec * cammovemul * General.Settings.MoveSpeed * multiplier * deltatime;
 				
-				// Move the camera
 				General.Map.VisualCamera.ProcessMovement(camdeltapos);
 			}
 
-			// Apply new camera matrices
 			renderer.PositionAndLookAt(General.Map.VisualCamera.Position, General.Map.VisualCamera.Target);
 
-			// Visibility data is unchanged while the camera is stationary. At very high
-			// frame caps, reuse the preceding set for intervening rendered frames. Very
-			// large view distances use a 60-ish Hz cull cadence; camera rendering remains
-			// uncapped, but the all-map spatial traversal no longer consumes every frame.
 			Vector3D currentcullposition = General.Map.VisualCamera.Position;
 			double currentcullanglexy = General.Map.VisualCamera.AngleXY;
 			double currentcullanglez = General.Map.VisualCamera.AngleZ;
@@ -1909,15 +1727,9 @@ namespace CodeImp.DoomBuilder.VisualModes
 				|| currentcullanglez != lastcullcameraanglez;
 			int cullinterval = (General.Settings.ViewDistance >= LARGE_VIEW_DISTANCE
 				? LARGE_VIEW_CULL_INTERVAL_MS : NORMAL_CULL_INTERVAL_MS);
-			// Rendering the retained scene is cheap compared with rebuilding its visible
-			// set. If a huge map makes a cull itself expensive, space subsequent culls far
-			// enough apart to leave real frame time for camera movement. The cap keeps
-			// newly revealed geometry responsive and does not alter map data or rendering.
 			if(lastcullcost > cullinterval / 2)
 				cullinterval = (int)Math.Min(100L, Math.Max((long)cullinterval, lastcullcost * 2L));
 			long currenttime = Clock.CurrentTime;
-			// Saving resets the editor clock without leaving Visual Mode. A cull from
-			// before that reset must not delay visibility updates when the camera moves.
 			long cullage = currenttime - lastculltime;
 			if(cullviewchanged
 				&& (!haslastcullcamera || cullage < 0 || cullage >= cullinterval))
@@ -1926,16 +1738,13 @@ namespace CodeImp.DoomBuilder.VisualModes
 				lastcullcameraposition = currentcullposition;
 				lastcullcameraanglexy = currentcullanglexy;
 				lastcullcameraanglez = currentcullanglez;
-				// Schedule from completion, not from the frame's pre-cull timestamp. An
-				// expensive cull must not make the next frame immediately perform another.
 				lastculltime = Clock.CurrentTime;
 				haslastcullcamera = true;
 			}
 			
-			// Update labels in main window
 			General.MainWindow.UpdateCoordinates(General.Map.VisualCamera.Position);
 			
-			// Now redraw
+			ProcessPendingPreviewUpdates(deltatime);
 			General.Interface.RedrawDisplay();
 		}
 		
@@ -1943,16 +1752,13 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Actions
 
-		//mxd
 		[BeginAction("centeroncoordinates", BaseAction = true)]
 		protected virtual void CenterOnCoordinates() 
 		{
-			// Show form...
 			CenterOnCoordinatesForm form = new CenterOnCoordinatesForm();
 			if(form.ShowDialog() == DialogResult.OK) CenterOnCoordinates(form.Coordinates);
 		}
 
-		//mxd
 		public void CenterOnCoordinates(Vector2D coords)
 		{
 			Sector s = General.Map.Map.GetSectorByCoordinates(coords, blockmap);
@@ -1965,7 +1771,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			General.Map.VisualCamera.Sector = s;
 		}
 
-		//mxd
 		[BeginAction("togglehighlight", BaseAction = true)]
 		public void ToggleHighlight()
 		{

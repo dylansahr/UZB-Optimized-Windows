@@ -8,12 +8,10 @@ using CodeImp.DoomBuilder.Rendering;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	//mxd. Encapsulates boring stuff
 	internal class BaseFindSector : FindReplaceType
 	{
 		#region ================== Methods
 
-		// This is called when a specific object is selected from the list
 		public override void ObjectSelected(FindReplaceObject[] selection) 
 		{
 			if(selection.Length == 1) 
@@ -30,7 +28,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(FindReplaceObject obj in selection) obj.Sector.Selected = true;
 		}
 
-		// Render selection
 		public override void PlotSelection(IRenderer2D renderer, FindReplaceObject[] selection) 
 		{
 			foreach(FindReplaceObject o in selection) 
@@ -40,7 +37,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd. Render selection highlight
 		public override void RenderOverlaySelection(IRenderer2D renderer, FindReplaceObject[] selection) 
 		{
 			if(!General.Settings.UseHighlight) return;
@@ -50,7 +46,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.RenderHighlight(o.Sector.FlatVertices, color);
 		}
 
-		// Edit objects
 		public override void EditObjects(FindReplaceObject[] selection) 
 		{
 			HashSet<Sector> sectors = new HashSet<Sector>();

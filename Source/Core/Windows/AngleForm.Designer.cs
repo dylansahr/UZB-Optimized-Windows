@@ -32,9 +32,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel = new System.Windows.Forms.Button();
 			this.apply = new System.Windows.Forms.Button();
 			this.SuspendLayout();
-			// 
-			// angle
-			// 
 			this.angle.BackColor = System.Drawing.SystemColors.Control;
 			this.angle.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.angle.Location = new System.Drawing.Point(12, 12);
@@ -42,9 +39,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.angle.Size = new System.Drawing.Size(84, 84);
 			this.angle.TabIndex = 0;
 			this.angle.Value = 0;
-			// 
-			// cancel
-			// 
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(102, 69);
 			this.cancel.Name = "cancel";
@@ -53,9 +47,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Location = new System.Drawing.Point(102, 12);
 			this.apply.Name = "apply";
 			this.apply.Size = new System.Drawing.Size(60, 51);
@@ -63,9 +54,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// AngleForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

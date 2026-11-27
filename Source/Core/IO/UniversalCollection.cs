@@ -17,6 +17,7 @@
 #region ================== Namespaces
 
 using System.Collections.Generic;
+using System;
 
 #endregion
 
@@ -24,32 +25,49 @@ namespace CodeImp.DoomBuilder.IO
 {
 	public sealed class UniversalCollection : List<UniversalEntry>
 	{
-		// Variables
+		private const int DirectLookupLimit = 8;
+
 		private string comment;
-		private readonly Dictionary<string, UniversalEntry> entriesbykey =
-			new Dictionary<string, UniversalEntry>(System.StringComparer.Ordinal);
+		private Dictionary<string, UniversalEntry> entriesbykey;
 		
-		// Properties
 		public string Comment { get { return comment; } set { comment = value; } }
 
-		// Overload
 		public void Add(string key, object value)
 		{
 			Add(new UniversalEntry(key, value));
 		}
 
-		// UniversalStreamReader requests many managed fields from every UDMF block.
-		// Keep the latest entry by name so those reads do not rescan the complete list.
-		// UDMF's existing duplicate behavior is retained: the last value wins.
 		public new void Add(UniversalEntry entry)
 		{
 			base.Add(entry);
-			if(entry != null) entriesbykey[entry.Key] = entry;
+			if(entry != null && entriesbykey != null) entriesbykey[entry.Key] = entry;
 		}
 
 		public bool TryGetEntry(string key, out UniversalEntry entry)
 		{
-			return entriesbykey.TryGetValue(key, out entry);
+			if(key == null) throw new ArgumentNullException(nameof(key));
+			if(entriesbykey != null) return entriesbykey.TryGetValue(key, out entry);
+
+			if(Count > DirectLookupLimit)
+			{
+				var index = new Dictionary<string, UniversalEntry>(StringComparer.Ordinal);
+				foreach(UniversalEntry field in this)
+					if(field != null) index[field.Key] = field;
+				entriesbykey = index;
+				return index.TryGetValue(key, out entry);
+			}
+
+			for(int i = Count - 1; i >= 0; i--)
+			{
+				UniversalEntry candidate = this[i];
+				if(candidate != null && string.Equals(candidate.Key, key, StringComparison.Ordinal))
+				{
+					entry = candidate;
+					return true;
+				}
+			}
+			entry = null;
+			return false;
 		}
 	}
 }

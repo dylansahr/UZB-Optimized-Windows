@@ -32,16 +32,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		#region ================== Variables
 
-		// Menus list
 		private readonly ToolStripItem[] menus;
 
-		// mxd. More menus
 		private readonly ToolStripItem[] exportmenuitems;
 
-		// mxd. Even more menus!
 		private readonly ToolStripItem[] propsmenuitems;
 
-		// Buttons list
 		private readonly ToolStripItem[] buttons;
 		private readonly ToolStripMenuItem springguidesmenuitem;
 		private readonly ToolStripActionButton springguidesbutton;
@@ -53,7 +49,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly ToolStripMenuItem springgravitycontextreverseditem;
 		private readonly ToolStripMenuItem resetspringscalemenuitem;
 
-		//mxd
 		public struct BrightnessGradientModes
 		{
 			public const string Sectors = "Sector Brightness";
@@ -64,7 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			public const string Ceilings = "Ceiling Brightness";
 		}
 
-		//mxd
 		internal struct GradientInterpolationModes
 		{
 			public const string Linear = "Linear";
@@ -80,8 +74,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public ToolStripButton ViewSelectionNumbers { get { return buttonselectionnumbers; } }
 		public ToolStripButton ViewSelectionEffects { get { return buttonselectioneffects; } }
 		public ToolStripSeparator SeparatorSectors1 { get { return separatorsectors1; } }
-		public ToolStripSeparator SeparatorSectors2 { get { return separatorsectors2; } } //mxd
-		public ToolStripSeparator SeparatorSectors3 { get { return separatorsectors3; } } //mxd
+		public ToolStripSeparator SeparatorSectors2 { get { return separatorsectors2; } }
+		public ToolStripSeparator SeparatorSectors3 { get { return separatorsectors3; } }
 		public ToolStripActionButton MakeGradientBrightness { get { return buttonbrightnessgradient; } }
 		public ToolStripActionButton MakeGradientFloors { get { return buttonfloorgradient; } }
 		public ToolStripActionButton MakeGradientCeilings { get { return buttonceilinggradient; } }
@@ -90,20 +84,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public ToolStripActionButton CurveLinedefs { get { return buttoncurvelinedefs; } }
 		public ToolStripActionButton CopyProperties { get { return buttoncopyproperties; } }
 		public ToolStripActionButton PasteProperties { get { return buttonpasteproperties; } }
-		public ToolStripActionButton PastePropertiesOptions { get { return buttonpastepropertiesoptions; } } //mxd
+		public ToolStripActionButton PastePropertiesOptions { get { return buttonpastepropertiesoptions; } }
 		public ToolStripSeparator SeparatorCopyPaste { get { return seperatorcopypaste; } }
-		public ToolStripComboBox GradientModeMenu { get { return gradientModeMenu; } } //mxd
-		public ToolStripComboBox GradientInterpolationMenu { get { return gradientInterpolationMenu; } } //mxd
-		public ToolStripButton MarqueSelectTouching { get { return buttonMarqueSelectTouching; } } //mxd
-		public ToolStripActionButton AlignThingsToWall { get { return buttonAlignThingsToWall; } } //mxd
-		public ToolStripButton TextureOffsetLock { get { return buttonTextureOffsetLock; } } //mxd
+		public ToolStripComboBox GradientModeMenu { get { return gradientModeMenu; } }
+		public ToolStripComboBox GradientInterpolationMenu { get { return gradientInterpolationMenu; } }
+		public ToolStripButton MarqueSelectTouching { get { return buttonMarqueSelectTouching; } }
+		public ToolStripActionButton AlignThingsToWall { get { return buttonAlignThingsToWall; } }
+		internal ToolStripActionButton FitTextureWidth { get; private set; }
+		public ToolStripButton TextureOffsetLock { get { return buttonTextureOffsetLock; } }
 		public ToolStripButton TextureOffset3DFloorLock { get { return buttonTextureOffset3DFloorLock; } } 
-		public ToolStripActionButton SyncronizeThingEditButton { get { return syncthingteditbutton; } } //mxd
-		public ToolStripMenuItem SyncronizeThingEditSectorsItem { get { return syncthingeditsectorsitem; } } //mxd
-		public ToolStripMenuItem SyncronizeThingEditLinedefsItem { get { return syncthingeditlinedefsitem; } } //mxd
-		public ToolStripActionButton MakeDoor { get { return buttonMakeDoor; } } //mxd
+		public ToolStripActionButton SyncronizeThingEditButton { get { return syncthingteditbutton; } }
+		public ToolStripMenuItem SyncronizeThingEditSectorsItem { get { return syncthingeditsectorsitem; } }
+		public ToolStripMenuItem SyncronizeThingEditLinedefsItem { get { return syncthingeditlinedefsitem; } }
+		public ToolStripActionButton MakeDoor { get { return buttonMakeDoor; } }
 
-		//mxd. Thing mode radii buttons
 		public ToolStripMenuItem ItemLightRadii { get { return itemlightradii; } }
 		public ToolStripMenuItem ItemSoundRadii { get { return itemsoundradii; } }
 		public ToolStripButton ButtonLightRadii { get { return buttonlightradii; } }
@@ -113,11 +107,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public MenusForm()
 		{
-			// Initialize
 			InitializeComponent();
+			FitTextureWidth = new ToolStripActionButton("Fit Texture Width")
+			{
+				Name = "buttonfittexturewidth",
+				Tag = "visualfittexturewidth",
+				ToolTipText = "Fit one texture repeat to the linedef length",
+				DisplayStyle = ToolStripItemDisplayStyle.Text
+			};
+			FitTextureWidth.Click += InvokeTaggedAction;
 			using(Stream stream = typeof(MenusForm).Assembly.GetManifestResourceStream(
 				"CodeImp.DoomBuilder.BuilderModes.Resources.SpringGuides.png"))
 			using(Bitmap sprite = new Bitmap(stream))
@@ -162,35 +162,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			};
 			resetspringscalemenuitem.Click += InvokeTaggedAction;
 
-			// Apply settings
 			buttonselectionnumbers.Checked = BuilderPlug.Me.ViewSelectionNumbers;
-			buttonselectioneffects.Checked = BuilderPlug.Me.ViewSelectionEffects; //mxd
+			buttonselectioneffects.Checked = BuilderPlug.Me.ViewSelectionEffects;
 
-			//mxd
 			gradientModeMenu.Items.AddRange(new[] { BrightnessGradientModes.Sectors, BrightnessGradientModes.Light, BrightnessGradientModes.Fade, BrightnessGradientModes.LightAndFade, BrightnessGradientModes.Ceilings, BrightnessGradientModes.Floors });
 			gradientModeMenu.SelectedIndex = 0;
 			gradientInterpolationMenu.Items.AddRange(new[] { GradientInterpolationModes.Linear, GradientInterpolationModes.EaseInOutSine, GradientInterpolationModes.EaseInSine, GradientInterpolationModes.EaseOutSine });
 			gradientInterpolationMenu.SelectedIndex = 0;
 			
-			// List all menus
 			menus = new ToolStripItem[menustrip.Items.Count];
 			for(int i = 0; i < menustrip.Items.Count; i++) menus[i] = menustrip.Items[i];
 
-			//mxd. Export menu
 			exportmenuitems = new ToolStripItem[exportStripMenuItem.DropDownItems.Count];
 			for(int i = 0; i < exportStripMenuItem.DropDownItems.Count; i++)
 				exportmenuitems[i] = exportStripMenuItem.DropDownItems[i];
 
-			//mxd. Copy-paste propserties items
 			propsmenuitems = new ToolStripItem[] { separatorcopyprops, itemcopyprops, itempasteprops, itempastepropsoptions };
 
-			// List all buttons
 			buttons = new ToolStripItem[globalstrip.Items.Count];
 			for(int i = 0; i < globalstrip.Items.Count; i++) buttons[i] = globalstrip.Items[i];
 
 
 #if MONO_WINFORMS
-			// Mono fix
 			menustrip.Items.Clear();
 			exportStripMenuItem.DropDownItems.Clear();
 			globalstrip.Items.Clear();
@@ -203,7 +196,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This registers with the core
 		public void Register()
 		{
 			General.Interface.AddMenu(springguidesmenuitem, MenuSection.ViewHelpers);
@@ -211,24 +203,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.AddButton(springguidesbutton, ToolbarSection.Helpers);
 			General.Interface.AddMenu(resetspringscalemenuitem, MenuSection.EditGeometry);
 
-			// Add the menus to the core
 			foreach(ToolStripItem i in menus)
 				General.Interface.AddMenu(i);
 			
-			// Add the buttons to the core
 			foreach(ToolStripItem b in buttons)
 				General.Interface.AddButton(b);
 
-			//mxd. Export menu
 			foreach(ToolStripItem i in exportmenuitems)
 				General.Interface.AddMenu(i, MenuSection.FileExport);
 
-			//mxd. Copy-paste propserties items
 			foreach(ToolStripItem i in propsmenuitems)
 				General.Interface.AddMenu(i, MenuSection.EditCopyPaste);
 		}
 
-		// This unregisters from the core
 		public void Unregister()
 		{
 			General.Interface.RemoveMenu(springguidesmenuitem);
@@ -237,26 +224,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			springgravitymenuitem.Dispose();
 			springgravitycontextmenu.Dispose();
 			General.Interface.RemoveButton(springguidesbutton);
+			if(FitTextureWidth.Owner != null) General.Interface.RemoveButton(FitTextureWidth);
+			FitTextureWidth.Dispose();
 			springguidesbutton.Image.Dispose();
 			springguidesbutton.Dispose();
 			General.Interface.RemoveMenu(resetspringscalemenuitem);
 			resetspringscalemenuitem.Dispose();
 
-			// Remove the menus from the core
 			foreach(ToolStripItem i in menus)
 				General.Interface.RemoveMenu(i);
 
-			// Remove the buttons from the core
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			foreach(ToolStripItem b in buttons)
 				General.Interface.RemoveButton(b);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 
-			//mxd. Export menu
 			foreach(ToolStripItem i in exportmenuitems)
 				General.Interface.RemoveMenu(i);
 
-			//mxd. Copy-paste propserties items
 			foreach(ToolStripItem i in propsmenuitems)
 				General.Interface.RemoveMenu(i);
 		}
@@ -271,20 +256,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			springgravitycontextreverseditem.Checked = BuilderPlug.Me.SpringGuideReverseGravity;
 		}
 
-		// This hides all menus
 		public void HideAllMenus()
 		{
 			foreach(ToolStripItem m in menus) m.Visible = false;
 		}
 		
-		// This hides all except one menu
 		public void HideAllMenusExcept(ToolStripMenuItem showthis)
 		{
 			HideAllMenus();
 			showthis.Visible = true;
 		}
 		
-		// This shows the menu for the current editing mode
 		public void ShowEditingModeMenu(EditMode mode)
 		{
 			springguidesbutton.Enabled = mode != null;
@@ -294,39 +276,33 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				sourcemode = mode.GetType();
 
-				// When in a volatile mode, check against the last stable mode
 				if(mode.Attributes.Volatile) sourcemode = General.Editing.PreviousStableMode;
 			}
 			
-			// Final decision
-			bool showcopyprops = true; //mxd
+			bool showcopyprops = true;
 			if(sourcemode == typeof(LinedefsMode)) HideAllMenusExcept(linedefsmenu);
 			else if(sourcemode == typeof(SectorsMode)) HideAllMenusExcept(sectorsmenu);
-			else if(sourcemode == typeof(ThingsMode)) HideAllMenusExcept(thingsmenu); //mxd
-			else if(sourcemode == typeof(VerticesMode)) HideAllMenusExcept(vertsmenu); //mxd
+			else if(sourcemode == typeof(ThingsMode)) HideAllMenusExcept(thingsmenu);
+			else if(sourcemode == typeof(VerticesMode)) HideAllMenusExcept(vertsmenu);
 			else
 			{
 				HideAllMenus();
-				showcopyprops = false; //mxd
+				showcopyprops = false;
 			}
 
-			//mxd. Copy-paste properties items
 			foreach(ToolStripItem i in propsmenuitems)
 				i.Visible = showcopyprops;
 		}
 
-		// This invokes an action from control event
 		private void InvokeTaggedAction(object sender, EventArgs e)
 		{
 			General.Interface.InvokeTaggedAction(sender, e);
 		}
 
-		// View selection numbers clicked
 		private void buttonselectionnumbers_Click(object sender, EventArgs e)
 		{
 			BuilderPlug.Me.ViewSelectionNumbers = buttonselectionnumbers.Checked;
 
-			//mxd. Notify current mode
 			BaseClassicMode mode = General.Editing.Mode as BaseClassicMode;
 			if(mode != null) mode.OnViewSelectionNumbersChanged(BuilderPlug.Me.ViewSelectionNumbers);
 
@@ -336,12 +312,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				"Don't show selection numbers"));
 		}
 
-		//mxd
 		private void buttonselectioneffects_Click(object sender, EventArgs e) 
 		{
 			BuilderPlug.Me.ViewSelectionEffects = buttonselectioneffects.Checked;
 
-			// Notify current mode
 			BaseClassicMode mode = General.Editing.Mode as BaseClassicMode;
 			if(mode != null) mode.OnViewSelectionEffectsChanged(BuilderPlug.Me.ViewSelectionEffects);
 
@@ -351,7 +325,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				"Don't show sector tags and effects"));
 		}
 
-		//mxd
 		private void buttonMarqueSelectTouching_Click(object sender, EventArgs e) 
 		{
 			BuilderPlug.Me.MarqueSelectTouching = buttonMarqueSelectTouching.Checked;
@@ -360,7 +333,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				"Select map elements inside of selection rectangle"));
 		}
 
-		//mxd
 		private void buttonTextureOffsetLock_Click(object sender, EventArgs e) 
 		{
 			BuilderPlug.Me.LockSectorTextureOffsetsWhileDragging = buttonTextureOffsetLock.Checked;
@@ -377,20 +349,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				"Don't lock texture offsets of 3D floors when dragging tagged sectors"));
 		}
 
-		//mxd
 		private void linedefsmenu_DropDownOpening(object sender, EventArgs e) 
 		{
 			aligntexturesitem.Enabled = General.Map.UDMF;
 			updatelightfogitem.Enabled = General.Map.UDMF;
 		}
 
-		//mxd
 		private void gradientMode_DropDownClosed(object sender, EventArgs e) 
 		{
 			General.Interface.FocusDisplay();
 		}
 
-		//mxd
 		private void buttonlightradii_Click(object sender, EventArgs e)
 		{
 			BuilderPlug.Me.ShowLightRadii = !BuilderPlug.Me.ShowLightRadii;
@@ -401,7 +370,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		private void buttonsoundradii_Click(object sender, EventArgs e)
 		{
 			BuilderPlug.Me.ShowSoundRadii = !BuilderPlug.Me.ShowSoundRadii;

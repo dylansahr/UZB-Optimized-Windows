@@ -108,34 +108,26 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			if (Parent is MainForm mf)
 			{
-				// Reset everything to a blank slate
 				commandsearch.Text = string.Empty;
-				//				commandsearch_TextChanged(this, EventArgs.Empty);
 				FillCommandList(withrecent: true);
 				HighlightSelectedItem();
 
-				// Set the width of each column to the max width of its fields
 				commandlist.Columns[0].Width = -1;
 				commandlist.Columns[1].Width = -1;
 				commandlist.Columns[2].Width = -1;
 
-				// Compute the new width. It's the width of the columns, the vertical scroll bar and some buffer
 				Width = commandlist.Columns[0].Width + commandlist.Columns[1].Width + commandlist.Columns[2].Width + SystemInformation.VerticalScrollBarWidth + commandlist.Location.X * 4;
 
-				// Center the control at the top middle
 				Location = new Point(mf.Display.Width / 2 - Width / 2, mf.Display.Location.Y + 5);
 
 				Enabled = true;
 
 				commandsearch.Focus();
 
-				// We want to hide the control when the focus is lost
 				commandsearch.LostFocus += HidePalette;
 
-				// Bring it to the foreground
 				mf.Controls.SetChildIndex(this, 0);
 
-				// Always keep the control in the center
 				mf.Resize += Reposition;
 			}
 		}
@@ -147,7 +139,6 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="e">The event args</param>
 		private void Reposition(object sender, EventArgs e)
 		{
-			// Center the control at the top middle
 			if (Parent is MainForm mf)
 				Location = new Point(mf.Display.Width / 2 - Width / 2, mf.Display.Location.Y + 5);
 		}
@@ -178,11 +169,9 @@ namespace CodeImp.DoomBuilder.Controls
 						newindex = 0;
 				}
 
-				// Reset the colors of the currently selected item to the defaults
 				commandlist.SelectedItems[0].BackColor = SystemColors.Window;
 				commandlist.SelectedItems[0].ForeColor = SystemColors.WindowText;
 
-				// Set the new item, scroll the list to it, and set the highlight color
 				commandlist.Items[newindex].Selected = true;
 				commandlist.EnsureVisible(newindex);
 				HighlightSelectedItem();
@@ -220,12 +209,9 @@ namespace CodeImp.DoomBuilder.Controls
 			search = search.ToLowerInvariant().Trim();
 			search = Regex.Replace(search, @"\s+", " ");
 
-			// Check if the search string is empty or the whole search string is in the text to search
 			if (string.IsNullOrWhiteSpace(search) || text.Contains(search))
 				return true;
 
-			// No match yet, so let's check if all search tokens are at the beginning of a text token. This is the same(ish?) behavior as Visual Studio Code.
-			// This means that searching for "op ma" will match "Open Map", but not "Open Command Palette", because the "ma" in "Command" is not in the beginning.
 			List<string> textitems = text.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
 			string[] searchitems = search.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -233,19 +219,15 @@ namespace CodeImp.DoomBuilder.Controls
 			{
 				string si = searchitems[i];
 
-				// If the search item is empty it means we processed all its characters, so go to the next search item
 				if (string.IsNullOrEmpty(si))
 					continue;
 
 				string result = null;
 
-				// Search token not found, so try to match parts of the search token
 				while (si.Length > 0)
 				{
-					// Try to find the first text token that starts with the search token
 					result = textitems.FirstOrDefault(ti => ti.StartsWith(si));
 
-					// We found something, so remove the matching part of the search token and prepare processing this search token again
 					if (result != null)
 					{
 						searchitems[i] = searchitems[i].Remove(0, si.Length);
@@ -253,20 +235,16 @@ namespace CodeImp.DoomBuilder.Controls
 						break;
 					}
 
-					// Nothing found, so remove the last character and keep going
 					si = si.Remove(si.Length - 1);
 				}
 
-				// Nothing found, so abort
 				if (result == null)
 					return false;
 
-				// We found a search token (or part of it), so remove all text tokens up to including the found text token
 				int index = textitems.IndexOf(result);
 				textitems.RemoveRange(0, index + 1);
 			}
 
-			// We didn't return yet, so we must have found everything
 			return true;
 		}
 
@@ -285,10 +263,8 @@ namespace CodeImp.DoomBuilder.Controls
 
 			ListViewItem item = commandlist.Items.Add(action.Name, actiontitle, 0);
 
-			// Store the action in the tag, so we can invoke the action later
 			item.Tag = action;
 
-			// Add the item to the appropriate group, either the "usable" (0) or "unusable" (1) one
 			if (isrecent)
 				item.Group = commandlist.Groups[GROUP_RECENT];
 			else
@@ -304,11 +280,9 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="action"></param>
 		private void RunAction(Actions.Action action)
 		{
-			// Remove the action (if it's in the list) and then insert it at the beginning
 			recentactions.Remove(action);
 			recentactions.Insert(0, action);
 
-			// Remove all actions that exceed the limit of the max number of recent actions
 			if (recentactions.Count > MAX_RECENT_ACTIONS)
 				recentactions.RemoveRange(4, recentactions.Count - MAX_RECENT_ACTIONS);
 
@@ -330,7 +304,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 			Actions.Action[] actions = General.Actions.GetAllActions();
 
-			// Crawl through all actions and check if they are usable or not in the current context
 			foreach (Actions.Action a in actions)
 			{
 				if (MatchText(a.Title, searchtext))
@@ -342,7 +315,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// If there are matching actions we have to change the control's height and set the default selection
 			if (usableactions.Count + unusableactions.Count > 0)
 			{
 				noresults.Visible = false;
@@ -351,29 +323,23 @@ namespace CodeImp.DoomBuilder.Controls
 				if (withrecent)
 					foreach (Actions.Action a in recentactions) if (a != null) AddActionToList(a, true);
 
-				// We have to do the sorting on our own, because otherwise the groups will screw with the selection logic when pressing the up/down keys
 				foreach (Actions.Action a in usableactions.OrderBy(o => o.Title)) AddActionToList(a);
 				foreach (Actions.Action a in unusableactions.OrderBy(o => o.Title)) AddActionToList(a);
 				
-				// We want to show at most MAX_ITEMS items before having a scroll bar
 				int numitems = commandlist.Items.Count > MAX_ITEMS ? MAX_ITEMS : commandlist.Items.Count;
 
-				// Get the height of a row
 				int itemheight = commandlist.Items[0].GetBounds(ItemBoundsPortion.Entire).Height;
 
-				// Get the number of shown groups
 				int numgroups = (usableactions.Count == 0 ? 0 : 1) + (unusableactions.Count == 0 ? 0 : 1);
 
-				// Set the new height, which is the number of items times the row height, the groups, the search textbox and some buffer
 				Height = itemheight * numitems + commandsearch.Height + numgroups * (int)(itemheight * 1.4) + commandlist.Location.X * 5;
 
-				// Select the topmost item and highlight it
 				commandlist.Items[0].Selected = true;
 				HighlightSelectedItem();
 
 				noresults.Visible = false;
 			}
-			else // No matching actions, hide line command list and tell the user that there are no matches
+			else
 			{
 				commandlist.Visible = false;
 				noresults.Visible = true;
@@ -412,8 +378,6 @@ namespace CodeImp.DoomBuilder.Controls
 				case Keys.Up:
 				case Keys.PageDown:
 				case Keys.PageUp:
-				//case Keys.End:
-				//case Keys.Home:
 				case Keys.Enter:
 					e.Handled = true;
 					e.SuppressKeyPress = true;
@@ -430,10 +394,6 @@ namespace CodeImp.DoomBuilder.Controls
 				SetSelectedItem(MAX_ITEMS - 1, false);
 			else if (e.KeyCode == Keys.PageUp)
 				SetSelectedItem(-MAX_ITEMS + 1, false);
-			//else if (e.KeyCode == Keys.End)
-			//	SetSelectedItem(commandlist.Items.Count, false);
-			//else if (e.KeyCode == Keys.Home)
-			//	SetSelectedItem(0, false);
 			else if (e.KeyCode == Keys.Enter)
 			{
 				if (commandlist.Items.Count > 0)

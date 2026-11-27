@@ -38,9 +38,6 @@
 			this.clear = new System.Windows.Forms.Button();
 			this.buttons = new System.Windows.Forms.VScrollBar();
 			this.SuspendLayout();
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.label1.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -52,9 +49,6 @@
 			this.tooltip.SetToolTip(this.label1, "Use \">=\" or \"<=\" prefixes to create\r\nascending or descending tags range.\r\nUse \"++" +
 					"\" or \"--\" prefixes to increment\r\nor decrement already existing tags \r\nby given v" +
 					"alue.");
-			// 
-			// cbTagPicker
-			// 
 			this.cbTagPicker.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
 			this.cbTagPicker.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
 			this.cbTagPicker.FormattingEnabled = true;
@@ -62,9 +56,6 @@
 			this.cbTagPicker.Name = "cbTagPicker";
 			this.cbTagPicker.Size = new System.Drawing.Size(150, 21);
 			this.cbTagPicker.TabIndex = 1;
-			// 
-			// newTag
-			// 
 			this.newTag.Location = new System.Drawing.Point(213, 5);
 			this.newTag.Name = "newTag";
 			this.newTag.Size = new System.Drawing.Size(54, 24);
@@ -73,9 +64,6 @@
 			this.tooltip.SetToolTip(this.newTag, "Find a tag, which is not used as a tag or tag action argument\r\nby any map element");
 			this.newTag.UseVisualStyleBackColor = true;
 			this.newTag.Click += new System.EventHandler(this.newTag_Click);
-			// 
-			// unusedTag
-			// 
 			this.unusedTag.Location = new System.Drawing.Point(270, 5);
 			this.unusedTag.Name = "unusedTag";
 			this.unusedTag.Size = new System.Drawing.Size(54, 24);
@@ -84,16 +72,10 @@
 			this.tooltip.SetToolTip(this.unusedTag, "Find a tag, which is not used as a tag\r\nby any map element of this type");
 			this.unusedTag.UseVisualStyleBackColor = true;
 			this.unusedTag.Click += new System.EventHandler(this.unusedTag_Click);
-			// 
-			// tooltip
-			// 
 			this.tooltip.AutomaticDelay = 10;
 			this.tooltip.AutoPopDelay = 10000;
 			this.tooltip.InitialDelay = 10;
 			this.tooltip.ReshowDelay = 100;
-			// 
-			// clear
-			// 
 			this.clear.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reset;
 			this.clear.Location = new System.Drawing.Point(327, 5);
 			this.clear.Name = "clear";
@@ -102,9 +84,6 @@
 			this.tooltip.SetToolTip(this.clear, "Set tag to 0");
 			this.clear.UseVisualStyleBackColor = true;
 			this.clear.Click += new System.EventHandler(this.clear_Click);
-			// 
-			// buttons
-			// 
 			this.buttons.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.buttons.LargeChange = 10000;
 			this.buttons.Location = new System.Drawing.Point(192, 5);
@@ -114,9 +93,6 @@
 			this.buttons.Size = new System.Drawing.Size(18, 24);
 			this.buttons.TabIndex = 5;
 			this.buttons.ValueChanged += new System.EventHandler(this.buttons_ValueChanged);
-			// 
-			// TagSelector
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.buttons);

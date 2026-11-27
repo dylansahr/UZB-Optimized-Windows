@@ -53,23 +53,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue)
 		{
-			// jaeden: enabled multiselect for thing type find
 			int[] types;
 			types = ParseTypes(initialvalue);
 			types = Windows.ThingMultipleBrowserForm.BrowseThings(BuilderPlug.Me.FindReplaceForm, types);
 			return TypesToString(types);
 		}
 
-		// Converts array of thing type numbers to a string
 		private string TypesToString(int[] types)
 		{
 			return string.Join(",", types);
 		}
 
-		// Converts string of thing type numbers to number array
 		private int[] ParseTypes(string typestring)
 		{
 			string[] typestrings = typestring.Split(',');
@@ -89,14 +85,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return types.ToArray();
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Interpret the replacement
 			int[] replacetypes = ParseTypes(replacewith);
 			if(replace)
 			{
@@ -107,27 +99,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Interpret the values to find
 			HashSet<int> valuestofind = ParseTypes(value).ToHashSet();
 			if (valuestofind.Count > 0)
 			{
-				// Where to search?
 				ICollection<Thing> list = withinselection ? General.Map.Map.GetSelectedThings(true) : General.Map.Map.Things;
 
-				// Go for all things
 				foreach(Thing t in list)
 				{
-					// Match?
 					if(valuestofind.Contains(t.Type))
 					{
-						// Replace
 						if(replace && replacetypes.Length > 0)
 						{
 							t.Type = replacetypes[General.Random(0, replacetypes.Length - 1)];
 							t.UpdateConfiguration();
 						}
 						
-						// Add to list
 						ThingTypeInfo ti = General.Map.Data.GetThingInfo(t.Type);
 						objs.Add(new FindReplaceObject(t, "Thing " + t.Index + " (" + ti.Title + ")"));
 					}

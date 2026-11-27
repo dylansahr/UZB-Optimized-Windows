@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 class HomeSweet {
     static getThingLinks(thing) {

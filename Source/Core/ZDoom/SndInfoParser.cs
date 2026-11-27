@@ -18,11 +18,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		private Dictionary<string, SoundInfo> sounds;
 		private SoundInfo globalprops;
 		
-		// There are two formats supported, with the old format being
-		//	logicalname lumpname
-		// and the new format being
-		//  logicalname = lumpname
-		// Only one format may be used
 		private enum SndInfoFormat { None, Old, New }
 		private SndInfoFormat format = SndInfoFormat.None;
 
@@ -44,7 +39,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 			specialtokens = "{}";
 			ambientsounds = new Dictionary<int, AmbientSoundInfo>();
 			sounds = new Dictionary<string, SoundInfo>(StringComparer.OrdinalIgnoreCase);
-			skipeditorcomments = true; // otherwise //$AMBIENT will be treated like one...
+			skipeditorcomments = true;
 			globalprops = new SoundInfo();
 		}
 
@@ -54,39 +49,30 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			// We have to reset the format, since it's per file, not globally
 			format = SndInfoFormat.None;
 
-			//mxd. Already parsed?
 			if (!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			string currentgametype = GameType.UNKNOWN;
 			while(SkipWhitespace(true))
 			{
-				//INFO: For many commands, using * as the sound name will mean that 
-				//INFO: the command will apply to all sounds that do not specify otherwise. 
 				string token = StripTokenQuotes(ReadToken()).ToLowerInvariant();
 				if(string.IsNullOrEmpty(token)) continue;
 
-				// Skipping block for different game?
 				if(currentgametype != GameType.UNKNOWN && currentgametype != General.Map.Config.BaseGame)
 				{
-					// Should we stop skipping?
 					if(token == "$endif") currentgametype = GameType.UNKNOWN;
 					continue;
 				}
 
 				switch(token)
 				{
-					// Must parse all commands to reliably get sound assignments...
 					case "$alias": if(!ParseAlias()) return false; break;
 					case "$ambient": if(!ParseAmbient()) return false; break;
 					case "$archivepath": if(!SkipTokens(1)) return false; break;
@@ -109,13 +95,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 					case "$singular": if(!SkipTokens(1)) return false; break;
 					case "$volume": if(!ParseVolume()) return false; break;
 
-					// Game type blocks...
 					case "$ifdoom": currentgametype = GameType.DOOM; break;
 					case "$ifheretic": currentgametype = GameType.HERETIC; break;
 					case "$ifhexen": currentgametype = GameType.HEXEN; break;
 					case "$ifstrife": currentgametype = GameType.STRIFE; break;
 
-					// Should be logicalname lumpname pair...
 					default: if(!ParseSoundAssignment(token)) return false; break;
 				}
 			}
@@ -123,61 +107,49 @@ namespace CodeImp.DoomBuilder.ZDoom
 			return true;
 		}
 
-		// $ambient <index> <logicalsound> [type] <mode> <volume>
 		private bool ParseAmbient()
 		{
 			if(!SkipWhitespace(true)) return false;
 			AmbientSoundInfo asi = new AmbientSoundInfo();
 			if(!asi.Setup(this)) return false;
 
-			// Skip strange cases...
 			if(asi.SoundName.StartsWith("*")) return true;
 
-			// Check for duplicates
 			if(ambientsounds.ContainsKey(asi.Index))
 				LogWarning("Ambient sound " + asi.Index + " is double-defined as \"" + ambientsounds[asi.Index].SoundName + "\" and \"" + asi.SoundName + "\"");
 
-			// Add to collection
 			ambientsounds[asi.Index] = asi;
 
 			return true;
 		}
 
-		// $alias aliasname soundname
 		private bool ParseAlias()
 		{
-			// Read aliasname
 			if(!SkipWhitespace(true)) return false;
 			string aliasname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(aliasname)) return false;
 
-			// Read soundname
 			if(!SkipWhitespace(true)) return false;
 			string soundname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(soundname)) return false;
 
 			SoundInfo info = GetSoundInfo(soundname);
 
-			// Check for duplicates
 			if(sounds.ContainsKey(aliasname))
 				LogWarning("$alias name \"" + aliasname + "\" is double-defined");
 
-			// Add to collection
 			sounds[aliasname] = info;
 
 			return true;
 		}
 
-		// $attenuation aliasname value
 		private bool ParseAttenuation()
 		{
-			// Read aliasname
 			if(!SkipWhitespace(true)) return false;
 			string aliasname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(aliasname)) return false;
 			SoundInfo info = GetSoundInfo(aliasname);
 
-			// Read value
 			if(!SkipWhitespace(true)) return false;
 			if(!ReadSignedFloat(ref info.Attenuation) || info.Attenuation < 0f)
 			{
@@ -188,16 +160,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 			return true;
 		}
 
-		// Needed because of optional parameter...
-		// $limit soundname <amount> [limitdistance]
 		private bool ParseLimit()
 		{
-			// Read soundname
 			if(!SkipWhitespace(true)) return false;
 			string soundname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(soundname)) return false;
 
-			// Must be <amount>
 			if(!SkipWhitespace(false)) return false;
 			int amount = 2;
 			if(!ReadSignedInt(ref amount))
@@ -206,34 +174,27 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Can be [limitdistance]
 			if(!SkipWhitespace(false)) return false;
 			int limitdistance = 256;
 			string next = ReadToken(false);
 			if(!ReadSignedInt(next, ref limitdistance) || limitdistance < 0f)
 			{
-				// Rewind so this structure can be read again
 				DataStream.Seek(-next.Length - 1, SeekOrigin.Current);
 			}
 
 			return true;
 		}
 
-		// Needed because of optional parameter...
-		// $mididevice musicname device [parameter]
 		private bool ParseMidiDevice()
 		{
-			// Read musicname
 			if(!SkipWhitespace(true)) return false;
 			string musicname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(musicname)) return false;
 
-			// Read device
 			if(!SkipWhitespace(true)) return false;
 			string device = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(device)) return false;
 
-			// Try to read parameter
 			if(!SkipWhitespace(true)) return false;
 			string parameter = StripTokenQuotes(ReadToken()).ToLowerInvariant();
 			if(string.IsNullOrEmpty(parameter)) return false;
@@ -241,23 +202,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 			HashSet<string> validparams = new HashSet<string> { "opl", "fluidsynth", "timidity", "wildmidy" };
 			if(!validparams.Contains(parameter))
 			{
-				// Rewind so this structure can be read again
 				DataStream.Seek(-parameter.Length - 1, SeekOrigin.Current);
 			}
 			
 			return true;
 		}
 
-		// $rolloff soundname <mindist> <maxdist>
-		// $rolloff soundname <type>
 		private bool ParseRolloff()
 		{
-			// Read soundname
 			if(!SkipWhitespace(true)) return false;
 			string soundname = StripTokenQuotes(ReadToken());
 			SoundInfo info = GetSoundInfo(soundname);
 
-			// Next token can be <type>...
 			if(!SkipWhitespace(true)) return false;
 			string token = ReadToken(false).ToLowerInvariant();
 
@@ -265,7 +221,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			{
 				if(token == "linear")
 				{
-					// Must be <min distance> <max distance> pair
 					if(!SkipWhitespace(false)) return false;
 					if(!ReadSignedInt(ref info.MinimumDistance) || info.MinimumDistance < 0)
 					{
@@ -282,7 +237,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 				else if(token == "log")
 				{
-					// Must be <min distance> <rolloff factor> pair
 					if(!SkipWhitespace(false)) return false;
 					if(!ReadSignedInt(ref info.MinimumDistance) || info.MinimumDistance < 0)
 					{
@@ -298,7 +252,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					}
 				}
 
-				// Store type
 				switch(token)
 				{
 					case "custom": info.Rolloff = SoundInfo.RolloffType.CUSTOM; break;
@@ -306,7 +259,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					case "log": info.Rolloff = SoundInfo.RolloffType.LOG; break;
 				}
 			}
-			// Must be <mindist> <maxdist> pair
 			else
 			{
 				if(!ReadSignedInt(token, ref info.MinimumDistance) || info.MinimumDistance < 0)
@@ -326,16 +278,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 			return true;
 		}
 
-		// $volume soundname <volume>
 		private bool ParseVolume()
 		{
-			// Read soundname
 			if(!SkipWhitespace(true)) return false;
 			string soundname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(soundname)) return false;
 			SoundInfo info = GetSoundInfo(soundname);
 
-			// Read value
 			if(!SkipWhitespace(true)) return false;
 			if(!ReadSignedFloat(ref info.Volume) || info.Volume < 0f)
 			{
@@ -343,25 +292,20 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Clamp it
 			info.Volume = General.Clamp(info.Volume, 0.0f, 1.0f);
 
 			return true;
 		}
 
-		// $random aliasname { logicalname1 logicalname2 logicalname3 ... }
 		private bool ParseRandom()
 		{
-			// Read aliasname
 			if(!SkipWhitespace(true)) return false;
 			string aliasname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(aliasname)) return false;
 			SoundInfo info = GetSoundInfo(aliasname);
 
-			// Must be opening brace
 			if(!SkipWhitespace(true) || !NextTokenIs("{")) return false;
 
-			// Read logicalnames
 			List<string> logicalnames = new List<string>();
 			while(true)
 			{
@@ -383,7 +327,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// Assign logicalnames
 			info.Type = SoundInfo.SoundInfoType.GROUP_RANDOM;
 			foreach(string name in logicalnames)
 			{
@@ -394,14 +337,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 			return true;
 		}
 
-		// Reads logicalname lumpname pair
 		private bool ParseSoundAssignment(string logicalname)
 		{
-			// Check logicalname
 			logicalname = StripTokenQuotes(logicalname);
 			if(string.IsNullOrEmpty(logicalname)) return false;
 
-			// Check sound assignment format and report an error if both the old and new format is used
 			if ((format == SndInfoFormat.New && !NextTokenIs("=", false)) || (format == SndInfoFormat.Old && NextTokenIs("=", false)))
 			{
 				ReportError("Mixing old and new sound assignment format is not permitted");
@@ -412,7 +352,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				format = NextTokenIs("=", false) ? SndInfoFormat.New : SndInfoFormat.Old;
 			}				
 
-			// Read lumpname
 			if(!SkipWhitespace(true)) return false;
 			string lumpname = StripTokenQuotes(ReadToken());
 			if(string.IsNullOrEmpty(lumpname)) return false;
@@ -446,7 +385,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		internal void FinishSetup()
 		{
-			// Check undefined sounds
 			List<SoundInfo> toremove = new List<SoundInfo>();
 			foreach(SoundInfo sound in sounds.Values)
 			{
@@ -459,7 +397,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 				else
 				{
-					// Apply settings from the first child...
 					if(sound.Type == SoundInfo.SoundInfoType.GROUP_RANDOM)
 					{
 						SoundInfo src = sound;
@@ -480,7 +417,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						}
 					}
 					
-					// Apply global settings...
 					SoundInfo defprops = new SoundInfo("#DEFAULT_PROPERTIES#");
 					if(sound.Volume == defprops.Volume) sound.Volume = globalprops.Volume;
 					if(sound.Attenuation == defprops.Attenuation) sound.Attenuation = globalprops.Attenuation;
@@ -491,7 +427,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 			
-			// Connect SoundInfos to AmbientSoundInfos...
 			foreach(AmbientSoundInfo info in ambientsounds.Values)
 			{
 				if(!sounds.ContainsKey(info.SoundName))
@@ -503,7 +438,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				info.SetupSound(sounds[info.SoundName]);
 			}
 
-			// Remove invalid sounds
 			foreach(SoundInfo info in toremove) sounds.Remove(info.Name);
 		}
 

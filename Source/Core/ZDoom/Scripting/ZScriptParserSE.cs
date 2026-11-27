@@ -5,8 +5,6 @@ using System.Collections.Generic;
 
 namespace CodeImp.DoomBuilder.ZDoom.Scripting
 {
-    // [ZZ] this is literally copypasted DecorateParserSE.
-    //      possibly extend it later.
     internal sealed class ZScriptParserSE : ZDTextParser
     {
         internal override ScriptType ScriptType { get { return ScriptType.ZSCRIPT; } }
@@ -26,17 +24,14 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
         public override bool Parse(TextResourceData data, bool clearerrors)
         {
-            //mxd. Already parsed?
             if (!base.AddTextResource(data))
             {
                 if (clearerrors) ClearError();
                 return true;
             }
 
-            // Cannot process?
             if (!base.Parse(data, clearerrors)) return false;
 
-            // Continue until at the end of the stream
             while (SkipWhitespace(true))
             {
                 int startpos = (int)datastream.Position;
@@ -49,16 +44,15 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
                 do
                 {
-                    token = ReadToken(false); // Don't skip newline
+                    token = ReadToken(false);
                     if (string.IsNullOrEmpty(token) || token == "{" || token == "}") break;
                     definition.Add(token);
-                } while (SkipWhitespace(false)); // Don't skip newline
+                } while (SkipWhitespace(false));
 
                 string name = string.Join(" ", definition.ToArray());
                 if (!string.IsNullOrEmpty(name)) types.Add(new ScriptItem(name, startpos, false));
             }
 
-            // Sort nodes
             types.Sort(ScriptItem.SortByName);
             return true;
         }

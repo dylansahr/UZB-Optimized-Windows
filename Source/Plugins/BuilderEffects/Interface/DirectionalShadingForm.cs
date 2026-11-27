@@ -17,8 +17,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 	{
 		#region ================== Variables
 
-		private Dictionary<Sector, Vector3D> sectors; // <sector, floor normal>
-		private Dictionary<Sidedef, Vector3D> sides; // <side, side normal>
+		private Dictionary<Sector, Vector3D> sectors;
+		private Dictionary<Sidedef, Vector3D> sides;
 		private Dictionary<Sector, int> sectorbrightness;
 		private Dictionary<Sector, int> sectorcolors;
 		private Dictionary<Sidedef, int> sidebrightness;
@@ -35,7 +35,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			InitializeComponent();
 
-			// Store sectors, collect floor normals
 			visualsectors = selectedvisualsectors;
 			sectors = new Dictionary<Sector, Vector3D>();
 			sectorbrightness = new Dictionary<Sector, int>();
@@ -45,14 +44,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				sectors.Add(s, Sector.GetFloorPlane(s).Normal);
 				sectorcolors[s] = UniFields.GetInteger(s.Fields, "lightcolor", PixelColor.INT_WHITE_NO_ALPHA);
 
-				// Store initial brightness
 				if(s.Fields.GetValue("lightfloorabsolute", false))
 					sectorbrightness[s] = UniFields.GetInteger(s.Fields, "lightfloor");
 				else
 					sectorbrightness[s] = s.Brightness;
 			}
 
-			// Store sidedefs, collect side normals
 			sides = new Dictionary<Sidedef, Vector3D>();
 			sidebrightness = new Dictionary<Sidedef, int>();
 			foreach(Sidedef sd in selectedsides)
@@ -61,25 +58,21 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				if(sd == sd.Line.Front) normal *= -1;
 				sides.Add(sd, normal);
 
-				// Store initial brightness
 				if(sd.Fields.GetValue("lightabsolute", false))
 					sidebrightness[sd] = UniFields.GetInteger(sd.Fields, "light");
 				else
 					sidebrightness[sd] = sd.Sector.Brightness;
 			}
 
-			// Create undo
 			string sectorscount = (sectors.Count > 0 ? (sectors.Count > 1 ? " sectors" : " sector") : "");
 			string sidescount = (!string.IsNullOrEmpty(sectorscount) ? " and " : "");
 			sidescount += (sides.Count > 0 ? (sides.Count > 1 ? " sidedefs" : " sidedef") : "");
 			General.Map.UndoRedo.ClearAllRedos();
 			General.Map.UndoRedo.CreateUndo("Apply directional shading to " + sectorscount + sidescount);
 
-			// Prepare your fields!
 			foreach(Sector s in sectors.Keys) s.Fields.BeforeFieldsChange();
 			foreach(Sidedef sd in sides.Keys) sd.Fields.BeforeFieldsChange();
 
-			// Load settings
 			blockupdate = true;
 
 			int angle = General.Settings.ReadPluginSetting("directionalshading.sunangle", 45);
@@ -101,22 +94,18 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void UpdateShading()
 		{
-			// Update sector shading
 			foreach(KeyValuePair<Sector, Vector3D> group in sectors)
 			{
-				// Calculate light amount
 				double anglediff = Vector3D.DotProduct(group.Value, sunvector);
 				int targetlight;
 				PixelColor targetcolor;
 
-				// Calculate light and light color when surface normal is rotated towards the sun vector
 				if(anglediff >= 0.5f)
 				{
 					double lightmul = (anglediff - 0.5f) * 2.0f;
 					targetlight = (int)Math.Round(lightamount.Value * lightmul);
 					targetcolor = InterpolationTools.InterpolateColor(shadecolor.Color, lightcolor.Color, anglediff);
 				}
-				// Otherwise calculate shade and shade color
 				else
 				{
 					double lightmul = (0.5f - anglediff) * -2.0f;
@@ -124,60 +113,47 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					targetcolor = InterpolationTools.InterpolateColor(shadecolor.Color, lightcolor.Color, anglediff);
 				}
 
-				// Apply settings
 				if(group.Key.Fields.GetValue("lightfloorabsolute", false))
 					UniFields.SetInteger(group.Key.Fields, "lightfloor", General.Clamp(targetlight + sectorbrightness[group.Key], 0, 255), 0);
 				else
 					UniFields.SetInteger(group.Key.Fields, "lightfloor", General.Clamp(targetlight, -255, 255), 0);
 
-				// Apply sector color
 				int c = (targetcolor.ToInt() & 0x00FFFFFF);
 
-				// Restore initial color?
 				if(c == PixelColor.INT_WHITE_NO_ALPHA) c = sectorcolors[group.Key];
 
-				// Apply color
 				UniFields.SetInteger(group.Key.Fields, "lightcolor", c, PixelColor.INT_WHITE_NO_ALPHA);
 
-				// Mark for update
 				group.Key.UpdateNeeded = true;
 			}
 
-			// Update sidedef shading
 			foreach(KeyValuePair<Sidedef, Vector3D> group in sides)
 			{
-				// Calculate light amount
 				double anglediff = Vector3D.DotProduct(group.Value, sunvector);
 				int targetlight;
 
-				// Calculate light and light color when surface normal is rotated towards the sun vector
 				if(anglediff >= 0.5f)
 				{
 					double lightmul = (anglediff - 0.5f) * 2.0f;
 					targetlight = (int)Math.Round(lightamount.Value * lightmul);
 				}
-				// Otherwise calculate shade and shade color
 				else
 				{
 					double lightmul = (0.5f - anglediff) * -2.0f;
 					targetlight = (int)Math.Round(shadeamount.Value * lightmul);
 				}
 
-				// Apply settings
 				if(group.Key.Fields.GetValue("lightabsolute", false))
 					UniFields.SetInteger(group.Key.Fields, "light", General.Clamp(targetlight + sidebrightness[group.Key], 0, 255), 0);
 				else
 					UniFields.SetInteger(group.Key.Fields, "light", General.Clamp(targetlight, -255, 255), 0);
 
-				// Mark for update
 				group.Key.Sector.UpdateNeeded = true;
 			}
 
-			// Update map
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 
-			// Update view
 			if(visualsectors != null)
 			{
 				foreach(var vs in visualsectors) vs.UpdateSectorData();
@@ -190,7 +166,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void OnSunAngleChanged()
 		{
-			// TODO: Altitude?
 			sunvector = Vector3D.FromAngleXYZ(Angle2D.DegToRad(sunangle.Angle + 90), Angle2D.DegToRad(45));
 			UpdateShading();
 		}
@@ -242,7 +217,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			if(this.DialogResult == DialogResult.OK)
 			{
-				// Save settings
 				General.Settings.WritePluginSetting("directionalshading.sunangle", sunangle.Angle);
 				General.Settings.WritePluginSetting("directionalshading.lightamount", lightamount.Value);
 				General.Settings.WritePluginSetting("directionalshading.lightcolor", lightcolor.Color.ToInt());
@@ -251,7 +225,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			}
 			else
 			{
-				// Undo changes
 				General.Map.UndoRedo.WithdrawUndo(); 
 			}
 		}

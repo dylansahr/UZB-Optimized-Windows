@@ -30,7 +30,6 @@
 namespace vpo
 {
 
-// Fixme. __USE_C_FIXED__ or something.
 
 fixed_t
 FixedMul
@@ -42,9 +41,6 @@ FixedMul
 
 
 
-//
-// FixedDiv, C version.
-//
 
 fixed_t FixedDiv(fixed_t a, fixed_t b)
 {
@@ -63,5 +59,5 @@ fixed_t FixedDiv(fixed_t a, fixed_t b)
 }
 
 
-} // namespace vpo
+}
 

@@ -8,29 +8,23 @@ namespace CodeImp.DoomBuilder.TagExplorer
 	{
 		private static BuilderPlug me;
 
-		// Docker
 		private TagExplorer tagExplorer;
 		private Docker docker;
 
-		// Static property to access the BuilderPlug
 		public static BuilderPlug Me { get { return me; } }
 
-		// This event is called when the plugin is initialized
 		public override void OnInitialize() 
 		{
 			base.OnInitialize();
 
-			// Keep a static reference
 			me = this;
 		}
 
-		// When a map is created
 		public override void OnMapNewEnd() 
 		{
 			OnMapOpenEnd();
 		}
 
-		// This is called after a map has been successfully opened
 		public override void OnMapOpenEnd() 
 		{
 			if(tagExplorer == null) 
@@ -42,10 +36,8 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			}
 		}
 
-		// This is called after a map has been closed
 		public override void OnMapCloseBegin() 
 		{
-			// If we have a Tag Explorer panel, remove it
 			if(tagExplorer != null) 
 			{
 				tagExplorer.Terminate();
@@ -56,25 +48,21 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			}
 		}
 
-		// Geometry pasted
 		public override void OnPasteEnd(PasteOptions options) 
 		{
 			if(tagExplorer != null) tagExplorer.UpdateTreeSoon();
 		}
 
-		// Undo performed
 		public override void OnUndoEnd() 
 		{
 			if(tagExplorer != null) tagExplorer.UpdateTreeSoon();
 		}
 
-		// Redo performed
 		public override void OnRedoEnd() 
 		{
 			if(tagExplorer != null) tagExplorer.UpdateTreeSoon();
 		}
 
-		// Edit performed
 		public override void OnEditAccept()
 		{
 			if(tagExplorer != null) tagExplorer.UpdateTreeSoon();
@@ -86,10 +74,10 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				tagExplorer.UpdateTreeSoon();
 		}
 
-		/// <summary>
-		/// Checks if the currently active docker is the Tag Explorer docker.
-		/// </summary>
-		/// <returns>true if the Tag Explorer docker is active, otherwise false</returns>
+		
+
+
+
 		public bool IsDockerActive()
 		{
 			return General.Interface.ActiveDockerTabName == docker.Title;

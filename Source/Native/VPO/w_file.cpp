@@ -42,13 +42,11 @@ wad_file_t *Context::W_OpenFile(const char *path)
         return NULL;
     }
 
-    // Create a new wad_file_t to hold the file handle.
 
     result = new wad_file_t;
 
     result->fstream = fstream;
 
-//    result->length = M_FileLength(fstream);
 
     return result;
 }
@@ -62,19 +60,15 @@ void Context::W_CloseFile(wad_file_t *wad)
 }
 
 
-// Read data from the specified position in the file into the 
-// provided buffer.  Returns the number of bytes read.
 
 size_t Context::W_Read(wad_file_t *wad, unsigned int offset,
               void *buffer, size_t buffer_len)
 {
     size_t result;
 
-    // Jump to the specified position in the file.
 
     fseek(wad->fstream, offset, SEEK_SET);
 
-    // Read into the buffer.
 
     result = fread(buffer, 1, buffer_len, wad->fstream);
 
@@ -82,5 +76,5 @@ size_t Context::W_Read(wad_file_t *wad, unsigned int offset,
 }
 
 
-} // namespace vpo
+}
 

@@ -63,36 +63,24 @@ namespace CodeImp.DoomBuilder.Windows
             panelsettings.SuspendLayout();
             this.panelres.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // label3
-            // 
             label3.AutoSize = true;
             label3.Location = new System.Drawing.Point(239, 108);
             label3.Name = "label3";
             label3.Size = new System.Drawing.Size(52, 13);
             label3.TabIndex = 9;
             label3.Text = "example: ";
-            // 
-            // label2
-            // 
             label2.AutoSize = true;
             label2.Location = new System.Drawing.Point(26, 108);
             label2.Name = "label2";
             label2.Size = new System.Drawing.Size(97, 13);
             label2.TabIndex = 7;
             label2.Text = "Marker lump name:";
-            // 
-            // label1
-            // 
             label1.Location = new System.Drawing.Point(13, 27);
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(110, 14);
             label1.TabIndex = 5;
             label1.Text = "Game Configuration:";
             label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // panelsettings
-            // 
             panelsettings.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             panelsettings.Controls.Add(this.label6);
@@ -113,53 +101,35 @@ namespace CodeImp.DoomBuilder.Windows
             panelsettings.TabIndex = 0;
             panelsettings.TabStop = false;
             panelsettings.Text = " Settings ";
-            // 
-            // label6
-            // 
             this.label6.AutoSize = true;
             this.label6.Location = new System.Drawing.Point(288, 82);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(68, 13);
             this.label6.TabIndex = 16;
             this.label6.Text = "greenflower1";
-            // 
-            // label7
-            // 
             label7.AutoSize = true;
             label7.Location = new System.Drawing.Point(239, 82);
             label7.Name = "label7";
             label7.Size = new System.Drawing.Size(52, 13);
             label7.TabIndex = 15;
             label7.Text = "example: ";
-            // 
-            // fulllevelname
-            // 
             this.fulllevelname.Location = new System.Drawing.Point(129, 79);
             this.fulllevelname.MaxLength = 24;
             this.fulllevelname.Name = "fulllevelname";
             this.fulllevelname.Size = new System.Drawing.Size(94, 20);
             this.fulllevelname.TabIndex = 13;
-            // 
-            // label8
-            // 
             label8.AutoSize = true;
             label8.Location = new System.Drawing.Point(58, 82);
             label8.Name = "label8";
             label8.Size = new System.Drawing.Size(65, 13);
             label8.TabIndex = 14;
             label8.Text = "Level name:";
-            // 
-            // examplelabel
-            // 
             this.examplelabel.AutoSize = true;
             this.examplelabel.Location = new System.Drawing.Point(288, 108);
             this.examplelabel.Name = "examplelabel";
             this.examplelabel.Size = new System.Drawing.Size(42, 13);
             this.examplelabel.TabIndex = 12;
             this.examplelabel.Text = "MAP01";
-            // 
-            // scriptcompiler
-            // 
             this.scriptcompiler.DropDownHeight = 206;
             this.scriptcompiler.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.scriptcompiler.FormattingEnabled = true;
@@ -168,9 +138,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.scriptcompiler.Name = "scriptcompiler";
             this.scriptcompiler.Size = new System.Drawing.Size(254, 21);
             this.scriptcompiler.TabIndex = 10;
-            // 
-            // levelname
-            // 
             this.levelname.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.levelname.Location = new System.Drawing.Point(129, 105);
             this.levelname.MaxLength = 24;
@@ -178,18 +145,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.levelname.Size = new System.Drawing.Size(94, 20);
             this.levelname.TabIndex = 1;
             this.levelname.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.levelname_KeyPress);
-            // 
-            // scriptcompilerlabel
-            // 
             this.scriptcompilerlabel.Location = new System.Drawing.Point(13, 55);
             this.scriptcompilerlabel.Name = "scriptcompilerlabel";
             this.scriptcompilerlabel.Size = new System.Drawing.Size(110, 14);
             this.scriptcompilerlabel.TabIndex = 11;
             this.scriptcompilerlabel.Text = "Script Type:";
             this.scriptcompilerlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // config
-            // 
             this.config.DropDownHeight = 206;
             this.config.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.config.FormattingEnabled = true;
@@ -199,9 +160,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.config.Size = new System.Drawing.Size(254, 21);
             this.config.TabIndex = 0;
             this.config.SelectedIndexChanged += new System.EventHandler(this.config_SelectedIndexChanged);
-            // 
-            // label4
-            // 
             label4.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label4.AutoSize = true;
@@ -210,9 +168,6 @@ namespace CodeImp.DoomBuilder.Windows
             label4.Size = new System.Drawing.Size(299, 52);
             label4.TabIndex = 17;
             label4.Text = resources.GetString("label4.Text");
-            // 
-            // apply
-            // 
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Location = new System.Drawing.Point(179, 429);
             this.apply.Name = "apply";
@@ -221,9 +176,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Click);
-            // 
-            // cancel
-            // 
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(297, 429);
@@ -233,9 +185,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
             this.cancel.Click += new System.EventHandler(this.cancel_Click);
-            // 
-            // panelres
-            // 
             this.panelres.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -249,9 +198,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.panelres.TabIndex = 1;
             this.panelres.TabStop = false;
             this.panelres.Text = " Resources ";
-            // 
-            // longtexturenames
-            // 
             this.longtexturenames.AutoSize = true;
             this.longtexturenames.Location = new System.Drawing.Point(14, 45);
             this.longtexturenames.Name = "longtexturenames";
@@ -259,9 +205,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.longtexturenames.TabIndex = 21;
             this.longtexturenames.Text = "Use long texture names";
             this.longtexturenames.UseVisualStyleBackColor = true;
-            // 
-            // strictpatches
-            // 
             this.strictpatches.AutoSize = true;
             this.strictpatches.Location = new System.Drawing.Point(14, 21);
             this.strictpatches.Name = "strictpatches";
@@ -269,9 +212,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.strictpatches.TabIndex = 20;
             this.strictpatches.Text = "Strictly load patches between P_START and P_END only for this file";
             this.strictpatches.UseVisualStyleBackColor = true;
-            // 
-            // datalocations
-            // 
             this.datalocations.AllowDrop = true;
             this.datalocations.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -283,9 +223,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.datalocations.Size = new System.Drawing.Size(368, 107);
             this.datalocations.TabIndex = 0;
             this.datalocations.OnWarningsChanged += new CodeImp.DoomBuilder.Controls.ResourceListEditor.WarningsChanged(this.datalocations_OnWarningsChanged);
-            // 
-            // label5
-            // 
             this.label5.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.label5.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
@@ -293,9 +230,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(396, 2);
             this.label5.TabIndex = 21;
-            // 
-            // prepostcommands
-            // 
             this.prepostcommands.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.prepostcommands.Location = new System.Drawing.Point(247, 395);
             this.prepostcommands.Name = "prepostcommands";
@@ -304,9 +238,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.prepostcommands.Text = "Edit pre and post commands";
             this.prepostcommands.UseVisualStyleBackColor = true;
             this.prepostcommands.Click += new System.EventHandler(this.prepostcommands_Click);
-            // 
-            // MapOptionsForm
-            // 
             this.AcceptButton = this.apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

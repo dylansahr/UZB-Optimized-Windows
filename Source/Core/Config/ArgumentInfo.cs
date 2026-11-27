@@ -33,8 +33,8 @@ namespace CodeImp.DoomBuilder.Config
 	{
 		#region ================== Constants
 
-		private const int HELPER_SHAPE_ALPHA = 192; //mxd
-		private const int RANGE_SHAPE_ALPHA = 96; //mxd
+		private const int HELPER_SHAPE_ALPHA = 192;
+		private const int RANGE_SHAPE_ALPHA = 96;
 
 		#endregion
 
@@ -52,64 +52,61 @@ namespace CodeImp.DoomBuilder.Config
 		#region ================== Variables
 
 		private readonly string title;
-		private readonly string tooltip; //mxd
+		private readonly string tooltip;
 		private readonly bool used;
 		private readonly int type;
 		private EnumList enumlist;
-		private EnumList flagslist; //mxd
-		private readonly object defaultvalue; //mxd
-		private readonly HashSet<string> targetclasses; //mxd
+		private EnumList flagslist;
+		private readonly object defaultvalue;
+		private readonly HashSet<string> targetclasses;
 		private readonly HashSet<int> targettypes = new HashSet<int>();
-		private readonly ArgumentRenderStyle renderstyle; //mxd
-		private readonly PixelColor rendercolor; //mxd
-		private readonly PixelColor minrangecolor; //mxd
-		private readonly PixelColor maxrangecolor; //mxd
-		private readonly int minrange; //mxd
-		private readonly int maxrange; //mxd
-        private readonly bool str; // [ZZ]
-        private readonly string titlestr; // [ZZ]
+		private readonly ArgumentRenderStyle renderstyle;
+		private readonly PixelColor rendercolor;
+		private readonly PixelColor minrangecolor;
+		private readonly PixelColor maxrangecolor;
+		private readonly int minrange;
+		private readonly int maxrange;
+        private readonly bool str;
+        private readonly string titlestr;
 
 		#endregion
 
 		#region ================== Properties
 
 		public string Title { get { return title; } }
-		public string ToolTip { get { return tooltip; } } //mxd
+		public string ToolTip { get { return tooltip; } }
 		public bool Used { get { return used; } }
 		public int Type { get { return type; } }
-		public HashSet<string> TargetClasses { get { return targetclasses; } } //mxd
+		public HashSet<string> TargetClasses { get { return targetclasses; } }
 		public HashSet<int> TargetTypes { get { return targettypes; } }
 		public EnumList Enum { get { return enumlist; } internal set { enumlist = value; } }
-		public EnumList Flags { get { return flagslist; } internal set { flagslist = value; } } //mxd
-		public object DefaultValue { get { return defaultvalue; } } //mxd
-		public ArgumentRenderStyle RenderStyle { get { return renderstyle; } } //mxd
-		public PixelColor RenderColor { get { return rendercolor; } } //mxd
-		public PixelColor MinRangeColor { get { return minrangecolor; } } //mxd
-		public PixelColor MaxRangeColor { get { return maxrangecolor; } } //mxd
-		public int MinRange { get { return minrange; } } //mxd
-		public int MaxRange { get { return maxrange; } } //mxd
-        public bool Str { get { return str; } } // [ZZ]
-        public string TitleStr { get { return titlestr; } } // [ZZ]
+		public EnumList Flags { get { return flagslist; } internal set { flagslist = value; } }
+		public object DefaultValue { get { return defaultvalue; } }
+		public ArgumentRenderStyle RenderStyle { get { return renderstyle; } }
+		public PixelColor RenderColor { get { return rendercolor; } }
+		public PixelColor MinRangeColor { get { return minrangecolor; } }
+		public PixelColor MaxRangeColor { get { return maxrangecolor; } }
+		public int MinRange { get { return minrange; } }
+		public int MaxRange { get { return maxrange; } }
+        public bool Str { get { return str; } }
+        public string TitleStr { get { return titlestr; } }
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor for argument info from configuration
 		internal ArgumentInfo(Configuration cfg, string argspath, int argindex, bool isstringarg, IDictionary<string, EnumList> enums)
 		{
-			// Read
 			string argtype = isstringarg ? ".stringarg" : ".arg";
 			string argpath = argspath + argtype + argindex.ToString(CultureInfo.InvariantCulture);
 			this.used = cfg.SettingExists(argpath);
 			this.title = cfg.ReadSetting(argpath + ".title", (isstringarg ? "String arg. " : "Argument ") + (argindex + 1));
-			this.tooltip = cfg.ReadSetting(argpath + ".tooltip", string.Empty); //mxd
+			this.tooltip = cfg.ReadSetting(argpath + ".tooltip", string.Empty);
 			this.type = cfg.ReadSetting(argpath + ".type", 0);
             this.str = cfg.ReadSetting(argpath + ".str", false);
             this.titlestr = cfg.ReadSetting(argpath + ".titlestr", this.title);
             this.defaultvalue = cfg.ReadSetting(argpath + ".default", 0);
 
-            //mxd. Get rendering hint settings
             string renderstyle = cfg.ReadSetting(argpath + ".renderstyle", string.Empty);
 			switch(renderstyle.ToLowerInvariant())
 			{
@@ -128,7 +125,6 @@ namespace CodeImp.DoomBuilder.Config
 
 			if(this.renderstyle != ArgumentRenderStyle.NONE)
 			{
-				// Get rendercolor
 				string rendercolor = cfg.ReadSetting(argpath + ".rendercolor", string.Empty);
 				this.rendercolor = General.Colors.InfoLine;
 
@@ -137,11 +133,9 @@ namespace CodeImp.DoomBuilder.Config
 
 				this.rendercolor.a = HELPER_SHAPE_ALPHA;
 
-				// Get minrange settings
 				string minrange = cfg.ReadSetting(argpath + ".minrange", string.Empty);
 				if(int.TryParse(minrange, NumberStyles.Integer, CultureInfo.InvariantCulture, out this.minrange) && this.minrange > 0f)
 				{
-					// Get minrangecolor
 					string minrangecolor = cfg.ReadSetting(argpath + ".minrangecolor", string.Empty);
 					this.minrangecolor = General.Colors.Indication;
 
@@ -151,11 +145,9 @@ namespace CodeImp.DoomBuilder.Config
 					this.minrangecolor.a = RANGE_SHAPE_ALPHA;
 				}
 
-				// Get maxrange settings
 				string maxrange = cfg.ReadSetting(argpath + ".maxrange", string.Empty);
 				if(int.TryParse(maxrange, NumberStyles.Integer, CultureInfo.InvariantCulture, out this.maxrange) && this.maxrange > 0f)
 				{
-					// Get minrangecolor
 					string maxrangecolor = cfg.ReadSetting(argpath + ".maxrangecolor", string.Empty);
 					this.maxrangecolor = General.Colors.Indication;
 
@@ -165,7 +157,6 @@ namespace CodeImp.DoomBuilder.Config
 					this.maxrangecolor.a = RANGE_SHAPE_ALPHA;
 				}
 
-				// Update tooltip?
 				if(this.minrange > 0f || this.maxrange > 0f)
 				{
 					if(!string.IsNullOrEmpty(this.tooltip)) this.tooltip += Environment.NewLine;
@@ -179,7 +170,6 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			//mxd. Check for TargetClass?
 			this.targetclasses = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase);
 			if(this.type == (int)UniversalType.ThingTag)
 			{
@@ -202,22 +192,17 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Determine enum type
 			IDictionary argdic = cfg.ReadSetting(argpath, new Hashtable());
 			if(argdic.Contains("enum"))
 			{
-				// Enum fully specified?
 				if(argdic["enum"] is IDictionary)
 				{
-					// Create anonymous enum
 					this.enumlist = new EnumList((IDictionary)argdic["enum"]);
 				}
 				else
 				{
-					// Check if referenced enum exists
 					if((argdic["enum"].ToString().Length > 0) && enums.ContainsKey(argdic["enum"].ToString()))
 					{
-						// Get the enum list
 						this.enumlist = enums[argdic["enum"].ToString()];
 					}
 					else
@@ -227,21 +212,16 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			//mxd. Determine flags type
 			if(argdic.Contains("flags"))
 			{
-				// Enum fully specified?
 				if(argdic["flags"] is IDictionary)
 				{
-					// Create anonymous enum
 					this.flagslist = new EnumList((IDictionary)argdic["flags"]);
 				}
 				else
 				{
-					// Check if referenced enum exists
 					if((argdic["flags"].ToString().Length > 0) && enums.ContainsKey(argdic["flags"].ToString()))
 					{
-						// Get the enum list
 						this.flagslist = enums[argdic["flags"].ToString()];
 					}
 					else
@@ -251,12 +231,10 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 			
-			if(this.enumlist == null) this.enumlist = new EnumList(); //mxd
-			if(this.flagslist == null) this.flagslist = new EnumList(); //mxd
+			if(this.enumlist == null) this.enumlist = new EnumList();
+			if(this.flagslist == null) this.flagslist = new EnumList();
 		}
 
-		//mxd. Constructor for an argument info defined in DECORATE
-        // [ZZ] Constructor for an argument info defined in DECORATE/ZScript. reworked.
         internal ArgumentInfo(ActorStructure actor, int i)
         {
             if(!actor.HasPropertyWithValue("$arg" + i))
@@ -298,11 +276,10 @@ namespace CodeImp.DoomBuilder.Config
 			this.title = argtitle;
 			this.tooltip = tooltip;
 			this.defaultvalue = defaultvalue;
-			this.flagslist = new EnumList(); //mxd
+			this.flagslist = new EnumList();
             this.str = str;
             this.titlestr = argtitlestr;
 
-			// Get rendering hint settings
 			switch(renderstyle.ToLowerInvariant())
 			{
 				case "circle": this.renderstyle = ArgumentRenderStyle.CIRCLE; break;
@@ -316,7 +293,6 @@ namespace CodeImp.DoomBuilder.Config
 
 			if(this.renderstyle != ArgumentRenderStyle.NONE)
 			{
-				// Get rendercolor
 				this.rendercolor = General.Colors.InfoLine;
 
 				if(!string.IsNullOrEmpty(rendercolor) && !ZDTextParser.GetColorFromString(rendercolor, out this.rendercolor))
@@ -324,10 +300,8 @@ namespace CodeImp.DoomBuilder.Config
 
 				this.rendercolor.a = HELPER_SHAPE_ALPHA;
 
-				// Get minrange settings
 				if(int.TryParse(minrange, NumberStyles.Integer, CultureInfo.InvariantCulture, out this.minrange) && this.minrange > 0f)
 				{
-					// Get minrangecolor
 					this.minrangecolor = General.Colors.Indication;
 
 					if(!string.IsNullOrEmpty(minrangecolor) && !ZDTextParser.GetColorFromString(minrangecolor, out this.minrangecolor))
@@ -336,10 +310,8 @@ namespace CodeImp.DoomBuilder.Config
 					this.minrangecolor.a = RANGE_SHAPE_ALPHA;
 				}
 
-				// Get maxrange settings
 				if(int.TryParse(maxrange, NumberStyles.Integer, CultureInfo.InvariantCulture, out this.maxrange) && this.maxrange > 0f)
 				{
-					// Get minrangecolor
 					this.maxrangecolor = General.Colors.Indication;
 
 					if(!string.IsNullOrEmpty(maxrangecolor) && !ZDTextParser.GetColorFromString(maxrangecolor, out this.maxrangecolor))
@@ -348,7 +320,6 @@ namespace CodeImp.DoomBuilder.Config
 					this.maxrangecolor.a = RANGE_SHAPE_ALPHA;
 				}
 
-				// Update tooltip?
 				if(this.minrange > 0f || this.maxrange > 0f)
 				{
 					if(!string.IsNullOrEmpty(this.tooltip)) this.tooltip += Environment.NewLine + Environment.NewLine;
@@ -362,7 +333,6 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			//Check for TargetClass
 			this.targetclasses = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase);
 			if(type == (int)UniversalType.ThingTag)
 			{
@@ -383,7 +353,6 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Get argument type
 			if(System.Enum.IsDefined(typeof(UniversalType), type))
 			{
 				this.type = type;
@@ -394,7 +363,6 @@ namespace CodeImp.DoomBuilder.Config
 				this.type = 0;
 			}
 
-			// Get or create enum
 			if(!string.IsNullOrEmpty(enumstr))
 			{
 				if(enums.ContainsKey(enumstr.ToLowerInvariant()))
@@ -419,7 +387,6 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Get or create flags
 			if (!string.IsNullOrEmpty(flagstr))
 			{
 				if (enums.ContainsKey(flagstr.ToLowerInvariant()))
@@ -464,25 +431,22 @@ namespace CodeImp.DoomBuilder.Config
 
 		}
 
-		// Constructor for unknown argument info
 		internal ArgumentInfo(int argindex, bool isstringarg)
 		{
 			this.used = false;
 			this.title = (isstringarg ? "String arg. " : "Argument ") + (argindex + 1);
 			this.type = 0;
 			this.enumlist = new EnumList();
-			this.flagslist = new EnumList(); //mxd
-			this.defaultvalue = 0; //mxd
+			this.flagslist = new EnumList();
+			this.defaultvalue = 0;
 		}
 
 		#endregion
 
 		#region ================== Methods
 
-		// This gets the description for an argument value
 		public string GetValueDescription(int value)
 		{
-			// TODO: Use the registered type editor to get the description!
 
 			return value.ToString();
 		}

@@ -1,40 +1,6 @@
-//***************************************************************************
-//**
-//** zdaemon.acs
-//**
-//** Definitions for ZDaemon specific ACS scripts
-//**
-//***************************************************************************
-//**
-//** Usage for Doom Builder 2:
-//**
-//** - Put zdaemon.acs to your "...\Doom Builder 2\Compilers\ZDoom" folder.
-//** - Edit acc.cfg in the same folder and add: zdaemon = "zdaemon.acs";
-//**   to the "zdoom_acc {...}" section.
-//**
-//** Example:
-//**    zdoom_acc
-//**    {
-//**            interface = "AccCompiler";
-//**            program = "acc.exe";
-//**            zcommon = "zcommon.acs";
-//**            zdefs = "zdefs.acs";
-//**            zspecial = "zspecial.acs";
-//**            zwvars = "zwvars.acs";
-//**            zdaemon = "zdaemon.acs";
-//**    }
-//**
-//** - You can also specify keywordhelp in zdaemon_acs.cfg as:
-//**      keywordhelp="http://www.zdaemon.org/acs_help.php?title=%K";
-//**    It will give you online info about the ZDaemon extensions.
-//**
-//***************************************************************************
 
-// ZDaemon ACSF Functions ---------------------------------------------------
 
 special
-//	-19620:GetTeamScore(1),			//already defined in zspecial.acs
-//	-19621:SetTeamScore(2),			//already defined in zspecial.acs
 	-19622:SetPlayerInfo(3),
 	-19623:PlayerTopIndex(0),
 	-19624:NetMode(0),
@@ -61,14 +27,10 @@ special
 	-19645:ZD_GetGameInfo(1),
 	-19646:ZD_GetMarineSkin(1);
 
-// Team specifiers you can use with GetTeamScore/SetTeamScore ---------------
 
-//#define TEAM_BLUE                  0		//already defined in zdefs.acs
-//#define TEAM_RED                   1		//already defined in zdefs.acs
 #define TEAM_GREEN                 2
 #define TEAM_WHITE                 3
 
-// More Properties you can use with GetPlayerInfo/SetPlayerInfo -------------
 
 #define PLAYERINFO_ITEMS           100
 #define PLAYERINFO_HEALTH          101
@@ -95,19 +57,16 @@ special
 #define PLAYERINFO_MORPHED         122
 #define PLAYERINFO_READYWEAPON     123
 
-// Return values for PLAYERINFO_MORPHED -------------------------------------
 
 #define MORPHEDTO_NONE             0
 #define MORPHEDTO_CHICK            1
 #define MORPHEDTO_PIG              2
 
-// Return values for NetMode ------------------------------------------------
 
 #define NM_SINGLEPLAYER            1
 #define NM_SERVER                  2
 #define NM_CLIENT                  3
 
-// Return values for ZD_GetGameInfo -----------------------------------------
 
 #define ZD_GAMEINFO_SURVIVALRESET  0
 #define ZD_GAMEINFO_IN_OVERTIME    1

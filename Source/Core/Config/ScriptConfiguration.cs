@@ -27,12 +27,6 @@ using ScintillaNET;
 
 namespace CodeImp.DoomBuilder.Config
 {
-	//mxd
-	// WARNING: if you add items here you also *must* add icons to the ScriptEditorPanel control (it's in Core\Controls\Scripting)!
-	//          Icons required are for the script file itself, for the close group folder, and open group folder.
-	//          The icon must also be placed at the correct position (i.e. not just at the end), so that the order is correct.
-	//          Since this is apparently only used for the script editor (where nothing but DIALOG and ACS can be edited anymore) you
-	//          you can apparently just use UNKNOWN for the script type in classes derived from ZDTextParser
 	public enum ScriptType
 	{
 		UNKNOWN,
@@ -71,15 +65,13 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 		
-		// Compiler settings
 		private readonly CompilerInfo compiler;
 		private readonly string parameters;
 		private readonly string resultlump;
 		
-		// Editor settings
 		private readonly string description;
 		private readonly int codepage;
-		private readonly string extrawordchars; //mxd. Extra characters to be threated as part of a word by Scintilla
+		private readonly string extrawordchars;
 		private readonly string[] extensions;
 		private readonly bool casesensitive;
 		private readonly int insertcase;
@@ -87,36 +79,33 @@ namespace CodeImp.DoomBuilder.Config
 		private readonly string keywordhelp;
 		private readonly string functionopen;
 		private readonly string functionclose;
-		private readonly string codeblockopen; //mxd
-		private readonly string codeblockclose; //mxd
-		private readonly string arrayopen; //mxd
-		private readonly string arrayclose; //mxd
+		private readonly string codeblockopen;
+		private readonly string codeblockclose;
+		private readonly string arrayopen;
+		private readonly string arrayclose;
 		private readonly string argumentdelimiter;
 		private readonly string terminator;
-		private readonly ScriptType scripttype; //mxd
+		private readonly ScriptType scripttype;
 		
-		// Collections
 		private readonly Dictionary<string, string> keywords;
 		private readonly Dictionary<string, string> lowerkeywords;
-		private readonly List<string> keywordkeyssorted; //mxd
+		private readonly List<string> keywordkeyssorted;
 		private readonly List<string> constants;
 		private readonly Dictionary<string, string> lowerconstants;
-		private readonly List<string> properties; //mxd
-		private readonly Dictionary<string, string> lowerproperties; //mxd
-		private readonly Dictionary<string, string[]> snippets; //mxd
-		private readonly HashSet<string> snippetkeyssorted; //mxd
-		private readonly HashSet<char> braces; //mxd
+		private readonly List<string> properties;
+		private readonly Dictionary<string, string> lowerproperties;
+		private readonly Dictionary<string, string[]> snippets;
+		private readonly HashSet<string> snippetkeyssorted;
+		private readonly HashSet<char> braces;
 		
 		#endregion
 
 		#region ================== Properties
 
-		// Compiler settings
 		public CompilerInfo Compiler { get { return compiler; } }
 		public string Parameters { get { return parameters; } }
 		public string ResultLump { get { return resultlump; } }
 		
-		// Editor settings
 		public string Description { get { return description; } }
 		public int CodePage { get { return codepage; } }
 		public string[] Extensions { get { return extensions; } }
@@ -126,43 +115,38 @@ namespace CodeImp.DoomBuilder.Config
 		public string KeywordHelp { get { return keywordhelp; } }
 		public string FunctionOpen { get { return functionopen; } }
 		public string FunctionClose { get { return functionclose; } }
-		public string CodeBlockOpen { get { return codeblockopen; } } //mxd
-		public string CodeBlockClose { get { return codeblockclose; } } //mxd
-		public string ArrayOpen { get { return arrayopen; } } //mxd
-		public string ArrayClose { get { return arrayclose; } } //mxd
+		public string CodeBlockOpen { get { return codeblockopen; } }
+		public string CodeBlockClose { get { return codeblockclose; } }
+		public string ArrayOpen { get { return arrayopen; } }
+		public string ArrayClose { get { return arrayclose; } }
 		public string ArgumentDelimiter { get { return argumentdelimiter; } }
 		public string Terminator { get { return terminator; } }
-		public string ExtraWordCharacters { get { return extrawordchars; } } //mxd
-		public ScriptType ScriptType { get { return scripttype; } } //mxd
+		public string ExtraWordCharacters { get { return extrawordchars; } }
+		public ScriptType ScriptType { get { return scripttype; } }
 
-		// Collections
 		public ICollection<string> Keywords { get { return keywordkeyssorted; } }
-		public ICollection<string> Properties { get { return properties; } } //mxd
+		public ICollection<string> Properties { get { return properties; } }
 		public ICollection<string> Constants { get { return constants; } }
-		public ICollection<string> Snippets { get { return snippetkeyssorted; } } //mxd
-		public HashSet<char> BraceChars { get { return braces; } } //mxd
+		public ICollection<string> Snippets { get { return snippetkeyssorted; } }
+		public HashSet<char> BraceChars { get { return braces; } }
 		
 		#endregion
 
 		#region ================== Constructor / Disposer
 		
-		// This creates the default script configuration
-		// that is used for documents of unknown type
 		internal ScriptConfiguration()
 		{
-			// Initialize
 			this.keywords = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.constants = new List<string>();
-			this.properties = new List<string>(); //mxd
+			this.properties = new List<string>();
 			this.lowerkeywords = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.lowerconstants = new Dictionary<string, string>(StringComparer.Ordinal);
-			this.lowerproperties = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.keywordkeyssorted = new List<string>(); //mxd
-			this.snippets = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase); //mxd
-			this.snippetkeyssorted = new HashSet<string>(); //mxd
-			this.braces = new HashSet<char>(); //mxd
+			this.lowerproperties = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.keywordkeyssorted = new List<string>();
+			this.snippets = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+			this.snippetkeyssorted = new HashSet<string>();
+			this.braces = new HashSet<char>();
 
-			// Settings
 			lexer = Lexer.Null;
 			casesensitive = false;
 			codepage = 65001;
@@ -172,34 +156,31 @@ namespace CodeImp.DoomBuilder.Config
 			keywordhelp = "";
 			functionopen = "";
 			functionclose = "";
-			codeblockopen = ""; //mxd
-			codeblockclose = ""; //mxd
-			arrayopen = ""; //mxd
-			arrayclose = ""; //mxd
+			codeblockopen = "";
+			codeblockclose = "";
+			arrayopen = "";
+			arrayclose = "";
 			argumentdelimiter = "";
 			terminator = "";
 			description = "Plain text";
-			scripttype = ScriptType.UNKNOWN; //mxd
-			extrawordchars = ""; //mxd
+			scripttype = ScriptType.UNKNOWN;
+			extrawordchars = "";
 			extensions = new[] { "txt" };
 		}
 		
-		// Constructor
 		internal ScriptConfiguration(Configuration cfg)
 		{
-			// Initialize
 			this.keywords = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.constants = new List<string>();
-			this.properties = new List<string>(); //mxd
+			this.properties = new List<string>();
 			this.lowerkeywords = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.lowerconstants = new Dictionary<string, string>(StringComparer.Ordinal);
-			this.lowerproperties = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.keywordkeyssorted = new List<string>(); //mxd
-			this.snippets = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase); //mxd
-			this.snippetkeyssorted = new HashSet<string>(); //mxd
-			this.braces = new HashSet<char>(); //mxd
+			this.lowerproperties = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.keywordkeyssorted = new List<string>();
+			this.snippets = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+			this.snippetkeyssorted = new HashSet<string>();
+			this.braces = new HashSet<char>();
 			
-			// Read settings
 			description = cfg.ReadSetting("description", "Untitled script");
 			codepage = cfg.ReadSetting("codepage", 0);
 			string extensionsstring = cfg.ReadSetting("extensions", "");
@@ -212,15 +193,14 @@ namespace CodeImp.DoomBuilder.Config
 			keywordhelp = cfg.ReadSetting("keywordhelp", "");
 			functionopen = cfg.ReadSetting("functionopen", "");
 			functionclose = cfg.ReadSetting("functionclose", "");
-			codeblockopen = cfg.ReadSetting("codeblockopen", ""); //mxd
-			codeblockclose = cfg.ReadSetting("codeblockclose", ""); //mxd
-			arrayopen = cfg.ReadSetting("arrayopen", ""); //mxd
-			arrayclose = cfg.ReadSetting("arrayclose", ""); //mxd
+			codeblockopen = cfg.ReadSetting("codeblockopen", "");
+			codeblockclose = cfg.ReadSetting("codeblockclose", "");
+			arrayopen = cfg.ReadSetting("arrayopen", "");
+			arrayclose = cfg.ReadSetting("arrayclose", "");
 			argumentdelimiter = cfg.ReadSetting("argumentdelimiter", "");
 			terminator = cfg.ReadSetting("terminator", "");
-			extrawordchars = cfg.ReadSetting("extrawordchars", ""); //mxd
+			extrawordchars = cfg.ReadSetting("extrawordchars", "");
 
-            //mxd. Get script type...
 			string scripttypestr = cfg.ReadSetting("scripttype", string.Empty);
 			if(!string.IsNullOrEmpty(scripttypestr))
 			{
@@ -241,7 +221,6 @@ namespace CodeImp.DoomBuilder.Config
 				scripttype = ScriptType.UNKNOWN;
 			}
 
-            //mxd. Make braces array
             if (!string.IsNullOrEmpty(functionopen)) braces.Add(functionopen[0]);
 			if(!string.IsNullOrEmpty(functionclose)) braces.Add(functionclose[0]);
 			if(!string.IsNullOrEmpty(codeblockopen)) braces.Add(codeblockopen[0]);
@@ -249,16 +228,14 @@ namespace CodeImp.DoomBuilder.Config
 			if(!string.IsNullOrEmpty(arrayopen)) braces.Add(arrayopen[0]);
 			if(!string.IsNullOrEmpty(arrayclose)) braces.Add(arrayclose[0]);
 			
-			// Make extensions array
 			extensions = extensionsstring.Split(',');
 			for(int i = 0; i < extensions.Length; i++) extensions[i] = extensions[i].Trim();
 			
-			// Load keywords
 			IDictionary dic = cfg.ReadSetting("keywords", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
 				string keyword = de.Key.ToString();
-				if(keywords.ContainsKey(keyword)) //mxd
+				if(keywords.ContainsKey(keyword))
 				{
 					General.ErrorLogger.Add(ErrorType.Warning, "Keyword \"" + keyword + "\" is double defined in \"" + description + "\" script configuration.");
 					continue;
@@ -266,18 +243,16 @@ namespace CodeImp.DoomBuilder.Config
 
 				keywords[keyword] = de.Value.ToString();
 				lowerkeywords[keyword.ToLowerInvariant()] = keyword;
-				keywordkeyssorted.Add(keyword); //mxd
+				keywordkeyssorted.Add(keyword);
 			}
 
-			//mxd. Sort keywords lookup
 			keywordkeyssorted.Sort();
 
-			//mxd. Load properties
 			dic = cfg.ReadSetting("properties", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
 				string property = de.Key.ToString();
-				if(lowerproperties.ContainsValue(property)) //mxd
+				if(lowerproperties.ContainsValue(property))
 				{
 					General.ErrorLogger.Add(ErrorType.Warning, "Property \"" + property + "\" is double defined in \"" + description + "\" script configuration.");
 					continue;
@@ -287,15 +262,13 @@ namespace CodeImp.DoomBuilder.Config
 				lowerproperties[property.ToLowerInvariant()] = property;
 			}
 
-			//mxd
 			properties.Sort();
 			
-			// Load constants
 			dic = cfg.ReadSetting("constants", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
 				string constant = de.Key.ToString();
-				if(lowerconstants.ContainsValue(constant)) //mxd
+				if(lowerconstants.ContainsValue(constant))
 				{
 					General.ErrorLogger.Add(ErrorType.Warning, "Constant \"" + constant + "\" is double defined in \"" + description + "\" script configuration.");
 					continue;
@@ -305,10 +278,8 @@ namespace CodeImp.DoomBuilder.Config
 				lowerconstants[constant.ToLowerInvariant()] = constant;
 			}
 
-			//mxd
 			constants.Sort();
 
-			//mxd. Load Snippets
 			string snippetsdir = cfg.ReadSetting("snippetsdir", "");
 			if(!string.IsNullOrEmpty(snippetsdir))
 			{
@@ -341,28 +312,22 @@ namespace CodeImp.DoomBuilder.Config
 						}
 					}
 
-					//mxd. Sort snippets lookup
 					sortedkeys.Sort();
 					snippetkeyssorted = new HashSet<string>(sortedkeys, StringComparer.OrdinalIgnoreCase);
 				}
 			}
 			
-			// Compiler specified?
 			if(compilername.Length > 0)
 			{
-				// Find compiler
 				foreach(CompilerInfo c in General.Compilers)
 				{
-					// Compiler name matches?
 					if(c.Name == compilername)
 					{
-						// Apply compiler
 						this.compiler = c;
 						break;
 					}
 				}
 				
-				// No compiler found?
 				if(this.compiler == null) throw new Exception("Compiler \"" + compilername + "\" is not defined");
 			}
 		}
@@ -371,8 +336,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 		
-		// This returns the correct case for a keyword
-		// Returns the same keyword as the input when it cannot be found
 		public string GetKeywordCase(string keyword)
 		{
 			if(lowerkeywords.ContainsKey(keyword.ToLowerInvariant()))
@@ -381,8 +344,6 @@ namespace CodeImp.DoomBuilder.Config
 				return keyword;
 		}
 
-		// This returns the correct case for a constant
-		// Returns the same constant as the input when it cannot be found
 		public string GetConstantCase(string constant)
 		{
 			if(lowerconstants.ContainsKey(constant.ToLowerInvariant()))
@@ -391,21 +352,16 @@ namespace CodeImp.DoomBuilder.Config
 				return constant;
 		}
 		
-		// This returns true when the given word is a keyword
 		public bool IsKeyword(string keyword)
 		{
 			return lowerkeywords.ContainsKey(keyword.ToLowerInvariant());
 		}
 
-		// This returns true when the given word is a contant
 		public bool IsConstant(string constant)
 		{
 			return lowerconstants.ContainsKey(constant.ToLowerInvariant());
 		}
 		
-		// This returns the function definition for a keyword
-		// Returns null when no function definition exists
-		// NOTE: The keyword parameter is case-sensitive!
 		public string GetFunctionDefinition(string keyword)
 		{
 			if(keywords.ContainsKey(keyword))
@@ -414,19 +370,16 @@ namespace CodeImp.DoomBuilder.Config
 				return null;
 		}
 		
-		//mxd
 		public string[] GetSnippet(string name)
 		{
 			return (snippetkeyssorted.Contains(name) ? snippets[name] : null);
 		}
 
-		// This sorts by description
 		public int CompareTo(ScriptConfiguration other)
 		{
 			return string.Compare(this.description, other.description, true);
 		}
 
-		//mxd
 		public override string ToString() 
 		{
 			return description;

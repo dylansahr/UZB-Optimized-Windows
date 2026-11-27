@@ -54,10 +54,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private volatile bool stoprequested;
 		private Thread checksthread;
 		private BlockMap<BlockEntry> blockmap;
-		private Size initialsize; //mxd
-		private List<ErrorResult> resultslist; //mxd 
-		private List<Type> hiddentresulttypes; //mxd 
-		private bool bathselectioninprogress; //mxd
+		private Size initialsize;
+		private List<ErrorResult> resultslist;
+		private List<Type> hiddentresulttypes;
+		private bool bathselectioninprogress;
 		private long blockmapversion = -1;
 		private readonly object pendingresultslock = new object();
 		private readonly List<ErrorResult> pendingresults = new List<ErrorResult>();
@@ -89,25 +89,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Show
 
-		// Constructor
 		public ErrorCheckForm()
 		{
-			// Initialize
 			InitializeComponent();
 			
-			// Find all error checkers
 			Type[] checkertypes = BuilderPlug.Me.FindClasses(typeof(ErrorChecker));
 			foreach(Type t in checkertypes)
 			{
 				object[] attr = t.GetCustomAttributes(typeof(ErrorCheckerAttribute), true);
 				if(attr.Length > 0)
 				{
-					//mxd. Skip this check?..
 					ErrorChecker checker;
 
 					try
 					{
-						// Create instance
 						checker = (ErrorChecker)Assembly.GetExecutingAssembly().CreateInstance(t.FullName, false, BindingFlags.Default, null, null, CultureInfo.CurrentCulture, new object[0]);
 					}
 					catch(TargetInvocationException ex)
@@ -128,36 +123,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					
 					ErrorCheckerAttribute checkerattr = (attr[0] as ErrorCheckerAttribute);
 
-					// Add the type to the checkbox list
 					string checkclassname = t.Name.ToLowerInvariant();
 					CheckBox c = checks.Add(checkerattr.DisplayName, t);
 					c.Checked = General.Settings.ReadPluginSetting("errorchecks." + checkclassname, checkerattr.DefaultChecked);
 				}
 			}
-			checks.Sort(); //mxd
+			checks.Sort();
 
-			//mxd. Store initial height
 			initialsize = this.Size;
 			resultslist = new List<ErrorResult>();
 			hiddentresulttypes = new List<Type>();
 		}
 		
-		// This shows the window
 		public void Show(Form owner)
 		{
-			// Move controls according to the height of the checkers box
 			checks.PerformLayout();
 			buttoncheck.Top = checks.Bottom + 14;
 			resultspanel.Top = buttoncheck.Bottom + 14;
-			this.Text = "Map Analysis"; //mxd
+			this.Text = "Map Analysis";
 
-			// Close results part
 			resultspanel.Visible = false;
 			this.Size = new Size(initialsize.Width, this.Height - this.ClientSize.Height + resultspanel.Top);
-			this.MinimumSize = this.Size; //mxd
-			this.MaximumSize = this.Size; //mxd
+			this.MinimumSize = this.Size;
+			this.MaximumSize = this.Size;
 			
-			// Show window
 			base.Show(owner);
 		}
 		
@@ -186,11 +175,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			else
 			{
-				if(!result.IsHidden && !hiddentresulttypes.Contains(result.GetType())) //mxd
+				if(!result.IsHidden && !hiddentresulttypes.Contains(result.GetType()))
 				{
 					results.Items.Add(result);
 				}
-				resultslist.Add(result); //mxd
+				resultslist.Add(result);
 				UpdateTitle();
 			}
 		}
@@ -275,7 +264,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				progress.Value = Math.Min(progress.Maximum, progress.Value + value);
 		}
 
-		//mxd
 		private void UpdateTitle()
 		{
 			int hiddencount = resultslist.Count - results.Items.Count;
@@ -285,17 +273,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.Text = title + @"]";
 		}
 		
-		// This stops checking (only called from the checking management thread)
 		private void StopChecking()
 		{
 			if(this.InvokeRequired)
 			{
 				CallVoidMethodDeletage d = StopChecking;
-				// Do not synchronously wait on the UI thread here. The old shutdown path
-				// interrupted this management thread, which could leave an interrupt pending
-				// until Control.Invoke waited for its completion event. That surfaced as an
-				// unhandled ThreadInterruptedException when Map Analysis was closed just as a
-				// restarted check finished.
 				try { BeginInvoke(d); }
 				catch(ObjectDisposedException) { }
 				catch(InvalidOperationException) { }
@@ -311,9 +293,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Cursor.Current = Cursors.Default;
 				running = false;
 				stoprequested = false;
-				// Keep the expensive spatial index for another analysis run while the map
-				// revision is unchanged. Fixes and normal edits advance ChangeVersion and
-				// cause StartChecking to replace it automatically.
 				if(!Visible && blockmap != null)
 				{
 					blockmap.Dispose();
@@ -321,21 +300,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					blockmapversion = -1;
 				}
 				
-				// When no results found, show "no results" and disable the list
 				if(resultslist.Count == 0) 
 				{
 					results.Items.Add(new ResultNoErrors());
 					results.Enabled = false;
-					UpdateTitle(); //mxd
+					UpdateTitle();
 				} 
 				else 
 				{ 
-					ClearSelectedResult(); //mxd
+					ClearSelectedResult();
 				}
 			}
 		}
 		
-		// This starts checking
 		private void StartChecking()
 		{
 			if(running) return;
@@ -343,18 +320,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			
 			Cursor.Current = Cursors.WaitCursor;
 			
-			// Make or reuse the read-only spatial index shared by all checkers.
 			if(blockmap == null || blockmapversion != General.Map.ChangeVersion)
 			{
 				if(blockmap != null) blockmap.Dispose();
 				Stopwatch blockmapwatch = Stopwatch.StartNew();
-				RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
-				area = MapSet.IncreaseArea(area, General.Map.Map.Things);
-				blockmap = new BlockMap<BlockEntry>(area);
-				blockmap.AddLinedefsSet(General.Map.Map.Linedefs);
-				blockmap.AddSectorsSet(General.Map.Map.Sectors);
-				blockmap.AddThingsSet(General.Map.Map.Things);
-				blockmap.AddVerticesSet(General.Map.Map.Vertices); //mxd
+				blockmap = ErrorChecker.CreateBlockMap(General.Map.Map);
 				blockmapversion = General.Map.ChangeVersion;
 				General.WriteLogLine("Map Analysis spatial index built in " + blockmapwatch.ElapsedMilliseconds + " ms.");
 			}
@@ -363,7 +333,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.WriteLogLine("Map Analysis reused the spatial index for unchanged map revision " + blockmapversion + ".");
 			}
 			
-			//mxd. Open the results panel
 			if(!resultspanel.Visible) 
 			{
 				this.MinimumSize = new Size();
@@ -375,7 +344,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			progress.Value = 0;
 			results.Items.Clear();
 			results.Enabled = true;
-			resultslist = new List<ErrorResult>(); //mxd
+			resultslist = new List<ErrorResult>();
 			lock(pendingresultslock)
 			{
 				pendingresults.Clear();
@@ -390,7 +359,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			buttoncheck.Text = "Abort Analysis";
 			General.Interface.RedrawDisplay();
 			
-			// Start checking
 			running = true;
 			checksthread = new Thread(RunChecks);
 			checksthread.Name = "Error Checking Management";
@@ -404,10 +372,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 		
-		// This stops the checking
 		public void CloseWindow()
 		{
-			// Currently running?
 			if(running)
 			{
 				Cursor.Current = Cursors.WaitCursor;
@@ -416,7 +382,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			ClearSelectedResult();
 			
-			//mxd. Clear results 
 			resultslist.Clear();
 			results.Items.Clear();
 			if(!running && blockmap != null)
@@ -426,7 +391,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				blockmapversion = -1;
 			}
 
-			// Write checked status of checks to the config
 			foreach(CheckBox c in checks.Checkboxes)
 			{
 				Type t = c.Tag as Type;
@@ -438,11 +402,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.Hide();
 		}
 
-		// This clears the selected result
 		private void ClearSelectedResult()
 		{
-			results.SelectedItems.Clear(); //mxd
-			if(results.Items.Count == 0 && resultslist.Count > 0) //mxd
+			results.SelectedItems.Clear();
+			if(results.Items.Count == 0 && resultslist.Count > 0)
 				resultinfo.Text = "All results are hidden. Use context menu to show them.";
 			else
 				resultinfo.Text = "Select a result from the list to see more information.\r\nHold 'Ctrl' to select several results.\r\nHold 'Shift' to select a range of results.\r\nRight-click on a result to show context menu.";
@@ -451,25 +414,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			fix2.Visible = false;
 			fix3.Visible = false;
 
-			UpdateTitle(); //mxd
+			UpdateTitle();
 		}
 		
-		// This runs in a seperate thread to manage the checking threads
 		private void RunChecks()
 		{
 			List<ErrorChecker> checkers = new List<ErrorChecker>();
 			List<Thread> threads = new List<Thread>();
-			// Running every checker at once can saturate the UI thread with results and
-			// make analysis look frozen. Four workers keeps large-map checking responsive
-			// while still using multiple cores.
-			int maxthreads = Math.Max(1, Math.Min(4, Environment.ProcessorCount - 1));
+			int maxthreads = ErrorChecker.MaxConcurrentChecks;
 			int totalprogress = 0;
 			int nextchecker = 0;
 			
-			// Initiate all checkers
 			foreach(CheckBox c in checks.Checkboxes)
 			{
-				// Include this one?
 				if(c.Checked)
 				{
 					Type t = (c.Tag as Type);
@@ -477,7 +434,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					
 					try
 					{
-						// Create instance
 						checker = (ErrorChecker)Assembly.GetExecutingAssembly().CreateInstance(t.FullName, false, BindingFlags.Default, null, null, CultureInfo.CurrentCulture, new object[0]);
 					}
 					catch(TargetInvocationException ex)
@@ -490,14 +446,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					catch(Exception ex)
 					{
-						// Error!
 						General.ErrorLogger.Add(ErrorType.Error, "Failed to create class instance \"" + t.Name + "\"");
 						General.WriteLogLine(ex.GetType().Name + ": " + ex.Message);
 						SubmitResult(new ResultCheckerFailed(t.Name, ex.GetType().Name + ": " + ex.Message));
 						continue;
 					}
 					
-					// Add to list
 					if(checker != null)
 					{
 						checkers.Add(checker);
@@ -506,18 +460,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Sort the checkers with highest cost first
-			// See CompareTo method in ErrorChecker for sorting comparison
 			checkers.Sort();
 			
-			// Setup
 			SetProgressMaximum(totalprogress);
 			
-			// Continue while threads are running or checks are to be done
 			while(!stoprequested && ((nextchecker < checkers.Count) || (threads.Count > 0)))
 			{
-				// Start new thread when less than maximum number of
-				// threads running and there is more work to be done
 				while(!stoprequested && (threads.Count < maxthreads) && (nextchecker < checkers.Count))
 				{
 					ErrorChecker c = checkers[nextchecker++];
@@ -528,22 +476,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					threads.Add(t);
 				}
 				
-				// Remove threads that are done
 				for(int i = threads.Count - 1; i >= 0; i--)
 					if(!threads[i].IsAlive) threads.RemoveAt(i);
 				
-				// Handle thread interruption
 				try { Thread.Sleep(1); }
 				catch(ThreadInterruptedException)
 				{
-					// Retain compatibility with any external cancellation that still interrupts
-					// this thread, but consume it here instead of carrying it into a UI invoke.
 					stoprequested = true;
 					break;
 				}
 			}
 			
-			// Stop all running threads
 			foreach(Thread t in threads)
 			{
 				while(t.IsAlive)
@@ -555,12 +498,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					catch(ThreadInterruptedException)
 					{
-						// We have to continue, we can't just leave the other threads running!
 					}
 				}
 			}
 			
-			// Done
 			StopChecking();
 		}
 
@@ -576,7 +517,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			catch(ThreadInterruptedException)
 			{
-				// Normal cancellation path when analysis is aborted.
 			}
 			catch(Exception ex)
 			{
@@ -592,7 +532,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private Dictionary<Type, bool> GetSelectedTypes()
 		{
 			Dictionary<Type, bool> selectedtypes = new Dictionary<Type, bool>();
@@ -611,14 +550,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Events
 		
-		// Window closing
 		private void ErrorCheckForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			//mxd. Clear results 
 			resultslist.Clear();
 			results.Items.Clear();
 			
-			// If the user closes the form, then just cancel the mode
 			if(e.CloseReason == CloseReason.UserClosing)
 			{
 				e.Cancel = true;
@@ -627,10 +563,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Start/stop
 		private void buttoncheck_Click(object sender, EventArgs e)
 		{
-			// Currently running?
 			if(running)
 			{
 				Cursor.Current = Cursors.WaitCursor;
@@ -642,20 +576,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Close
 		private void closebutton_Click(object sender, EventArgs e)
 		{
 			General.Interface.Focus();
 			General.Editing.CancelMode();
 		}
 		
-		// Results selection changed
 		private void results_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			//mxd
 			if(bathselectioninprogress) return;
 			
-			// Anything selected?
 			if(results.SelectedItems.Count > 0)
 			{
 				ErrorResult firstresult = (results.SelectedItems[0] as ErrorResult);
@@ -668,7 +598,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					bool sametype = true;
 					List<ErrorResult> validresults = new List<ErrorResult>();
 
-					// Selected results have the same fixes?
 					foreach(var ri in results.SelectedItems)
 					{
 						ErrorResult result = ri as ErrorResult;
@@ -703,7 +632,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						fix3.Visible = false;
 					}
 
-					// Zoom to area
 					if(validresults.Count > 0)
 					{
 						RectangleF zoomarea = validresults[0].GetZoomArea();
@@ -717,7 +645,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				UpdateTitle(); //mxd
+				UpdateTitle();
 			}
 			else
 			{
@@ -727,10 +655,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 		
-		// First button
 		private void fix1_Click(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(results.SelectedItems.Count > 0)
 			{
 				if(running)
@@ -740,9 +666,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				else
 				{
 					ErrorResult r = (results.SelectedItem as ErrorResult);
-					if(r.Button1Click(false)) 
+					bool removingUnusedTextures = r is ResultUnusedTexture;
+					if(removingUnusedTextures && !CanRemoveSelectedMiddleTextures())
 					{
-						if(results.SelectedItems.Count > 1) FixSimilarErrors(r.GetType(), 1); //mxd
+						StartChecking();
+						return;
+					}
+					if(r.Button1Click(false))
+					{
+						if(results.SelectedItems.Count > 1) FixSimilarErrors(r.GetType(), 1);
+						if(removingUnusedTextures) General.Map.Data.UpdateUsedTextures();
 						StartChecking();
 					} 
 					else 
@@ -753,10 +686,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Second button
+		private bool CanRemoveSelectedMiddleTextures()
+		{
+			SRB2TextureUsage usage = null;
+			foreach(object selected in results.SelectedItems)
+			{
+				var result = selected as ResultUnusedTexture;
+				if(result == null || !result.IsMiddleTexture) continue;
+
+				if(usage == null) usage = new SRB2TextureUsage(General.Map.Map, false);
+				if(!result.CanRemoveMiddleTexture(usage)) return false;
+			}
+			return true;
+		}
+
 		private void fix2_Click(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(results.SelectedIndex >= 0)
 			{
 				if(running)
@@ -768,7 +713,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					ErrorResult r = (results.SelectedItem as ErrorResult);
 					if(r.Button2Click(false)) 
 					{
-						if(results.SelectedItems.Count > 1) FixSimilarErrors(r.GetType(), 2); //mxd
+						if(results.SelectedItems.Count > 1) FixSimilarErrors(r.GetType(), 2);
 						StartChecking();
 					} 
 					else 
@@ -779,10 +724,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Third button
 		private void fix3_Click(object sender, EventArgs e)
 		{
-			// Anything selected?
 			if(results.SelectedIndex >= 0)
 			{
 				if(running)
@@ -794,7 +737,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					ErrorResult r = (results.SelectedItem as ErrorResult);
 					if(r.Button3Click(false)) 
 					{
-						if(results.SelectedItems.Count > 1) FixSimilarErrors(r.GetType(), 3); //mxd
+						if(results.SelectedItems.Count > 1) FixSimilarErrors(r.GetType(), 3);
 						StartChecking();
 					} 
 					else 
@@ -805,7 +748,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private void FixSimilarErrors(Type type, int fixIndex) 
 		{
 			foreach(Object item in results.SelectedItems) 
@@ -821,7 +763,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private void toggleall_CheckedChanged(object sender, EventArgs e) 
 		{
 			foreach(CheckBox cb in checks.Checkboxes) cb.Checked = toggleall.Checked;
@@ -838,7 +779,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void resultcontextmenustrip_Opening(object sender, System.ComponentModel.CancelEventArgs e) 
 		{
-			//disable or enable stuff
 			bool haveresult = resultslist.Count > 0 && results.SelectedItems.Count > 0;
 			resultshowall.Enabled = (resultslist.Count > 0 && resultslist.Count > results.Items.Count);
 			resultselectcurrenttype.Enabled = haveresult;
@@ -850,21 +790,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void resultshowall_Click(object sender, EventArgs e) 
 		{
-			// Reset ignored items
 			foreach(ErrorResult result in resultslist) result.Hide(false);
 			
-			// Restore items
 			results.Items.Clear();
 			results.Items.AddRange(resultslist.ToArray());
 			hiddentresulttypes.Clear();
 
-			// Do the obvious
 			ClearSelectedResult();
 		}
 
 		private void resulthidecurrent_Click(object sender, EventArgs e) 
 		{
-			// Collect results to hide
 			List<ErrorResult> tohide = new List<ErrorResult>();
 			foreach(var ro in results.SelectedItems)
 			{
@@ -874,12 +810,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				tohide.Add(r);
 			}
 			
-			// Remove from the list
 			results.BeginUpdate();
 			foreach(ErrorResult r in tohide) results.Items.Remove(r);
 			results.EndUpdate();
 
-			// Do the obvious
 			ClearSelectedResult();
 		}
 
@@ -889,17 +823,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			List<ErrorResult> filtered = new List<ErrorResult>();
 			hiddentresulttypes.AddRange(tohide.Keys);
 
-			// Apply filtering
 			foreach(ErrorResult result in results.Items)
 			{
 				if(!tohide.ContainsKey(result.GetType())) filtered.Add(result);
 			}
 
-			// Replace items
 			results.Items.Clear();
 			results.Items.AddRange(filtered.ToArray());
 
-			// Do the obvious
 			ClearSelectedResult();
 		}
 
@@ -909,7 +840,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			List<ErrorResult> filtered = new List<ErrorResult>();
 			hiddentresulttypes.Clear();
 
-			// Apply filtering
 			foreach(ErrorResult result in results.Items)
 			{
 				Type curresulttype = result.GetType();
@@ -923,54 +853,46 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Replace items
 			results.Items.Clear();
 			results.Items.AddRange(filtered.ToArray());
 
-			// Do the obvious
 			ClearSelectedResult();
 		}
 
 		private void resultcopytoclipboard_Click(object sender, EventArgs e)
 		{
-			// Get results
 			StringBuilder sb = new StringBuilder();
 			foreach(ErrorResult result in results.SelectedItems) sb.AppendLine(result.ToString());
 			
 			try
 			{
-				//mxd. Set on clipboard
 				Clipboard.SetDataObject(sb.ToString(), true, 5, 200);
 
-				// Inform the user
 				General.Interface.DisplayStatus(StatusType.Info, "Analysis results copied to clipboard.");
 			}
 			catch(ExternalException)
 			{
-				// Inform the user
 				General.Interface.DisplayStatus(StatusType.Warning, "Failed to perform a Clipboard operation...");
 			}
 		}
 
 		private void results_KeyUp(object sender, KeyEventArgs e) 
 		{
-			// Copy descriptions to clipboard?
 			if(e.Control && e.KeyCode == Keys.C)
 			{
 				resultcopytoclipboard_Click(sender, EventArgs.Empty);
 			} 
-			// Select all?
 			else if(e.Control && e.KeyCode == Keys.A)
 			{
 				results.SelectedItems.Clear();
 
-				bathselectioninprogress = true; //mxd
-				results.BeginUpdate(); //mxd
+				bathselectioninprogress = true;
+				results.BeginUpdate();
 				for(int i = 0; i < results.Items.Count; i++) results.SelectedItems.Add(results.Items[i]);
-				results.EndUpdate(); //mxd
-				bathselectioninprogress = false; //mxd
+				results.EndUpdate();
+				bathselectioninprogress = false;
 
-				results_SelectedIndexChanged(this, EventArgs.Empty); //trigger update manually
+				results_SelectedIndexChanged(this, EventArgs.Empty);
 			}
 		}
 
@@ -979,18 +901,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Dictionary<Type, bool> toselect = GetSelectedTypes();
 			results.SelectedItems.Clear();
 
-			bathselectioninprogress = true; //mxd
-			results.BeginUpdate(); //mxd
+			bathselectioninprogress = true;
+			results.BeginUpdate();
 
 			for(int i = 0; i < results.Items.Count; i++) 
 			{
 				if(toselect.ContainsKey(results.Items[i].GetType())) results.SelectedItems.Add(results.Items[i]);
 			}
 
-			results.EndUpdate(); //mxd
-			bathselectioninprogress = false; //mxd
+			results.EndUpdate();
+			bathselectioninprogress = false;
 
-			results_SelectedIndexChanged(this, EventArgs.Empty); //trigger update manually
+			results_SelectedIndexChanged(this, EventArgs.Empty);
 		}
 
 		#endregion

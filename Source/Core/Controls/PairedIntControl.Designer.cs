@@ -34,9 +34,6 @@
 			this.value2 = new CodeImp.DoomBuilder.Controls.ButtonsNumericTextbox();
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.SuspendLayout();
-			// 
-			// bReset
-			// 
 			this.bReset.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reset;
 			this.bReset.Location = new System.Drawing.Point(136, 1);
 			this.bReset.Name = "bReset";
@@ -46,9 +43,6 @@
 			this.bReset.UseVisualStyleBackColor = true;
 			this.bReset.Visible = false;
 			this.bReset.Click += new System.EventHandler(this.bReset_Click);
-			// 
-			// value1
-			// 
 			this.value1.AllowDecimal = false;
 			this.value1.AllowExpressions = true;
 			this.value1.AllowNegative = true;
@@ -66,9 +60,6 @@
 			this.value1.TabIndex = 41;
 			this.value1.Tag = "offsetx_top";
 			this.value1.WhenTextChanged += new System.EventHandler(this.value1_WhenTextChanged);
-			// 
-			// value2
-			// 
 			this.value2.AllowDecimal = false;
 			this.value2.AllowExpressions = true;
 			this.value2.AllowNegative = true;
@@ -86,9 +77,6 @@
 			this.value2.TabIndex = 42;
 			this.value2.Tag = "offsety_top";
 			this.value2.WhenTextChanged += new System.EventHandler(this.value1_WhenTextChanged);
-			// 
-			// PairedIntControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.bReset);

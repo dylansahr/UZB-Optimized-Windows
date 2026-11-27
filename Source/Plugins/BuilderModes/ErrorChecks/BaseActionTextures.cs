@@ -29,7 +29,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// Determine if the sidedef's sector tag is for an inspected action and the sidedef will require a texture.
 		public bool RequiresTexture(Sidedef side, int tag)
 		{
 			return tags.Contains(tag) &&
@@ -39,7 +38,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				HasAdjustedSector(side);
 		}
 
-		// Gather all sector tags for the linedef actions being inspected.
 		private List<int> FindTags()
 		{
 			List<int> actions = FindActions();
@@ -77,7 +75,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return tags;
 		}
 
-		// Get the sector tag from linedef/things action arguments.
 		private int FindArgumentsSectorTag(int action, int[] args)
 		{
 			if (General.Map.Config.GetLinedefActionInfo(action).Args[0].Type == (int)UniversalType.SectorTag)
@@ -86,7 +83,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return 0;
 		}
 
-		// Gather the linedef specials from the configuration that this will inspect.
 		private List<int> FindActions()
 		{
 			List<int> actions = new List<int>();
@@ -98,10 +94,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return actions;
 		}
 
-		// Determine if tagged sectors for the given action will have its textures analyzed.
 		protected abstract bool InspectsAction(LinedefActionInfo info);
 
-		// Determine whether an upper or lower texture is required after the sector tag is activated.
 		protected abstract bool HasAdjustedSector(Sidedef side);
 
 		#endregion

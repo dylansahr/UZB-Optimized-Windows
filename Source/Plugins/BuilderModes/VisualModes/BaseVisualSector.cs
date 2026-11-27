@@ -41,14 +41,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private VisualCeiling ceiling;
 		private List<VisualFloor> extrafloors;
 		private List<VisualCeiling> extraceilings;
-		private readonly List<VisualFloor> extrabackfloors; //mxd
-		private readonly List<VisualCeiling> extrabackceilings; //mxd
+		private readonly List<VisualFloor> extrabackfloors;
+		private readonly List<VisualCeiling> extrabackceilings;
 		private Dictionary<Sidedef, VisualSidedefParts> sides;
 		
-		// If this is set to true, the sector will be rebuilt after the action is performed.
 		private bool changed;
 		
-		// Prevent recursion
 		private bool isupdating;
 
 		#endregion
@@ -59,46 +57,39 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public VisualCeiling Ceiling { get { return ceiling; } }
 		public List<VisualFloor> ExtraFloors { get { return extrafloors; } }
 		public List<VisualCeiling> ExtraCeilings { get { return extraceilings; } }
-		public List<VisualFloor> ExtraBackFloors { get { return extrabackfloors; } } //mxd
-		public List<VisualCeiling> ExtraBackCeilings { get { return extrabackceilings; } } //mxd
-		public Dictionary<Sidedef, VisualSidedefParts> Sides { get { return sides; } } //mxd
+		public List<VisualFloor> ExtraBackFloors { get { return extrabackfloors; } }
+		public List<VisualCeiling> ExtraBackCeilings { get { return extrabackceilings; } }
+		public Dictionary<Sidedef, VisualSidedefParts> Sides { get { return sides; } }
 		public bool Changed { get { return changed; } set { changed |= value; } }
 		
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public BaseVisualSector(BaseVisualMode mode, Sector s) : base(s)
 		{
 			this.mode = mode;
 			this.extrafloors = new List<VisualFloor>(2);
 			this.extraceilings = new List<VisualCeiling>(2);
-			this.extrabackfloors = new List<VisualFloor>(2); //mxd
-			this.extrabackceilings = new List<VisualCeiling>(2); //mxd
+			this.extrabackfloors = new List<VisualFloor>(2);
+			this.extrabackceilings = new List<VisualCeiling>(2);
 			this.sides = new Dictionary<Sidedef, VisualSidedefParts>(s.Sidedefs.Count);
 			
-			// Initialize
 			Rebuild();
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!IsDisposed)
 			{
-				// Clean up
 				sides = null;
 				floor = null;
 				ceiling = null;
 				extrafloors = null;
 				extraceilings = null;
 				
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -107,13 +98,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 		
-		// This retreives the sector data for this sector
 		public SectorData GetSectorData()
 		{
 			return mode.GetSectorData(this.Sector);
 		}
 		
-		// This updates this virtual the sector and neightbours if needed
 		override public void UpdateSectorGeometry(bool includeneighbours)
 		{
 			if(isupdating) return;
@@ -121,13 +110,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			isupdating = true;
 			changed = true;
 			
-			// Not sure what from this part we need, so commented out for now
-			SectorData data = mode.GetSectorDataEx(this.Sector); //mxd
-			if(data != null) //mxd
+			SectorData data = mode.GetSectorDataEx(this.Sector);
+			if(data != null)
 			{
 				data.Reset(false);
 
-				// Update sectors that rely on this sector
 				foreach(KeyValuePair<Sector, bool> s in data.UpdateAlso)
 				{
 					SectorData other = mode.GetSectorDataEx(s.Key);
@@ -135,13 +122,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Update only materialized visual things in this sector. Scanning the
-			// entire map here made small sector edits increasingly expensive.
 			mode.UpdateVisualThingsInSector(this.Sector, false);
 
 			if(includeneighbours)
 			{
-				// Also rebuild surrounding sectors, because outside sidedefs may need to be adjusted
 				foreach(Sidedef sd in this.Sector.Sidedefs)
 				{
 					if(sd.Other != null)
@@ -153,80 +137,63 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 							if(other != null)
 							{
-								other.Reset(other.UpdateAlso.Count > 0 ? true : false); // biwa. Make sure to reset the update status of dependend sectors. This fixes #250, where 3D floors where not updated when the control sector was sloped using line action 181
+								other.Reset(other.UpdateAlso.Count > 0 ? true : false);
 							}
 
-							// Resetting SectorData is not enough: the neighbouring visual sector
-							// owns the opposite wall face. Mark it for rebuild so height changes
-							// immediately update exposed walls and their F_SKY1/missing-texture
-							// state from either camera side.
 							vs.Changed = true;
 						}
 					}
 				}
 			}
 
-			Sector.UpdateFogColor(); //mxd
+			Sector.UpdateFogColor();
 			isupdating = false;
 		}
 
-		//mxd. call this to update sector and things in it when Sector.Fields are changed 
 		override public void UpdateSectorData() 
 		{
-			//update sector data
 			SectorData data = GetSectorData();
 			data.UpdateForced();
 
-			//update sector
 			Rebuild();
 
-			//update materialized things in this sector
 			mode.UpdateVisualThingsInSector(this.Sector, true);
 		}
 		
-		// This (re)builds the visual sector, calculating all geometry from scratch
 		public void Rebuild()
 		{
 			long rebuildstart = Clock.CurrentTime;
 			Dictionary<Sidedef, VisualSidedefParts> oldsides = sides ?? new Dictionary<Sidedef, VisualSidedefParts>(1);
 
-			// Forget old geometry
 			base.ClearGeometry();
 			
-			// Get sector data
 			SectorData data = GetSectorData();
 			if(!data.Updated) data.Update();
 			long dataready = Clock.CurrentTime;
 			
-			// Create floor
 			floor = (floor ?? new VisualFloor(mode, this));
 			if(floor.Setup(data.Floor, null)) AddGeometry(floor);
 			
-			// Create ceiling
 			ceiling = (ceiling ?? new VisualCeiling(mode, this));
 			if(ceiling.Setup(data.Ceiling, null)) AddGeometry(ceiling);
 			long planesready = Clock.CurrentTime;
 			
-			// Create 3D floors
 			for(int i = 0; i < data.ExtraFloors.Count; i++)
 			{
 				Effect3DFloor ef = data.ExtraFloors[i];
-				bool floorRequired = ef.VavoomType; //mxd
-				bool ceilingRequired = ef.VavoomType; //mxd
+				bool floorRequired = ef.VavoomType;
+				bool ceilingRequired = ef.VavoomType;
 
 				if(ef.VavoomType || !ef.IgnoreBottomHeight) 
 				{
-					//mxd. check if 3d floor is between real floor and ceiling
 					if(!ef.VavoomType) 
 					{
 						if(ef.Ceiling.plane.GetInverted().Normal != floor.Level.plane.Normal
 							|| ef.Ceiling.plane.Normal != ceiling.Level.plane.Normal) 
 						{
-							//mxd. check if at least one vertex of 3d floor is between floor and ceiling
 							floorRequired = Check3dFloorPlane(floor.Vertices, ceiling.Vertices, ef.Ceiling.plane);
 						
 						} 
-						//if floor, ceiling and 3d floor are not sloped, compare offsets
 						else if(-floor.Level.plane.Offset < ef.Ceiling.plane.Offset
 							&& ceiling.Level.plane.Offset > ef.Ceiling.plane.Offset) 
 						{
@@ -234,7 +201,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 					}
 
-					//mxd. Create a floor
 					if(floorRequired && ef.Ceiling.sector.IsDisposed == false) 
 					{
 						VisualFloor vf = (i < extrafloors.Count) ? extrafloors[i] : new VisualFloor(mode, this);
@@ -242,7 +208,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						{
 							base.AddGeometry(vf);
 
-							//mxd. add backside as well
 							if(!ef.VavoomType && ef.RenderInside) 
 							{
 								VisualFloor vfb = (i < extrabackfloors.Count) ? extrabackfloors[i] : new VisualFloor(mode, this);
@@ -254,17 +219,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				//mxd. check if 3d ceiling is between real floor and ceiling
 				if(!ef.VavoomType) 
 				{
 					if(ef.Floor.plane.GetInverted().Normal != ceiling.Level.plane.Normal
 						|| ef.Floor.plane.Normal != floor.Level.plane.Normal) 
 					{
-						//mxd. check if at least one vertex of 3d ceiling is between floor and ceiling
 						ceilingRequired = Check3dFloorPlane(floor.Vertices, ceiling.Vertices, ef.Floor.plane);
 					
 					}
-					//if floor, ceiling and 3d ceiling are not sloped, compare offsets
 					else if(ceiling.Level.plane.Offset > -ef.Floor.plane.Offset
 						&& floor.Level.plane.Offset > ef.Floor.plane.Offset) 
 					{
@@ -272,7 +234,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				//mxd. Create a ceiling
 				if(ceilingRequired && ef.Floor.sector.IsDisposed == false) 
 				{
 					VisualCeiling vc = (i < extraceilings.Count) ? extraceilings[i] : new VisualCeiling(mode, this);
@@ -280,7 +241,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						base.AddGeometry(vc);
 
-						//mxd. add backside as well
 						if(!ef.VavoomType && (ef.RenderInside || ef.IgnoreBottomHeight)) 
 						{
 							VisualCeiling vcb = (i < extrabackceilings.Count) ? extrabackceilings[i] : new VisualCeiling(mode, this);
@@ -293,11 +253,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			long extrafloorsready = Clock.CurrentTime;
 
-			// Build every wall while the sector data is current. Deferring individual
-			// wall creation until it entered the camera caused a visible blank frame and
-			// allowed old lighting/offset data to survive until that wall was aimed at.
-			// Reuse the existing wall objects where possible so rebuilds still avoid
-			// unnecessary allocations.
 			sides = new Dictionary<Sidedef, VisualSidedefParts>(base.Sector.Sidedefs.Count);
 			foreach(Sidedef sd in base.Sector.Sidedefs)
 			{
@@ -306,7 +261,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				BuildSidedefGeometry(sd, parts, data);
 			}
 			
-			// Done
 			changed = false;
 
 			long total = Clock.CurrentTime - rebuildstart;
@@ -399,7 +353,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					+ (sd.Other != null) + ", local 3D floors " + data.ExtraFloors.Count + ")");
 		}
 
-		// A deferred texture completion must still belong to the current sector/effect.
 		internal bool IsCurrentTextureSurface(VisualGeometry geometry)
 		{
 			if(IsDisposed || geometry == null) return false;
@@ -427,9 +380,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				|| object.ReferenceEquals(geometry, parts.middledouble) || object.ReferenceEquals(geometry, parts.middlesingle);
 		}
 
-		// Re-register every currently valid part of one wall. SetupAllParts can update
-		// an existing surface, but it cannot insert a middle texture whose old setup had
-		// zero triangles into VisualSector's draw list (or remove one that vanished).
 		public void RefreshSidedefGeometry(Sidedef sd)
 		{
 			if(IsDisposed || sd == null || sd.IsDisposed || sd.Sector != Sector) return;
@@ -453,18 +403,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(Sidedef sd in Sector.Sidedefs) PrepareSidedefGeometry(sd);
 		}
 		
-		// This returns the visual sidedef parts for a given sidedef
 		public VisualSidedefParts GetSidedefParts(Sidedef sd)
 		{
 			return (sides.ContainsKey(sd) ? sides[sd] : new VisualSidedefParts());
 		}
 
-		//mxd. Checks if given plane is between given floor and ceiling vertices
 		private static bool Check3dFloorPlane(WorldVertex[] floorverts, WorldVertex[] ceilingverts, Plane plane) 
 		{
 			bool show = false;
 
-			//check floor
 			for(int c = 0; c < floorverts.Length; c++) 
 			{
 				if(plane.GetZ(new Vector2D(floorverts[c].x, floorverts[c].y)) > Math.Round(floorverts[c].z, 3)) 
@@ -476,7 +423,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(!show) return false;
 
-			//check ceiling
 			for(int c = 0; c < ceilingverts.Length; c++) 
 			{
 				if(plane.GetZ(new Vector2D(ceilingverts[c].x, ceilingverts[c].y)) < Math.Round(ceilingverts[c].z, 3))

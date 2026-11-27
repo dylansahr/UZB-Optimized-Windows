@@ -46,7 +46,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Properties
 
-		internal bool Volatile { get { return attributes.Volatile; } set { attributes.Volatile = value; } } //mxd
+		internal bool Volatile { get { return attributes.Volatile; } set { attributes.Volatile = value; } }
 
 		#endregion
 
@@ -61,24 +61,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.ShowHelp("e_findreplace.html");
 		}
 
-		// Cancelled
 		public override void OnCancel()
 		{
-			// Cancel base class
 			base.OnCancel();
 
-			// Return to base mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 			renderer.SetPresentation(Presentation.Standard);
 			General.Map.Map.SelectionType = SelectionType.All;
 			
-			// Select linedefs by sectors
 			foreach(Linedef ld in General.Map.Map.Linedefs)
 			{
 				if(ld.Selected == false)
@@ -90,45 +85,34 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Show toolbox window
 			BuilderPlug.Me.FindReplaceForm.Show((Form)General.Interface, this);
 		}
 
-		// Disenagaging
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
-			// Hide object info
 			General.Interface.HideInfo();
 			
-			// Hide toolbox window
 			BuilderPlug.Me.FindReplaceForm.Hide();
 		}
 
-		// This applies the curves and returns to the base mode
 		public override void OnAccept()
 		{
-			// Snap to map format accuracy
 			General.Map.Map.SnapAllToAccuracy();
 
-			// Update caches
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 
-			// Return to base mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Redrawing display
 		public override void OnRedrawDisplay()
 		{
-			// Get the selection
 			FindReplaceObject[] selection = BuilderPlug.Me.FindReplaceForm.GetSelection();
 
 			renderer.RedrawSurface();
 
-			// Render lines
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -138,7 +122,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.Map.Things, General.Settings.ActiveThingsAlpha);
@@ -148,7 +131,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 			
-			// Render overlay
 			if(renderer.StartOverlay(true))
 			{
 				if(BuilderPlug.Me.FindReplaceForm.Finder != null)

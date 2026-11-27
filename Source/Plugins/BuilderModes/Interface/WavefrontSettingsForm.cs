@@ -59,7 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				tbExportPath.Text = saveFileDialog.FileName;
 			}
 
-			//restore settings
 			cbExportTextures.Checked = General.Settings.ReadPluginSetting("objexporttextures", false);
 			cbExportForGZDoom.Checked = General.Settings.ReadPluginSetting("objgzdoomscale", false);
 			nudScale.Value = (decimal)General.Settings.ReadPluginSetting("objscale", 1.0f);
@@ -91,9 +90,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			cbGenerateCode.Checked = General.Settings.ReadPluginSetting("objgeneratecode", true);
 			cbGenerateModeldef.Checked = General.Settings.ReadPluginSetting("objgeneratemodeldef", true);
 
-			// Toggle enable/disable manually because cbFixScale is a child of the group box, so disabling
-			// the group box would also disable cbFixScale
-			//foreach (Control c in gbGZDoom.Controls)
 			foreach (Control c in cbExportForGZDoom.Parent.Controls)
 			{
 				if (c != cbExportForGZDoom)
@@ -102,7 +98,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 			if (cbExportForGZDoom.Checked)
 			{
-				// gbActorFormat.Enabled = gbActorSettings.Enabled = cbGenerateCode.Checked;
 				gbActorFormat.Enabled = gbActorSettings.Enabled = tbActorPath.Enabled = bBrowseActorPath.Enabled = cbGenerateCode.Checked;
 				tbModelPath.Enabled = bBrowseModelPath.Enabled = cbExportForGZDoom.Checked;
 			}
@@ -132,7 +127,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void export_Click(object sender, EventArgs e) 
 		{
-			// Check settings
 			if (cbExportForGZDoom.Checked)
 			{
 				if (tbActorName.Text.Trim().Length == 0)
@@ -177,7 +171,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 					return;
 				}
 			}
-			else // Not exporting for GZDoom
+			else
 			{
 				if (nudScale.Value == 0)
 				{
@@ -192,7 +186,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				}
 			}
 
-			//save settings
 			General.Settings.WritePluginSetting("objexporttextures", cbExportTextures.Checked);
 			General.Settings.WritePluginSetting("objgzdoomscale", cbExportForGZDoom.Checked);
 			General.Settings.WritePluginSetting("objscale", (float)nudScale.Value);
@@ -226,8 +219,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void cbFixScale_CheckedChanged(object sender, EventArgs e)
 		{
-			// Toggle enable/disable manually because cbFixScale is a child of the group box, so disabling
-			// the group box would also disable cbFixScale
 			foreach(Control c in cbExportForGZDoom.Parent.Controls)
 			{
 				if (c != cbExportForGZDoom && c != gbActorSettings && c != gbActorFormat)

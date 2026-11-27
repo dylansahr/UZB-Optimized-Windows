@@ -38,12 +38,15 @@ namespace CodeImp.DoomBuilder.Controls
 		private TypeHandler typehandler;
 		private bool ignorebuttonchange;
 		private bool forcevalidate;
+		private bool optionsPending;
+
+		internal Func<bool> BrowseOverride { get; set; }
 		
 		#endregion
 
 		#region ================== Properties
 
-		public override string Text { get { return combobox.Text; }	} //mxd
+		public override string Text { get { return combobox.Text; }	}
 
 		[Browsable(true)]
 		[Category("Action")]
@@ -54,20 +57,32 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Constructor
 
-		// Constructor
 		public ArgumentBox()
 		{
-			// Initialize
 			InitializeComponent();
 			scrollbuttons.Value = 0;
 			combobox.MouseWheel += combobox_MouseWheel;
+			combobox.KeyDown += combobox_KeyDown;
+			combobox.Enter += combobox_Enter;
+			combobox.DropDown += combobox_Enter;
 		}
 
 		#endregion
 		
 		#region ================== Events
 
-		// When control resizes
+		private void combobox_KeyDown(object sender, KeyEventArgs e)
+		{
+			if(e.KeyData != (Keys.Control | Keys.A)) return;
+			combobox.SelectAll();
+			e.SuppressKeyPress = true;
+		}
+
+		private void combobox_Enter(object sender, EventArgs e)
+		{
+			PopulateOptions();
+		}
+
 		private void ArgumentBox_Resize(object sender, EventArgs e)
 		{
 			if(button.Visible)
@@ -82,37 +97,29 @@ namespace CodeImp.DoomBuilder.Controls
 			Height = button.Height;
 		}
 
-		// When control layout is aplied
 		private void ArgumentBox_Layout(object sender, LayoutEventArgs e)
 		{
 			ArgumentBox_Resize(sender, e);
 		}
 
-		// When the entered value needs to be validated
 		private void combobox_Validating(object sender, CancelEventArgs e)
 		{
 			string str = combobox.Text.Trim().ToLowerInvariant();
 			str = str.TrimStart('+', '-', '<', '>');
 
-			// Anything in the box?
 			if(combobox.Text.Trim().Length > 0)
 			{
-				// Prefixed?
 				if(CheckIsRelative())
 				{
-					// Try parsing to number
 					int num;
 					if(!int.TryParse(str, NumberStyles.Integer, CultureInfo.CurrentCulture, out num))
 					{
-						// Invalid relative number
 						combobox.SelectedItem = null;
 						combobox.Text = "";
 					}
 				}
 				else
 				{
-					// Set the value. The type handler will validate it
-					// and make the best possible choice.
 					typehandler.SetValue(combobox.Text);
 					combobox.SelectedItem = null;
 					combobox.Text = typehandler.GetStringValue();
@@ -120,23 +127,22 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// When browse button is clicked
 		private void button_Click(object sender, EventArgs e)
 		{
-			// Browse for a value
-			typehandler.Browse(this);
-			combobox.SelectedItem = null;
-			combobox.Text = typehandler.GetStringValue();
+			if(BrowseOverride?.Invoke() != true)
+			{
+				typehandler.Browse(this);
+				combobox.SelectedItem = null;
+				combobox.Text = typehandler.GetStringValue();
+			}
 			combobox.Focus();
 			combobox.SelectAll();
 		}
 
-		// Text changes
 		private void combobox_TextChanged(object sender, EventArgs e)
 		{
 			scrollbuttons.Enabled = !CheckIsRelative();
 
-			//mxd. Update button image?
 			if(typehandler.DynamicImage)
 			{
 				combobox_Validating(sender, new CancelEventArgs());
@@ -151,7 +157,6 @@ namespace CodeImp.DoomBuilder.Controls
 			ValueChanged?.Invoke(sender, EventArgs.Empty);
 		}
 
-		// Mouse wheel used
 		private void combobox_MouseWheel(object sender, MouseEventArgs e)
 		{
 			if(scrollbuttons.Visible)
@@ -163,11 +168,10 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			else
 			{
-				forcevalidate = true; // Make sure that the value is validated
+				forcevalidate = true;
 			}
 		}
 		
-		// Scroll buttons clicked
 		private void scrollbuttons_ValueChanged(object sender, EventArgs e)
 		{
 			if(!ignorebuttonchange)
@@ -190,72 +194,68 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 		
-		// This sets up the control for a specific argument
 		public void Setup(ArgumentInfo arginfo)
+		{
+			Setup(arginfo, false);
+		}
+
+		internal void Setup(ArgumentInfo arginfo, bool deferOptions)
 		{
 			int oldvalue = 0;
 			
-			// Get the original value
 			if(typehandler != null) oldvalue = typehandler.GetIntValue();
 			
-			// Get the type handler
 			typehandler = General.Types.GetArgumentHandler(arginfo);
 			
-			// Clear combobox
-			combobox.SelectedItem = null;
-			combobox.Items.Clear();
-
-			// Check if this supports enumerated options
-			if(typehandler.IsEnumerable) 
+			bool enumerable = typehandler.IsEnumerable;
+			bool browsable = !enumerable && typehandler.IsBrowseable;
+			SuspendLayout();
+			combobox.BeginUpdate();
+			try
 			{
-				// Show the combobox
-				button.Visible = false;
-				scrollbuttons.Visible = false;
-				combobox.DropDownStyle = ComboBoxStyle.DropDown;
+				optionsPending = false;
+				combobox.AutoCompleteMode = AutoCompleteMode.None;
+				if(combobox.Items.Count != 0) combobox.Items.Clear();
+				button.Visible = browsable;
+				if(browsable) button.Image = typehandler.BrowseImage;
+				scrollbuttons.Visible = !enumerable && !browsable;
+				combobox.DropDownStyle = enumerable ? ComboBoxStyle.DropDown : ComboBoxStyle.Simple;
+				optionsPending = enumerable;
+			}
+			finally
+			{
+				combobox.EndUpdate();
+				ResumeLayout(false);
+			}
+
+			if(!deferOptions || combobox.ContainsFocus) PopulateOptions();
+
+			ArgumentBox_Resize(this, EventArgs.Empty);
+			
+			if(!string.IsNullOrEmpty(combobox.Text)) SetValue(oldvalue);
+		}
+
+		private void PopulateOptions()
+		{
+			if(!optionsPending) return;
+			optionsPending = false;
+			string value = combobox.Text;
+			combobox.BeginUpdate();
+			try
+			{
 				combobox.Items.AddRange(typehandler.GetEnumList().ToArray());
 				#if MONO_WINFORMS
-					combobox.DropDownWidth = Tools.GetDropDownWidth(combobox)+30;
+					combobox.DropDownWidth = Tools.GetDropDownWidth(combobox) + 30;
 				#else
 					combobox.DropDownWidth = Tools.GetDropDownWidth(combobox);
 				#endif
 			}
-			// Check if browsable
-			else if(typehandler.IsBrowseable)
-			{
-				// Show the button
-				button.Visible = true;
-				button.Image = typehandler.BrowseImage;
-				scrollbuttons.Visible = false;
-				combobox.DropDownStyle = ComboBoxStyle.Simple;
-			}
-			else
-			{
-				// Show textbox with scroll buttons
-				button.Visible = false;
-				scrollbuttons.Visible = true;
-				combobox.DropDownStyle = ComboBoxStyle.Simple;
-			}
-
-			//mxd
-			if(typehandler.IsEnumerable) 
-			{
-				combobox.AutoCompleteMode = AutoCompleteMode.Suggest;
-				combobox.AutoCompleteSource = AutoCompleteSource.ListItems;
-			} 
-			else 
-			{
-				combobox.AutoCompleteMode = AutoCompleteMode.None;
-				combobox.AutoCompleteSource = AutoCompleteSource.None;
-			}
-			
-			// Setup layout
-			ArgumentBox_Resize(this, EventArgs.Empty);
-			
-			//mxd. If not mixed values, re-apply the old value
-			if(!string.IsNullOrEmpty(combobox.Text)) SetValue(oldvalue);
+			finally { combobox.EndUpdate(); }
+			combobox.AutoCompleteSource = AutoCompleteSource.ListItems;
+			combobox.AutoCompleteMode = AutoCompleteMode.Suggest;
+			if(combobox.Text != value) combobox.Text = value;
 		}
 
-		// This sets the value
 		public void SetValue(int value)
 		{
 			typehandler.SetValue(value);
@@ -264,7 +264,6 @@ namespace CodeImp.DoomBuilder.Controls
 			combobox_Validating(this, new CancelEventArgs());
 		}
 
-		//mxd. this sets default value
 		public void SetDefaultValue() 
 		{
 			typehandler.ApplyDefaultValue();
@@ -273,7 +272,6 @@ namespace CodeImp.DoomBuilder.Controls
 			combobox_Validating(this, new CancelEventArgs());
 		}
 
-		// This clears the value
 		public void ClearValue()
 		{
 			typehandler.SetValue("");
@@ -281,93 +279,73 @@ namespace CodeImp.DoomBuilder.Controls
 			combobox.Text = "";
 		}
 
-		// This checks if the number is relative
 		public bool CheckIsRelative()
 		{
-			// Prefixed with +++, ---, <, >, ++ or --?
 			string str = combobox.Text.Trim();
 			return (str.StartsWith("+++") || str.StartsWith("---") 
 				|| str.StartsWith("++") || str.StartsWith("--") 
 				|| str.StartsWith("<") || str.StartsWith(">"));
 		}
 		
-		// This returns the selected value
-		public int GetResult(int original) { return GetResult(original, 0); } //mxd
+		public int GetResult(int original) { return GetResult(original, 0); }
 		public int GetResult(int original, int step)
 		{
 			int result;
 			
-			// Strip prefixes
 			string str = combobox.Text.Trim().ToLowerInvariant();
-			string numstr = str.TrimStart('+', '-', '<', '>'); //mxd
+			string numstr = str.TrimStart('+', '-', '<', '>');
 
-			// Anything in the box?
 			if(numstr.Length > 0)
 			{
-				//mxd. Prefixed with +++?
 				if(str.StartsWith("+++"))
 				{
-					// Add offset to number
 					int num;
 					if(!int.TryParse(numstr, out num)) num = 0;
 					result = original + num * step;
 				}
-				//mxd. Prefixed with ---?
 				else if(str.StartsWith("---"))
 				{
-					// Subtract offset from number
 					int num;
 					if(!int.TryParse(numstr, out num)) num = 0;
 					result = original - num * step;
 				}
-				// mxd. Prefixed with <?
 				else if(str.StartsWith("<"))
 				{
-					// Incremental decrease
 					int num;
 					if(!int.TryParse(numstr, out num)) num = 0;
 					result = num - step;
 				}
-				// mxd. Prefixed with >?
 				else if(str.StartsWith(">"))
 				{
-					// Incremental increase
 					int num;
 					if(!int.TryParse(numstr, out num)) num = 0;
 					result = num + step;
 				}
-				// Prefixed with ++?
 				else if(str.StartsWith("++"))
 				{
-					// Add number to original
 					int num;
 					if(!int.TryParse(numstr, out num)) num = 0;
 					result = original + num;
 				}
-				// Prefixed with --?
 				else if(str.StartsWith("--"))
 				{
-					// Subtract number from original
 					int num;
 					if(!int.TryParse(numstr, out num)) num = 0;
 					result = original - num;
 				}
 				else
 				{
-					// Return the value
 					result = typehandler.GetIntValue();
 				}
 			}
 			else
 			{
-				// Just return the original
 				result = original;
 			}
 
 			return General.Clamp(result, General.Map.FormatInterface.MinArgument, General.Map.FormatInterface.MaxArgument);
 		}
 
-		//mxd. Very tricky way to close parent control by pressing ENTER or ESCAPE key when combobox.DropDownStyle == ComboBoxStyle.Simple
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData) 
 		{
 			if(this.ActiveControl == combobox && combobox.DropDownStyle == ComboBoxStyle.Simple 

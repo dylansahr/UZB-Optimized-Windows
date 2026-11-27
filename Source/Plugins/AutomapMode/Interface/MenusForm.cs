@@ -24,10 +24,9 @@ namespace CodeImp.DoomBuilder.AutomapMode
 
 		public void Register()
 		{
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 
 #if MONO_WINFORMS
-			// Mono is bugged, buttons only work correctly when the are removed from their parent toolstrip first
 			toolStrip1.Items.Clear();
 #endif
 
@@ -38,12 +37,12 @@ namespace CodeImp.DoomBuilder.AutomapMode
 			General.Interface.AddButton(colorpresetseparator);
 			General.Interface.AddButton(colorpresetlabel);
 			General.Interface.AddButton(colorpreset);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 		}
 
 		public void Unregister()
 		{
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.RemoveButton(colorpreset);
 			General.Interface.RemoveButton(colorpresetlabel);
 			General.Interface.RemoveButton(colorpresetseparator);
@@ -51,7 +50,7 @@ namespace CodeImp.DoomBuilder.AutomapMode
             General.Interface.RemoveButton(showtextures);
             General.Interface.RemoveButton(showsecretsectors);
 			General.Interface.RemoveButton(showhiddenlines);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 		}
 
 		private void showhiddenlines_CheckedChanged(object sender, EventArgs e)

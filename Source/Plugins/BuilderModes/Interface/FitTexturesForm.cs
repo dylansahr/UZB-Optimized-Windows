@@ -24,7 +24,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public Rectangle GlobalBounds;
 		public Rectangle Bounds;
 
-		//Initial texture coordinats
 		public double InitialOffsetX;
 		public double InitialOffsetY;
 		public double ControlSideOffsetX;
@@ -46,14 +45,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private double prevhorizrepeat;
 		private double prevvertrepeat;
 
-		// Settings
 		private static double horizontalrepeat = 1.0;
 		private static double verticalrepeat = 1.0;
 		private static bool fitacrosssurfaces = true;
 		private static bool fitwidth = true;
 		private static bool fitheight = true;
 
-		//Surface stuff
 		private List<SortedVisualSide> strips;
 
 		#endregion
@@ -77,10 +74,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public bool Setup(IEnumerable<BaseVisualGeometrySidedef> sides)
 		{
-			// Get shapes
 			strips = BuilderModesTools.SortVisualSides(sides);
 
-			// No dice...
 			if(strips.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Failed to setup sidedef chains...");
@@ -89,10 +84,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return false;
 			}
 
-			// Restore settings
 			blockupdate = true;
 
-			// Make sure we start with sensible values for horizontal and vertical repeat
 			if (horizontalrepeat == 0.0)
 				horizontalrepeat = 1.0;
 
@@ -111,7 +104,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			blockupdate = false;
 
-			//trigger update
 			UpdateChanges();
 
 			return true;
@@ -119,7 +111,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void UpdateChanges()
 		{
-			// Apply changes
 			FitTextureOptions options = new FitTextureOptions
 			                            {
 											FitAcrossSurfaces = (cbfitconnected.Enabled && cbfitconnected.Checked),
@@ -131,12 +122,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 											AutoHeight = cbautoheight.Checked
 			                            };
 
-			// Default horizonal repeat to 1 if  the value can't be parsed or if it's 0
 			double hrepeat = horizrepeat.GetResultFloat(double.NaN);
 			if (double.IsNaN(hrepeat) || hrepeat == 0.0)
 				hrepeat = 1.0;
 
-			// Default vertical repeat to 1 if  the value can't be parsed or if it's 0
 			double vrepeat = vertrepeat.GetResultFloat(double.NaN);
 			if (double.IsNaN(vrepeat) || vrepeat == 0.0)
 				vrepeat = 1.0;
@@ -149,11 +138,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void UpdateRepeatGroup()
 		{
-			// Disable whole group?
 			repeatgroup.Enabled = cbfitwidth.Checked || cbfitheight.Checked;
 			if(!repeatgroup.Enabled) return;
 
-			// Update control status
 			cbautowidth.Enabled = cbfitwidth.Checked;
 			patternwidth.Enabled = cbfitwidth.Checked && (cbautowidth.Enabled && cbautowidth.Checked);
 			labelpatternwidth.Enabled = patternwidth.Enabled;
@@ -177,7 +164,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			location = this.Location;
 
-			// Store settings
 			if(this.DialogResult == DialogResult.OK)
 			{
 				horizontalrepeat = horizrepeat.GetResultFloat(0);

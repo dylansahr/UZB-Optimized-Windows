@@ -99,15 +99,12 @@ namespace CodeImp.DoomBuilder.Dehacked
 
 			using (datareader = new StreamReader(data.Stream, Encoding.ASCII))
 			{
-				//if (!ParseHeader())
-				//	return false;
 
 				while (!datareader.EndOfStream)
 				{
 					line = GetLine();
 					string lowerline = line.ToLowerInvariant();
 
-					// Skip blank lines and comments
 					if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#"))
 						continue;
 
@@ -142,13 +139,11 @@ namespace CodeImp.DoomBuilder.Dehacked
 					}
 					else
 					{
-						// Just read over any block we don't know or care about
 						ParseDummy();
 					}
 				}
 			}
 
-			// Process text replacements. This just renames sprites
 			foreach(int key in dehackeddata.Sprites.Keys)
 			{
 				string sprite = dehackeddata.Sprites[key];
@@ -158,28 +153,21 @@ namespace CodeImp.DoomBuilder.Dehacked
 					sprites[key] = sprite;
 			}
 
-			// Replace or add new sprites. Apparently sprites in the [SPRITES] block have precedence over text replacements
 			foreach(int key in renamedsprites.Keys)
 				sprites[key] = renamedsprites[key];
 
 			foreach(int key in newsprites.Keys)
-				// Should anything be done when a new sprite redefines a sprite number that already exists?
 				sprites[key] = newsprites[key];
 			
-			// Assign all frames that have not been redefined in the Dehacked patch to our dictionary of frames
 			foreach(int key in dehackeddata.Frames.Keys)
 			{
 				if (!frames.ContainsKey(key))
 					frames[key] = dehackeddata.Frames[key];
 			}
 
-			// Process the frames. Pass the base frame to the Process method, since we need to copy properties
-			// of the frames that are not defined in the Dehacked patch
 			foreach(DehackedFrame f in frames.Values)
 				f.Process(sprites, dehackeddata.Frames.ContainsKey(f.Number) ? dehackeddata.Frames[f.Number] : null);
 
-			// Process things. Pass the base thing to the Process method, since we need to copy properties
-			// of the thing that are not defined in the Dehacked patch
 			foreach (DehackedThing t in things)
 				t.Process(frames, dehackeddata.BitMnemonics, dehackeddata.Things.ContainsKey(t.Number) ? dehackeddata.Things[t.Number] : null, availablesprites);
 
@@ -199,13 +187,9 @@ namespace CodeImp.DoomBuilder.Dehacked
 			{
 				line = line.Trim();
 
-				// Editor key?
 				if (line.StartsWith("#$"))
 					return line;
 
-				// Cut everything from the line after a #, unless it's the "ID #" field, then cut everything after then next #
-				// This is technically against the (nowhere officially defined) DeHackEd specs, but of course people manually
-				// added comments at the end of lines anyway and got away with it
 				return Regex.Replace(line, @"\s*(id\s+#)?([^#]*)(#[^$].+)?", "$1$2", RegexOptions.IgnoreCase).Trim();
 			}
 
@@ -290,7 +274,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 			string fieldkey = string.Empty;
 			string fieldvalue = string.Empty;
 
-			// We expect the "Doom version = xxx" string
 			if (!GetKeyValueFromLine(line, out fieldkey, out fieldvalue))
 				return false;
 
@@ -310,7 +293,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 			string fieldkey = string.Empty;
 			string fieldvalue = string.Empty;
 
-			// We expect the "Patch format = xxx" string
 			if (!GetKeyValueFromLine(line, out fieldkey, out fieldvalue))
 				return false;
 
@@ -334,7 +316,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 			string fieldkey = string.Empty;
 			string fieldvalue = string.Empty;
 
-			// Read starting header
 			string line = GetLine();
 			if (line != "Patch File for DeHackEd v3.0")
 			{
@@ -342,7 +323,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 				return false;
 			}
 
-			// Skip all empty lines or comments
 			do
 			{
 				line = GetLine();
@@ -353,7 +333,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 				}
 			} while (string.IsNullOrWhiteSpace(line) || line.StartsWith("#"));
 
-			// Now we expect the "Doom version = xxx" string
 			if (!GetKeyValueFromLine(line, out fieldkey, out fieldvalue))
 				return false;
 
@@ -365,7 +344,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 			else if (!supportedpatchversions.Contains(fieldvalue))
 				LogWarning("Unexpected Doom version. Expected one of " + string.Join(", ", supportedpatchversions) + ", got " + fieldvalue + ". Parsing might not work correctly");
 
-			// Skip all empty lines or comments
 			do
 			{
 				line = GetLine();
@@ -376,7 +354,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 				}
 			} while (string.IsNullOrWhiteSpace(line) || line.StartsWith("#"));
 
-			// Now we expect the "Patch format = xxx" string
 			if (!GetKeyValueFromLine(line, out fieldkey, out fieldvalue))
 				return false;
 
@@ -398,8 +375,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 		/// <returns>true if paring was successful, otherwise false</returns>
 		private bool ParseThing(string line)
 		{
-			// Thing headers have the format "Thing <thingnumber> (<thingname>)". Note that "thingnumber" is not the
-			// DoomEdNum, but the Dehacked thing number
 			Regex re = new Regex(@"thing\s+(-?\d+)(\s+\((.+)\))?", RegexOptions.IgnoreCase);
 			Match m = re.Match(line);
 
@@ -443,7 +418,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 		/// <returns>true if paring was successful, otherwise false</returns>
 		private bool ParseFrame(string line)
 		{
-			// Frame headers have the format "Frame <framenumber"
 			Regex re = new Regex(@"frame\s+(\d+)", RegexOptions.IgnoreCase);
 			Match m = re.Match(line);
 
@@ -483,7 +457,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 		/// <returns>true if paring was successful, otherwise false</returns>
 		private bool ParseText(string line)
 		{
-			// Text replacement headers have the format "Text <originallength> <newlength>"
 			Regex re = new Regex(@"text\s+(\d+)\s+(\d+)", RegexOptions.IgnoreCase);
 			Match m = re.Match(line);
 
@@ -496,11 +469,9 @@ namespace CodeImp.DoomBuilder.Dehacked
 			int textreplaceoldcount = int.Parse(m.Groups[1].Value);
 			int textreplacenewcount = int.Parse(m.Groups[2].Value);
 
-			// Read the old text character by character
 			StringBuilder oldtext = new StringBuilder(textreplaceoldcount);
 			while (textreplaceoldcount > 0)
 			{
-				// Sanity check for malformed patches, for example in dbimpact.wad (see https://github.com/jewalky/UltimateDoomBuilder/issues/673)
 				if (datareader.EndOfStream)
 				{
 					LogError("Reached enexpected end of file when " + textreplaceoldcount + (textreplaceoldcount == 1 ? " more character was" : " more characters were") + " expected");
@@ -509,11 +480,8 @@ namespace CodeImp.DoomBuilder.Dehacked
 
 				int c = datareader.Read();
 
-				// Dehacked patches use Windows style CRLF line endings, but text replacements
-				// actually only use LF, so we have to ignore the CR
 				if (c == '\r') continue;
 
-				// Since we're not reading line by line we have to increment the line number ourselves
 				if (c == '\n') linenumber++;
 
 				oldtext.Append(Convert.ToChar(c));
@@ -523,7 +491,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 			StringBuilder newtext = new StringBuilder();
 			while (textreplacenewcount > 0)
 			{
-				// Sanity check for malformed patches, for example in dbimpact.wad (see https://github.com/jewalky/UltimateDoomBuilder/issues/673)
 				if (datareader.EndOfStream)
 				{
 					LogWarning("Reached unexpected end of file when " + textreplacenewcount + (textreplacenewcount == 1 ? " more character was" : " more characters were") + " expected");
@@ -532,18 +499,14 @@ namespace CodeImp.DoomBuilder.Dehacked
 
 				int c = datareader.Read();
 
-				// Dehacked patches use Windows style CRLF line endings, but text replacements
-				// actually only use LF, so we have to ignore the CR
 				if (c == '\r') continue;
 
-				// Since we're not reading line by line we have to increment the line number ourselves
 				if (c == '\n') linenumber++;
 
 				newtext.Append(Convert.ToChar(c));
 				textreplacenewcount--;
 			}
 
-			// Sanity check. After reading old and new text there should be a CRLF
 			if (!datareader.EndOfStream && datareader.Read() != '\r' && datareader.Read() != '\n')
 			{
 				LogError("Expected CRLF after text replacement, got something else.");
@@ -587,10 +550,9 @@ namespace CodeImp.DoomBuilder.Dehacked
 
 				if(int.TryParse(fieldkey, out newspriteindex))
 				{
-					// The key is a number, so it's a DSDhacked new sprite
 					newsprites[newspriteindex] = fieldvalue;
 				}
-				else // Regular sprite replacement
+				else
 				{
 					if (fieldkey.Length != 4)
 					{
@@ -598,7 +560,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 						continue;
 					}
 
-					// Find the sprite number of the original sprite and remember that we have to rename that
 					foreach (int key in dehackeddata.Sprites.Keys)
 					{
 						if (dehackeddata.Sprites[key].ToLowerInvariant() == fieldkey)
@@ -621,15 +582,13 @@ namespace CodeImp.DoomBuilder.Dehacked
 		{
 			Dictionary<string, string> replace = new Dictionary<string, string>();
 
-			// Go through all text replacements
 			foreach(string key in texts.Keys)
 			{
-				if (key.Length != 4 || texts[key].Length != 4) continue; // Sprites must be 4 characters long
+				if (key.Length != 4 || texts[key].Length != 4) continue;
 
 				replace[key] = texts[key];
 			}
 
-			// Go through all sprite and see if they have an replacement. Apparently they have higher precedence than text replacements
 			foreach(int key in dehackeddata.Sprites.Keys)
 			{
 				if (renamedsprites.ContainsKey(key))

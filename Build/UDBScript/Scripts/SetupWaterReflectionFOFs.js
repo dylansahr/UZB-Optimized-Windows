@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -41,11 +40,6 @@ UDB.Map.getSelectedOrHighlightedSectors().forEach(sector => {
     fofLine.front.middleTexture = sector.floorTexture;
 
 
-    // const slope = fofSector.getCeilingSlope();
 
-    // fofSector.setCeilingSlope([-slope.x, -slope.y, -slope.z]);
-    // fofSector.ceilingSlopeOffset = -fofSector.floorSlopeOffset;
 
-    // fofSector.setFloorSlope([slope.x, slope.y, -slope.z]);
-    // fofSector.floorSlopeOffset = fofSector.ceilingSlopeOffset;
 });

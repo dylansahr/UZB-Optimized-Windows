@@ -1,6 +1,5 @@
 /* XPM */
 static char *PuzzlePiece___[] = {
-/* columns rows colors chars-per-pixel */
 "16 16 64 1",
 "  c #3C8C38",
 ". c #41903C",
@@ -66,7 +65,6 @@ static char *PuzzlePiece___[] = {
 "S c #A7D99C",
 "D c #E6F5E4",
 "F c None",
-/* pixels */
 "FFFFFFFFFFFFFFFF",
 "FFFFFfaiiFFFFFFF",
 "FFFFDfSVwFFFFFFF",

@@ -32,48 +32,40 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		private readonly string name; //mxd
+		private readonly string name;
 
 		#endregion
 
 		#region ================== Properties
 
-		public string Name { get { return name; } } //mxd
+		public string Name { get { return name; } }
 
 		#endregion
 
 		#region ================== Constructor
 
-		// Constructor for custom list
 		internal EnumList() { }
 
-		//mxd. Constructor for custom list
 		internal EnumList(int capacity) : base(capacity) { }
 
-		// Constructor to load from dictionary
 		internal EnumList(IDictionary dic)
 		{
-			this.name = "<unnamed>"; //mxd
+			this.name = "<unnamed>";
 			
-			// Read the dictionary
 			foreach(DictionaryEntry de in dic)
 			{
-				// Add item
 				EnumItem item = new EnumItem(de.Key.ToString(), de.Value.ToString());
 				base.Add(item);
 			}
 		}
 
-		// Constructor to load from configuration
 		internal EnumList(string name, Configuration cfg)
 		{
-			this.name = name; //mxd
+			this.name = name;
 			
-			// Read the list from configuration
 			IDictionary dic = cfg.ReadSetting("enums." + name, new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Add item
 				EnumItem item = new EnumItem(de.Key.ToString(), de.Value.ToString());
 				base.Add(item);
 			}
@@ -83,17 +75,13 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This gets an item by value
-		// Returns null when item could not be found
 		public EnumItem GetByEnumIndex(string value)
 		{
-			// Find the item
 			foreach(EnumItem i in this)
 			{
 				if(i.Value == value) return i;
 			}
 
-			// Nothing found
 			return null;
 		}
 

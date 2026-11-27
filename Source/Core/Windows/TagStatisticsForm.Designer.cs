@@ -46,9 +46,6 @@
 			this.hint = new System.Windows.Forms.TextBox();
 			((System.ComponentModel.ISupportInitialize)(this.dataGridView)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// dataGridView
-			// 
 			this.dataGridView.AllowUserToAddRows = false;
 			this.dataGridView.AllowUserToDeleteRows = false;
 			this.dataGridView.AllowUserToResizeColumns = false;
@@ -84,9 +81,6 @@
 			this.dataGridView.Size = new System.Drawing.Size(477, 256);
 			this.dataGridView.TabIndex = 3;
 			this.dataGridView.CellMouseClick += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dataGridView_CellMouseClick);
-			// 
-			// TagColumn
-			// 
 			this.TagColumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.TagColumn.DefaultCellStyle = dataGridViewCellStyle2;
@@ -94,17 +88,11 @@
 			this.TagColumn.Name = "TagColumn";
 			this.TagColumn.ReadOnly = true;
 			this.TagColumn.Width = 51;
-			// 
-			// Label
-			// 
 			this.Label.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
 			dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
 			this.Label.DefaultCellStyle = dataGridViewCellStyle3;
 			this.Label.HeaderText = "Label";
 			this.Label.Name = "Label";
-			// 
-			// Sectors
-			// 
 			this.Sectors.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.Sectors.DefaultCellStyle = dataGridViewCellStyle4;
@@ -113,9 +101,6 @@
 			this.Sectors.ReadOnly = true;
 			this.Sectors.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.Sectors.Width = 68;
-			// 
-			// Linedefs
-			// 
 			this.Linedefs.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.Linedefs.DefaultCellStyle = dataGridViewCellStyle5;
@@ -124,9 +109,6 @@
 			this.Linedefs.ReadOnly = true;
 			this.Linedefs.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.Linedefs.Width = 72;
-			// 
-			// Things
-			// 
 			this.Things.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.Things.DefaultCellStyle = dataGridViewCellStyle6;
@@ -135,9 +117,6 @@
 			this.Things.ReadOnly = true;
 			this.Things.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.Things.Width = 64;
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(303, 319);
 			this.apply.Name = "apply";
@@ -146,9 +125,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(399, 319);
@@ -158,9 +134,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// hint
-			// 
 			this.hint.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.hint.BackColor = System.Drawing.SystemColors.Control;
@@ -171,9 +144,6 @@
 			this.hint.Size = new System.Drawing.Size(477, 68);
 			this.hint.TabIndex = 7;
 			this.hint.Text = resources.GetString("hint.Text");
-			// 
-			// TagStatisticsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

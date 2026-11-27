@@ -39,7 +39,7 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		#region ================== Events
 
-		public event EventHandler OnValuesChanged; //mxd
+		public event EventHandler OnValuesChanged;
 
 		#endregion
 
@@ -48,18 +48,16 @@ namespace CodeImp.DoomBuilder.Windows
 		private ICollection<Thing> things;
 		private ThingTypeInfo thinginfo;
 		private bool preventchanges;
-		private bool preventmapchange; //mxd
-		private bool undocreated; //mxd
-		private List<ThingProperties> thingprops; //mxd
-		private Dictionary<string, string> flagsrename; //mxd
+		private bool preventmapchange;
+		private bool undocreated;
+		private List<ThingProperties> thingprops;
+		private Dictionary<string, string> flagsrename;
 		private bool oldmapischanged;
 
-		//mxd. Persistent settings
 		private bool useabsoluteheight;
 
-		private struct ThingProperties //mxd
+		private struct ThingProperties
 		{
-			//public readonly int Type;
 			public readonly int AngleDoom;
 			public readonly int Pitch;
 			public readonly int Roll;
@@ -76,7 +74,6 @@ namespace CodeImp.DoomBuilder.Windows
 				X = t.Position.x;
 				Y = t.Position.y;
 				Z = t.Position.z;
-				//Type = t.Type;
 				AngleDoom = t.AngleDoom;
 				Pitch = t.Pitch;
 				Roll = t.Roll;
@@ -91,46 +88,36 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		// Constructor
 		public ThingEditFormSRB2() 
 		{
-			// Initialize
 			InitializeComponent();
 
 			DoUDMFControls(this);
 
-			//mxd. Load settings
 			useabsoluteheight = General.Settings.ReadSetting("windows." + configname + ".useabsoluteheight", false);
 
-			//mxd. Widow setup
 			if(General.Settings.StoreSelectedEditTab)
 			{
 				int activetab = General.Settings.ReadSetting("windows." + configname + ".activetab", 0);
 				tabs.SelectTab(activetab);
 			}
 
-			// Fill flags list
 			foreach(KeyValuePair<string, string> tf in General.Map.Config.ThingFlags)
 				flags.Add(tf.Value, tf.Key);
 			flags.Enabled = (General.Map.Config.ThingFlags.Count > 0);
 
-			// Initialize custom fields editor
 			fieldslist.Setup("thing");
 			fieldslist.OnFieldValueChanged += fieldslist_OnFieldValueChanged;
 			fieldslist.OnFieldValuePreviewChanged += fieldslist_OnFieldValuePreviewChanged;
 
-			// Fill universal fields list
 			fieldslist.ListFixedFields(General.Map.Config.ThingFields);
 
-			//mxd. Show fixed fields?
 			hidefixedfields.Checked = !General.Settings.ReadSetting("windows." + configname + ".customfieldsshowfixed", true);
 
-			// Thing height?
 			posZ.Visible = General.Map.FormatInterface.HasThingHeight;
 			zlabel.Visible = General.Map.FormatInterface.HasThingHeight;
-			cbAbsoluteHeight.Visible = General.Map.FormatInterface.HasThingHeight; //mxd
+			cbAbsoluteHeight.Visible = General.Map.FormatInterface.HasThingHeight;
 
-			//mxd. Decimals allowed?
 			if(General.Map.FormatInterface.VertexDecimals > 0) 
 			{
 				posX.AllowDecimal = true;
@@ -138,10 +125,8 @@ namespace CodeImp.DoomBuilder.Windows
 				posZ.AllowDecimal = true;
 			}
 
-			//mxd. Use doom angle clamping?
 			anglecontrol.DoomAngleClamping = General.Map.Config.DoomThingRotationAngles;
 
-			// Setup types list
 			thingtype.Setup();
 		}
 
@@ -149,7 +134,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Methods
 
-		// This sets up the form to edit the given things
 		public void Setup(ICollection<Thing> things) 
 		{
 			preventchanges = true;
@@ -157,34 +141,26 @@ namespace CodeImp.DoomBuilder.Windows
             undocreated = false;
             argscontrol.Reset();
 
-            // Keep this list
             this.things = things;
 			if(things.Count > 1) this.Text = "Edit Things (" + things.Count + ")";
-			hint.Visible = things.Count > 1; //mxd
-			hintlabel.Visible = things.Count > 1; //mxd
-			thingtype.UseMultiSelection = things.Count > 1; //mxd
+			hint.Visible = things.Count > 1;
+			hintlabel.Visible = things.Count > 1;
+			thingtype.UseMultiSelection = things.Count > 1;
 
-			////////////////////////////////////////////////////////////////////////
-			// Set all options to the first thing properties
-			////////////////////////////////////////////////////////////////////////
 
 			Thing ft = General.GetByIndex(things, 0);
 
-			// Set type
 			thingtype.SelectType(ft.Type);
 
-			// Flags
 			foreach(CheckBox c in flags.Checkboxes) 
 			{
 				if(ft.Flags.ContainsKey(c.Tag.ToString())) c.Checked = ft.Flags[c.Tag.ToString()];
 			}
 
-			// Coordination
 			angle.Text = ft.AngleDoom.ToString();
-			cbAbsoluteHeight.Checked = useabsoluteheight || ft.AbsoluteZ; //mxd
+			cbAbsoluteHeight.Checked = useabsoluteheight || ft.AbsoluteZ;
 			cbAbsoluteHeight.Enabled = !ft.AbsoluteZ;
 
-			//mxd
 			ft.DetermineSector();
 			double floorheight = (ft.Sector != null ? Sector.GetFloorPlane(ft.Sector).GetZ(ft.Position) : 0);
 			posX.Text = (ft.Position.x).ToString();
@@ -194,7 +170,6 @@ namespace CodeImp.DoomBuilder.Windows
 			posY.ButtonStep = General.Map.Grid.GridSize;
 			posZ.ButtonStep = General.Map.Grid.GridSize;
 
-			//mxd. User vars. Should be done before adding regular fields
 			ThingTypeInfo fti = General.Map.Data.GetThingInfoEx(ft.Type);
 			if (fti != null && fti.Actor != null)
 			{
@@ -204,49 +179,37 @@ namespace CodeImp.DoomBuilder.Windows
 				if (uservars.Count > 0)
 					fieldslist.SetUserVars(uservars, uservardefaults, ft.Fields, true);
 			}
-			thinginfo = fti; //mxd
+			thinginfo = fti;
 
-			// Custom fields
 			fieldslist.SetValues(ft.Fields, true);
 			commenteditor.SetValues(ft.Fields, true);
-			// "scale" is only a TEXTMAP shorthand for scalex/scaley. It is not kept
-			// in Thing.Fields, so read the values maintained by Thing instead.
 			scale.Text = ScalesMatch(ft.ScaleX, ft.ScaleY) ? ft.ScaleX.ToString() : "";
 			pitch.Text = ft.Pitch.ToString();
 			roll.Text = ft.Roll.ToString();
 
-			// Action/tags
 			tagSelector.Setup(UniversalType.ThingTag);
 			tagSelector.SetTag(ft.Tag);
 
-			//mxd. Args
 			argscontrol.UpdateThingType(thinginfo);
 			argscontrol.SetValue(ft, true);
 
-			////////////////////////////////////////////////////////////////////////
-			// Now go for all lines and change the options when a setting is different
-			////////////////////////////////////////////////////////////////////////
 
 			thingprops = new List<ThingProperties>();
 
-			// Go for all things
 			foreach(Thing t in things) 
 			{
-				//mxd. Update sector info
 				t.DetermineSector();
 
-				// Type does not match?
-				ThingTypeInfo info = thingtype.GetSelectedInfo(); //mxd
+				ThingTypeInfo info = thingtype.GetSelectedInfo();
 				if(info != null && info.Index != t.Type)
 				{
 					thingtype.ClearSelectedType();
-					thinginfo = null; //mxd
+					thinginfo = null;
 				}
 
-				// Flags
 				foreach(CheckBox c in flags.Checkboxes) 
 				{
-					if(c.CheckState == CheckState.Indeterminate) continue; //mxd
+					if(c.CheckState == CheckState.Indeterminate) continue;
 					if(t.IsFlagSet(c.Tag.ToString()) != c.Checked) 
 					{
 						c.ThreeState = true;
@@ -254,10 +217,8 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				// Coordination
 				if(t.AngleDoom.ToString() != angle.Text) angle.Text = "";
 
-				//mxd. Position
 				if((t.Position.x).ToString() != posX.Text) posX.Text = "";
 				if((t.Position.y).ToString() != posY.Text) posY.Text = "";
 				if(useabsoluteheight && !t.AbsoluteZ && t.Sector != null) 
@@ -270,13 +231,10 @@ namespace CodeImp.DoomBuilder.Windows
 					posZ.Text = "";
 				}
 
-				// Tags
-				if(t.Tag != ft.Tag) tagSelector.ClearTag(); //mxd
+				if(t.Tag != ft.Tag) tagSelector.ClearTag();
 
-				//mxd. Arguments
 				argscontrol.SetValue(t, false);
 
-				//mxd. User vars. Should be done before adding regular fields
 				ThingTypeInfo ti = General.Map.Data.GetThingInfoEx(t.Type);
 				if (ti != null && ti.Actor != null)
 				{
@@ -287,9 +245,8 @@ namespace CodeImp.DoomBuilder.Windows
 						fieldslist.SetUserVars(uservars, uservardefaults, t.Fields, false);
 				}
 
-				//mxd. Custom fields
 				fieldslist.SetValues(t.Fields, false);
-				commenteditor.SetValues(t.Fields, false); //mxd. Comments
+				commenteditor.SetValues(t.Fields, false);
 				if(!string.IsNullOrEmpty(scale.Text)
 					&& (!ScalesMatch(t.ScaleX, t.ScaleY) || !ScalesMatch(t.ScaleX, ft.ScaleX)))
 					scale.Text = "";
@@ -297,13 +254,11 @@ namespace CodeImp.DoomBuilder.Windows
 				if(t.Pitch.ToString() != pitch.Text) pitch.Text = "";
 				if(t.Roll.ToString() != roll.Text) roll.Text = "";
 
-				//mxd. Store initial properties
 				thingprops.Add(new ThingProperties(t));
 			}
 
 			preventchanges = false;
 
-			//mxd. Trigger updates manually...
 			preventmapchange = true;
 			angle_WhenTextChanged(angle, EventArgs.Empty);
 			pitch_WhenTextChanged(pitch, EventArgs.Empty);
@@ -311,33 +266,28 @@ namespace CodeImp.DoomBuilder.Windows
 			flags_OnValueChanged(flags, EventArgs.Empty);
 			preventmapchange = false;
 
-			argscontrol.UpdateScriptControls(); //mxd
-			commenteditor.FinishSetup(); //mxd
-			UpdateFlagNames(); //mxd
+			argscontrol.UpdateScriptControls();
+			commenteditor.FinishSetup();
+			UpdateFlagNames();
 		}
 
-		//mxd
 		private void MakeUndo() 
 		{
 			if(undocreated) return;
 			undocreated = true;
 
-			//mxd. Make undo
 			General.Map.UndoRedo.CreateUndo("Edit " + (things.Count > 1 ? things.Count + " things" : "thing"));
 			foreach(Thing t in things) t.Fields.BeforeFieldsChange();
 		}
 
-		//mxd
 		private void UpdateFlagNames()
 		{
 			Dictionary<string, string> newflagsrename = (thinginfo != null ? thinginfo.FlagsRename : null);
 			
-			// Update flag names?
 			if(flagsrename != null || newflagsrename != null)
 			{
 				flags.SuspendLayout();
 
-				// Restore default flags?
 				if(flagsrename != null)
 				{
 					foreach(CheckBox cb in flags.Checkboxes)
@@ -351,7 +301,6 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				// Apply new renaming?
 				if(newflagsrename != null)
 				{
 					foreach(CheckBox cb in flags.Checkboxes)
@@ -368,7 +317,6 @@ namespace CodeImp.DoomBuilder.Windows
 				flags.ResumeLayout();
 			}
 
-			// Store current flag names
 			flagsrename = newflagsrename;
 		}
 
@@ -380,7 +328,6 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if (control.Tag is string name && !string.IsNullOrWhiteSpace(name))
 			{
-				//EnableDisableControlAndChildren(control, General.Map.Config.HasUniversalFieldOrFlag<Thing>(name));
 				EnableDisableControlAndChildren(control, General.Map.Config.ThingFields.Any(f => f.Name == name));
 			}
 			else
@@ -407,23 +354,20 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		//mxd
 		private void thingtype_OnTypeDoubleClicked() 
 		{
 			apply_Click(this, EventArgs.Empty);
 		}
 
-		// Angle text changes
 		private void angle_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
 			preventchanges = true;
 			anglecontrol.Angle = angle.GetResult(AngleControlEx.NO_ANGLE);
 			preventchanges = false;
-			if(!preventmapchange) ApplyAngleChange(); //mxd
+			if(!preventmapchange) ApplyAngleChange();
 		}
 
-		//mxd. Angle control clicked
 		private void anglecontrol_AngleChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
@@ -465,18 +409,15 @@ namespace CodeImp.DoomBuilder.Windows
 			if(!preventmapchange) ApplyRollChange();
 		}
 
-		// Apply clicked
 		private void apply_Click(object sender, EventArgs e) 
 		{
-			//mxd. Make Undo
 			MakeUndo();
 			
 			List<string> defaultflags = new List<string>();
 
-			// Verify the tag
-			if(General.Map.FormatInterface.HasThingTag) //mxd
+			if(General.Map.FormatInterface.HasThingTag)
 			{
-				tagSelector.ValidateTag();//mxd
+				tagSelector.ValidateTag();
 				if(((tagSelector.GetTag(0) < General.Map.FormatInterface.MinTag) || (tagSelector.GetTag(0) > General.Map.FormatInterface.MaxTag))) 
 				{
 					General.ShowWarningMessage("Thing tag must be between " + General.Map.FormatInterface.MinTag + " and " + General.Map.FormatInterface.MaxTag + ".", MessageBoxButtons.OK);
@@ -484,19 +425,15 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Verify the type
 			if(!string.IsNullOrEmpty(thingtype.TypeStringValue) && ((thingtype.GetResult(0) < General.Map.FormatInterface.MinThingType) || (thingtype.GetResult(0) > General.Map.FormatInterface.MaxThingType))) 
 			{
 				General.ShowWarningMessage("Thing type must be between " + General.Map.FormatInterface.MinThingType + " and " + General.Map.FormatInterface.MaxThingType + ".", MessageBoxButtons.OK);
 				return;
 			}
 
-			// Go for all the things
-			int offset = 0; //mxd
+			int offset = 0;
 			foreach(Thing t in things) 
 			{
-				// Coordination
-				//mxd. Randomize rotations?
 				if(cbrandomangle.Checked)
 				{
 					int newangle = General.Random(0, 359);
@@ -506,21 +443,16 @@ namespace CodeImp.DoomBuilder.Windows
 				if(cbrandompitch.Checked) t.SetPitch(General.Random(0, 359));
 				if(cbrandomroll.Checked) t.SetRoll(General.Random(0, 359));
 
-				//mxd. Check position
 				double px = General.Clamp(t.Position.x, General.Map.Config.LeftBoundary, General.Map.Config.RightBoundary);
 				double py = General.Clamp(t.Position.y, General.Map.Config.BottomBoundary, General.Map.Config.TopBoundary);
 				if(t.Position.x != px || t.Position.y != py) t.Move(new Vector2D(px, py));
 
-				// Tags
-				t.Tag = General.Clamp(tagSelector.GetSmartTag(t.Tag, offset), General.Map.FormatInterface.MinTag, General.Map.FormatInterface.MaxTag); //mxd
+				t.Tag = General.Clamp(tagSelector.GetSmartTag(t.Tag, offset), General.Map.FormatInterface.MinTag, General.Map.FormatInterface.MaxTag);
 
-				//mxd. Apply args
 				argscontrol.Apply(t, offset);
 
-				//mxd. Custom fields
 				fieldslist.Apply(t.Fields);
 
-				//mxd. User vars. Should be called after fieldslist.Apply()
 				ThingTypeInfo ti = General.Map.Data.GetThingInfoEx(t.Type);
 				if (ti != null && ti.Actor != null)
 				{
@@ -531,53 +463,40 @@ namespace CodeImp.DoomBuilder.Windows
 						fieldslist.ApplyUserVars(uservars, uservardefaults, t.Fields);
 				}
 
-				//mxd. Comments
 				commenteditor.Apply(t.Fields);
 
-				// Update settings
 				t.UpdateConfiguration();
 
-				//mxd. Increase offset...
 				offset++;
 			}
 
-			// Set as defaults
 			foreach(CheckBox c in flags.Checkboxes) 
 			{
 				if(c.CheckState == CheckState.Checked) defaultflags.Add(c.Tag.ToString());
 			}
 			General.Settings.DefaultThingType = thingtype.GetResult(General.Settings.DefaultThingType);
-			General.Settings.DefaultThingAngle = Angle2D.DegToRad((float)angle.GetResult((int)Angle2D.RadToDeg(General.Settings.DefaultThingAngle) - 90) + 90);
 			General.Settings.SetDefaultThingFlags(defaultflags);
 
-			// Done
 			General.Map.IsChanged = true;
-			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty); //mxd
+			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e) 
 		{
-			//mxd. Perform undo?
 			if (undocreated)
 			{
 				General.Map.UndoRedo.WithdrawUndo();
 
-				// Changing certain properties of the sector, like its type, will set General.Map.IsChanged to true.
-				// But if cancel is pressed and the changes are discarded, and the map was not changed before, we have to force
-				// General.Map.IsChanged back to false
 				if (General.Map.IsChanged && oldmapischanged == false)
 					General.Map.ForceMapIsChangedFalse();
 			}
 
-			// Be gone
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		//mxd
 		private void cbAbsoluteHeight_CheckedChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
@@ -587,7 +506,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 			preventchanges = true;
 
-			//update label text
 			Thing ft = General.GetByIndex(things, 0);
 			double z = ft.Position.z;
 			if(useabsoluteheight && !ft.AbsoluteZ && ft.Sector != null) z += Sector.GetFloorPlane(ft.Sector).GetZ(ft.Position);
@@ -608,13 +526,11 @@ namespace CodeImp.DoomBuilder.Windows
 			preventchanges = false;
 		}
 
-		//mxd
 		private void tabcustom_MouseEnter(object sender, EventArgs e) 
 		{
 			fieldslist.Focus();
 		}
 
-		//mxd
 		private void ThingEditFormUDMF_Shown(object sender, EventArgs e)
 		{
 			if(tabs.SelectedIndex == 0)
@@ -624,16 +540,13 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void ThingEditForm_FormClosing(object sender, FormClosingEventArgs e) 
 		{
-			// Save settings
 			General.Settings.WriteSetting("windows." + configname + ".activetab", tabs.SelectedIndex);
 			General.Settings.WriteSetting("windows." + configname + ".useabsoluteheight", useabsoluteheight);
 			General.Settings.WriteSetting("windows." + configname + ".customfieldsshowfixed", !hidefixedfields.Checked);
 		}
 
-		// Help
 		private void ThingEditForm_HelpRequested(object sender, HelpEventArgs hlpevent) 
 		{
 			General.ShowHelp("w_thingedit.html");
@@ -647,13 +560,11 @@ namespace CodeImp.DoomBuilder.Windows
 		private void posX_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			posX.ResetIncrementStep();
 
-			// Update values
 			foreach (Thing t in things)
 				t.Move(new Vector2D(posX.GetResultFloat(thingprops[i++].X), t.Position.y));
 
@@ -664,13 +575,11 @@ namespace CodeImp.DoomBuilder.Windows
 		private void posY_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			posY.ResetIncrementStep();
 
-			// Update values
 			foreach (Thing t in things)
 				t.Move(new Vector2D(t.Position.x, posY.GetResultFloat(thingprops[i++].Y)));
 
@@ -681,21 +590,18 @@ namespace CodeImp.DoomBuilder.Windows
 		private void posZ_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			posZ.ResetIncrementStep();
 
 			if (string.IsNullOrEmpty(posZ.Text)) 
 			{
-				// Restore values
 				foreach(Thing t in things)
 					t.Move(new Vector3D(t.Position.x, t.Position.y, thingprops[i++].Z));
 			} 
 			else 
 			{
-				// Update values
 				foreach(Thing t in things) 
 				{
 					double z = posZ.GetResultFloat(thingprops[i++].Z);
@@ -712,7 +618,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private void scale_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
 			foreach (Thing t in things)
@@ -720,8 +626,6 @@ namespace CodeImp.DoomBuilder.Windows
 				ThingProperties original = thingprops[i];
 				if(string.IsNullOrEmpty(scale.Text))
 				{
-					// A blank value means mixed values. Restore each thing's original,
-					// including non-uniform X/Y scaling.
 					t.SetScale(original.ScaleX, original.ScaleY);
 				}
 				else
@@ -738,9 +642,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		// Keep visual mode in sync with values edited on the Other tab. Previously
-		// fields such as SRB2's mobjscale were not copied to the thing until OK was
-		// pressed, even though the dedicated controls on the main tab previewed live.
 		private void fieldslist_OnFieldValueChanged(string fieldname)
 		{
 			if(preventchanges || things == null) return;
@@ -764,9 +665,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		// mobjscale is intentionally exposed on the Other tab in the SRB2 config.
-		// Preview valid numbers while they are typed instead of waiting for the grid
-		// cell (or the whole dialog) to close.
 		private void fieldslist_OnFieldValuePreviewChanged(string fieldname, string value)
 		{
 			if(preventchanges || things == null || !fieldname.Equals("mobjscale", StringComparison.OrdinalIgnoreCase)) return;
@@ -790,52 +688,45 @@ namespace CodeImp.DoomBuilder.Windows
 			return Math.Abs(x - y) < 0.0000001;
 		}
 
-		// Selected type changes
 		private void thingtype_OnTypeChanged(ThingTypeInfo value) 
 		{
 			thinginfo = value;
 
-			//mxd. Update things
 			if(preventchanges ||
 					(!string.IsNullOrEmpty(thingtype.TypeStringValue) && 
 					thingtype.GetResult(0) < General.Map.FormatInterface.MinThingType 
 					|| thingtype.GetResult(0) > General.Map.FormatInterface.MaxThingType))
 				return;
 
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			foreach(Thing t in things) 
 			{
-				//Set type
 				t.Type = thingtype.GetResult(t.Type);
 
-				// Update settings
 				t.UpdateConfiguration();
 			}
 
-			UpdateFlagNames(); //mxd
+			UpdateFlagNames();
 			argscontrol.UpdateThingType(thinginfo);
 
 			General.Map.IsChanged = true;
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		//mxd
 		private void ApplyAngleChange() 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			angle.ResetIncrementStep();
 
-			//restore values
 			if (string.IsNullOrEmpty(angle.Text)) 
 			{
 				foreach(Thing t in things) t.Rotate(thingprops[i++].AngleDoom);
 			} 
-			else //update values
+			else
 			{
 				foreach(Thing t in things)
 					t.Rotate(angle.GetResult(thingprops[i++].AngleDoom));
@@ -848,18 +739,16 @@ namespace CodeImp.DoomBuilder.Windows
 		private void ApplyPitchChange() 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pitch.ResetIncrementStep();
 
-			//restore values
 			if (string.IsNullOrEmpty(pitch.Text)) 
 			{
 				foreach(Thing t in things) t.SetPitch(thingprops[i++].Pitch);
 			} 
-			else //update values
+			else
 			{ 
 				foreach(Thing t in things)
 					t.SetPitch(pitch.GetResult(thingprops[i++].Pitch));
@@ -869,22 +758,19 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		//mxd
 		private void ApplyRollChange() 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			roll.ResetIncrementStep();
 
-			//restore values
 			if (string.IsNullOrEmpty(roll.Text)) 
 			{
 				foreach(Thing t in things) t.SetRoll(thingprops[i++].Roll);
 			} 
-			else //update values
+			else
 			{ 
 				foreach(Thing t in things)
 					t.SetRoll(roll.GetResult(thingprops[i++].Roll));
@@ -897,15 +783,13 @@ namespace CodeImp.DoomBuilder.Windows
 		private void flags_OnValueChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			if(!preventmapchange) //mxd
+			if(!preventmapchange)
 			{
 				MakeUndo();
 				int i = 0;
 
-				// Apply flags
 				foreach(Thing t in things)
 				{
-					// Apply all flags
 					foreach(CheckBox c in flags.Checkboxes)
 					{
 						if(c.CheckState == CheckState.Checked)
@@ -914,30 +798,26 @@ namespace CodeImp.DoomBuilder.Windows
 							t.SetFlag(c.Tag.ToString(), false);
 						else if(thingprops[i].Flags.ContainsKey(c.Tag.ToString()))
 							t.SetFlag(c.Tag.ToString(), thingprops[i].Flags[c.Tag.ToString()]);
-						else //things created in the editor have empty Flags by default
+						else
 							t.SetFlag(c.Tag.ToString(), false);
 					}
 
 					i++;
 				}
 
-				// Dispatch event
 				General.Map.IsChanged = true;
 				if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 			}
 
-			// Gather enabled flags
 			HashSet<string> activeflags = new HashSet<string>();
 			foreach(CheckBox cb in flags.Checkboxes)
 			{
 				if(cb.CheckState != CheckState.Unchecked) activeflags.Add(cb.Tag.ToString());
 			}
 
-			// Check em
 			List<string> warnings = ThingFlagsCompare.CheckFlags(activeflags);
 			if(warnings.Count > 0) 
 			{
-				// Got missing flags
 				tooltip.SetToolTip(missingflags, string.Join(Environment.NewLine, warnings.ToArray()));
 				missingflags.Visible = true;
 				settingsgroup.ForeColor = Color.DarkRed;
@@ -946,7 +826,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 			preventchanges = true;
 
-			// Update Z height, in case AbsoluteZ flag changed
 			Thing ft = General.GetByIndex(things, 0);
 			double z = ft.Position.z;
 			if (useabsoluteheight && !ft.AbsoluteZ && ft.Sector != null) z += Sector.GetFloorPlane(ft.Sector).GetZ(ft.Position);
@@ -964,12 +843,11 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			cbAbsoluteHeight.Checked = useabsoluteheight || ft.AbsoluteZ; //mxd
+			cbAbsoluteHeight.Checked = useabsoluteheight || ft.AbsoluteZ;
 			cbAbsoluteHeight.Enabled = !ft.AbsoluteZ;
 
 			preventchanges = false;
 
-			// Everything is OK
 			missingflags.Visible = false;
 			settingsgroup.ForeColor = SystemColors.ControlText;
 		}

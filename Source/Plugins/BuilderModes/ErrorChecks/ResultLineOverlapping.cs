@@ -41,15 +41,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultLineOverlapping(Linedef l1, Linedef l2)
 		{
-			// Initialize
 			line1 = l1;
 			line2 = l2;
 			viewobjects.Add(l1);
 			viewobjects.Add(l2);
-			hidden = (l1.IgnoredErrorChecks.Contains(this.GetType()) && l2.IgnoredErrorChecks.Contains(this.GetType())); //mxd
+			hidden = (l1.IgnoredErrorChecks.Contains(this.GetType()) && l2.IgnoredErrorChecks.Contains(this.GetType()));
 			description = "These linedefs are overlapping and they do not reference the same sector on all sides. Overlapping lines is only allowed when they reference the same sector on all sides.";
 		}
 		
@@ -57,7 +55,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -74,13 +71,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Linedefs " + line1.Index + " and " + line2.Index + " are overlapping and reference different sectors";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(line1, General.Colors.Selection);

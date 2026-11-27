@@ -34,7 +34,7 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Variables
 		
-		private int changetags;				// See TAGS_ constants
+		private int changetags;
 		private bool removeactions;
 		
 		#endregion
@@ -48,12 +48,10 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		public PasteOptions()
 		{
 		}
 		
-		// Copy Constructor
 		public PasteOptions(PasteOptions p)
 		{
 			this.changetags = p.changetags;
@@ -64,20 +62,17 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Methods
 		
-		// Make a copy
 		public PasteOptions Copy()
 		{
 			return new PasteOptions(this);
 		}
 		
-		// This reads from configuration
 		internal void ReadConfiguration(Configuration cfg, string path)
 		{
 			changetags = cfg.ReadSetting(path + ".changetags", 0);
 			removeactions = cfg.ReadSetting(path + ".removeactions", false);
 		}
 		
-		// This writes to configuration
 		internal void WriteConfiguration(Configuration cfg, string path)
 		{
 			cfg.WriteSetting(path + ".changetags", changetags);

@@ -27,21 +27,16 @@ namespace CodeImp.DoomBuilder.Editing
 	{
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal NullThingsFilter()
 		{
 			this.name = "(show all)";
 		}
 		
-		// Disposer
 		internal override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 
-				// Done
 				base.Dispose();
 			}
 		}
@@ -50,11 +45,9 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Methods
 
-		// This updates the lists
 		public override void Update()
 		{
 			Dictionary<Thing, bool> previousstate = thingsvisiblestate;
-			// Make lists
 			visiblethings = new List<Thing>(General.Map.Map.Things);
 			hiddenthings = new List<Thing>(0);
 			thingsvisiblestate = new Dictionary<Thing, bool>(General.Map.Map.Things.Count);

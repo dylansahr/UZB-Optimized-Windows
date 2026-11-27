@@ -31,61 +31,49 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	internal partial class TextureBrowserForm : DelayedForm
 	{
-		//mxd. Constants
 		private const string ALL_IMAGES = "All";
 		
-		//mxd. Structs
 		private struct TreeNodeData
 		{
 			public IFilledTextureSet Set;
 			public string FolderName;
 		}
 		
-		// Variables
 		private string selectedname;
-		private TreeNode selectedset; //mxd
-		private long selecttextureonfill; //mxd. Was string, which wasn't reliable whem dealing with long texture names
-		private readonly bool browseflats; //mxd
+		private TreeNode selectedset;
+		private long selecttextureonfill;
+		private readonly bool browseflats;
 		
-		// Properties
 		public string SelectedName { get { return selectedname; } }
 
-		// Constructor
 		public TextureBrowserForm(string selecttexture, bool browseflats)
 		{
 			Cursor.Current = Cursors.WaitCursor;
-			General.Interface.DisableProcessing(); //mxd
+			General.Interface.DisableProcessing();
 
-			TreeNode item; //mxd
+			TreeNode item;
 			long longname = Lump.MakeLongName(selecttexture ?? "");
-            // [ZZ] check if this name is even ok.
             if (browseflats && General.Map.Data.GetFlatImage(longname) == General.Map.Data.UnknownImage)
                 longname = Lump.MakeLongName("");
-			longname = (browseflats ? General.Map.Data.GetFullLongFlatName(longname) : General.Map.Data.GetFullLongTextureName(longname)); //mxd
-			int count; //mxd
-			selectedset = null; //mxd
-			this.browseflats = browseflats; //mxd
+			longname = (browseflats ? General.Map.Data.GetFullLongFlatName(longname) : General.Map.Data.GetFullLongTextureName(longname));
+			int count;
+			selectedset = null;
+			this.browseflats = browseflats;
 			
-			// Initialize
 			InitializeComponent();
 
-			//mxd. Set titles
 			string imagetype = (browseflats ? "flats" : "textures");
 			this.Text = "Browse " + imagetype;
 			browser.ElementName = imagetype;
 
-			// Setup texture browser
 			browser.ApplySettings("windows." + configname, browseflats);
 			
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
-			tvTextureSets.BeginUpdate(); //mxd
+			tvTextureSets.BeginUpdate();
 
-			//mxd. Texture longname to select when list is filled
 			selecttextureonfill = longname;
 
-			//mxd. Fill texture sets list with normal texture sets
 			foreach(IFilledTextureSet ts in General.Map.Data.TextureSets) 
 			{
 				count = (browseflats ? ts.Flats.Count : ts.Textures.Count);
@@ -98,7 +86,6 @@ namespace CodeImp.DoomBuilder.Windows
 				item.ImageIndex = 0;
 			}
 
-			//mxd. Add container-specific texture sets
 			foreach(ResourceTextureSet ts in General.Map.Data.ResourceTextureSets)
 			{
 				count = (browseflats ? ts.Flats.Count : ts.Textures.Count);
@@ -115,7 +102,6 @@ namespace CodeImp.DoomBuilder.Windows
 				item.Expand();
 			}
 
-			//mxd. Add "All" texture set
 			AllTextureSet alltextureset = browseflats ? General.Map.Data.FlatTextureSet : General.Map.Data.WallTextureSet;
 			count = (browseflats ? alltextureset.Flats.Count : alltextureset.Textures.Count);
 			item = tvTextureSets.Nodes.Add(alltextureset.Name + " [" + count + "]");
@@ -127,10 +113,8 @@ namespace CodeImp.DoomBuilder.Windows
 			if(!General.Settings.LocateTextureGroup)
 				selectedset = item;
 
-			// Sort sets alphabetically
 			tvTextureSets.Sort();
 
-			//mxd. Should we bother finding the correct texture set?
 			if(General.Settings.LocateTextureGroup)
 			{
 				if(selecttexture != "-")
@@ -145,7 +129,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//mxd. Select the found set or "All", if none were found
 			if(tvTextureSets.Nodes.Count > 0)
 			{
 				if (selectedset == null) selectedset = tvTextureSets.Nodes[tvTextureSets.Nodes.Count - 1];
@@ -154,13 +137,11 @@ namespace CodeImp.DoomBuilder.Windows
 				selectedset.EnsureVisible();
 			}
 
-			tvTextureSets.EndUpdate(); //mxd
+			tvTextureSets.EndUpdate();
 
-			//mxd. Set splitter position and state (doesn't work when layout is suspended)
 			if(General.Settings.ReadSetting("windows." + configname + ".splittercollapsed", false))
 				splitter.IsCollapsed = true;
 
-			//mxd. Looks like SplitterDistance is unaffected by DPI scaling. Let's fix that...
 			int splitterdistance = General.Settings.ReadSetting("windows." + configname + ".splitterdistance", int.MinValue);
 			if(splitterdistance == int.MinValue)
 			{
@@ -174,31 +155,26 @@ namespace CodeImp.DoomBuilder.Windows
 			splitter.SplitPosition = splitterdistance;
 		}
 
-		//mxd
 		private static int SortImageData(ImageData img1, ImageData img2) 
 		{
 			return String.Compare(img1.Name, img2.Name, StringComparison.OrdinalIgnoreCase);
 		}
 
-		//mxd
 		private static int SortTreeNodes(TreeNode n1, TreeNode n2)
 		{
 			return String.Compare(n1.Text, n2.Text, StringComparison.InvariantCultureIgnoreCase);
 		}
 
-		//mxd
 		private TreeNode FindTextureByLongName(TreeNode node, long longname) 
 		{
-			if(node.Name == ALL_IMAGES) return null; // Skip "All images" set
+			if(node.Name == ALL_IMAGES) return null;
 			
-			//first search in child nodes
 			foreach(TreeNode n in node.Nodes)
 			{
 				TreeNode match = FindTextureByLongName(n, longname);
 				if(match != null) return match;
 			}
 
-			//then - in current node
 			IFilledTextureSet set = ((TreeNodeData)node.Tag).Set;
 
 			foreach(ImageData img in (browseflats ? set.Flats : set.Textures))
@@ -207,7 +183,6 @@ namespace CodeImp.DoomBuilder.Windows
 			return null;
 		}
 
-		//mxd
 		private static TreeNode FindNodeByName(TreeNodeCollection nodes, string selectname) 
 		{
 			foreach(TreeNode n in nodes) 
@@ -220,7 +195,6 @@ namespace CodeImp.DoomBuilder.Windows
 			return null;
 		}
 
-		//mxd
 		private void CreateNodes(TreeNode root)
 		{
 			TreeNodeData rootdata = (TreeNodeData)root.Tag;
@@ -265,12 +239,11 @@ namespace CodeImp.DoomBuilder.Windows
 				{
 					category += (Path.DirectorySeparatorChar + parts[i]);
 					
-					//already got such category?
 					if(curNode.Nodes.Count > 0 && curNode.Nodes.ContainsKey(category)) 
 					{
 						curNode = curNode.Nodes[category];
 					} 
-					else //create a new one
+					else
 					{
 						TreeNode n = new TreeNode(parts[i]) { Name = category, ImageIndex = localindex, SelectedImageIndex = localindex };
 						curNode.Nodes.Add(n);
@@ -278,7 +251,6 @@ namespace CodeImp.DoomBuilder.Windows
 						curNode.Tag = new TreeNodeData { Set = new ResourceTextureSet(category, set.Location), FolderName = parts[i] };
 					}
 
-					// Add to current node
 					if(i == parts.Length - 2) 
 					{
 						ResourceTextureSet curTs = ((TreeNodeData)curNode.Tag).Set as ResourceTextureSet;
@@ -290,7 +262,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Shift the tree up when only single child node was added
 			if(root.Nodes.Count == 1 && root.Nodes[0].Nodes.Count > 0) 
 			{
 				TreeNode[] children = new TreeNode[root.Nodes[0].Nodes.Count];
@@ -299,7 +270,6 @@ namespace CodeImp.DoomBuilder.Windows
 				root.Nodes.AddRange(children);
 			}
 
-			// Add "All set textures" node
 			if(General.Map.Config.MixTexturesFlats && root.Nodes.Count > 1)
 			{
 				TreeNode allnode = new TreeNode(ALL_IMAGES)
@@ -312,14 +282,12 @@ namespace CodeImp.DoomBuilder.Windows
 				root.Nodes.Add(allnode);
 			}
 
-			// Sort immediate child nodes...
 			TreeNode[] rootnodes = new TreeNode[root.Nodes.Count];
 			root.Nodes.CopyTo(rootnodes, 0);
 			Array.Sort(rootnodes, SortTreeNodes);
 			root.Nodes.Clear();
 			root.Nodes.AddRange(rootnodes);
 
-			// Re-add root images
 			ResourceTextureSet rootset = new ResourceTextureSet(set.Name, set.Location);
 			if(browseflats)
 			{
@@ -331,19 +299,15 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 			if(General.Map.Config.MixTexturesFlats) rootset.MixTexturesAndFlats();
 
-			// Store root data
 			rootdata.Set = rootset;
 			root.Tag = rootdata;
 
-			// Set root images count
 			var rootsetimages = (browseflats ? rootset.Flats : rootset.Textures);
 			if(rootsetimages.Count > 0) root.Text += " [" + rootsetimages.Count + "]";
 
-			// Add image count to node titles
 			foreach(TreeNode n in root.Nodes) SetItemsCount(n);
 		}
 
-		//mxd
 		private int SetItemsCount(TreeNode node) 
 		{
 			ResourceTextureSet ts = ((TreeNodeData)node.Tag).Set as ResourceTextureSet;
@@ -367,16 +331,13 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Selection changed
 		private void browser_SelectedItemChanged(ImageBrowserItem item)
 		{
 			apply.Enabled = (item != null && item.ItemType == ImageBrowserItemType.IMAGE);
 		}
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// Set selected name and close
 			if(browser.SelectedItem != null && browser.SelectedItem.ItemType == ImageBrowserItemType.IMAGE)
 			{
 				selectedname = browser.SelectedItem.TextureName;
@@ -390,45 +351,36 @@ namespace CodeImp.DoomBuilder.Windows
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// No selection, close
 			selectedname = "";
 			DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// Activated
 		private void TextureBrowserForm_Activated(object sender, EventArgs e)
 		{
 			Cursor.Current = Cursors.Default;
-			General.Interface.EnableProcessing(); //mxd
+			General.Interface.EnableProcessing();
 		}
 
-		// Closing
 		private void TextureBrowserForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			// Save window settings
-			General.Settings.WriteSetting("windows." + configname + ".splitterdistance", splitter.SplitPosition); //mxd
-			General.Settings.WriteSetting("windows." + configname + ".splittercollapsed", splitter.IsCollapsed); //mxd
+			General.Settings.WriteSetting("windows." + configname + ".splitterdistance", splitter.SplitPosition);
+			General.Settings.WriteSetting("windows." + configname + ".splittercollapsed", splitter.IsCollapsed);
 
-			//mxd. Save last selected texture set
 			if(this.DialogResult == DialogResult.OK && tvTextureSets.SelectedNodes.Count > 0)
 				General.Settings.WriteSetting("windows." + configname + ".textureset", tvTextureSets.SelectedNodes[0].Name);
 			
-			// Clean up
 			browser.OnClose("windows." + configname);
 		}
 
-		// Static method to browse for texture or flat.
 		public static string Browse(IWin32Window parent, string select, bool browseflats)
 		{
 			TextureBrowserForm browser = new TextureBrowserForm(select, browseflats);
 			return (browser.ShowDialog(parent) == DialogResult.OK ? browser.SelectedName : select);
 		}
 
-		// Item double clicked
 		private void browser_SelectedItemDoubleClicked(ImageBrowserItem item)
 		{
 			if(item == null) return;
@@ -443,12 +395,10 @@ namespace CodeImp.DoomBuilder.Windows
 					if(selectedset == null) throw new NotSupportedException("selectedset required!");
 					if(selectedset.Parent != null)
 					{
-						// Select the node
 						tvTextureSets.SelectedNodes.Clear();
 						tvTextureSets.SelectedNodes.Add(selectedset.Parent);
 						selectedset.Parent.EnsureVisible();
 
-						// Update textures list
 						selectedset = selectedset.Parent;
 					}
 					else
@@ -460,19 +410,16 @@ namespace CodeImp.DoomBuilder.Windows
 					break;
 
 				case ImageBrowserItemType.FOLDER:
-					// selectedset is null when at root level
 					TreeNodeCollection nodes = (selectedset == null ? tvTextureSets.Nodes : selectedset.Nodes); 
 					foreach(TreeNode child in nodes)
 					{
 						TreeNodeData data = (TreeNodeData)child.Tag;
 						if(data.FolderName == item.TextureName)
 						{
-							// Select the node
 							tvTextureSets.SelectedNodes.Clear();
 							tvTextureSets.SelectedNodes.Add(child);
 							child.EnsureVisible();
 
-							// Update textures list
 							selectedset = child;
 							FillImagesList();
 							break;
@@ -484,23 +431,18 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This fills the list of textures, depending on the selected texture set
 		private void FillImagesList()
 		{
-			//mxd. Show root items
 			if(selectedset == null)
 			{
 				FillCategoriesList();
 				return;
 			}
 			
-			// Get the selected texture set
 			IFilledTextureSet set = ((TreeNodeData)selectedset.Tag).Set;
 
-			// Start adding
 			browser.BeginAdding(false);
 
-			//mxd. Add "Browse up" item
 			if(selectedset.Parent != null)
 			{
 				TreeNodeData data = (TreeNodeData)selectedset.Parent.Tag;
@@ -511,28 +453,23 @@ namespace CodeImp.DoomBuilder.Windows
 				browser.AddFolder(ImageBrowserItemType.FOLDER_UP, "All Texture Sets");
 			}
 
-			//mxd. Add folders
 			foreach(TreeNode child in selectedset.Nodes)
 			{
 				TreeNodeData data = (TreeNodeData)child.Tag;
 				browser.AddFolder(ImageBrowserItemType.FOLDER, data.FolderName);
 
-				//sphere: Add textures from subfolders
 				if (General.Settings.ShowSubfolderEntries)
 					FillSubfolderImagesList(child, data);
 			}
 
-			// Add textures (or flats)
 			foreach (ImageData img in (browseflats ? set.Flats : set.Textures))
 				browser.AddItem(img);
 
-			browser.MakeTexturesUnique(); // biwa
+			browser.MakeTexturesUnique();
 
-			// Done adding
 			browser.EndAdding();
 		}
 
-		//sphere
 		private void FillSubfolderImagesList(TreeNode node, TreeNodeData data)
 		{
 			IFilledTextureSet subset = data.Set;
@@ -547,7 +484,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void FillCategoriesList()
 		{
-			// Start adding
 			browser.BeginAdding(false);
 
 			foreach(TreeNode node in tvTextureSets.Nodes)
@@ -556,11 +492,9 @@ namespace CodeImp.DoomBuilder.Windows
 				browser.AddFolder(ImageBrowserItemType.FOLDER, data.FolderName);
 			}
 
-			// Done adding
 			browser.EndAdding();
 		}
 
-		// Help
 		private void TextureBrowserForm_HelpRequested(object sender, HelpEventArgs e)
 		{
 			General.ShowHelp("w_imagesbrowser.html");
@@ -569,28 +503,23 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void TextureBrowserForm_Shown(object sender, EventArgs e)
 		{
-			//mxd. Calling FillImagesList() from constructor results in TERRIBLE load times. Why? I have no sodding idea...
 			if(selectedset != null) FillImagesList();
 			
-			// Select texture
 			if(selecttextureonfill != 0)
 			{
 				browser.SelectItem(selecttextureonfill);
 				selecttextureonfill = 0;
 			}
 
-			//mxd. Focus the textures list. Calling this from TextureBrowserForm_Activated (like it's done in DB2) fails when the form is maximized. Again, I've no idea why...
 			browser.FocusList();
 		}
 
-		//mxd
 		private void tvTextureSets_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e) 
 		{
 			selectedset = e.Node;
 			FillImagesList();
 		}
 
-		//mxd
 		private void tvTextureSets_KeyUp(object sender, KeyEventArgs e) 
 		{
 			if(tvTextureSets.SelectedNodes.Count > 0 && tvTextureSets.SelectedNodes[0] != selectedset) 

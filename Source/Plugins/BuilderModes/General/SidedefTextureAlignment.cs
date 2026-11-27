@@ -4,8 +4,6 @@ using CodeImp.DoomBuilder.Map;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	// Plan against the original offsets, then record one undo only if a value
-	// actually changes. Several visible FOF faces can share the same storage.
 	internal sealed class SidedefTextureAlignment
 	{
 		private const string GLOBAL_X = "$offsetx";
@@ -33,9 +31,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(y) Protect(side, GLOBAL_Y);
 		}
 
-		// A shared source can satisfy only one face's independent UV constraint.
-		// Choose the first connected face consistently instead of overwriting the
-		// same offset again for every face visited around a loop.
 		public bool ClaimMiddle(Sidedef side) { return middleowners.Add(side); }
 
 		private static double Default(string name) { return name.StartsWith("scale", StringComparison.Ordinal) ? 1.0 : 0.0; }

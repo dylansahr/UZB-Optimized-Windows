@@ -27,44 +27,34 @@ namespace CodeImp.DoomBuilder.Rendering
 	/// </summary>
 	public class Presentation
 	{
-		// Constants for static instances
 		public const float THINGS_BACK_ALPHA = 0.3f;
 		public const float THINGS_HIDDEN_ALPHA = 0.66f;
-		public const float THINGS_ALPHA = 1.0f; //mxd
+		public const float THINGS_ALPHA = 1.0f;
 		
-		// Static instances
 		private static Presentation standard;
 		private static Presentation things;
 		
-		// Static properties
 		public static Presentation Standard { get { return standard; } }
 		public static Presentation Things { get { return things; } }
 
-		// Public properties
-		public bool SkipHiddenSectors { get; set; } // Skip drawing sectors with the "hidden" flag set (i.e. UDMF's "hide on textured automap" property)
+		public bool SkipHiddenSectors { get; set; }
 		
-		// Variables
 		protected internal List<PresentLayer> layers;
 		
-		// Constructor
 		public Presentation()
 		{
-			// Initialize
 			layers = new List<PresentLayer>();
 			SkipHiddenSectors = false;
 		}
 
-		// Copy constructor
 		public Presentation(Presentation p)
 		{
 			layers = new List<PresentLayer>(p.layers);
 			SkipHiddenSectors = p.SkipHiddenSectors;
 		}
 
-		// This creates the static instances
 		internal static void Initialize()
 		{
-			// Standard classic mode
 			standard = new Presentation();
 			standard.layers.Add(new PresentLayer(RendererLayer.Background, BlendingMode.Mask, General.Settings.BackgroundAlpha));
 			standard.layers.Add(new PresentLayer(RendererLayer.Surface, BlendingMode.Mask));
@@ -73,14 +63,13 @@ namespace CodeImp.DoomBuilder.Rendering
 			standard.layers.Add(new PresentLayer(RendererLayer.Geometry, BlendingMode.Alpha, 1f, true));
 			standard.layers.Add(new PresentLayer(RendererLayer.Overlay, BlendingMode.Alpha, 1f, true));
 			
-			// Things classic mode
 			things = new Presentation();
 			things.layers.Add(new PresentLayer(RendererLayer.Background, BlendingMode.Mask, General.Settings.BackgroundAlpha));
 			things.layers.Add(new PresentLayer(RendererLayer.Surface, BlendingMode.Mask));
 			things.layers.Add(new PresentLayer(RendererLayer.Things, BlendingMode.Alpha, 1f));
 			things.layers.Add(new PresentLayer(RendererLayer.Grid, BlendingMode.Mask));
 			things.layers.Add(new PresentLayer(RendererLayer.Geometry, BlendingMode.Alpha, 1f, true));
-			things.layers.Add(new PresentLayer(RendererLayer.Things, BlendingMode.Alpha, 0.5f)); //mxd
+			things.layers.Add(new PresentLayer(RendererLayer.Things, BlendingMode.Alpha, 0.5f));
 			things.layers.Add(new PresentLayer(RendererLayer.Overlay, BlendingMode.Alpha, 1f, true));
 		}
 	}
@@ -90,7 +79,6 @@ namespace CodeImp.DoomBuilder.Rendering
 	/// </summary>
 	public class CustomPresentation : Presentation
 	{
-		// Allow public adding
 		public void AddLayer(PresentLayer layer)
 		{
 			this.layers.Add(layer);
@@ -104,7 +92,6 @@ namespace CodeImp.DoomBuilder.Rendering
 		public float alpha;
 		public bool antialiasing;
 
-		// Constructor
 		public PresentLayer(RendererLayer layer, BlendingMode blending, float alpha, bool antialiasing)
 		{
 			this.layer = layer;
@@ -113,7 +100,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			this.antialiasing = antialiasing;
 		}
 
-		// Constructor
 		public PresentLayer(RendererLayer layer, BlendingMode blending, float alpha)
 		{
 			this.layer = layer;
@@ -122,7 +108,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			this.antialiasing = false;
 		}
 
-		// Constructor
 		public PresentLayer(RendererLayer layer, BlendingMode blending)
 		{
 			this.layer = layer;
@@ -131,7 +116,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			this.antialiasing = false;
 		}
 
-		// Constructor
 		public PresentLayer(RendererLayer layer)
 		{
 			this.layer = layer;
@@ -141,7 +125,6 @@ namespace CodeImp.DoomBuilder.Rendering
 		}
 	}
 	
-	// The different layers
 	public enum RendererLayer
 	{
 		Background,
@@ -152,7 +135,6 @@ namespace CodeImp.DoomBuilder.Rendering
 		Surface
 	}
 
-	// Blending modes
 	public enum BlendingMode
 	{
 		None,

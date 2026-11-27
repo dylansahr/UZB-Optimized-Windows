@@ -24,7 +24,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
 
                 int modelVersion = br.ReadInt32();
-                if (modelVersion != 15) //MD3 version. Must be equal to 15
+                if (modelVersion != 15)
                 {
                     result.Errors = "expected MD3 version 15, but got " + modelVersion;
                     return result;
@@ -56,15 +56,12 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                         return result;
                     }
 
-                    // Pick a skin to use
                     if (skins == null)
                     {
-                        // skins is null when Skin MODELDEF property is set
                         skin = string.Empty;
                     }
                     else if (skins.ContainsKey(c))
                     {
-                        // Overrtide surface skin with SurfaceSkin MODELDEF property
                         skin = skins[c];
                     }
 
@@ -85,7 +82,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                             vertexOffsets.Add(skin, new List<int> { vertList.Count });
                         }
 
-                        //reset lists
                         polyIndecesList = new List<int>();
                         vertList = new List<WorldVertex>();
                     }
@@ -93,24 +89,20 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
                 if (!useskins)
                 {
-                    //create mesh
                     CreateMesh(ref result, vertList, polyIndecesList);
                     result.Skins.Add("");
                 }
                 else
                 {
-                    //create a mesh for each surface texture
                     foreach (KeyValuePair<string, List<List<int>>> group in polyIndecesListsPerTexture)
                     {
                         polyIndecesList = new List<int>();
                         int offset = 0;
 
-                        //collect indices, fix vertex offsets
                         for (int i = 0; i < group.Value.Count; i++)
                         {
                             if (i > 0)
                             {
-                                //TODO: Damn I need to rewrite all of this stuff from scratch...
                                 offset += vertexOffsets[group.Key][i - 1];
                                 for (int c = 0; c < group.Value[i].Count; c++)
                                     group.Value[i][c] += offset;
@@ -137,63 +129,56 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
             string name = ReadString(br, 64);
             int flags = br.ReadInt32();
-            int numFrames = br.ReadInt32(); //Number of animation frames. This should match NUM_FRAMES in the MD3 header.
-            int numShaders = br.ReadInt32(); //Number of Shader objects defined in this Surface, with a limit of MD3_MAX_SHADERS. Current value of MD3_MAX_SHADERS is 256.
-            int numVerts = br.ReadInt32(); //Number of Vertex objects defined in this Surface, up to MD3_MAX_VERTS. Current value of MD3_MAX_VERTS is 4096.
-            int numTriangles = br.ReadInt32(); //Number of Triangle objects defined in this Surface, maximum of MD3_MAX_TRIANGLES. Current value of MD3_MAX_TRIANGLES is 8192.
-            int ofsTriangles = br.ReadInt32(); //Relative offset from SURFACE_START where the list of Triangle objects starts.
+            int numFrames = br.ReadInt32();
+            int numShaders = br.ReadInt32();
+            int numVerts = br.ReadInt32();
+            int numTriangles = br.ReadInt32();
+            int ofsTriangles = br.ReadInt32();
             int ofsShaders = br.ReadInt32();
-            int ofsST = br.ReadInt32(); //Relative offset from SURFACE_START where the list of ST objects (s-t texture coordinates) starts.
-            int ofsNormal = br.ReadInt32(); //Relative offset from SURFACE_START where the list of Vertex objects (X-Y-Z-N vertices) starts.
-            int ofsEnd = br.ReadInt32(); //Relative offset from SURFACE_START to where the Surface object ends.
+            int ofsST = br.ReadInt32();
+            int ofsNormal = br.ReadInt32();
+            int ofsEnd = br.ReadInt32();
 
-            // Sanity check
             if (frame < 0 || frame >= numFrames)
             {
                 return "frame " + frame + " is outside of model's frame range [0.." + (numFrames - 1) + "]";
             }
 
-            // Polygons
             if (start + ofsTriangles != br.BaseStream.Position)
                 br.BaseStream.Position = start + ofsTriangles;
 
             for (int i = 0; i < numTriangles * 3; i++)
                 polyIndecesList.Add(vertexOffset + br.ReadInt32());
 
-            // Shaders
             if (start + ofsShaders != br.BaseStream.Position)
                 br.BaseStream.Position = start + ofsShaders;
 
-            skin = ReadString(br, 64); //we are interested only in the first one
+            skin = ReadString(br, 64);
 
-            // Vertices
             if (start + ofsST != br.BaseStream.Position)
                 br.BaseStream.Position = start + ofsST;
 
             for (int i = 0; i < numVerts; i++)
             {
                 WorldVertex v = new WorldVertex();
-                v.c = -1; //white
+                v.c = -1;
                 v.u = br.ReadSingle();
                 v.v = br.ReadSingle();
 
                 vertList.Add(v);
             }
 
-            // Positions and normals
-            long vertoffset = start + ofsNormal + numVerts * 8 * frame; // The length of Vertex struct is 8 bytes
+            long vertoffset = start + ofsNormal + numVerts * 8 * frame;
             if (br.BaseStream.Position != vertoffset) br.BaseStream.Position = vertoffset;
 
             for (int i = vertexOffset; i < vertexOffset + numVerts; i++)
             {
                 WorldVertex v = vertList[i];
 
-                //read vertex
                 v.y = -(float)br.ReadInt16() / 64;
                 v.x = (float)br.ReadInt16() / 64;
                 v.z = (float)br.ReadInt16() / 64;
 
-                //bounding box
                 BoundingBoxTools.UpdateBoundingBoxSizes(ref bbs, v);
 
                 var lat = br.ReadByte() * (2 * Math.PI) / 255.0;

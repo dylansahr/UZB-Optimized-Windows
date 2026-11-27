@@ -35,17 +35,13 @@ namespace CodeImp.DoomBuilder.Plugins
 
 		#region ================== Variables
 
-		// The plugin assembly
 		private Assembly asm;
 		private Type[] exportedtypes;
 		
-		// The plug
 		private Plug plug;
 		
-		// Unique name used to refer to this assembly
 		private readonly string name;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -61,17 +57,14 @@ namespace CodeImp.DoomBuilder.Plugins
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public Plugin(string filename)
 		{
-			// Initialize
 			string shortfilename = Path.GetFileName(filename);
 			name = Path.GetFileNameWithoutExtension(filename);
 			General.WriteLogLine("Loading plugin \"" + name + "\" from \"" + shortfilename + "\"...");
 
 			try
 			{
-				// Load assembly
 				asm = Assembly.LoadFrom(filename);
 			}
 			catch(Exception e)
@@ -80,28 +73,20 @@ namespace CodeImp.DoomBuilder.Plugins
 				throw new InvalidProgramException();
 			}
 			
-			// Find the class that inherits from Plugin. Keep the result because plugin
-			// construction used to filter every exported type a second time just to
-			// determine whether a warning was needed.
 			Type[] plugclasses = FindClasses(typeof(Plug));
 			Type t = (plugclasses.Length > 0 ? plugclasses[0] : null);
 			if(t != null)
 			{
-				// Are the multiple plug classes?
 				if(plugclasses.Length > 1)
 				{
-					// Show a warning
 					General.ErrorLogger.Add(ErrorType.Warning, "Plugin \"" + shortfilename + "\" has more than one Plug class. The following class is used to create in instance: " + t.FullName);
 				}
 				
-				// Make plug instance
 				plug = CreateObject<Plug>(t);
 				plug.Plugin = this;
 
-				// Verify revision numbers
 				int thisrevision = General.ThisAssembly.GetName().Version.Revision;
 
-				//mxd. Revision numbers should match?
 				if(plug.StrictRevisionMatching && plug.MinimumRevision != thisrevision)
 				{
 					string message = shortfilename + " plugin's assembly version (" + plug.MinimumRevision + ") doesn't match main module version (" + thisrevision + ").";
@@ -121,38 +106,30 @@ namespace CodeImp.DoomBuilder.Plugins
 					}
 				}
 
-				// Verify minimum revision number
 				if((thisrevision != 0) && (plug.MinimumRevision > thisrevision))
 				{
-					// Can't load this plugin because it is meant for a newer version
 					General.ErrorLogger.Add(ErrorType.Error, "Could not load plugin \"" + shortfilename + "\", the Plugin is made for Ultimate Doom Builder R" + plug.MinimumRevision + " or newer and you are running R" + thisrevision + ".");
 					throw new InvalidProgramException();
 				}
 			}
 			else
 			{
-				// How can we plug something in without a plug?
 				General.ErrorLogger.Add(ErrorType.Error, "Could not load plugin \"" + shortfilename + "\", plugin is missing the Plug class. This file is not supposed to be in the Plugins subdirectory.");
 				throw new InvalidProgramException();
 			}
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
-				plug.Dispose(); //mxd
-				plug = null; //mxd
+				plug.Dispose();
+				plug = null;
 				asm = null;
 				exportedtypes = null;
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -161,70 +138,53 @@ namespace CodeImp.DoomBuilder.Plugins
 
 		#region ================== Methods
 		
-		// This creates a stream to read a resource or returns null when not found
 		public Stream GetResourceStream(string resourcename)
 		{
-			// Find a resource
-			resourcename = "." + resourcename; //mxd. Otherwise, we can get Properties.Resources.SuperCoolMode.png while searching for CoolMode.png
+			resourcename = "." + resourcename;
 			string[] resnames = asm.GetManifestResourceNames();
 			foreach(string rn in resnames)
 			{
-				// Found it?
 				if(rn.EndsWith(resourcename, StringComparison.OrdinalIgnoreCase))
 				{
-					// Get a stream from the resource
 					return asm.GetManifestResourceStream(rn);
 				}
 			}
 
-			// Nothing found
 			return null;
 		}
 		
-		// This finds all class types that inherits from the given type
 		public Type[] FindClasses(Type t)
 		{
 			List<Type> found = new List<Type>();
 
-			// Reflection over a plugin assembly is used during construction and again
-			// while discovering editing modes. Cache it instead of asking the runtime to
-			// materialize the same type array repeatedly during startup.
 			if(exportedtypes == null) exportedtypes = asm.GetExportedTypes();
 			foreach(Type it in exportedtypes)
 			{
-				// Compare types
 				if(t.IsAssignableFrom(it)) found.Add(it);
 			}
 
-			// Return list
 			return found.ToArray();
 		}
 
-		// This finds a single class type that inherits from the given type
-		// Returns null when no valid type was found
 		public Type FindSingleClass(Type t)
 		{
 			Type[] types = FindClasses(t);
 			return (types.Length > 0 ? types[0] : null);
 		}
 		
-		// This creates an instance of a class
 		public T CreateObject<T>(Type t, params object[] args)
 		{
 			return CreateObjectA<T>(t, args);
 		}
 
-		// This creates an instance of a class
 		public T CreateObjectA<T>(Type t, object[] args)
 		{
 			try
 			{
-				// Create instance
 				return (T)asm.CreateInstance(t.FullName, false, BindingFlags.Default, null, args, CultureInfo.CurrentCulture, new object[0]);
 			}
 			catch(TargetInvocationException e)
 			{
-				// Error!
 				string error = "Failed to create class instance \"" + t.Name + "\" from plugin \"" + name + "\".";
 				General.ShowErrorMessage(error + Environment.NewLine + Environment.NewLine + "See the error log for more details", MessageBoxButtons.OK, false);
 				General.WriteLogLine(error + " " + e.InnerException.GetType().Name + " at target: " 
@@ -233,7 +193,6 @@ namespace CodeImp.DoomBuilder.Plugins
 			}
 			catch(Exception e)
 			{
-				// Error!
 				string error = "Failed to create class instance \"" + t.Name + "\" from plugin \"" + name + "\".";
 				General.ShowErrorMessage(error + Environment.NewLine + Environment.NewLine + "See the error log for more details", MessageBoxButtons.OK, false);
 				General.WriteLogLine(error + " " + e.GetType().Name + ": " + e.Message + Environment.NewLine

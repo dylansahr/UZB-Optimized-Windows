@@ -35,20 +35,17 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Things
 		private List<ThingTypeInfo> things;
 		
-		// Category properties
 		private readonly string name;
 		private readonly string title;
 		private readonly bool sorted;
-		private readonly List<ThingCategory> children; //mxd 
+		private readonly List<ThingCategory> children;
 
-		// Thing properties for inheritance
 		private readonly string sprite;
 		private readonly int color;
-		private readonly float alpha; //mxd
-		private readonly string renderstyle; //mxd
+		private readonly float alpha;
+		private readonly string renderstyle;
 		private readonly int arrow;
 		private readonly float radius;
 		private readonly float height;
@@ -56,20 +53,16 @@ namespace CodeImp.DoomBuilder.Config
 		private readonly int blocking;
 		private readonly int errorcheck;
 		private readonly bool fixedsize;
-		private readonly bool fixedrotation; //mxd
+		private readonly bool fixedrotation;
 		private readonly bool absolutez;
 		private readonly float spritescale;
 
-		// SRB2 stuff
 		private readonly bool centerHitbox;
 
-		// Disposing
 		private bool isdisposed;
 
-		//mxd. Validity
 		private bool isinvalid;
 
-        // [ZZ]
         private bool optional;
 		
 		#endregion
@@ -80,10 +73,10 @@ namespace CodeImp.DoomBuilder.Config
 		public string Title { get { return title; } }
 		public string Sprite { get { return sprite; } }
 		public bool Sorted { get { return sorted; } }
-		public List<ThingCategory> Children { get { return children; } } //mxd
+		public List<ThingCategory> Children { get { return children; } }
 		public int Color { get { return color; } }
-		public float Alpha { get { return alpha; } } //mxd
-		public string RenderStyle { get { return renderstyle; } } //mxd
+		public float Alpha { get { return alpha; } }
+		public string RenderStyle { get { return renderstyle; } }
 		public int Arrow { get { return arrow; } }
 		public float Radius { get { return radius; } }
 		public float Height { get { return height; } }
@@ -91,9 +84,9 @@ namespace CodeImp.DoomBuilder.Config
 		public int Blocking { get { return blocking; } }
 		public int ErrorCheck { get { return errorcheck; } }
 		public bool FixedSize { get { return fixedsize; } }
-		public bool FixedRotation { get { return fixedrotation; } } //mxd
+		public bool FixedRotation { get { return fixedrotation; } }
 		public bool IsDisposed { get { return isdisposed; } }
-		public bool IsValid { get { return !isinvalid; } } //mxd
+		public bool IsValid { get { return !isinvalid; } }
 		public bool AbsoluteZ { get { return absolutez; } }
 		public float SpriteScale { get { return spritescale; } }
 		public bool CenterHitbox { get { return centerHitbox; } }
@@ -104,16 +97,13 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		internal ThingCategory(ThingCategory parent, string name, string title, DecorateCategoryInfo catinfo)
 		{
-			// Initialize
 			this.name = name;
 			this.title = title;
 			this.things = new List<ThingTypeInfo>();
 			this.children = new List<ThingCategory>();
 			
-			//mxd. Copy properties from the parent
 			if(parent != null)
 			{
 				this.sprite = parent.sprite;
@@ -134,14 +124,13 @@ namespace CodeImp.DoomBuilder.Config
 				this.centerHitbox = parent.centerHitbox;
 				this.optional = parent.optional;
 			}
-			// Set default properties
 			else
 			{
 				this.sprite = "";
 				this.sorted = true;
 				this.color = 18;
-				this.alpha = 1f; //mxd
-				this.renderstyle = "normal"; //mxd
+				this.alpha = 1f;
+				this.renderstyle = "normal";
 				this.arrow = 1;
 				this.radius = 10;
 				this.height = 20;
@@ -149,14 +138,13 @@ namespace CodeImp.DoomBuilder.Config
 				this.blocking = 0;
 				this.errorcheck = 1;
 				this.fixedsize = false;
-				this.fixedrotation = false; //mxd
+				this.fixedrotation = false;
 				this.absolutez = false;
 				this.spritescale = 1.0f;
 				this.centerHitbox = false;
 				this.optional = false;
 			}
 
-			//mxd. Apply DecorateCategoryInfo overrides...
 			if(catinfo != null && catinfo.Properties.Count > 0)
 			{
 				this.sprite = catinfo.GetPropertyValueString("$sprite", 0, this.sprite);
@@ -169,22 +157,17 @@ namespace CodeImp.DoomBuilder.Config
 				this.absolutez = catinfo.GetPropertyValueBool("$absolutez", 0, this.absolutez);
 			}
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 		
-		// Constructor
 		internal ThingCategory(Configuration cfg, ThingCategory parent, string name, IDictionary<string, EnumList> enums)
 		{
-			// Initialize
 			this.name = name;
 			this.things = new List<ThingTypeInfo>();
 			this.children = new List<ThingCategory>();
 			
-			// Read properties
 			this.title = cfg.ReadSetting("thingtypes." + name + ".title", name);
 
-			//mxd. If current block has no settings, it should be a grouping block, not a thing category.
 			if(this.title == name)
 			{
 				string[] props = new[] { "sprite", "sort", "color", "alpha", "renderstyle", "arrow", "width", 
@@ -203,7 +186,7 @@ namespace CodeImp.DoomBuilder.Config
 				if(isinvalid) return;
 			}
 
-			if(parent != null) //mxd
+			if(parent != null)
 			{
 				this.sprite = cfg.ReadSetting("thingtypes." + name + ".sprite", parent.sprite);
 				this.sorted = (cfg.ReadSetting("thingtypes." + name + ".sort", (parent.sorted ? 1 : 0)) != 0);
@@ -237,39 +220,31 @@ namespace CodeImp.DoomBuilder.Config
 				this.blocking = cfg.ReadSetting("thingtypes." + name + ".blocking", 0);
 				this.errorcheck = cfg.ReadSetting("thingtypes." + name + ".error", 1);
 				this.fixedsize = cfg.ReadSetting("thingtypes." + name + ".fixedsize", false);
-				this.fixedrotation = cfg.ReadSetting("thingtypes." + name + ".fixedrotation", false); //mxd
+				this.fixedrotation = cfg.ReadSetting("thingtypes." + name + ".fixedrotation", false);
 				this.absolutez = cfg.ReadSetting("thingtypes." + name + ".absolutez", false);
 				this.spritescale = cfg.ReadSetting("thingtypes." + name + ".spritescale", 1.0f);
 				this.centerHitbox = cfg.ReadSetting("thingtypes." + name + ".centerHitbox", false);
 				this.optional = cfg.ReadSetting("thingtypes." + name + ".optional", false);
             }
 			
-			// Safety
 			if(this.radius < 4f) this.radius = 8f;
 			
-			// Go for all items in category
 			IDictionary dic = cfg.ReadSetting("thingtypes." + name, new Hashtable());
-			Dictionary<string, ThingCategory> cats = new Dictionary<string, ThingCategory>(StringComparer.Ordinal); //mxd
+			Dictionary<string, ThingCategory> cats = new Dictionary<string, ThingCategory>(StringComparer.Ordinal);
 			foreach(DictionaryEntry de in dic)
 			{
-				// Check if the item key is numeric
 				int index;
 				if(int.TryParse(de.Key.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out index))
 				{
-					// Check if the item value is a structure
 					if(de.Value is IDictionary)
 					{
-						// Create this thing
 						things.Add(new ThingTypeInfo(this, index, cfg, enums));
 					}
-					// Check if the item value is a string
 					else if(de.Value is string)
 					{
-						// Interpret this as the title
 						things.Add(new ThingTypeInfo(this, index, de.Value.ToString()));
 					}
 				}
-				//mxd. This should be a child category 
 				else if(de.Value is IDictionary)
 				{
 					ThingCategory child = new ThingCategory(cfg, this, name + "." + de.Key, enums);
@@ -282,26 +257,19 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			//mxd. Add to main collection
 			foreach(ThingCategory tc in cats.Values) children.Add(tc);
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		internal void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				things = null;
 
-				//mxd. Dispose children (oh so cruel!!11)
 				foreach(ThingCategory tc in children) tc.Dispose();
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -310,30 +278,23 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This sorts the category, if preferred
 		internal void SortIfNeeded()
 		{
 			if(sorted) things.Sort();
 
-			//mxd. Sort children as well
 			foreach(ThingCategory tc in children) tc.SortIfNeeded();
 		}
 		
-		// This adds a thing to the category
 		internal void AddThing(ThingTypeInfo t)
 		{
-			// Add
 			things.Add(t);
 		}
 
-		//mxd. This removes a thing from the category
 		internal void RemoveThing(ThingTypeInfo t) 
 		{
-			// Remove
 			if(things.Contains(t)) things.Remove(t);
 		}
 
-		// String representation
 		public override string ToString()
 		{
 			return title;

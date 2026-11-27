@@ -34,7 +34,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Matching textures and flats
 		private Dictionary<string, ImageData> textures;
 		private Dictionary<string, ImageData> flats;
 
@@ -49,7 +48,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Destructor
 
-		// New texture set constructor
 		public AllTextureSet()
 		{
 			this.name = NAME;
@@ -63,14 +61,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		internal void AddTexture(ImageData image)
 		{
-			//mxd. Use short name when adding a texture with "classic" name to override same-named textures 
-			// with textures loaded from directory/pk3 containters
-			textures[/*image.DisplayName.Length > 8 ?*/ image.Name /*: image.ShortName*/] = image;
+			textures[  image.Name  ] = image;
 		}
 
 		internal void AddFlat(ImageData image)
 		{
-			//mxd. Same with flats
 			flats[image.DisplayName.Length > 8 ? image.Name : image.ShortName] = image;
 		}
 

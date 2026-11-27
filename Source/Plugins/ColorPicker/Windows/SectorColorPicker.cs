@@ -13,7 +13,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 	{
 		public ColorPickerType Type { get { return ColorPickerType.CP_SECTOR; } }
 
-		private const int DEFAULT_LIGHT_COLOR = 0xFFFFFF; //ffffff
+		private const int DEFAULT_LIGHT_COLOR = 0xFFFFFF;
 		private const int DEFAULT_FADE_COLOR = 0;
 		
 		private List<Sector> selection;
@@ -24,7 +24,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 		private int initialSectorColor;
 		private int initialFadeColor;
 
-		private static string currentColorTag = "lightcolor"; //lightcolor or fadecolor
+		private static string currentColorTag = "lightcolor";
 		private string mode;
 
 		public bool Setup(string editingModeName) 
@@ -35,7 +35,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			{
 				selection = (List<Sector>)(General.Map.Map.GetSelectedSectors(true));
 			} 
-			else //should be Visual mode
+			else
 			{ 
 				selection = new List<Sector>();
 				VisualMode vm = (VisualMode)General.Editing.Mode;
@@ -46,7 +46,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 					foreach(VisualSector vs in visualSelection)
 						selection.Add(vs.Sector);
 				} 
-				else //should be some sectors selected in 2d-mode...
+				else
 				{ 
 					visualSelection = new List<VisualSector>();
 					selection = (List<Sector>)(General.Map.Map.GetSelectedSectors(true));
@@ -59,17 +59,14 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 				}
 			}
 
-			//create undo
 			string rest = selection.Count + " sector" + (selection.Count > 1 ? "s" : "");
 			General.Map.UndoRedo.CreateUndo("Edit color of " + rest);
 			
 			foreach(Sector s in selection) s.Fields.BeforeFieldsChange();
 
-			//set colors
 			curSectorColor = selection[0].Fields.GetValue("lightcolor", DEFAULT_LIGHT_COLOR);
 			curFadeColor = selection[0].Fields.GetValue("fadecolor", DEFAULT_FADE_COLOR);
 
-			//check that all sectors in selection have "lightcolor" and "fadecolor" fields
 			for(int i = 0; i < selection.Count; i++) 
 			{
 				if(!selection[i].Fields.ContainsKey("lightcolor"))
@@ -101,7 +98,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			this.CancelButton = colorPickerControl1.CancelButton;
 			Text = "Editing " + rest;
 
-			//cannot fail here :)
 			return true;
 		}
 
@@ -113,7 +109,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 
 		private void colorPickerControl1_OnOkPressed(object sender, EventArgs e) 
 		{
-			//check if values are default
 			foreach(Sector s in selection) 
 			{
 				if((int)s.Fields["lightcolor"].Value == DEFAULT_LIGHT_COLOR)
@@ -141,12 +136,11 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 				s.UpdateCache();
 			}
 
-			//update display
 			if(mode == "SectorsMode") 
 			{
 				General.Interface.RedrawDisplay();
 			} 
-			else //should be visual mode
+			else
 			{ 
 				foreach(VisualSector vs in visualSelection) vs.UpdateSectorData();
 			}
@@ -159,7 +153,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			{
 				currentColorTag = (string)b.Tag;
 
-				//update color picker
 				if(currentColorTag == "lightcolor")
 					colorPickerControl1.SetInitialColor(Color.FromArgb(initialSectorColor));
 				else

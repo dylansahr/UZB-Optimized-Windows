@@ -46,7 +46,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 		public bool GenerateCode;
 		public bool GenerateModeldef;
 
-		// Actor properties and flags
 		public int Radius;
 		public int Height;
 		public string Sprite;
@@ -67,7 +66,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			ActorPath = form.ActorPath;
 			ModelPath = form.ModelPath;
 
-			// Only skip textures if we're exporting for GZDoom
 			if (ExportForGZDoom)
 				SkipTextures = form.SkipTextures;
 			else
@@ -129,10 +127,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				return;
 			}
 
-			// Export Textures, but only of it's not exporting for GZDoom
 			if(settings.ExportTextures && !settings.ExportForGZDoom) 
 			{
-				//save all used textures
 				if(settings.Textures != null) 
 				{
 					foreach(string s in settings.Textures) 
@@ -147,15 +143,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 								continue;
 							}
 
-							//Bitmap bmp = id.ExportBitmap();
-							// The image might have a color correction applied, but we need it without. So we use LocalGetBitmap, because it reloads the image,
-							// but doesn't applie the color correction if we set UseColorCorrection to false first
 							Bitmap bmp = new Bitmap(id.LocalGetBitmap(false));
 							lock (bmp)
                             {
 								string filepath = Path.Combine(settings.ObjPath, Path.GetDirectoryName(s), Path.GetFileNameWithoutExtension(s) + ".png");
 
-								// Make sure the directory is there
 								Directory.CreateDirectory(Path.GetDirectoryName(filepath));
 
 								bmp.Save(filepath, ImageFormat.Png);
@@ -182,13 +174,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 								continue;
 							}
 
-							//Bitmap bmp = id.ExportBitmap();
-							// The image might have a color correction applied, but we need it without. So we use LocalGetBitmap, because it reloads the image,
-							// but doesn't applie the color correction if we set UseColorCorrection to false first
 							Bitmap bmp = new Bitmap(id.LocalGetBitmap(false));
 
 
-							// Handle duplicate names
 							string flatname = s;
 							if(settings.Textures != null && Array.IndexOf(settings.Textures, s) != -1)
 								flatname += "_FLAT";
@@ -207,7 +195,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				}
 			}
 
-			//write obj
 			string savePath;
 
 			if (settings.ExportForGZDoom)
@@ -215,13 +202,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			else
 				savePath = Path.Combine(settings.ObjPath, settings.ObjName + ".obj");
 
-			// Make sure the directory is there
 			Directory.CreateDirectory(Path.GetDirectoryName(savePath));
 
 			using (StreamWriter sw = new StreamWriter(savePath, false))
 				sw.Write(settings.Obj);
 
-			//create mtl
 			StringBuilder mtl = new StringBuilder();
 			mtl.Append("# MTL for " + General.Map.FileTitle + ", map " + General.Map.Options.LevelName + Environment.NewLine);
 			mtl.Append("# Created by Ultimate Doom Builder " + Application.ProductVersion + Environment.NewLine + Environment.NewLine);
@@ -250,7 +235,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					mtl.Append("Kd 1.0 1.0 1.0" + Environment.NewLine);
 					if(settings.ExportTextures) 
 					{
-						// Handle duplicate names
 						string flatsuffix = string.Empty;
 						if(settings.Textures != null && Array.IndexOf(settings.Textures, s) != -1)
 							flatsuffix = "_FLAT";
@@ -265,18 +249,15 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 			if (!settings.ExportForGZDoom)
 			{
-				// Make sure the directory is there
 				Directory.CreateDirectory(Path.GetDirectoryName(savePath));
 
 				string mtlPath = Path.Combine(Path.GetDirectoryName(savePath), Path.GetFileNameWithoutExtension(savePath) + ".mtl");
 
-				// Write mtl (only if not exporting for GZDoom, since it will be ignored anyway
 				using (StreamWriter sw = new StreamWriter(mtlPath, false))
 					sw.Write(mtl.ToString());
 			}
 			else
 			{
-				// Create ZScript or DECORATE
 				if (settings.GenerateCode)
 				{
 					Stream stream;
@@ -311,7 +292,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 						template = template.Replace("{PropRadius}", settings.Radius.ToString());
 						template = template.Replace("{PropHeight}", settings.Height.ToString());
 
-						// Make sure the directory is there
 						Directory.CreateDirectory(Path.GetDirectoryName(path));
 
 						using (StreamWriter sw = new StreamWriter(path, false))
@@ -319,7 +299,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				// Create MODELDEF
 				if (settings.GenerateModeldef)
 				{
 					Stream stream = BuilderPlug.Me.GetResourceStream("ObjExportModeldefTemplate.txt");
@@ -329,11 +308,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 						string path = Path.Combine(settings.BasePath, "modeldef." + settings.ActorName + ".txt");
 						string template = reader.ReadToEnd();
 
-						// The path to the model is relative to the base path, so generate the base path
 						string basepath = settings.BasePath.Trim();
 						string modelpath = settings.ModelPath.Trim();
 
-						// Make sue there's a directory separator at the end of the paths, otherwise it'll not work correctly
 						if (!basepath.EndsWith(Path.DirectorySeparatorChar.ToString()))
 							basepath += Path.DirectorySeparatorChar;
 
@@ -350,7 +327,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 						template = template.Replace("{ModelPath}", relativepath);
 						template = template.Replace("{Sprite}", settings.Sprite);
 
-						// Make sure the directory is there
 						Directory.CreateDirectory(Path.GetDirectoryName(path));
 
 						using (StreamWriter sw = new StreamWriter(path, false))
@@ -359,7 +335,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				}
 			}
 
-			//done
 			General.Interface.DisplayStatus(StatusType.Info, "Geometry exported to \"" + savePath);
 		}
 
@@ -382,12 +357,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 			List<BaseVisualSector> visualSectors = new List<BaseVisualSector>();
 
-			//create visual geometry
 			foreach(Sector s in sectors) 
 			{
 				bool addvs = true;
 
-				// Check if the sector has, or shares a line with a 3D floor control sector, and ignore it if necessary
 				if (data.ExportForGZDoom && data.IgnoreControlSectors)
 				{
 					foreach (Sidedef sd in s.Sidedefs)
@@ -406,15 +379,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 					if (bvs != null)
 					{
-						// Export is an explicit full-map operation, so prepare every wall. Visual
-						// Mode itself keeps these lazy to avoid blocking interactive frames.
 						bvs.PrepareAllSidedefGeometry();
 
-						// When the visual sector is created yet unseen wall textures are not fully loaded in time, which can result in the
-						// texture coordinates (UV) ending up as NaN. This can happen if the export is started before the textures are loaded
-						// (for example by opening the texture browser or going into visual mode. So make sure the textures are loaded immediately.
-						// After that the visual sector has to be rebuilt. This only seems to affect wall textures, not floors/ceilings
-						// See https://github.com/UltimateDoomBuilder/UltimateDoomBuilder/issues/1015
 						foreach (VisualSidedefParts vsp in bvs.Sides.Values)
 						{
 							if (vsp.upper?.Texture != null && vsp.upper.Texture.ImageState != ImageLoadState.Ready)
@@ -446,7 +412,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 							}
 						}
 
-						// Rebuild the visual sector so that the texture coordinates are guaranteed to be correct
 						bvs.Rebuild();
 
 						visualSectors.Add(bvs);
@@ -460,14 +425,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				return;
 			}
 
-			//sort geometry
 			List<Dictionary<string, List<WorldVertex[]>>> geometryByTexture = SortGeometry(visualSectors, data.SkipTextures, !data.ExportForGZDoom);
 
-			//restore vm settings
 			if(renderingEffectsDisabled) mode.ToggleEnhancedRendering();
 			mode.Dispose();
 
-			//create obj
 			StringBuilder obj = CreateObjGeometry(geometryByTexture, ref data);
 
 			if(obj.Length == 0) 
@@ -476,8 +438,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				return;
 			}
 
-			//add header
-			obj.Insert(0, "o " + General.Map.Options.LevelName + Environment.NewLine); //name
+			obj.Insert(0, "o " + General.Map.Options.LevelName + Environment.NewLine);
 			obj.Insert(0, "# Created by Ultimate Doom Builder " + Application.ProductVersion + Environment.NewLine + Environment.NewLine);
 			obj.Insert(0, "# " + General.Map.FileTitle + ", map " + General.Map.Options.LevelName + Environment.NewLine);
 			data.Obj = obj.ToString();
@@ -508,7 +469,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 			foreach (BaseVisualSector vs in visualSectors) 
 			{
-				//floor
 				string texture;
 				if(vs.Floor != null) 
 				{
@@ -520,7 +480,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				//ceiling
 				if(vs.Ceiling != null) 
 				{
 					texture = vs.Sector.CeilTexture;
@@ -531,12 +490,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				//walls
 				if(vs.Sides != null) 
 				{
 					foreach(VisualSidedefParts part in vs.Sides.Values) 
 					{
-						//upper
 						if(part.upper != null && part.upper.Vertices != null) 
 						{
 							texture = part.upper.Sidedef.HighTexture;
@@ -547,7 +504,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 							}
 						}
 
-						//middle single
 						if(part.middlesingle != null && part.middlesingle.Vertices != null) 
 						{
 							texture = part.middlesingle.Sidedef.MiddleTexture;
@@ -558,7 +514,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 							}
 						}
 
-						//middle double
 						if(part.middledouble != null && part.middledouble.Vertices != null) 
 						{
 							texture = part.middledouble.Sidedef.MiddleTexture;
@@ -569,7 +524,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 							}
 						}
 
-						//middle3d
 						if(part.middle3d != null && part.middle3d.Count > 0) 
 						{
 							foreach(VisualMiddle3D m3d in part.middle3d) 
@@ -579,16 +533,12 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 								if (!skipTextures.Contains(texture))
 								{
 									CheckTextureName(ref texturegeo, ref texture);
-									// 3D floor sides are cut so that there are only triangles for the visible parts. Some of those might be
-									// triangles and not rectangles, so we can't optimize them into rectangles
 									texturegeo[texture].AddRange(OptimizeGeometry(m3d.Vertices, m3d.GeometryType, true));
 								}
 							}
 						}
 
-						//backsides(?)
 
-						//lower
 						if(part.lower != null && part.lower.Vertices != null) 
 						{
 							texture = part.lower.Sidedef.LowTexture;
@@ -601,7 +551,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				//3d ceilings
 				foreach(VisualCeiling vc in vs.ExtraCeilings) 
 				{
 					texture = vc.GetControlSector().CeilTexture;
@@ -612,7 +561,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				//3d floors
 				foreach(VisualFloor vf in vs.ExtraFloors) 
 				{
 					texture = vf.GetControlSector().FloorTexture;
@@ -623,7 +571,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				//backsides(?)
 			}
 
 			return new List<Dictionary<string, List<WorldVertex[]>>> { texturegeo, flatgeo };
@@ -654,8 +601,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 		{
 			List<WorldVertex[]> groups = new List<WorldVertex[]>();
 
-			// Only do optimizations for walls right now. Doing them blindly for floors/ceilings will cause problems with concave sectors with 4 corners
-			if(!skiprectoptimization && verts.Length == 6 && (geotype != VisualGeometryType.CEILING && geotype != VisualGeometryType.FLOOR)) //rectangular surface
+			if(!skiprectoptimization && verts.Length == 6 && (geotype != VisualGeometryType.CEILING && geotype != VisualGeometryType.FLOOR))
 			{
 				verts = new[] { verts[5], verts[2], verts[1], verts[0] };
 				groups.Add(verts);
@@ -693,7 +639,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			Vector3D tl = new Vector3D(double.MaxValue, double.MinValue, double.MinValue);
 			Vector3D br = new Vector3D(double.MinValue, double.MaxValue, double.MaxValue);
 
-			//optimize geometry
 			foreach (Dictionary<string, List<WorldVertex[]>> dictionary in geometryByTexture) 
 			{
 				foreach(KeyValuePair<string, List<WorldVertex[]>> group in dictionary) 
@@ -701,7 +646,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					Dictionary<WorldVertex, VertexIndices> vertsData = new Dictionary<WorldVertex, VertexIndices>();
 					foreach(WorldVertex[] verts in group.Value) 
 					{
-						//vertex normals. biwa not sure why I need to invert the normal's y component, but it seems to be necessary
 						Vector3D n = new Vector3D(verts[0].nx, verts[0].ny, verts[0].nz).GetNormal();
 						n.y *= -1;
 
@@ -722,7 +666,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 							VertexIndices indices = new VertexIndices();
 							indices.NormalIndex = ni;
 
-							//vertex coords
 							Vector3D vc = new Vector3D(v.x, v.y, v.z);
 							if(uniqueVerts.ContainsKey(vc)) 
 							{
@@ -734,7 +677,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 								indices.PositionIndex = pc;
 							}
 
-							//uv
 							PointF uv = new PointF(v.u, v.v);
 							if(uniqueUVs.ContainsKey(uv)) 
 							{
@@ -765,7 +707,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				}
 			}
 
-			// Get the dimensions of the model
 			foreach(Dictionary<WorldVertex, VertexIndices> vdata in vertexDataByTexture.Values)
 			{
 				foreach(WorldVertex wv in vdata.Keys)
@@ -787,8 +728,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			else
 				offset = new Vector2D(0.0, 0.0);
 
-			//write geometry
-			//write vertices
 			if (data.ExportForGZDoom) 
 			{
 
@@ -802,8 +741,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			} 
 			else 
 			{
-				// biwa. Not sure why the x-axis is flipped here, since it will result in wrong normals when using the model directly in GZDoom. For this reason
-				// I disabled the flipping above
 				foreach (KeyValuePair<Vector3D, int> group in uniqueVerts)
 				{
 					double z = (group.Key.z - (data.NormalizeLowestVertex ? br.z : 0)) * data.Scale;
@@ -812,31 +749,25 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				}
 			}
 
-			//write normals
 			foreach(KeyValuePair<Vector3D, int> group in uniqueNormals)
 				obj.Append(string.Format(CultureInfo.InvariantCulture, "vn " + vertexFormatter, group.Key.x, group.Key.y, group.Key.z));
 
-			//write UV coords
 			foreach(KeyValuePair<PointF, int> group in uniqueUVs)
 				obj.Append(string.Format(CultureInfo.InvariantCulture, "vt {0} {1}\n", group.Key.X, -group.Key.Y));
 
-			// GZDoom ignores the material lib, so don't add it if the model is for GZDoom
 			if (!data.ExportForGZDoom)
 			{
 				obj.Append("mtllib ").Append(data.ObjName + ".mtl").Append("\n");
 			}
 
-			//write materials and surface indices
 			foreach(Dictionary<string, List<WorldVertex[]>> dictionary in geometryByTexture) 
 			{
 				foreach(KeyValuePair<string, List<WorldVertex[]>> group in dictionary) 
 				{
-					//material
 					obj.Append("usemtl ").Append(group.Key).Append("\n");
 
 					foreach(WorldVertex[] verts in group.Value) 
 					{
-						//surface indices
 						obj.Append("f");
 						foreach(WorldVertex v in verts) 
 						{

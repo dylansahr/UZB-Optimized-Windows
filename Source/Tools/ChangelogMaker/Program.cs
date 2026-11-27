@@ -34,14 +34,13 @@ namespace mxd.ChangelogMaker
 
 			string input = args[0];
 			string output = args[1];
-			string renameauthor = args[2]; // m-x-d>MaxED|biwa>Boris
+			string renameauthor = args[2];
 			int revnum;
 			if(!int.TryParse(args[3], out revnum)) return Fail("Unable to parse revision number from string '" + revnum + "'.", 4);
 
 			if(!File.Exists(input)) return Fail("Input file '" + input + "' does not exist.", 2);
 			if(!Directory.Exists(output)) return Fail("Output folder '" + output + "' does not exist.", 3);
 
-			// Create author rename array, because git log can't decide how to call me...
 			Dictionary<string, string> authorrename = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			string[] parts = renameauthor.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
 			foreach(string ren in parts)
@@ -57,7 +56,6 @@ namespace mxd.ChangelogMaker
 				}
 			}
 
-			//Replace bracket placeholders, because git log command doesn't escape xml-unfriendly chars like < or >...
 			string inputtext = File.ReadAllText(input);
 			inputtext = inputtext.Replace("<", "&lt;").Replace(">", "&gt;").Replace("&", "&amp;").Replace("[OB]", "<").Replace("[CB]", ">");
 			
@@ -80,7 +78,6 @@ namespace mxd.ChangelogMaker
 					string message = string.Empty;
 					string author = string.Empty;
 
-					// Add revision info...
 					if(logentry.Attributes != null)
 					{
 						var revinfo = log.CreateAttribute("revision");
@@ -96,7 +93,7 @@ namespace mxd.ChangelogMaker
 								if(authorrename.ContainsKey(value.InnerText))
 								{
 									author = authorrename[value.InnerText];
-									value.InnerText = author; // save author
+									value.InnerText = author;
 								}
 								else
 								{
@@ -110,7 +107,7 @@ namespace mxd.ChangelogMaker
 
 							case "msg":
 								message = value.InnerText.Trim(messagetrim);
-								value.InnerText = message; // also save trimmed message
+								value.InnerText = message;
 								break;
 						}
 					}
@@ -131,21 +128,17 @@ namespace mxd.ChangelogMaker
                           .Append(Environment.NewLine)
 						  .Append(Environment.NewLine);
 
-					// Decrease revision number...
 					revnum--;
 				}
 				break;
 			}
 
-			// Save modified xml
 			log.Save(input);
 
-			//Save result
 			string outputpath = Path.Combine(output, "Changelog.txt");
 			File.WriteAllText(outputpath, result.ToString());
 			Console.WriteLine("Saved '" + outputpath + "'");
 
-			//All done
 			return 0;
 		}
 

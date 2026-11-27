@@ -2,15 +2,15 @@
 {
 	partial class JitterThingsForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing) {
 			if(disposing && (components != null)) {
 				components.Dispose();
@@ -20,10 +20,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() {
 			this.components = new System.ComponentModel.Container();
 			this.bApply = new System.Windows.Forms.Button();
@@ -61,9 +61,6 @@
 			((System.ComponentModel.ISupportInitialize)(this.maxScale)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.minScale)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// bApply
-			// 
 			this.bApply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.bApply.Location = new System.Drawing.Point(115, 345);
 			this.bApply.Name = "bApply";
@@ -72,9 +69,6 @@
 			this.bApply.Text = "Apply";
 			this.bApply.UseVisualStyleBackColor = true;
 			this.bApply.Click += new System.EventHandler(this.bApply_Click);
-			// 
-			// bCancel
-			// 
 			this.bCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.bCancel.Location = new System.Drawing.Point(216, 345);
 			this.bCancel.Name = "bCancel";
@@ -83,9 +77,6 @@
 			this.bCancel.Text = "Cancel";
 			this.bCancel.UseVisualStyleBackColor = true;
 			this.bCancel.Click += new System.EventHandler(this.bCancel_Click);
-			// 
-			// bUpdateTranslation
-			// 
 			this.bUpdateTranslation.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.bUpdateTranslation.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateTranslation.Location = new System.Drawing.Point(246, 18);
@@ -94,9 +85,6 @@
 			this.bUpdateTranslation.TabIndex = 5;
 			this.bUpdateTranslation.UseVisualStyleBackColor = true;
 			this.bUpdateTranslation.Click += new System.EventHandler(this.bUpdateTranslation_Click);
-			// 
-			// positionJitterAmount
-			// 
 			this.positionJitterAmount.AllowNegative = false;
 			this.positionJitterAmount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.positionJitterAmount.ExtendedLimits = true;
@@ -109,9 +97,6 @@
 			this.positionJitterAmount.TabIndex = 6;
 			this.positionJitterAmount.Value = 0;
 			this.positionJitterAmount.OnValueChanging += new System.EventHandler(this.positionJitterAmount_OnValueChanged);
-			// 
-			// bUpdateAngle
-			// 
 			this.bUpdateAngle.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.bUpdateAngle.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateAngle.Location = new System.Drawing.Point(246, 18);
@@ -120,9 +105,6 @@
 			this.bUpdateAngle.TabIndex = 5;
 			this.bUpdateAngle.UseVisualStyleBackColor = true;
 			this.bUpdateAngle.Click += new System.EventHandler(this.bUpdateAngle_Click);
-			// 
-			// rotationJitterAmount
-			// 
 			this.rotationJitterAmount.AllowNegative = false;
 			this.rotationJitterAmount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.rotationJitterAmount.ExtendedLimits = false;
@@ -135,9 +117,6 @@
 			this.rotationJitterAmount.TabIndex = 8;
 			this.rotationJitterAmount.Value = 0;
 			this.rotationJitterAmount.OnValueChanging += new System.EventHandler(this.rotationJitterAmount_OnValueChanged);
-			// 
-			// heightJitterAmount
-			// 
 			this.heightJitterAmount.AllowNegative = false;
 			this.heightJitterAmount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.heightJitterAmount.ExtendedLimits = false;
@@ -150,9 +129,6 @@
 			this.heightJitterAmount.TabIndex = 6;
 			this.heightJitterAmount.Value = 0;
 			this.heightJitterAmount.OnValueChanging += new System.EventHandler(this.heightJitterAmount_OnValueChanging);
-			// 
-			// bUpdateHeight
-			// 
 			this.bUpdateHeight.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.bUpdateHeight.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateHeight.Location = new System.Drawing.Point(246, 46);
@@ -161,9 +137,6 @@
 			this.bUpdateHeight.TabIndex = 5;
 			this.bUpdateHeight.UseVisualStyleBackColor = true;
 			this.bUpdateHeight.Click += new System.EventHandler(this.bUpdateHeight_Click);
-			// 
-			// pitchAmount
-			// 
 			this.pitchAmount.AllowNegative = false;
 			this.pitchAmount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.pitchAmount.ExtendedLimits = false;
@@ -176,9 +149,6 @@
 			this.pitchAmount.TabIndex = 13;
 			this.pitchAmount.Value = 0;
 			this.pitchAmount.OnValueChanging += new System.EventHandler(this.pitchAmount_OnValueChanging);
-			// 
-			// rollAmount
-			// 
 			this.rollAmount.AllowNegative = false;
 			this.rollAmount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.rollAmount.ExtendedLimits = false;
@@ -191,9 +161,6 @@
 			this.rollAmount.TabIndex = 14;
 			this.rollAmount.Value = 0;
 			this.rollAmount.OnValueChanging += new System.EventHandler(this.rollAmount_OnValueChanging);
-			// 
-			// bUpdatePitch
-			// 
 			this.bUpdatePitch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.bUpdatePitch.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdatePitch.Location = new System.Drawing.Point(246, 47);
@@ -202,9 +169,6 @@
 			this.bUpdatePitch.TabIndex = 15;
 			this.bUpdatePitch.UseVisualStyleBackColor = true;
 			this.bUpdatePitch.Click += new System.EventHandler(this.bUpdatePitch_Click);
-			// 
-			// bUpdateRoll
-			// 
 			this.bUpdateRoll.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.bUpdateRoll.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateRoll.Location = new System.Drawing.Point(246, 76);
@@ -213,9 +177,6 @@
 			this.bUpdateRoll.TabIndex = 16;
 			this.bUpdateRoll.UseVisualStyleBackColor = true;
 			this.bUpdateRoll.Click += new System.EventHandler(this.bUpdateRoll_Click);
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox1.Controls.Add(this.positionJitterAmount);
@@ -228,9 +189,6 @@
 			this.groupBox1.TabIndex = 17;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = " Position: ";
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox2.Controls.Add(this.cbNegativeRoll);
@@ -249,9 +207,6 @@
 			this.groupBox2.TabIndex = 18;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Rotation: ";
-			// 
-			// cbNegativeRoll
-			// 
 			this.cbNegativeRoll.AutoSize = true;
 			this.cbNegativeRoll.Location = new System.Drawing.Point(150, 134);
 			this.cbNegativeRoll.Name = "cbNegativeRoll";
@@ -260,9 +215,6 @@
 			this.cbNegativeRoll.Text = "Use negative roll";
 			this.toolTip.SetToolTip(this.cbNegativeRoll, "When checked, 50% of the time \r\nnegative roll will be used");
 			this.cbNegativeRoll.UseVisualStyleBackColor = true;
-			// 
-			// cbNegativePitch
-			// 
 			this.cbNegativePitch.AutoSize = true;
 			this.cbNegativePitch.Location = new System.Drawing.Point(150, 110);
 			this.cbNegativePitch.Name = "cbNegativePitch";
@@ -271,9 +223,6 @@
 			this.cbNegativePitch.Text = "Use negative pitch";
 			this.toolTip.SetToolTip(this.cbNegativePitch, "When checked, 50% of the time \r\nnegative pitch will be used.");
 			this.cbNegativePitch.UseVisualStyleBackColor = true;
-			// 
-			// cbRelativeRoll
-			// 
 			this.cbRelativeRoll.AutoSize = true;
 			this.cbRelativeRoll.Location = new System.Drawing.Point(9, 134);
 			this.cbRelativeRoll.Name = "cbRelativeRoll";
@@ -281,9 +230,6 @@
 			this.cbRelativeRoll.TabIndex = 18;
 			this.cbRelativeRoll.Text = "Relative to initial roll";
 			this.cbRelativeRoll.UseVisualStyleBackColor = true;
-			// 
-			// cbRelativePitch
-			// 
 			this.cbRelativePitch.AutoSize = true;
 			this.cbRelativePitch.Location = new System.Drawing.Point(9, 110);
 			this.cbRelativePitch.Name = "cbRelativePitch";
@@ -291,9 +237,6 @@
 			this.cbRelativePitch.TabIndex = 17;
 			this.cbRelativePitch.Text = "Relative to initial pitch";
 			this.cbRelativePitch.UseVisualStyleBackColor = true;
-			// 
-			// scalegroup
-			// 
 			this.scalegroup.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.scalegroup.Controls.Add(this.cbRelativeScale);
@@ -308,9 +251,6 @@
 			this.scalegroup.TabIndex = 19;
 			this.scalegroup.TabStop = false;
 			this.scalegroup.Text = " Scale: ";
-			// 
-			// cbRelativeScale
-			// 
 			this.cbRelativeScale.AutoSize = true;
 			this.cbRelativeScale.Location = new System.Drawing.Point(9, 48);
 			this.cbRelativeScale.Name = "cbRelativeScale";
@@ -318,9 +258,6 @@
 			this.cbRelativeScale.TabIndex = 13;
 			this.cbRelativeScale.Text = "Relative to initial scale";
 			this.cbRelativeScale.UseVisualStyleBackColor = true;
-			// 
-			// bUpdateScale
-			// 
 			this.bUpdateScale.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.bUpdateScale.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateScale.Location = new System.Drawing.Point(246, 19);
@@ -329,9 +266,6 @@
 			this.bUpdateScale.TabIndex = 17;
 			this.bUpdateScale.UseVisualStyleBackColor = true;
 			this.bUpdateScale.Click += new System.EventHandler(this.bUpdateScale_Click);
-			// 
-			// label3
-			// 
 			this.label3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(146, 25);
@@ -339,9 +273,6 @@
 			this.label3.Size = new System.Drawing.Size(32, 13);
 			this.label3.TabIndex = 4;
 			this.label3.Text = "max.:";
-			// 
-			// maxScale
-			// 
 			this.maxScale.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.maxScale.DecimalPlaces = 2;
 			this.maxScale.Increment = new decimal(new int[] {
@@ -364,9 +295,6 @@
             0,
             0});
 			this.maxScale.ValueChanged += new System.EventHandler(this.minScale_ValueChanged);
-			// 
-			// label2
-			// 
 			this.label2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(18, 25);
@@ -374,9 +302,6 @@
 			this.label2.Size = new System.Drawing.Size(60, 13);
 			this.label2.TabIndex = 2;
 			this.label2.Text = "Width min.:";
-			// 
-			// minScale
-			// 
 			this.minScale.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.minScale.DecimalPlaces = 2;
 			this.minScale.Increment = new decimal(new int[] {
@@ -399,9 +324,6 @@
             0,
             0});
 			this.minScale.ValueChanged += new System.EventHandler(this.minScale_ValueChanged);
-			// 
-			// JitterThingsForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(303, 378);

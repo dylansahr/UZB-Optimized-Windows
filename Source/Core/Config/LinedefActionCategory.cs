@@ -31,14 +31,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Category properties
 		private string name;
 		private string title;
 
-		// Actions
 		private List<LinedefActionInfo> actions;
 
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -54,28 +51,21 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal LinedefActionCategory(string name, string title)
 		{
-			// Initialize
 			this.name = name;
 			this.title = title;
 			this.actions = new List<LinedefActionInfo>();
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		internal void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				actions = null;
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -84,20 +74,16 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This adds an action to this category
 		internal void Add(LinedefActionInfo a)
 		{
-			// Make it so.
 			actions.Add(a);
 		}
 
-		// This compares against another action category
 		public int CompareTo(LinedefActionCategory other)
 		{
 			return string.Compare(this.name, other.name);
 		}
 		
-		// String representation
 		public override string ToString()
 		{
 			return title;

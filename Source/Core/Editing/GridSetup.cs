@@ -34,7 +34,7 @@ namespace CodeImp.DoomBuilder.Editing
 		#region ================== Constants
 
 		private const float DEFAULT_GRID_SIZE = 32f;
-		internal const float MINIMUM_GRID_SIZE = 1.0f; //mxd
+		internal const float MINIMUM_GRID_SIZE = 1.0f;
 		internal const int MAXIMUM_STANDARD_GRID_SIZE = 8192;
 		internal static System.Collections.Generic.IEnumerable<int> StandardSizes
 		{
@@ -49,28 +49,25 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Variables
 
-		// Grid
 		private int gridsize;
 		private double gridsizef;
 		private double gridsizefinv;
 		private double gridrotate;
 		private double gridoriginx, gridoriginy;
 
-		// Background
 		private string background = "";
 		private int backsource;
 		private ImageData backimage = new UnknownImage();
 		private int backoffsetx, backoffsety;
 		private double backscalex, backscaley;
 
-		// Disposing
 		private bool isdisposed;
 		
 		#endregion
 
 		#region ================== Properties
 
-		public int GridSize { get { return gridsize; } } //mxd
+		public int GridSize { get { return gridsize; } }
 		public double GridSizeF { get { return gridsizef; } }
 		public double GridRotate { get { return gridrotate; }}
 		public double GridOriginX { get { return gridoriginx; }}
@@ -88,10 +85,8 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal GridSetup()
 		{
-			// Initialize
 			SetGridSize(DEFAULT_GRID_SIZE);
 			backscalex = 1.0f;
 			backscaley = 1.0f;
@@ -99,28 +94,21 @@ namespace CodeImp.DoomBuilder.Editing
 			gridoriginx = 0;
 			gridoriginy = 0;
 			
-			// Register actions
 			General.Actions.BindMethods(this);
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public void Dispose()
 		{
 			if(!isdisposed)
 			{
-				// Dispose image if needed
 				if(backimage is FileImage) backimage.Dispose();
 				
-				// Clean up
 				backimage = null;
 
-				// Unregister actions
 				General.Actions.UnbindMethods(this);
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -129,10 +117,8 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Methods
 
-		// Write settings to configuration
 		internal void WriteToConfig(Configuration cfg, string path)
 		{
-			// Write settings
 			cfg.WriteSetting(path + ".background", background);
 			cfg.WriteSetting(path + ".backsource", backsource);
 			cfg.WriteSetting(path + ".backoffsetx", backoffsetx);
@@ -145,10 +131,8 @@ namespace CodeImp.DoomBuilder.Editing
 			cfg.WriteSetting(path + ".gridoriginy", gridoriginy);
 		}
 
-		// Read settings from configuration
 		internal void ReadFromConfig(Configuration cfg, string path)
 		{
-			// Read settings
 			background = cfg.ReadSetting(path + ".background", "");
 			backsource = cfg.ReadSetting(path + ".backsource", 0);
 			backoffsetx = cfg.ReadSetting(path + ".backoffsetx", 0);
@@ -160,68 +144,53 @@ namespace CodeImp.DoomBuilder.Editing
 			gridoriginy = cfg.ReadSetting(path + ".gridoriginy", 0);
 			gridrotate = cfg.ReadSetting(path + ".gridrotate", 0.0f);
 
-			// Setup
 			SetGridSize(gridsizef);
 			LinkBackground();
 		}
 
-		// This sets the grid size
 		internal void SetGridSize(double size)
 		{
-			// SRB2 editing uses a minimum grid spacing of one map unit.
 			size = Math.Max(size, MINIMUM_GRID_SIZE);
 			
-			// Change grid
 			gridsizef = size;
-			gridsize = (int)Math.Max(1, Math.Round(gridsizef)); //mxd
+			gridsize = (int)Math.Max(1, Math.Round(gridsizef));
 			gridsizefinv = 1f / gridsizef;
 
-			// Update in main window
 			General.MainWindow.UpdateGrid(gridsizef);
 		}
 
-		// Set the rotation angle of the grid
 		public void SetGridRotation(double angle)
 		{
 			gridrotate = angle;
 		}
 
-		// Set the origin of the grid
 		public void SetGridOrigin(double x, double y)
 		{
 			gridoriginx = x;
 			gridoriginy = y;
 		}
 
-		// This sets the background
 		internal void SetBackground(string name, int source)
 		{
-			// Set background
 			if(name == null) name = "";
 			this.backsource = source;
 			this.background = name;
 
-			// Find this image
 			LinkBackground();
 		}
 
-		// This sets the background view
 		internal void SetBackgroundView(int offsetx, int offsety, float scalex, float scaley)
 		{
-			// Set background offset
 			this.backoffsetx = offsetx;
 			this.backoffsety = offsety;
 			this.backscalex = scalex;
 			this.backscaley = scaley;
 		}
 		
-		// This finds and links the background image
 		internal void LinkBackground()
 		{
-			// Dispose image if needed
 			if(backimage is FileImage) backimage.Dispose();
 			
-			// Where to load background from?
 			switch(backsource)
 			{
 				case SOURCE_TEXTURES:
@@ -237,36 +206,30 @@ namespace CodeImp.DoomBuilder.Editing
 					break;
 			}
 
-			// Make sure it is loaded
 			backimage.LoadImageNow();
 		}
 		
-		// This returns the next higher coordinate
 		public double GetHigher(double offset)
 		{
 			return Math.Round((offset + (gridsizef * 0.5f)) * gridsizefinv) * gridsizef;
 		}
 
-		// This returns the next lower coordinate
 		public double GetLower(double offset)
 		{
 			return Math.Round((offset - (gridsizef * 0.5f)) * gridsizefinv) * gridsizef;
 		}
 		
-		// This snaps to the nearest grid coordinate
 		public Vector2D SnappedToGrid(Vector2D v)
 		{
 			return SnappedToGrid(v, gridsizef, gridsizefinv, gridrotate, gridoriginx, gridoriginy);
 		}
 
-		// This snaps to the nearest grid coordinate
 		public static Vector2D SnappedToGrid(Vector2D v, double gridsize, double gridsizeinv, double gridrotate = 0.0f, double gridoriginx = 0, double gridoriginy = 0)
 		{
 			Vector2D origin = new Vector2D(gridoriginx, gridoriginy);
 			bool transformed = Math.Abs(gridrotate) > 1e-4 || gridoriginx != 0 || gridoriginy != 0;
 			if (transformed)
 			{
-				// Grid is transformed, so reverse the transformation first
 				v = ((v - origin).GetRotated(-gridrotate));
 			}
 		
@@ -275,7 +238,6 @@ namespace CodeImp.DoomBuilder.Editing
 
 			if (transformed)
 			{
-				// Put back into original frame
 				sv = sv.GetRotated(gridrotate) + origin;
 			}
 
@@ -292,55 +254,40 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Actions
 
-		// This shows the grid setup dialog
 		internal static void ShowGridSetup()
 		{
-			// Show preferences dialog
 			GridSetupForm gridform = new GridSetupForm();
 			if(gridform.ShowDialog(General.MainWindow) == DialogResult.OK)
 			{
-				// Redraw display
 				General.MainWindow.RedrawDisplay();
 			}
 
-			// Done
 			gridform.Dispose();
 		}
 		
-		// This changes grid size
-		// Note: these were incorrectly swapped before, hence the wrong action name
 		[BeginAction("gridinc")]
 		internal void DecreaseGrid()
 		{
-			// Never go below SRB2's one-map-unit grid minimum.
 			float preminsize = MINIMUM_GRID_SIZE * 2;
 			if(gridsizef >= preminsize)
 			{
-				//mxd. Disable automatic grid resizing
 				General.MainWindow.DisableDynamicGridResize();
 				
-				// Change grid
 				SetGridSize(gridsizef / 2);
 				
-				// Redraw display
 				General.MainWindow.RedrawDisplay();
 			}
 		}
 
-		// This changes grid size
-		// Note: these were incorrectly swapped before, hence the wrong action name
 		[BeginAction("griddec")]
 		internal void IncreaseGrid()
 		{
 			if(gridsizef <= MAXIMUM_STANDARD_GRID_SIZE / 2)
 			{
-				//mxd. Disable automatic grid resizing
 				General.MainWindow.DisableDynamicGridResize();
 				
-				// Change grid
 				SetGridSize(gridsizef * 2);
 
-				// Redraw display
 				General.MainWindow.RedrawDisplay();
 			}
 		}

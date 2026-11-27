@@ -32,9 +32,6 @@
 			this.splitter = new CodeImp.DoomBuilder.Controls.TransparentPanel();
 			this.tabs = new CodeImp.DoomBuilder.Controls.DockersTabsControl();
 			this.SuspendLayout();
-			// 
-			// pinbutton
-			// 
 			this.pinbutton.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
 			this.pinbutton.Image = global::CodeImp.DoomBuilder.Properties.Resources.DockerCollapse;
 			this.pinbutton.Location = new System.Drawing.Point(3, 1);
@@ -44,9 +41,6 @@
 			this.pinbutton.TabStop = false;
 			this.pinbutton.UseVisualStyleBackColor = true;
 			this.pinbutton.Click += new System.EventHandler(this.pinbutton_Click);
-			// 
-			// splitter
-			// 
 			this.splitter.BackColor = System.Drawing.SystemColors.Control;
 			this.splitter.Cursor = System.Windows.Forms.Cursors.SizeWE;
 			this.splitter.Dock = System.Windows.Forms.DockStyle.Left;
@@ -59,9 +53,6 @@
 			this.splitter.MouseDown += new System.Windows.Forms.MouseEventHandler(this.splitter_MouseDown);
 			this.splitter.MouseUp += new System.Windows.Forms.MouseEventHandler(this.splitter_MouseUp);
 			this.splitter.MouseEnter += new System.EventHandler(this.RaiseMouseContainerEnter);
-			// 
-			// tabs
-			// 
 			this.tabs.Alignment = System.Windows.Forms.TabAlignment.Left;
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
@@ -82,9 +73,6 @@
 			this.tabs.MouseUp += new System.Windows.Forms.MouseEventHandler(this.tabs_MouseUp);
 			this.tabs.SelectedIndexChanged += new System.EventHandler(this.tabs_SelectedIndexChanged);
 			this.tabs.MouseEnter += new System.EventHandler(this.RaiseMouseContainerEnter);
-			// 
-			// DockersControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.pinbutton);

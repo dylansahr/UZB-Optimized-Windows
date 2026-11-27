@@ -29,7 +29,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 		Sector = 2,
 		Thing = 3,
 		
-		// last
 		NumTypes = 4,
 	}
 }

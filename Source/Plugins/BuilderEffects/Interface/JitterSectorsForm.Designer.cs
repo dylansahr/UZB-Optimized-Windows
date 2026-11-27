@@ -2,15 +2,15 @@
 {
 	partial class JitterSectorsForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing) {
 			if(disposing && (components != null)) {
 				components.Dispose();
@@ -20,10 +20,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() {
 			this.bCancel = new System.Windows.Forms.Button();
 			this.bApply = new System.Windows.Forms.Button();
@@ -61,9 +61,6 @@
 			this.groupBox3.SuspendLayout();
 			this.groupBox4.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// bCancel
-			// 
 			this.bCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.bCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.bCancel.Location = new System.Drawing.Point(296, 525);
@@ -73,9 +70,6 @@
 			this.bCancel.Text = "Cancel";
 			this.bCancel.UseVisualStyleBackColor = true;
 			this.bCancel.Click += new System.EventHandler(this.bCancel_Click);
-			// 
-			// bApply
-			// 
 			this.bApply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.bApply.Location = new System.Drawing.Point(195, 525);
 			this.bApply.Name = "bApply";
@@ -84,9 +78,6 @@
 			this.bApply.Text = "Apply";
 			this.bApply.UseVisualStyleBackColor = true;
 			this.bApply.Click += new System.EventHandler(this.bApply_Click);
-			// 
-			// bUpdateTranslation
-			// 
 			this.bUpdateTranslation.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateTranslation.Location = new System.Drawing.Point(327, 19);
 			this.bUpdateTranslation.Name = "bUpdateTranslation";
@@ -94,9 +85,6 @@
 			this.bUpdateTranslation.TabIndex = 11;
 			this.bUpdateTranslation.UseVisualStyleBackColor = true;
 			this.bUpdateTranslation.Click += new System.EventHandler(this.bUpdateTranslation_Click);
-			// 
-			// bUpdateCeilingHeight
-			// 
 			this.bUpdateCeilingHeight.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateCeilingHeight.Location = new System.Drawing.Point(327, 19);
 			this.bUpdateCeilingHeight.Name = "bUpdateCeilingHeight";
@@ -104,9 +92,6 @@
 			this.bUpdateCeilingHeight.TabIndex = 15;
 			this.bUpdateCeilingHeight.UseVisualStyleBackColor = true;
 			this.bUpdateCeilingHeight.Click += new System.EventHandler(this.bUpdateCeilingHeight_Click);
-			// 
-			// bUpdateFloorHeight
-			// 
 			this.bUpdateFloorHeight.Image = global::CodeImp.DoomBuilder.BuilderEffects.Properties.Resources.Update;
 			this.bUpdateFloorHeight.Location = new System.Drawing.Point(327, 19);
 			this.bUpdateFloorHeight.Name = "bUpdateFloorHeight";
@@ -114,9 +99,6 @@
 			this.bUpdateFloorHeight.TabIndex = 16;
 			this.bUpdateFloorHeight.UseVisualStyleBackColor = true;
 			this.bUpdateFloorHeight.Click += new System.EventHandler(this.bUpdateFloorHeight_Click);
-			// 
-			// gbUpperTexture
-			// 
 			this.gbUpperTexture.Controls.Add(this.textureUpper);
 			this.gbUpperTexture.Controls.Add(this.cbPegTop);
 			this.gbUpperTexture.Location = new System.Drawing.Point(6, 71);
@@ -125,9 +107,6 @@
 			this.gbUpperTexture.TabIndex = 24;
 			this.gbUpperTexture.TabStop = false;
 			this.gbUpperTexture.Text = "Upper Texture:";
-			// 
-			// textureUpper
-			// 
 			this.textureUpper.Location = new System.Drawing.Point(47, 41);
 			this.textureUpper.MultipleTextures = false;
 			this.textureUpper.Name = "textureUpper";
@@ -136,9 +115,6 @@
 			this.textureUpper.TabIndex = 2;
 			this.textureUpper.TextureName = "";
 			this.textureUpper.OnValueChanged += new System.EventHandler(this.textureUpper_OnValueChanged);
-			// 
-			// cbPegTop
-			// 
 			this.cbPegTop.AutoSize = true;
 			this.cbPegTop.Location = new System.Drawing.Point(6, 19);
 			this.cbPegTop.Name = "cbPegTop";
@@ -147,9 +123,6 @@
 			this.cbPegTop.Text = "Upper Unpegged";
 			this.cbPegTop.UseVisualStyleBackColor = true;
 			this.cbPegTop.CheckedChanged += new System.EventHandler(this.cbPegTop_CheckedChanged);
-			// 
-			// textureLower
-			// 
 			this.textureLower.Location = new System.Drawing.Point(47, 41);
 			this.textureLower.MultipleTextures = false;
 			this.textureLower.Name = "textureLower";
@@ -158,9 +131,6 @@
 			this.textureLower.TabIndex = 4;
 			this.textureLower.TextureName = "";
 			this.textureLower.OnValueChanged += new System.EventHandler(this.textureLower_OnValueChanged);
-			// 
-			// cbPegBottom
-			// 
 			this.cbPegBottom.AutoSize = true;
 			this.cbPegBottom.Location = new System.Drawing.Point(6, 19);
 			this.cbPegBottom.Name = "cbPegBottom";
@@ -169,9 +139,6 @@
 			this.cbPegBottom.Text = "Lower Unpegged";
 			this.cbPegBottom.UseVisualStyleBackColor = true;
 			this.cbPegBottom.CheckedChanged += new System.EventHandler(this.cbPegBottom_CheckedChanged);
-			// 
-			// cbUpperTexStyle
-			// 
 			this.cbUpperTexStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.cbUpperTexStyle.FormattingEnabled = true;
 			this.cbUpperTexStyle.Items.AddRange(new object[] {
@@ -183,9 +150,6 @@
 			this.cbUpperTexStyle.Size = new System.Drawing.Size(171, 21);
 			this.cbUpperTexStyle.TabIndex = 26;
 			this.cbUpperTexStyle.SelectedIndexChanged += new System.EventHandler(this.cbUpperTexStyle_SelectedIndexChanged);
-			// 
-			// cbLowerTexStyle
-			// 
 			this.cbLowerTexStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.cbLowerTexStyle.FormattingEnabled = true;
 			this.cbLowerTexStyle.Items.AddRange(new object[] {
@@ -197,9 +161,6 @@
 			this.cbLowerTexStyle.Size = new System.Drawing.Size(171, 21);
 			this.cbLowerTexStyle.TabIndex = 27;
 			this.cbLowerTexStyle.SelectedIndexChanged += new System.EventHandler(this.cbLowerTexStyle_SelectedIndexChanged);
-			// 
-			// gbLowerTexture
-			// 
 			this.gbLowerTexture.Controls.Add(this.textureLower);
 			this.gbLowerTexture.Controls.Add(this.cbPegBottom);
 			this.gbLowerTexture.Location = new System.Drawing.Point(181, 71);
@@ -208,9 +169,6 @@
 			this.gbLowerTexture.TabIndex = 29;
 			this.gbLowerTexture.TabStop = false;
 			this.gbLowerTexture.Text = "Lower texture:";
-			// 
-			// cbKeepExistingTextures
-			// 
 			this.cbKeepExistingTextures.AutoSize = true;
 			this.cbKeepExistingTextures.Location = new System.Drawing.Point(8, 19);
 			this.cbKeepExistingTextures.Name = "cbKeepExistingTextures";
@@ -219,9 +177,6 @@
 			this.cbKeepExistingTextures.Text = "Don\'t change existing sidedef textures";
 			this.cbKeepExistingTextures.UseVisualStyleBackColor = true;
 			this.cbKeepExistingTextures.CheckedChanged += new System.EventHandler(this.cbKeepExistingTextures_CheckedChanged);
-			// 
-			// positionJitterAmmount
-			// 
 			this.positionJitterAmmount.AllowNegative = false;
 			this.positionJitterAmmount.ExtendedLimits = true;
 			this.positionJitterAmmount.Label = "Position:";
@@ -233,9 +188,6 @@
 			this.positionJitterAmmount.TabIndex = 18;
 			this.positionJitterAmmount.Value = 0;
 			this.positionJitterAmmount.OnValueChanging += new System.EventHandler(this.positionJitterAmmount_OnValueChanging);
-			// 
-			// floorHeightAmmount
-			// 
 			this.floorHeightAmmount.AllowNegative = false;
 			this.floorHeightAmmount.ExtendedLimits = false;
 			this.floorHeightAmmount.Label = "Height:";
@@ -247,9 +199,6 @@
 			this.floorHeightAmmount.TabIndex = 20;
 			this.floorHeightAmmount.Value = 0;
 			this.floorHeightAmmount.OnValueChanging += new System.EventHandler(this.floorHeightAmmount_OnValueChanging);
-			// 
-			// ceilingHeightAmmount
-			// 
 			this.ceilingHeightAmmount.AllowNegative = false;
 			this.ceilingHeightAmmount.ExtendedLimits = false;
 			this.ceilingHeightAmmount.Label = "Height:";
@@ -261,9 +210,6 @@
 			this.ceilingHeightAmmount.TabIndex = 19;
 			this.ceilingHeightAmmount.Value = 0;
 			this.ceilingHeightAmmount.OnValueChanging += new System.EventHandler(this.ceilingHeightAmmount_OnValueChanging);
-			// 
-			// cbUseFloorVertexHeights
-			// 
 			this.cbUseFloorVertexHeights.AutoSize = true;
 			this.cbUseFloorVertexHeights.Location = new System.Drawing.Point(102, 75);
 			this.cbUseFloorVertexHeights.Name = "cbUseFloorVertexHeights";
@@ -272,9 +218,6 @@
 			this.cbUseFloorVertexHeights.Text = "Use vertex heights";
 			this.cbUseFloorVertexHeights.UseVisualStyleBackColor = true;
 			this.cbUseFloorVertexHeights.CheckedChanged += new System.EventHandler(this.cbUseFloorVertexHeights_CheckedChanged);
-			// 
-			// cbUseCeilingVertexHeights
-			// 
 			this.cbUseCeilingVertexHeights.AutoSize = true;
 			this.cbUseCeilingVertexHeights.Location = new System.Drawing.Point(102, 75);
 			this.cbUseCeilingVertexHeights.Name = "cbUseCeilingVertexHeights";
@@ -283,18 +226,12 @@
 			this.cbUseCeilingVertexHeights.Text = "Use vertex heights";
 			this.cbUseCeilingVertexHeights.UseVisualStyleBackColor = true;
 			this.cbUseCeilingVertexHeights.CheckedChanged += new System.EventHandler(this.cbUseCeilingVertexHeights_CheckedChanged);
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(26, 51);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(67, 13);
 			this.label1.TabIndex = 33;
 			this.label1.Text = "Offset mode:";
-			// 
-			// ceiloffsetmode
-			// 
 			this.ceiloffsetmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.ceiloffsetmode.FormattingEnabled = true;
 			this.ceiloffsetmode.Items.AddRange(new object[] {
@@ -306,9 +243,6 @@
 			this.ceiloffsetmode.Size = new System.Drawing.Size(112, 21);
 			this.ceiloffsetmode.TabIndex = 34;
 			this.ceiloffsetmode.SelectedIndexChanged += new System.EventHandler(this.ceiloffsetmode_SelectedIndexChanged);
-			// 
-			// flooroffsetmode
-			// 
 			this.flooroffsetmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.flooroffsetmode.FormattingEnabled = true;
 			this.flooroffsetmode.Items.AddRange(new object[] {
@@ -320,18 +254,12 @@
 			this.flooroffsetmode.Size = new System.Drawing.Size(112, 21);
 			this.flooroffsetmode.TabIndex = 36;
 			this.flooroffsetmode.SelectedIndexChanged += new System.EventHandler(this.flooroffsetmode_SelectedIndexChanged);
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(26, 51);
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(67, 13);
 			this.label2.TabIndex = 35;
 			this.label2.Text = "Offset mode:";
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Controls.Add(this.positionJitterAmmount);
 			this.groupBox1.Controls.Add(this.bUpdateTranslation);
 			this.groupBox1.Location = new System.Drawing.Point(12, 12);
@@ -340,9 +268,6 @@
 			this.groupBox1.TabIndex = 37;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = "Position:";
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.ceilingHeightAmmount);
 			this.groupBox2.Controls.Add(this.bUpdateCeilingHeight);
 			this.groupBox2.Controls.Add(this.ceiloffsetmode);
@@ -354,9 +279,6 @@
 			this.groupBox2.TabIndex = 38;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = "Ceiling:";
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Controls.Add(this.floorHeightAmmount);
 			this.groupBox3.Controls.Add(this.bUpdateFloorHeight);
 			this.groupBox3.Controls.Add(this.flooroffsetmode);
@@ -368,9 +290,6 @@
 			this.groupBox3.TabIndex = 35;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = "Floor:";
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.cbKeepExistingTextures);
 			this.groupBox4.Controls.Add(this.cbUpperTexStyle);
 			this.groupBox4.Controls.Add(this.cbLowerTexStyle);
@@ -382,9 +301,6 @@
 			this.groupBox4.TabIndex = 39;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = "Textures:";
-			// 
-			// JitterSectorsForm
-			// 
 			this.AcceptButton = this.bApply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

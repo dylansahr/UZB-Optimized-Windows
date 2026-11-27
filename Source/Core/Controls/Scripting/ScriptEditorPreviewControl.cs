@@ -38,7 +38,6 @@ namespace CodeImp.DoomBuilder.Controls
 		public bool ShowLineNumbers { set { UpdateLineNumbers(value); } }
 		public bool ShowFolding { set { UpdateFolding(value); } }
 
-		// Colors
 		public Color ScriptBackground 
 		{ 
 			set
@@ -81,7 +80,7 @@ namespace CodeImp.DoomBuilder.Controls
 			set
 			{
 				scriptedit.SetWhitespaceForeColor(true, value);
-				scriptedit.SetWhitespaceBackColor(false, value); // Otherwise selection back color won't be applied correctly...
+				scriptedit.SetWhitespaceBackColor(false, value);
 			}
 		}
 		public Color BraceHighlight { set { scriptedit.Styles[Style.BraceLight].BackColor = value; } }
@@ -103,34 +102,28 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// This sets up the script editor with default settings
 		private void SetupStyles()
 		{
-			// Symbol margin
 			scriptedit.Margins[0].Type = MarginType.Symbol;
 			scriptedit.Margins[0].Width = 20;
-			scriptedit.Margins[0].Mask = 0; // No markers here
+			scriptedit.Margins[0].Mask = 0;
 			scriptedit.Margins[0].Cursor = MarginCursor.Arrow;
 			scriptedit.Margins[0].Sensitive = true;
 
-			// Line numbers margin
 			if(General.Settings.ScriptShowLineNumbers)
 			{
 				scriptedit.Margins[1].Type = MarginType.Number;
 				scriptedit.Margins[1].Width = 16;
 			}
-			scriptedit.Margins[1].Mask = 0; // No markers here
+			scriptedit.Margins[1].Mask = 0;
 
-			// Spacing margin
 			scriptedit.Margins[2].Type = MarginType.Symbol;
 			scriptedit.Margins[2].Width = 5;
 			scriptedit.Margins[2].Cursor = MarginCursor.Arrow;
-			scriptedit.Margins[2].Mask = 0; // No markers here
+			scriptedit.Margins[2].Mask = 0;
 
-			// Set lexer
 			scriptedit.Lexer = Lexer.Cpp;
 
-			// Set script editor preview text
 			scriptedit.Text = "#include \"zcommon.acs\"" + "\n" +
 							  "script 667 ENTER //A simple script example" + "\n" +
 							  "{" + "\n" +
@@ -139,31 +132,25 @@ namespace CodeImp.DoomBuilder.Controls
 								"\tThing_ChangeTID(0, 667);" + "\n" +
 							  "} } // <- A spare brace!";
 
-			// No text editing beyond this point!
 			scriptedit.ReadOnly = true;
 
-			// Set keywords (0)
 			const string keywords = "Print HudMessageBold Thing_ChangeTID";
 			scriptedit.SetKeywords(0, keywords.ToLowerInvariant());
 
-			// Set constants (1)
 			const string constants = "CR_RED";
 			scriptedit.SetKeywords(1, constants.ToLowerInvariant());
 
-			// Set properties (3)
 			const string properties = "script enter int";
 			scriptedit.SetKeywords(3, properties.ToLowerInvariant());
 
-			// Reset document slyle
 			scriptedit.ClearDocumentStyle();
 			scriptedit.StyleResetDefault();
 
-			// Create style translation dictionary
 			styletranslation = new Dictionary<int, ScriptStyleType>
 			{
-				{ 0, ScriptStyleType.PlainText }, // End of line
-				{ 10, ScriptStyleType.PlainText }, // Operator
-				{ 11, ScriptStyleType.PlainText }, // Identifier
+				{ 0, ScriptStyleType.PlainText },
+				{ 10, ScriptStyleType.PlainText },
+				{ 11, ScriptStyleType.PlainText },
 				{ 33, ScriptStyleType.LineNumber },
 				{ 1, ScriptStyleType.Comment },
 				{ 2, ScriptStyleType.Comment },
@@ -177,7 +164,6 @@ namespace CodeImp.DoomBuilder.Controls
 				{ 19, ScriptStyleType.Property },
 			};
 
-			// Set the default style and settings
 			scriptedit.Styles[Style.Default].Font = General.Settings.ScriptFontName;
 			scriptedit.Styles[Style.Default].Size = General.Settings.ScriptFontSize;
 			scriptedit.Styles[Style.Default].Bold = General.Settings.ScriptFontBold;
@@ -189,14 +175,11 @@ namespace CodeImp.DoomBuilder.Controls
 			scriptedit.CaretPeriod = SystemInformation.CaretBlinkTime;
 			scriptedit.CaretForeColor = General.Colors.ScriptBackground.Inverse().ToColor();
 
-			// Set tabulation settings
 			scriptedit.UseTabs = General.Settings.ScriptUseTabs;
 			scriptedit.TabWidth = General.Settings.ScriptTabWidth;
 
-			// This applies the default style to all styles
 			scriptedit.StyleClearAll();
 
-			// Set style for linenumbers and margins
 			scriptedit.Styles[Style.LineNumber].BackColor = General.Colors.ScriptBackground.ToColor();
 			scriptedit.SetFoldMarginColor(true, General.Colors.ScriptFoldBackColor.ToColor());
 			scriptedit.SetFoldMarginHighlightColor(true, General.Colors.ScriptFoldBackColor.ToColor());
@@ -206,22 +189,17 @@ namespace CodeImp.DoomBuilder.Controls
 				scriptedit.Markers[i].SetBackColor(General.Colors.ScriptFoldForeColor.ToColor());
 			}
 
-			// Set style for (mis)matching braces
 			scriptedit.Styles[Style.BraceLight].BackColor = General.Colors.ScriptBraceHighlight.ToColor();
 			scriptedit.Styles[Style.BraceBad].BackColor = General.Colors.ScriptBadBraceHighlight.ToColor();
 
-			// Set whitespace color
 			scriptedit.SetWhitespaceForeColor(true, General.Colors.ScriptWhitespace.ToColor());
 
-			// Set selection colors
 			scriptedit.SetSelectionForeColor(true, General.Colors.ScriptSelectionForeColor.ToColor());
 			scriptedit.SetSelectionBackColor(true, General.Colors.ScriptSelectionBackColor.ToColor());
 			indicatorcolor = General.Colors.ScriptIndicator.ToColor();
 
-			// Set words colors
 			foreach(KeyValuePair<int, ScriptStyleType> group in styletranslation)
 			{
-				// Apply color to style
 				int colorindex;
 				switch(group.Value)
 				{
@@ -241,10 +219,8 @@ namespace CodeImp.DoomBuilder.Controls
 				scriptedit.Styles[group.Key].BackColor = General.Colors.ScriptBackground.ToColor();
 			}
 
-			// Setup folding
 			UpdateFolding(General.Settings.ScriptShowFolding);
 
-			// Rearrange the layout
 			this.PerformLayout();
 		}
 
@@ -294,20 +270,17 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			if(show)
 			{
-				// Instruct the lexer to calculate folding
 				scriptedit.SetProperty("fold", "1");
-				scriptedit.SetProperty("fold.compact", "0"); // 1 = folds blank lines
-				scriptedit.SetProperty("fold.comment", "1"); // Enable block comment folding
-				scriptedit.SetProperty("fold.preprocessor", "1"); // Enable #region folding
-				scriptedit.SetFoldFlags(FoldFlags.LineAfterContracted); // Draw line below if not expanded
+				scriptedit.SetProperty("fold.compact", "0");
+				scriptedit.SetProperty("fold.comment", "1");
+				scriptedit.SetProperty("fold.preprocessor", "1");
+				scriptedit.SetFoldFlags(FoldFlags.LineAfterContracted);
 
-				// Configure a margin to display folding symbols
 				scriptedit.Margins[2].Type = MarginType.Symbol;
 				scriptedit.Margins[2].Mask = Marker.MaskFolders;
 				scriptedit.Margins[2].Sensitive = true;
 				scriptedit.Margins[2].Width = 12;
 
-				// Configure folding markers with respective symbols
 				scriptedit.Markers[Marker.Folder].Symbol = MarkerSymbol.BoxPlus;
 				scriptedit.Markers[Marker.FolderOpen].Symbol = MarkerSymbol.BoxMinus;
 				scriptedit.Markers[Marker.FolderEnd].Symbol = MarkerSymbol.BoxPlusConnected;
@@ -316,17 +289,15 @@ namespace CodeImp.DoomBuilder.Controls
 				scriptedit.Markers[Marker.FolderSub].Symbol = MarkerSymbol.VLine;
 				scriptedit.Markers[Marker.FolderTail].Symbol = MarkerSymbol.LCorner;
 
-				// Enable automatic folding
 				scriptedit.AutomaticFold = (AutomaticFold.Show | AutomaticFold.Click | AutomaticFold.Change);
 			}
 			else
 			{
-				// Disable folding
 				scriptedit.SetProperty("fold", "0");
 				scriptedit.SetProperty("fold.compact", "0");
 
 				scriptedit.Margins[2].Type = MarginType.Symbol;
-				scriptedit.Margins[2].Mask = 0; // No markers here
+				scriptedit.Margins[2].Mask = 0;
 				scriptedit.Margins[2].Sensitive = false;
 				scriptedit.Margins[2].Width = 5;
 
@@ -336,16 +307,13 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void UpdateWordHighlight()
 		{
-			// If a word is selected, highlight the same words
 			if(scriptedit.SelectedText != highlightedword)
 			{
-				// Highlight only when whole word is selected
 				if(!string.IsNullOrEmpty(scriptedit.SelectedText) && scriptedit.GetWordFromPosition(scriptedit.SelectionStart) == scriptedit.SelectedText) {
 					HighlightWord(scriptedit.SelectedText);
 				}
 				else
 				{
-					// Clear highlight
 					scriptedit.IndicatorCurrent = HIGHLIGHT_INDICATOR;
 					scriptedit.IndicatorClearRange(0, scriptedit.TextLength);
 				}
@@ -356,32 +324,26 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void HighlightWord(string text)
 		{
-			// Remove all uses of our indicator
 			scriptedit.IndicatorCurrent = HIGHLIGHT_INDICATOR;
 			scriptedit.IndicatorClearRange(0, scriptedit.TextLength);
 
-			// Update indicator appearance
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].Style = IndicatorStyle.RoundBox;
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].Under = true;
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].ForeColor = indicatorcolor;
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].OutlineAlpha = 50;
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].Alpha = 30;
 
-			// Search the document
 			scriptedit.TargetStart = 0;
 			scriptedit.TargetEnd = scriptedit.TextLength;
 			scriptedit.SearchFlags = SearchFlags.WholeWord;
 
 			while(scriptedit.SearchInTarget(text) != -1)
 			{
-				//mxd. Don't mark currently selected word
 				if(scriptedit.SelectionStart != scriptedit.TargetStart && scriptedit.SelectionEnd != scriptedit.TargetEnd)
 				{
-					// Mark the search results with the current indicator
 					scriptedit.IndicatorFillRange(scriptedit.TargetStart, scriptedit.TargetEnd - scriptedit.TargetStart);
 				}
 
-				// Search the remainder of the document
 				scriptedit.TargetStart = scriptedit.TargetEnd;
 				scriptedit.TargetEnd = scriptedit.TextLength;
 			}
@@ -395,14 +357,12 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			UpdateWordHighlight();
 
-			// Has the caret changed position?
 			int caretpos = scriptedit.CurrentPosition;
 			if(lastcaretpos != caretpos)
 			{
 				lastcaretpos = caretpos;
 				int bracepos1 = -1;
 
-				// Is there a brace to the left or right?
 				if(caretpos > 0 && bracechars.Contains((char)scriptedit.GetCharAt(caretpos - 1)))
 					bracepos1 = (caretpos - 1);
 				else if(bracechars.Contains((char)(scriptedit.GetCharAt(caretpos))))
@@ -410,7 +370,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 				if(bracepos1 > -1)
 				{
-					// Find the matching brace
 					int bracepos2 = scriptedit.BraceMatch(bracepos1);
 					if(bracepos2 == Scintilla.InvalidPosition)
 						scriptedit.BraceBadLight(bracepos1);
@@ -419,7 +378,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else
 				{
-					// Turn off brace matching
 					scriptedit.BraceHighlight(Scintilla.InvalidPosition, Scintilla.InvalidPosition);
 				}
 			}

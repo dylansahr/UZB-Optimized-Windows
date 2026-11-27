@@ -10,7 +10,6 @@ using CodeImp.DoomBuilder.Windows;
 
 namespace CodeImp.DoomBuilder.IO
 {
-	// Keeps the editor's WAD working copy separate from the user's PK3 archive.
 	internal sealed class MapPackageSession : IDisposable
 	{
 		private readonly string workdirectory;
@@ -25,7 +24,6 @@ namespace CodeImp.DoomBuilder.IO
 
 		internal static string GetSettingsPath(string package, string entry)
 		{
-			// Separate settings for WADs with the same map slots in different folders.
 			string name = Path.GetFileNameWithoutExtension(entry.Replace('/', Path.DirectorySeparatorChar));
 			foreach(char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
 			if(name.Length > 64) name = name.Substring(0, 64);
@@ -112,7 +110,6 @@ namespace CodeImp.DoomBuilder.IO
 				if(File.Exists(PackagePath + ".backup1")) File.Move(PackagePath + ".backup1", PackagePath + ".backup2");
 				File.Replace(output, PackagePath, PackagePath + ".backup1", true);
 				entryhash = replacementhash;
-				// Keep crash-recovery identity stable across extraction on the next open.
 				try { File.SetLastWriteTime(WadPath, stamp); }
 				catch(IOException ex) { General.WriteLogLine("Could not update PK3 working-copy timestamp: " + ex.Message); }
 			}

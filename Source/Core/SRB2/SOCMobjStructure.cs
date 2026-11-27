@@ -20,7 +20,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			classname = string.Empty;
 
 			SOCParser parser = (SOCParser)zdparser;
-			//General.WriteLogLine(objname);
 
 			if (string.IsNullOrEmpty(objname))
 			{
@@ -30,23 +29,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 			else
 				props["$title"] = new List<string> { objname };
 
-			// Skip initial newline & comments
 			parser.ReadLine();
 
-			// Now parse the contents of actor structure
 			while (parser.SkipWhitespace(false, true))
 			{
 				string token = parser.ReadToken();
 				token = token.ToLowerInvariant();
 
-				// SOC definitions are terminated by an empty line. Blegh.
 				if (token == "\n")
 				{
-					//General.WriteLogLine("object definition done");
 					break;
 				}
 
-				// Property begins with $? Then the whole line is a single value
 				if (token.Contains("$"))
 				{
 					token = token.ToLowerInvariant().Trim(new char[] { '#' });
@@ -82,7 +76,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					parser.SkipWhitespace(true, true);
 					token = parser.ReadLine();
 
-					// Strip comments
 					int comment = token.IndexOf('#');
 					if (comment >= 0)
 						token = token.Substring(0, comment);
@@ -91,7 +84,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 					List<string> values = new List<string>() { token.TrimEnd(new char[] { ',' }) };
 
-					//mxd. Translate scale to xscale and yscale
 					switch (tokenname)
 					{
 						case "scale":
@@ -114,7 +106,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// parsing done, process thing arguments
 			ParseCustomArguments();
 		}
 

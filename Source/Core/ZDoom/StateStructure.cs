@@ -31,7 +31,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 			public string Sprite;
 			public string LightName;
 			public bool Bright;
-            public int Duration; // this is used for TrimLeft
+            public int Duration;
 
             public bool IsEmpty()
             {
@@ -43,7 +43,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Variables
 		
-		// All we care about is the first sprite in the sequence
 		internal List<FrameInfo> sprites;
 		internal StateGoto gotostate;
 		
@@ -57,14 +56,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal StateStructure()
 		{
 			this.gotostate = null;
 			this.sprites = new List<FrameInfo>();
 		}
 
-		//mxd
 		internal StateStructure(string spritename) 
 		{
 			this.gotostate = null;
@@ -75,10 +72,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Methods
 
-        // This removes useless images from the start of the state (TNT1)
-        protected void TrimLeft() // :)
+        protected void TrimLeft()
         {
-            // postprocess: if there are only TNT1 sprites, do nothing. however, if there were normal sprites as well, use these.
             int firstNonEmpty = -1;
             for (int i = 0; i < sprites.Count; i++)
             {
@@ -93,22 +88,17 @@ namespace CodeImp.DoomBuilder.ZDoom
                 sprites.RemoveRange(0, firstNonEmpty);
         }
 		
-		// This finds the first valid sprite and returns it
 		public FrameInfo GetSprite(int index)
 		{
 			return GetSprite(index, new HashSet<StateStructure>());
 		}
 		
-		// This version of GetSprite uses a callstack to check if it isn't going into an endless loop
 		private FrameInfo GetSprite(int index, HashSet<StateStructure> prevstates)
 		{
-			// If we have sprite of our own, see if we can return this index
 			if(index < sprites.Count) return sprites[index];
 			
-			// Otherwise, continue searching where goto tells us to go
 			if(gotostate != null)
 			{
-				// Find the class
 				ActorStructure a = General.Map.Data.GetZDoomActor(gotostate.ClassName);
 				if(a != null)
 				{
@@ -121,10 +111,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 			
-			// If there is no goto keyword used, just give us one of our sprites if we can
 			if(sprites.Count > 0)
 			{
-				// The following behavior should really depend on the flow control keyword (loop or stop) but who cares.
 				return sprites[0];
 			}
 			

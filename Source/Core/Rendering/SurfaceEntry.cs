@@ -22,40 +22,25 @@ using System.Drawing;
 
 namespace CodeImp.DoomBuilder.Rendering
 {
-	// This is an entry is the surface manager and contains the information
-	// needed for a sector to place it's ceiling and floor surface geometry
-	// in a vertexbuffer. Sectors keep a reference to this entry to tell the
-	// surface manager to remove them if needed.
 	internal class SurfaceEntry
 	{
-		// Number of vertices in the geometry and index of the buffer
-		// This tells the surface manager which vertexbuffer this is in.
 		public int numvertices;
 		public int bufferindex;
 		
-		// Bounding box for fast culling
 		public RectangleF bbox;
 		
-		// Offset in the buffer (in number of vertices)
 		public int vertexoffset;
 		
-		// Sector geometry (local copy used to quickly refill buffers)
-		// The sector must set these!
 		public FlatVertex[] floorvertices;
 		public FlatVertex[] ceilvertices;
 		
-		// Sector images
-		// The sector must set these!
 		public long floortexture;
 		public long ceiltexture;
 
-		// Sector flags
-		public bool hidden; // sector is hidden on textured automap
+		public bool hidden;
 
-        //
         public double desaturation;
 		
-		// Constructor
 		internal SurfaceEntry(int numvertices, int bufferindex, int vertexoffset)
 		{
 			this.numvertices = numvertices;
@@ -63,7 +48,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			this.vertexoffset = vertexoffset;
 		}
 
-		// Constructor that copies the entry, but does not copy the vertices
 		internal SurfaceEntry(SurfaceEntry oldentry)
 		{
 			this.numvertices = oldentry.numvertices;
@@ -71,7 +55,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			this.vertexoffset = oldentry.vertexoffset;
 		}
 
-		// This calculates the bounding box from the vertices
 		public void UpdateBBox()
 		{
 			float left = float.MaxValue;

@@ -42,26 +42,19 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Variables
 		
-		// List index
 		protected int listindex;
 		
-		// Univeral fields
 		private UniFields fields;
 		
-		// Marking
 		protected bool marked;
 		
-		// Disposing
 		protected bool isdisposed;
 		
-		// Error Ignoring (mxd)
 		private List<Type> ignorederrorchecks;
 
-		//mxd. Hashing
 		private static int hashcounter;
 		private readonly int hashcode;
 
-		//mxd. Element type
 		protected MapElementType elementtype;
 		
 		#endregion
@@ -72,32 +65,27 @@ namespace CodeImp.DoomBuilder.Map
 		public UniFields Fields { get { return fields; } }
 		public bool Marked { get { return marked; } set { marked = value; } }
 		public bool IsDisposed { get { return isdisposed; } }
-		public List<Type> IgnoredErrorChecks { get { return ignorederrorchecks; } } //mxd
-		public MapElementType ElementType { get { return elementtype; } } //mxd
+		public List<Type> IgnoredErrorChecks { get { return ignorederrorchecks; } }
+		public MapElementType ElementType { get { return elementtype; } }
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		protected MapElement()
 		{
-			// Initialize
 			fields = new UniFields(this);
-			ignorederrorchecks = new List<Type>(); //mxd
-			hashcode = hashcounter++; //mxd
+			ignorederrorchecks = new List<Type>();
+			hashcode = hashcounter++;
 		}
 
-		// Disposer
 		public virtual void Dispose()
 		{
 			if(!isdisposed)
 			{
-				// Clean up
 				fields.Owner = null;
 				fields = null;
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -106,7 +94,6 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Methods
 
-		// Serialize / deserialize
 		internal void ReadWrite(IReadWriteStream s)
 		{
 			int c = fields.Count;
@@ -132,23 +119,18 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This copies properties to any other element
 		public void CopyPropertiesTo(MapElement element)
 		{
-			//element.fields = new UniFields(this, this.fields);
-			element.fields = new UniFields(element, this.fields); //mxd
+			element.fields = new UniFields(element, this.fields);
 		}
 		
-		// This must implement the call to the undo system to record the change of properties
 		protected abstract void BeforePropsChange();
 		
-		// This is called before the custom fields change
 		internal void BeforeFieldsChange()
 		{
 			BeforePropsChange();
 		}
 
-		//mxd. This greatly speeds up Dictionary lookups
 		public override int GetHashCode()
 		{
 			return hashcode;

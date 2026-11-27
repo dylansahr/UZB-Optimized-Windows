@@ -21,7 +21,6 @@
 #ifndef __SYS_MACRO_H__
 #define __SYS_MACRO_H__
 
-// basic macros
 
 #ifndef NULL
 #define NULL    ((void*) 0)
@@ -56,7 +55,5 @@
     ((x) < (low) ? (low) : (x) > (high) ? (high) : (x))
 #endif
 
-#endif  /* __SYS_MACRO_H__ */
+#endif
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab

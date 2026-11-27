@@ -26,21 +26,16 @@ namespace CodeImp.DoomBuilder.Controls
 {
 	internal partial class VertexInfoPanel : UserControl
 	{
-		// Constructor
 		public VertexInfoPanel()
 		{
-			// Initialize
 			InitializeComponent();
 		}
 
-		// This shows the info
 		public void ShowInfo(Vertex v)
 		{
-			// Vertex info
 			vertexinfo.Text = " Vertex " + v.Index + " ";
 			position.Text = v.Position.x.ToString(CultureInfo.InvariantCulture) + ", " + v.Position.y.ToString(CultureInfo.InvariantCulture);
 			
-			//mxd. Height offsets
 			if(General.Map.UDMF)
 			{
 				bool haveoffset = !double.IsNaN(v.ZCeiling);
@@ -56,9 +51,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 			panelOffsets.Visible = General.Map.UDMF;
 
-			// Show the whole thing
 			this.Show();
-            //this.Update(); // ano - don't think this is needed, and is slow
         }
     }
 }

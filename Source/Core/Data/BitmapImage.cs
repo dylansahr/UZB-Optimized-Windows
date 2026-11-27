@@ -27,28 +27,23 @@ namespace CodeImp.DoomBuilder.Data
 	{
 		#region ================== Variables
 
-		// Image source
 		private Bitmap img;
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public BitmapImage(Bitmap img, string name)
 		{
-			// Initialize
 			this.img = new Bitmap(img);
 			this.AllowUnload = false;
 			SetName(name);
 
-			// Get width and height from image
 			width = img.Size.Width;
 			height = img.Size.Height;
 			scale.x = 1.0f;
 			scale.y = 1.0f;
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -56,11 +51,8 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		// This loads the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
-			// No failure checking here. I anything fails here, it is not the user's fault,
-			// because the resources this loads are in the assembly.
 
 			return new LocalLoadResult(new Bitmap(img));
 		}

@@ -32,13 +32,7 @@
 #include "w_file.h"
 
 
-//
-// TYPES
-//
 
-//
-// WADFILE I/O related stuff.
-//
 
 typedef struct lumpinfo_s lumpinfo_t;
 
@@ -49,36 +43,10 @@ struct lumpinfo_s
 	int		position;
 	int		size;
 
-	bool  is_map_header;  // e.g. MAP01 or E1M1 
+	bool  is_map_header;
 	bool  is_hexen;
 };
 
-/*
-extern lumpinfo_t *lumpinfo;
-extern int numlumps;
 
+#endif
 
-// andrewj: only a single file can be added now
-bool W_AddFile (const char *filename);
-
-void W_RemoveFile(void);
-
-
-int	W_CheckNumForName (const char *name);
-
-int	W_LumpLength (int lumpnum);
-
-
-// andrewj: all lump loading must occur between these calls
-void W_BeginRead(void);
-void W_EndRead();
-
-byte * W_LoadLump(int lumpnum);
-void   W_FreeLump(byte * data);
-*/
-
-#endif  /* __W_WAD__ */
-
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab
-// Emacs style mode select   -*- C++ -*- 

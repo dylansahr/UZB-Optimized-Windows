@@ -27,6 +27,8 @@ EXPORTS
 	RenderDevice_DrawIndexed
 	RenderDevice_DrawData
 	RenderDevice_StartRendering
+	RenderDevice_PrepareVisualDepth
+	RenderDevice_StartVisualRendering
 	RenderDevice_FinishRendering
 	RenderDevice_Present
 	RenderDevice_ClearTexture

@@ -2,8 +2,6 @@ uniforms
 {
 	mat4 projection;
 
-	// Render settings
-	// w = transparency
 	vec4 rendersettings;
 	float desaturation;
 
@@ -78,10 +76,8 @@ shader things2d_sprite extends things2d
 {
 	fragment
 	{
-		// Take this pixel's color
 		vec4 c = texture(texture1, v2f.UV);
 	
-		// Modulate it by selection color
 		if (v2f.Color.a > 0.0)
 		{
 			vec3 cr = desaturate(c.rgb);
@@ -89,7 +85,6 @@ shader things2d_sprite extends things2d
 		}
 		else
 		{
-			// Or leave it as it is
 			out.FragColor = vec4(desaturate(c.rgb), c.a * rendersettings.w);
 		}
 

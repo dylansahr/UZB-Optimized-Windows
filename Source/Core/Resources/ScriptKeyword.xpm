@@ -1,6 +1,5 @@
 /* XPM */
 static char *image_xpm[] = {
-/* width height ncolors chars_per_pixel */
 "16 16 71 1",
 "  c #00ffff",
 ". c #8e468f",

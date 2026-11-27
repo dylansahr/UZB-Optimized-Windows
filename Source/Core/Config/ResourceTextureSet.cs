@@ -31,7 +31,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Matching textures and flats
 		private Dictionary<long, ImageData> textures;
 		private Dictionary<long, ImageData> flats;
 		private DataLocation location;
@@ -48,7 +47,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Destructor
 
-		// New texture set constructor
 		public ResourceTextureSet(string name, DataLocation location)
 		{
 			this.name = name;
@@ -61,10 +59,8 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 		
-		// Add a texture
 		internal void AddTexture(ImageData image)
 		{
-			//mxd. Wad duplicates are checked by WadReader
 			if(location.type != DataLocation.RESOURCE_WAD && textures.ContainsKey(image.LongName) && !image.HasPatchWithSameName)
 			{
 				if(image is CameraTextureImage)
@@ -75,10 +71,8 @@ namespace CodeImp.DoomBuilder.Config
 			textures[image.LongName] = image;
 		}
 
-		// Add a flat
 		internal void AddFlat(ImageData image)
 		{
-			//mxd. Wad duplicates are checked by WadReader
 			if(location.type != DataLocation.RESOURCE_WAD && flats.ContainsKey(image.LongName) && (!General.Map.Config.MixTexturesFlats || !image.HasPatchWithSameName))
 			{
 				if(image is CameraTextureImage)
@@ -90,31 +84,25 @@ namespace CodeImp.DoomBuilder.Config
 			flats[image.LongName] = image;
 		}
 
-		// Check if this set has a texture
 		internal bool TextureExists(ImageData image)
 		{
 			return textures.ContainsKey(image.LongName);
 		}
 
-		// Check if this set has a flat
 		internal bool FlatExists(ImageData image)
 		{
 			return flats.ContainsKey(image.LongName);
 		}
 
-		// Mix the textures and flats
 		internal void MixTexturesAndFlats()
 		{
-			// Make a copy of the flats only
 			Dictionary<long, ImageData> flatsonly = new Dictionary<long, ImageData>(flats);
 
-			// Add textures to flats
 			foreach(KeyValuePair<long, ImageData> t in textures) 
 			{
 				if(!flats.ContainsKey(t.Key) || t.Value.TextureNamespace == TextureNamespace.TEXTURE) flats[t.Key] = t.Value;
 			}
 
-			// Add flats to textures
 			foreach(KeyValuePair<long, ImageData> f in flatsonly) 
 			{
 				if(!textures.ContainsKey(f.Key)) textures.Add(f.Key, f.Value);

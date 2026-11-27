@@ -25,6 +25,7 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -96,15 +97,14 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private const int WM_PROCESSFRAME = General.WM_USER + 2;
 		private const int WM_SETICON = 0x0080;
+		private const int WM_SETREDRAW = 0x000b;
 		private const int ICON_SMALL = 0;
 		private const int ICON_BIG = 1;
 		private const uint TIME_PERIODIC = 1;
 		private const uint TIME_KILL_SYNCHRONOUS = 0x0100;
 		
-		// Recent files
 		private const int MAX_RECENT_FILES_PIXELS = 250;
 		
-		// Status bar
 		internal const int WARNING_FLASH_COUNT = 10;
 		internal const int WARNING_FLASH_INTERVAL = 100;
 		internal const int WARNING_RESET_DELAY = 5000;
@@ -115,13 +115,11 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		internal readonly Image[,] STATUS_IMAGES = new Image[,]
 		{
-			// Normal versions
 			{
 			  Resources.Status0, Resources.Status1,
 			  Resources.Status2, Resources.Warning
 			},
 			
-			// Flashing versions
 			{
 			  Resources.Status10, Resources.Status11,
 			  Resources.Status12, Resources.WarningOff
@@ -132,76 +130,66 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Delegates
 
-		//private delegate void CallUpdateStatusIcon();
-		//private delegate void CallImageDataLoaded(ImageData img);
-		private delegate void CallBlink(); //mxd
+		private delegate void CallBlink();
 		private delegate void MultimediaTimerCallback(uint timerid, uint message, UIntPtr user, UIntPtr param1, UIntPtr param2);
 
 		#endregion
 
 		#region ================== mxd. Events
 
-		public event EventHandler OnEditFormValuesChanged; //mxd
+		public event EventHandler OnEditFormValuesChanged;
 
 		#endregion
 
 		#region ================== Variables
 
-		// Position/size
 		private bool displayresized = true;
 		private bool windowactive;
 		
-		// Mouse in display
 		private bool mouseinside;
 		
-		// Input
 		private bool shift, ctrl, alt;
 		private MouseButtons mousebuttons;
+		private MouseButtons classiceditbutton;
 		private MouseInput mouseinput;
 		private bool mouseexclusive;
 		private int mouseexclusivebreaklevel;
 		
-		// Last info on panels
 		private object lastinfoobject;
 		private long lastinfoversion = -1;
 		private Sidedef lastinfosidedef;
+		private SRB2WallPegging? lastinfopegging;
+		private (bool Upper, bool Lower) lastinfopeggingflags;
 		private bool lastinfohighlightceiling;
 		private bool lastinfohighlightfloor;
 		
-		// Recent files
 		private ToolStripMenuItem[] recentitems;
 		
-		// View modes
 		private ToolStripButton[] viewmodesbuttons;
 		private ToolStripMenuItem[] viewmodesitems;
 
-		//mxd. Geometry merge modes
 		private ToolStripButton[] geomergemodesbuttons;
 		private ToolStripMenuItem[] geomergemodesitems;
 		
-		// Edit modes
 		private List<ToolStripItem> editmodeitems;
 		
-		// Toolbar
 		private List<PluginToolbarButton> pluginbuttons;
 		private EventHandler buttonvisiblechangedhandler;
 		private bool preventupdateseperators;
 		private int toolbarupdatedepth;
+		private IntPtr suspendedmodestoolbar;
 		private bool toolbarupdatepending;
 		private bool separatorupdatepending;
 		private bool updatingfilters;
-		private bool toolbarContextMenuShiftPressed; //mxd
+		private bool toolbarContextMenuShiftPressed;
 		
-		// Statusbar
 		private StatusInfo status;
 		private int statusflashcount;
 		private bool statusflashicon;
 		
-		// Properties
 		private IntPtr windowptr;
 		private readonly string programwindowtitle;
 		
-		// Processing
 		private int processingcount;
 		private int processingpausecount;
 		private long lastupdatetime;
@@ -213,19 +201,15 @@ namespace CodeImp.DoomBuilder.Windows
 		private long lastdisplaycoordinatex = long.MinValue;
 		private long lastdisplaycoordinatey = long.MinValue;
 
-		// Updating
 		private int lockupdatecount;
-		private bool mapchanged; //mxd
+		private bool mapchanged;
 
-		//mxd. Hints
 		private Docker hintsDocker;
 		private HintsPanel hintsPanel;
 
-		//mxd
 		private System.Timers.Timer blinkTimer; 
 		private bool editformopen;
 
-		//mxd. Misc drawing
 		private Graphics graphics;
 
 		private CommandPaletteControl commandpalette;
@@ -249,24 +233,20 @@ namespace CodeImp.DoomBuilder.Windows
 		public string ActiveDockerTabName { get { return dockerspanel.IsCollpased ? "None" : dockerspanel.SelectedTabName; } }
 		public bool IsActiveWindow { get { return windowactive; } }
 		public StatusInfo Status { get { return status; } }
-		public static Size ScaledIconSize = new Size(16, 16); //mxd
-		public static SizeF DPIScaler = new SizeF(1.0f, 1.0f); //mxd
+		public static Size ScaledIconSize = new Size(16, 16);
+		public static SizeF DPIScaler = new SizeF(1.0f, 1.0f);
 		public int ProcessingCount { get { return processingcount; } }
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal MainForm()
 		{
 			string productversion = FileVersionInfo.GetVersionInfo(General.ThisAssembly.Location).ProductVersion;
 			programwindowtitle = Application.ProductName + " v" + productversion
 				+ (Environment.Is64BitProcess ? " (64-bit)" : " (32-bit)");
 
-			// Determine the DPI without creating this form's native handle. Creating the
-			// handle before InitializeComponent assigned the UZB icon let the Windows
-			// taskbar cache a blank/default running-window icon until the app was pinned.
 			using(Graphics dpigraphics = Graphics.FromHwnd(IntPtr.Zero))
 				DPIScaler = new SizeF(dpigraphics.DpiX / 96, dpigraphics.DpiY / 96);
 
@@ -276,24 +256,17 @@ namespace CodeImp.DoomBuilder.Windows
 				ScaledIconSize.Height = (int)Math.Round(ScaledIconSize.Height * DPIScaler.Height);
 			}
 			
-			// Setup controls
 			InitializeComponent();
 			AddGridSizePresets();
 			AddBatchNodebuildMenu();
 			AddSnapMapToGridMenu();
-			// The designer resource can retain an older serialized form icon even when
-			// the executable icon has been updated. Use the canonical UZB resource for
-			// the live window as well as for pinned shortcuts.
 			this.Icon = Resources.UZB;
 
-			// Assign and explicitly publish the icon before Explorer creates the
-			// unpinned running-window taskbar button.
 			windowptr = base.Handle;
 			PublishTaskbarIcon();
 			PublishTaskbarIdentity();
 			graphics = Graphics.FromHwndInternal(windowptr);
 
-			//mxd. Resize status labels
 			if(DPIScaler.Width != 1.0f)
 			{
 				gridlabel.Width = (int)Math.Round(gridlabel.Width * DPIScaler.Width);
@@ -312,7 +285,6 @@ namespace CodeImp.DoomBuilder.Windows
 			labelcollapsedinfo.Text = "";
 			display.Dock = DockStyle.Fill;
 			
-			// Make array for view modes
 			viewmodesbuttons = new ToolStripButton[Renderer2D.NUM_VIEW_MODES];
 			viewmodesbuttons[(int)ViewMode.Normal] = buttonviewnormal;
 			viewmodesbuttons[(int)ViewMode.Brightness] = buttonviewbrightness;
@@ -324,7 +296,6 @@ namespace CodeImp.DoomBuilder.Windows
 			viewmodesitems[(int)ViewMode.FloorTextures] = itemviewfloors;
 			viewmodesitems[(int)ViewMode.CeilingTextures] = itemviewceilings;
 
-			//mxd. Make arrays for geometry merge modes
 			int numgeomodes = Enum.GetValues(typeof(MergeGeometryMode)).Length;
 			geomergemodesbuttons = new ToolStripButton[numgeomodes];
 			geomergemodesbuttons[(int)MergeGeometryMode.CLASSIC] = buttonmergegeoclassic;
@@ -335,42 +306,34 @@ namespace CodeImp.DoomBuilder.Windows
 			geomergemodesitems[(int)MergeGeometryMode.MERGE] = itemmergegeo;
 			geomergemodesitems[(int)MergeGeometryMode.REPLACE] = itemreplacegeo;
 			
-			// Visual Studio IDE doesn't let me set these in the designer :(
 			buttonzoom.Font = menufile.Font;
 			buttonzoom.DropDownDirection = ToolStripDropDownDirection.AboveLeft;
 			buttongrid.Font = menufile.Font;
 			buttongrid.DropDownDirection = ToolStripDropDownDirection.AboveLeft;
 
-			// Event handlers
 			buttonvisiblechangedhandler = ToolbarButtonVisibleChanged;
-			//mxd
 			display.OnKeyReleased += display_OnKeyReleased;
+			display.MouseCaptureChanged += display_MouseCaptureChanged;
 			toolbarContextMenu.KeyDown += toolbarContextMenu_KeyDown;
 			toolbarContextMenu.KeyUp += toolbarContextMenu_KeyUp;
 			linedefcolorpresets.DropDown.MouseLeave += linedefcolorpresets_MouseLeave;
 			this.MouseCaptureChanged += MainForm_MouseCaptureChanged;
 			
-			// Apply shortcut keys
 			ApplyShortcutKeys();
 			
-			// Make recent items list
 			CreateRecentFiles();
 			
-			// Show splash
 			ShowSplashDisplay();
 
-			//mxd
 			blinkTimer = new System.Timers.Timer {Interval = 500};
 			blinkTimer.Elapsed += blinkTimer_Elapsed;
 
-			//mxd. Debug Console
 #if DEBUG
 			modename.Visible = false;
 #else
 			console.Visible = false;
 #endif
 
-			//mxd. Hints
 			hintsPanel = new HintsPanel();
 			hintsDocker = new Docker("hints", "Help", hintsPanel);
 
@@ -382,13 +345,10 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== General
 
-		// Editing mode changed!
 		internal void EditModeChanged()
 		{
 			EditMode mode = (General.Editing != null ? General.Editing.Mode : null);
 
-			// Check appropriate button on interface
-			// And show the mode name
 			if(mode != null)
 			{
 				General.MainWindow.CheckEditModeButton(mode.EditModeButtonName);
@@ -400,7 +360,6 @@ namespace CodeImp.DoomBuilder.Windows
 				General.MainWindow.DisplayModeName("");
 			}
 
-			// View mode only matters in classic editing modes
 			bool isclassicmode = (mode is ClassicMode);
 			for(int i = 0; i < Renderer2D.NUM_VIEW_MODES; i++)
 			{
@@ -408,7 +367,6 @@ namespace CodeImp.DoomBuilder.Windows
 				viewmodesbuttons[i].Enabled = isclassicmode;
 			}
 
-			//mxd. Merge geometry mode only matters in classic editing modes
 			for(int i = 0; i < geomergemodesbuttons.Length; i++)
 			{
 				geomergemodesbuttons[i].Enabled = isclassicmode;
@@ -420,51 +378,44 @@ namespace CodeImp.DoomBuilder.Windows
 			if(General.DiscordPresence != null) General.DiscordPresence.UpdateActivity();
 		}
 
-		// This makes a beep sound
 		public void MessageBeep(MessageBeepType type)
 		{
 			General.MessageBeep(type);
 		}
 
-		// This sets up the interface
 		internal void SetupInterface()
 		{
-			// Setup docker
 			if(General.Settings.DockersPosition != 2 && General.Map != null)
 			{
 				LockUpdate();
 				dockerspanel.Visible = true;
 				dockersspace.Visible = true;
 
-				// We can't place the docker easily when collapsed
 				dockerspanel.Expand();
 
-				// Setup docker width
 				if(General.Settings.DockersWidth < dockerspanel.GetCollapsedWidth())
 					General.Settings.DockersWidth = dockerspanel.GetCollapsedWidth();
 
-				// Determine fixed space required
 				if(General.Settings.CollapseDockers)
 					dockersspace.Width = dockerspanel.GetCollapsedWidth();
 				else
 					dockersspace.Width = General.Settings.DockersWidth;
 
-				// Setup docker
-				int targetindex = this.Controls.IndexOf(display) + 1; //mxd
+				int targetindex = this.Controls.IndexOf(display) + 1;
 				if(General.Settings.DockersPosition == 0)
 				{
-					modestoolbar.Dock = DockStyle.Right; //mxd
+					modestoolbar.Dock = DockStyle.Right;
 					dockersspace.Dock = DockStyle.Left;
-					AdjustDockersSpace(targetindex); //mxd
+					AdjustDockersSpace(targetindex);
 					dockerspanel.Setup(false);
 					dockerspanel.Location = dockersspace.Location;
 					dockerspanel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Bottom;
 				}
 				else
 				{
-					modestoolbar.Dock = DockStyle.Left; //mxd
+					modestoolbar.Dock = DockStyle.Left;
 					dockersspace.Dock = DockStyle.Right;
-					AdjustDockersSpace(targetindex); //mxd
+					AdjustDockersSpace(targetindex);
 					dockerspanel.Setup(true);
 					dockerspanel.Location = new Point(dockersspace.Right - General.Settings.DockersWidth, dockersspace.Top);
 					dockerspanel.Anchor = AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom;
@@ -482,11 +433,10 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				dockerspanel.Visible = false;
 				dockersspace.Visible = false;
-				modestoolbar.Dock = DockStyle.Left; //mxd
+				modestoolbar.Dock = DockStyle.Left;
 			}
 		}
 
-		//mxd. dockersspace display index gets messed up while re-docking. This fixes it...
 		private void AdjustDockersSpace(int targetindex)
 		{
 			while(this.Controls.IndexOf(dockersspace) != targetindex)
@@ -495,16 +445,12 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// This updates all menus for the current status
 		internal void UpdateInterface()
 		{
-			//mxd. Update title
 			UpdateTitle();
 
-			// Update the status bar
 			UpdateStatusbar();
 			
-			// Update menus and toolbar icons
 			UpdateFileMenu();
 			UpdateEditMenu();
 			UpdateViewMenu();
@@ -517,7 +463,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(General.DiscordPresence != null) General.DiscordPresence.UpdateActivity();
 		}
 
-		//mxd
 		private void UpdateTitle()
 		{
 			string title = programwindowtitle;
@@ -530,7 +475,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(this.Text != title) this.Text = title;
 		}
 		
-		// Generic event that invokes the tagged action
 		public void InvokeTaggedAction(object sender, EventArgs e)
 		{
 			this.Update();
@@ -545,17 +489,14 @@ namespace CodeImp.DoomBuilder.Windows
 			this.Update();
 		}
 
-		// We're doing it in EndAction because it'll otherwise screw with the stored keys
 		[EndAction("opencommandpalette")]
 		public void OpenCommandPalette()
 		{
 			if (commandpalette == null)
 			{
-				// We have to add the command palette control manually because trying to use the designer will make the form explode
 				commandpalette = new CommandPaletteControl();
 				Controls.Add(commandpalette);
 
-				// Send it somewhere to the background
 				Controls.SetChildIndex(commandpalette, 0xffff);
 			}
 
@@ -568,8 +509,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		protected override void OnLayout(LayoutEventArgs e)
 		{
-			// WinForms can change child order when panels are shown or their handles
-			// are recreated. Bottom docking follows that order.
 			if(statusbar != null && panelinfo != null
 				&& statusbar.Parent == this && panelinfo.Parent == this
 				&& Controls.GetChildIndex(statusbar) < Controls.GetChildIndex(panelinfo))
@@ -581,14 +520,12 @@ namespace CodeImp.DoomBuilder.Windows
 			base.OnLayout(e);
 		}
 
-		// This locks the window for updating
 		internal void LockUpdate()
 		{
 			lockupdatecount++;
 			if(lockupdatecount == 1) General.LockWindowUpdate(this.Handle);
 		}
 
-		// This unlocks for updating
 		internal void UnlockUpdate()
 		{
 			lockupdatecount--;
@@ -596,14 +533,7 @@ namespace CodeImp.DoomBuilder.Windows
 			if(lockupdatecount < 0) lockupdatecount = 0;
 		}
 
-		// This unlocks for updating
-		/*internal void ForceUnlockUpdate()
-		{
-			if(lockupdatecount > 0) General.LockWindowUpdate(IntPtr.Zero);
-			lockupdatecount = 0;
-		}*/
 
-		//mxd
 		internal void UpdateMapChangedStatus()
 		{
 			if(General.Map == null || General.Map.IsChanged == mapchanged) return;
@@ -611,42 +541,30 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateTitle();
 		}
 		
-		// This sets the focus on the display for correct key input
 		public bool FocusDisplay()
 		{
 			return display.Focus();
 		}
 
-		// Window is first shown
 		private void MainForm_Shown(object sender, EventArgs e)
 		{
-			// The taskbar button exists by the time Shown fires. Reapply both the live
-			// icon and its relaunch metadata so Explorer refreshes any placeholder it
-			// created while the application was starting.
 			PublishTaskbarIcon();
 			PublishTaskbarIdentity();
 
-			// Perform auto map loading action when the window is not delayed
 			if(!General.DelayMainWindow) PerformAutoMapLoading();
 		}
 
-		// Auto map loading that must be done when the window is first shown after loading
-		// but also before the window is shown when the -delaywindow parameter is given
 		internal void PerformAutoMapLoading()
 		{
-			// Check if the command line arguments tell us to load something
 			if(General.AutoLoadFile != null)
 			{
 				bool showdialog = false;
 				MapOptions options = new MapOptions();
 				
-				// Any of the options already given?
 				if(General.AutoLoadMap != null)
 				{
 					Configuration mapsettings;
 
-					// Try to find existing options in the settings file
-					//string dbsfile = General.AutoLoadFile.Substring(0, General.AutoLoadFile.Length - 4) + ".dbs";
 					string dbsfile = Path.ChangeExtension(General.AutoLoadFile, "dbs");
 					if (File.Exists(dbsfile))
 						try { mapsettings = new Configuration(dbsfile, true); }
@@ -654,12 +572,10 @@ namespace CodeImp.DoomBuilder.Windows
 					else
 						mapsettings = new Configuration(true);
 
-					//mxd. Get proper configuration file
 					bool longtexturenamessupported = false;
 					string configfile = null;
 					string compiler = null;
 
-					// Set the script type of the map if provided.
 					if (General.AutoLoadScriptConfig != null)
 					{
 						if(General.CompiledScriptConfigs.ContainsKey(General.AutoLoadScriptConfig))
@@ -668,7 +584,6 @@ namespace CodeImp.DoomBuilder.Windows
 						}
 					}
 
-					// Make sure the config file exists
 					if(General.GetConfigurationInfo(General.AutoLoadConfig) != null)
 						configfile = General.AutoLoadConfig;
 
@@ -679,21 +594,16 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					else
 					{
-						// Get if long texture names are supported from the game configuration
 						ConfigurationInfo configinfo = General.GetConfigurationInfo(configfile);
 						longtexturenamessupported = configinfo.Configuration.ReadSetting("longtexturenames", false);
 					}
 
-					// Set map name and other options
 					options = new MapOptions(mapsettings, General.AutoLoadMap, longtexturenamessupported);
 
-					// Set resource data locations
 					options.CopyResources(General.AutoLoadResources);
 
-					// Set strict patches
 					options.StrictPatches = General.AutoLoadStrictPatches;
 					
-					// Set configuration file (constructor already does this, but we want this info from the cmd args if possible)
 					options.ConfigFile = configfile;
 
 					if (compiler != null)
@@ -703,52 +613,41 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 				else
 				{
-					// No options given
 					showdialog = true;
 				}
 
-				// Show open map dialog?
 				if(showdialog)
 				{
-					// Show open dialog
 					General.OpenMapFile(General.AutoLoadFile, null);
 				}
 				else
 				{
-					// Open with options
 					General.OpenMapFileWithOptions(General.AutoLoadFile, options);
 				}
 			}
 		}
 
-		// Window is loaded
 		private void MainForm_Load(object sender, EventArgs e)
 		{
-			//mxd. Enable drag and drop
 			this.AllowDrop = true;
 			this.DragEnter += OnDragEnter;
 			this.DragDrop += OnDragDrop;
 
-			// For checking if the drop down should really be closed
 			buttontest.DropDown.Closing += ButtonTestDropDown_Closing;
 
-			// Info panel state?
 			bool expandedpanel = General.Settings.ReadSetting("windows." + configname + ".expandedinfopanel", true);
 			if(expandedpanel != IsInfoPanelExpanded) ToggleInfoPanel();
 		}
 
-		// Window receives focus
 		private void MainForm_Activated(object sender, EventArgs e)
 		{
 			windowactive = true;
 
-			//UpdateInterface();
 			ResumeExclusiveMouseInput();
 			ReleaseAllKeys();
 			FocusDisplay();
 		}
 		
-		// Window loses focus
 		private void MainForm_Deactivate(object sender, EventArgs e)
 		{
 			windowactive = false;
@@ -757,54 +656,43 @@ namespace CodeImp.DoomBuilder.Windows
 			ReleaseAllKeys();
 		}
 
-		//mxd. Looks like in some cases StartMouseExclusive is called before app aquires the mouse
-		// which results in setting Cursor.Clip not taking effect.
 		private void MainForm_MouseCaptureChanged(object sender, EventArgs e)
 		{
 			if(mouseexclusive && windowactive && mouseinside && Cursor.Clip != display.RectangleToScreen(display.ClientRectangle))
 				Cursor.Clip = display.RectangleToScreen(display.ClientRectangle);
 		}
 
-		// Window is being closed
 		protected override void OnFormClosing(FormClosingEventArgs e) 
 		{
 			base.OnFormClosing(e);
-			if(e.CloseReason == CloseReason.ApplicationExitCall) return;
+			if(e.Cancel || e.CloseReason == CloseReason.ApplicationExitCall) return;
 
-			// Close the map
 			if(General.CloseMap()) 
 			{
 				General.WriteLogLine("Closing main interface window...");
 
-				// Stop timers
 				statusflasher.Stop();
 				statusresetter.Stop();
-				blinkTimer.Stop(); //mxd
+				blinkTimer.Stop();
 
-				// Stop exclusive mode, if any is active
 				StopExclusiveMouseInput();
 				StopProcessing();
 
-				// Unbind methods
 				General.Actions.UnbindMethods(this);
 
-				// Determine window state to save
 				General.Settings.WriteSetting("windows." + configname + ".expandedinfopanel", IsInfoPanelExpanded);
 
-				// Save recent files
 				SaveRecentFiles();
 
-				// Terminate the program
+				if(e.CloseReason == CloseReason.UserClosing) UpdateChecker.ConfirmEditorClosed();
 				General.Terminate(true);
 			} 
 			else 
 			{
-				// Cancel the close
 				e.Cancel = true;
 			}
 		}
 
-		//mxd
 		private void OnDragEnter(object sender, DragEventArgs e) 
 		{
 			if(e.Data.GetDataPresent(DataFormats.FileDrop))
@@ -817,7 +705,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void OnDragDrop(object sender, DragEventArgs e)
 		{
 			if(e.Data.GetDataPresent(DataFormats.FileDrop)) 
@@ -842,7 +729,6 @@ namespace CodeImp.DoomBuilder.Windows
 					return;
 				}
 
-				// If we call General.OpenMapFile here, it will lock the source window in the waiting state untill OpenMapOptionsForm is closed.
 				Timer t = new Timer { Tag = filepaths[0], Interval = 10 };
 				t.Tick += OnDragDropTimerTick;
 				t.Start();
@@ -856,7 +742,7 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				t.Stop();
 				string targetwad = t.Tag.ToString();
-				this.Update(); // Update main window
+				this.Update();
 				General.OpenMapFile(targetwad, null);
 				UpdateGZDoomPanel();
 			}
@@ -866,13 +752,10 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Statusbar
 
-		// This updates the status bar
 		private void UpdateStatusbar()
 		{
-			// Map open?
 			if(General.Map != null)
 			{
-				// Enable items
 				xposlabel.Enabled = true;
 				yposlabel.Enabled = true;
 				poscommalabel.Enabled = true;
@@ -882,13 +765,11 @@ namespace CodeImp.DoomBuilder.Windows
 				buttongrid.Enabled = true;
 				configlabel.Text = General.Map.Config.Name;
 				
-				//mxd. Raise grid size to 1 if it was lower and the map isn't in UDMF
 				if(!General.Map.UDMF && General.Map.Grid.GridSizeF < GridSetup.MINIMUM_GRID_SIZE)
 					General.Map.Grid.SetGridSize(GridSetup.MINIMUM_GRID_SIZE);
 			}
 			else
 			{
-				// Disable items
 				xposlabel.Text = "--";
 				yposlabel.Text = "--";
 				xposlabel.Enabled = false;
@@ -904,7 +785,6 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateStatusIcon();
 		}
 		
-		// This flashes the status icon
 		private void statusflasher_Tick(object sender, EventArgs e)
 		{
 			statusflashicon = !statusflashicon;
@@ -913,17 +793,14 @@ namespace CodeImp.DoomBuilder.Windows
 			if(statusflashcount == 0) statusflasher.Stop();
 		}
 		
-		// This resets the status to ready
 		private void statusresetter_Tick(object sender, EventArgs e)
 		{
 			DisplayReady();
 		}
 		
-		// This changes status text
 		public void DisplayStatus(StatusType type, string message) { DisplayStatus(new StatusInfo(type, message)); }
 		public void DisplayStatus(StatusInfo newstatus)
 		{
-			// Stop timers
 			if(!newstatus.displayed)
 			{
 				statusresetter.Stop();
@@ -931,12 +808,10 @@ namespace CodeImp.DoomBuilder.Windows
 				statusflashicon = false;
 			}
 			
-			// Determine what to do specifically for this status type
 			switch(newstatus.type)
 			{
-				// Shows information without flashing the icon.
-				case StatusType.Ready: //mxd
-				case StatusType.Selection: //mxd
+				case StatusType.Ready:
+				case StatusType.Selection:
 				case StatusType.Info:
 					if(!newstatus.displayed)
 					{
@@ -945,7 +820,6 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					break;
 					
-				// Shows action information and flashes up the status icon once.	
 				case StatusType.Action:
 					if(!newstatus.displayed)
 					{
@@ -958,7 +832,6 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 					break;
 					
-				// Shows a warning, makes a warning sound and flashes a warning icon.
 				case StatusType.Warning:
 					if(!newstatus.displayed)
 					{
@@ -972,17 +845,13 @@ namespace CodeImp.DoomBuilder.Windows
 					break;
 			}
 			
-			// Update status description
 			status = newstatus;
 			status.displayed = true;
-			statuslabel.Text = status.ToString(); //mxd. message -> ToString()
+			statuslabel.Text = status.ToString();
 			
-			// Update icon as well
 			UpdateStatusIcon();
 			
-			// Refresh
 			statusbar.Invalidate();
-			//this.Update(); // ano - this is unneeded afaict and slow
 		}
 
 		private void PublishTaskbarIcon()
@@ -1003,8 +872,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private static int SetTaskbarStringProperty(IPropertyStore store, uint propertyid, string value)
 		{
-			// Pass raw native buffers. The .NET Framework COM marshaler otherwise wraps
-			// PROPERTYKEY in a VARIANT on x64 and silently zeroes its first eight bytes.
 			IntPtr key = Marshal.AllocHGlobal(20);
 			IntPtr variant = Marshal.AllocHGlobal(IntPtr.Size == 8 ? 24 : 16);
 			try
@@ -1015,7 +882,7 @@ namespace CodeImp.DoomBuilder.Windows
 				Marshal.Copy(keybytes, 0, key, keybytes.Length);
 
 				for(int i = 0; i < (IntPtr.Size == 8 ? 24 : 16); i++) Marshal.WriteByte(variant, i, 0);
-				Marshal.WriteInt16(variant, 0, 31); // VT_LPWSTR
+				Marshal.WriteInt16(variant, 0, 31);
 				Marshal.WriteIntPtr(variant, 8, Marshal.StringToCoTaskMemUni(value));
 				return store.SetValue(key, variant);
 			}
@@ -1041,16 +908,11 @@ namespace CodeImp.DoomBuilder.Windows
 				string executable = Application.ExecutablePath;
 				string iconfile = Path.Combine(Application.StartupPath, "UZB.ico");
 
-				// Microsoft requires RelaunchIconResource to be either a standard resource
-				// path or a direct .ico path. Do not prefix it with '@'; that makes Explorer
-				// display the generic application icon for an unpinned portable build.
 				result = SetTaskbarStringProperty(store, 2, "\"" + executable + "\"");
 				if(result != 0) return;
 				result = SetTaskbarStringProperty(store, 3, iconfile + ",0");
 				if(result != 0) return;
 
-				// Set the ID last. Windows treats this as the signal to refresh the
-				// taskbar entry using the relaunch properties above.
 				result = SetTaskbarStringProperty(store, 5, General.TASKBAR_APP_ID);
 				if(result == 0) store.Commit();
 			}
@@ -1064,38 +926,31 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Long map/resource stages run on the UI thread. Force only the status bar to
-		// paint so users see useful progress without pumping application messages and
-		// risking re-entrant editor actions.
 		internal void DisplayLoadingProgress(string message)
 		{
 			DisplayStatus(StatusType.Busy, message);
 			statusbar.Update();
 		}
 		
-		// This changes status text to Ready
 		public void DisplayReady()
 		{
 			DisplayStatus(StatusType.Ready, null);
 		}
 		
-		// This updates the status icon
 		private void UpdateStatusIcon()
 		{
 			int statusicon = 0;
 			int statusflashindex = statusflashicon ? 1 : 0;
 			
-			// Loading icon?
 			if((General.Map != null) && (General.Map.Data != null) && General.Map.Data.IsLoading)
 				statusicon = 1;
 			
-			// Status type
 			switch(status.type)
 			{
 				case StatusType.Ready:
 				case StatusType.Info:
 				case StatusType.Action:
-				case StatusType.Selection: //mxd
+				case StatusType.Selection:
 					statuslabel.Image = STATUS_IMAGES[statusflashindex, statusicon];
 					break;
 				
@@ -1109,16 +964,11 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// This changes coordinates display
-		public void UpdateCoordinates(Vector2D coords){ UpdateCoordinates(coords, false); } //mxd
+		public void UpdateCoordinates(Vector2D coords){ UpdateCoordinates(coords, false); }
 		public void UpdateCoordinates(Vector2D coords, bool snaptogrid)
 		{
-			//mxd
 			if(snaptogrid) coords = General.Map.Grid.SnappedToGrid(coords);
 
-			// Visual mode calls this once per frame. Avoid formatting strings and
-			// invalidating two WinForms labels while the displayed whole number did
-			// not change.
 			long displayx = (double.IsNaN(coords.x) ? long.MinValue : (long)Math.Round(coords.x));
 			long displayy = (double.IsNaN(coords.y) ? long.MinValue : (long)Math.Round(coords.y));
 			if(displayx != lastdisplaycoordinatex)
@@ -1133,45 +983,34 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This changes zoom display
 		internal void UpdateZoom(float scale)
 		{
-			// Update scale label
 			float percent = scale * 100f;
 			zoomlabel.Text = (float.IsNaN(scale) ? "--" : percent.ToString(percent < 1f ? "0.##" : "##0") + "%");
 		}
 
-		// Zoom to a specified level
 		private void itemzoomto_Click(object sender, EventArgs e)
 		{
-			// In classic mode?
 			if(General.Map != null && General.Editing.Mode is ClassicMode)
 			{
-				// Requested from menu?
 				ToolStripMenuItem item = sender as ToolStripMenuItem;
 				if(item != null)
 				{
-					// Get integral zoom level
 					int zoom = int.Parse(item.Tag.ToString(), CultureInfo.InvariantCulture);
 
-					// Zoom now
 					((ClassicMode)General.Editing.Mode).SetZoom(zoom / 100f);
 				}
 			}
 		}
 
-		// Zoom to fit in screen
 		private void itemzoomfittoscreen_Click(object sender, EventArgs e)
 		{
-			// In classic mode?
 			if(General.Map != null && General.Editing.Mode is ClassicMode)
 				((ClassicMode)General.Editing.Mode).CenterInScreen();
 		}
 
-		// This changes grid display
 		internal void UpdateGrid(double gridsize)
 		{
-			// Update grid label
 			gridlabel.Text = (gridsize == 0 ? "--" : gridsize + " mp");
 		}
 
@@ -1218,34 +1057,26 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Set grid to a specified size
 		private void itemgridsize_Click(object sender, EventArgs e)
 		{
 			if(General.Map == null) return;
 
-			// In classic mode?
 			if(General.Editing.Mode is ClassicMode)
 			{
-				// Requested from menu?
 				ToolStripMenuItem item = sender as ToolStripMenuItem;
 				if(item != null)
 				{
-					// Read the selected grid size
 					float size = float.Parse(item.Tag.ToString(), CultureInfo.InvariantCulture);
 
-					//mxd. Disable automatic grid resizing
 					DisableDynamicGridResize();
 
-					// Change grid size
 					General.Map.Grid.SetGridSize(size);
 					
-					// Redraw display
 					RedrawDisplay();
 				}
 			}
 		}
 
-		// Show grid setup
 		private void itemgridcustom_Click(object sender, EventArgs e)
 		{
 			if(General.Map != null) GridSetup.ShowGridSetup();
@@ -1255,31 +1086,24 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Display
 
-		// This shows the splash screen on display
 		internal void ShowSplashDisplay()
 		{
-			// Change display to show splash logo
 			display.SetSplashLogoDisplay();
 			display.Cursor = Cursors.Default;
 			this.Update();
 		}
 		
-		// This clears the display
 		internal void ClearDisplay()
 		{
-			// Clear the display
 			display.SetManualRendering();
 			this.Update();
 		}
 
-		// This sets the display cursor
 		public void SetCursor(Cursor cursor)
 		{
-			// Only when a map is open
 			if(General.Map != null) display.Cursor = cursor;
 		}
 
-		// This redraws the display on the next paint event
 		public void RedrawDisplay()
 		{
 			if((General.Map != null) && (General.Editing.Mode != null))
@@ -1287,7 +1111,7 @@ namespace CodeImp.DoomBuilder.Windows
 				General.Plugins.OnEditRedrawDisplayBegin();
 				General.Editing.Mode.OnRedrawDisplay();
 				General.Plugins.OnEditRedrawDisplayEnd();
-				if(statistics.Visible) statistics.UpdateStatistics(); //mxd
+				if(statistics.Visible) statistics.UpdateStatistics();
 			}
 			else
 			{
@@ -1295,7 +1119,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This event is called when a repaint is needed
 		private void display_Paint(object sender, PaintEventArgs e)
 		{
 			if(General.Map != null)
@@ -1314,29 +1137,20 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// Redraw requested
 		private void redrawtimer_Tick(object sender, EventArgs e)
 		{
-			// Disable timer (only redraw once)
 			redrawtimer.Enabled = false;
 
-			// Don't do anything when minimized (mxd)
 			if(this.WindowState == FormWindowState.Minimized) return;
 
-			// Resume control layouts
-			//if(displayresized) General.LockWindowUpdate(IntPtr.Zero);
 
-			// Map opened?
 			if(General.Map != null)
 			{
-				// Display was resized?
 				if(displayresized)
 				{
-					//mxd. Aspect ratio may've been changed
 					General.Map.CRenderer3D.CreateProjection();
 				}
 
-				// This is a dirty trick to give the display a new mousemove event with correct arguments
 				if(mouseinside)
 				{
 					Point mousepos = Cursor.Position;
@@ -1344,36 +1158,26 @@ namespace CodeImp.DoomBuilder.Windows
 					Cursor.Position = mousepos;
 				}
 				
-				// Redraw now
 				RedrawDisplay();
 			}
 
-			// Display resize is done
 			displayresized = false;
 		}
 
-		// Display size changes
 		private void display_Resize(object sender, EventArgs e)
 		{
-			// Resizing
-			//if(!displayresized) General.LockWindowUpdate(display.Handle);
 			displayresized = true;
 
-			//mxd. Separators may need updating
 			UpdateSeparators();
 			
-			// Request redraw
 			if(!redrawtimer.Enabled) redrawtimer.Enabled = true;
 		}
 		
-		// This requests a delayed redraw
 		public void DelayedRedraw()
 		{
-			// Request redraw
 			if(!redrawtimer.Enabled) redrawtimer.Enabled = true;
 		}
 		
-		// Mouse click
 		private void display_MouseClick(object sender, MouseEventArgs e)
 		{
 			if((General.Map != null) && (General.Editing.Mode != null))
@@ -1383,7 +1187,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Mouse doubleclick
 		private void display_MouseDoubleClick(object sender, MouseEventArgs e)
 		{
 			if((General.Map != null) && (General.Editing.Mode != null))
@@ -1393,10 +1196,37 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Mouse down
+		private static int MouseButtonKey(MouseButtons button)
+		{
+			switch(button)
+			{
+				case MouseButtons.Left: return (int)Keys.LButton;
+				case MouseButtons.Middle: return (int)Keys.MButton;
+				case MouseButtons.Right: return (int)Keys.RButton;
+				case MouseButtons.XButton1: return (int)Keys.XButton1;
+				case MouseButtons.XButton2: return (int)Keys.XButton2;
+				default: return 0;
+			}
+		}
+
+		private void display_MouseCaptureChanged(object sender, EventArgs e)
+		{
+			if(!display.Capture) ReleaseInterruptedMouseEdit();
+		}
+
+		private void ReleaseInterruptedMouseEdit()
+		{
+			MouseButtons button = classiceditbutton;
+			if(button == MouseButtons.None) return;
+			classiceditbutton = MouseButtons.None;
+			mousebuttons &= ~button;
+			if(General.Editing?.Mode is ClassicMode classic) classic.CancelMouseEdit(button);
+			General.Actions.KeyReleased(MouseButtonKey(button));
+		}
+
 		private void display_MouseDown(object sender, MouseEventArgs e)
 		{
-			int key = 0;
+			int key = MouseButtonKey(e.Button);
 			
 			LoseFocus(this, EventArgs.Empty);
 			
@@ -1405,30 +1235,23 @@ namespace CodeImp.DoomBuilder.Windows
 			if(shift) mod |= (int)Keys.Shift;
 			if(ctrl) mod |= (int)Keys.Control;
 			
-			// Create key
-			switch(e.Button)
-			{
-				case MouseButtons.Left: key = (int)Keys.LButton; break;
-				case MouseButtons.Middle: key = (int)Keys.MButton; break;
-				case MouseButtons.Right: key = (int)Keys.RButton; break;
-				case MouseButtons.XButton1: key = (int)Keys.XButton1; break;
-				case MouseButtons.XButton2: key = (int)Keys.XButton2; break;
-			}
-			
-			// A focus/mode transition can swallow a mouse-up event. If this physical
-			// down arrives while the action manager still considers the button held,
-			// close that stale gesture first so non-repeat drag actions can begin again.
+			if(classiceditbutton == e.Button) ReleaseInterruptedMouseEdit();
 			if(key != 0 && General.Actions.IsKeyPressed(key))
-				General.Actions.KeyReleased(key | mod);
+			{
+				mousebuttons &= ~e.Button;
+				General.Actions.KeyReleased(key);
+			}
 
-			// Apply the physical button only after repairing any stale gesture. This
-			// lets its end action observe the old (released) mouse state.
 			mousebuttons |= e.Button;
+			if(General.Map != null && General.Editing.Mode is ClassicMode classic)
+			{
+				classic.PrepareMouseDown(e);
+				if(key != 0 && General.Actions.GetActionByName("builder_classicedit").KeyMatches(key | mod))
+					classiceditbutton = e.Button;
+			}
 
-			// Invoke any actions associated with this key
 			General.Actions.KeyPressed(key | mod);
 			
-			// Invoke on editing mode
 			if((General.Map != null) && (General.Editing.Mode != null))
 			{
 				General.Plugins.OnEditMouseDown(e);
@@ -1436,21 +1259,17 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Mouse enters
 		private void display_MouseEnter(object sender, EventArgs e)
 		{
 			mouseinside = true;
-			//mxd. Skip when in mouseexclusive (e.g. Visual) mode to avoid mouse disappearing when moving it
-			// on top of inactive editor window while Visual mode is active
 			if((General.Map != null) && (mouseinput == null) && (General.Editing.Mode != null) && !mouseexclusive)
 			{
 				General.Plugins.OnEditMouseEnter(e);
 				General.Editing.Mode.OnMouseEnter(e);
-				if((Application.OpenForms.Count == 1 || editformopen) && (commandpalette == null ? true : !commandpalette.Visible)) display.Focus(); //mxd
+				if((Application.OpenForms.Count == 1 || editformopen) && (commandpalette == null ? true : !commandpalette.Visible)) display.Focus();
 			}
 		}
 
-		// Mouse leaves
 		private void display_MouseLeave(object sender, EventArgs e)
 		{
 			mouseinside = false;
@@ -1461,9 +1280,11 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Mouse moves
 		private void display_MouseMove(object sender, MouseEventArgs e)
 		{
+			if(classiceditbutton != MouseButtons.None && (e.Button & classiceditbutton) == 0)
+				ReleaseInterruptedMouseEdit();
+
 			if((General.Map != null) && (mouseinput == null) && (General.Editing.Mode != null))
 			{
 				General.Plugins.OnEditMouseMove(e);
@@ -1471,33 +1292,25 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Mouse up
 		private void display_MouseUp(object sender, MouseEventArgs e)
 		{
-			int key = 0;
+			if(classiceditbutton != MouseButtons.None && classiceditbutton == e.Button)
+			{
+				classiceditbutton = MouseButtons.None;
+				if(General.Editing.Mode is ClassicMode classic) classic.UpdateEditReleasePosition(e);
+			}
+
+			int key = MouseButtonKey(e.Button);
 			
 			int mod = 0;
 			if(alt) mod |= (int)Keys.Alt;
 			if(shift) mod |= (int)Keys.Shift;
 			if(ctrl) mod |= (int)Keys.Control;
 			
-			// Apply button
 			mousebuttons &= ~e.Button;
 			
-			// Create key
-			switch(e.Button)
-			{
-				case MouseButtons.Left: key = (int)Keys.LButton; break;
-				case MouseButtons.Middle: key = (int)Keys.MButton; break;
-				case MouseButtons.Right: key = (int)Keys.RButton; break;
-				case MouseButtons.XButton1: key = (int)Keys.XButton1; break;
-				case MouseButtons.XButton2: key = (int)Keys.XButton2; break;
-			}
-			
-			// Invoke any actions associated with this key
 			General.Actions.KeyReleased(key | mod);
 
-			// Invoke on editing mode
 			if((General.Map != null) && (General.Editing.Mode != null))
 			{
 				General.Plugins.OnEditMouseUp(e);
@@ -1509,102 +1322,80 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Input
 		
-		// This is a tool to lock the mouse in exclusive mode
 		private void StartMouseExclusive()
 		{
-			// Not already locked?
 			if(mouseinput == null)
 			{
-				// Start special input device
 				mouseinput = new MouseInput(this);
 
-				// Lock and hide the mouse in window
-				Cursor.Position = display.PointToScreen(new Point(display.ClientSize.Width / 2, display.ClientSize.Height / 2)); //mxd
+				Cursor.Position = display.PointToScreen(new Point(display.ClientSize.Width / 2, display.ClientSize.Height / 2));
 				Cursor.Clip = display.RectangleToScreen(display.ClientRectangle);
 				Cursor.Hide();
 			}
 		}
 
-		// This is a tool to unlock the mouse
 		private void StopMouseExclusive()
 		{
-			// Locked?
 			if(mouseinput != null)
 			{
-				// Stop special input device
 				MouseInput oldmouseinput = mouseinput;
 				mouseinput = null;
 				oldmouseinput.Dispose();
 
-				// Release and show the mouse
 				Cursor.Clip = Rectangle.Empty;
 				Cursor.Position = display.PointToScreen(new Point(display.ClientSize.Width / 2, display.ClientSize.Height / 2));
 				Cursor.Show();
 			}
 		}
 		
-		// This requests exclusive mouse input
 		public void StartExclusiveMouseInput()
 		{
-			// Only when not already in exclusive mode
 			if(!mouseexclusive)
 			{
 				General.WriteLogLine("Starting exclusive mouse input mode...");
 				
-				// Start special input device
 				StartMouseExclusive();
 				mouseexclusive = true;
 				mouseexclusivebreaklevel = 0;
 			}
 		}
 		
-		// This stops exclusive mouse input
 		public void StopExclusiveMouseInput()
 		{
-			// Only when in exclusive mode
 			if(mouseexclusive)
 			{
 				General.WriteLogLine("Stopping exclusive mouse input mode...");
 
-				// Stop special input device
 				StopMouseExclusive();
 				mouseexclusive = false;
 				mouseexclusivebreaklevel = 0;
 			}
 		}
 
-		// This temporarely breaks exclusive mode and counts the break level
 		public void BreakExclusiveMouseInput()
 		{
-			// Only when in exclusive mode
 			if(mouseexclusive)
 			{
-				// Stop special input device
 				StopMouseExclusive();
 				
-				// Count the break level
 				mouseexclusivebreaklevel++;
 			}
 		}
 
-		// This resumes exclusive mode from a break when all breaks have been called to resume
 		public void ResumeExclusiveMouseInput()
 		{
-			// Only when in exclusive mode
 			if(mouseexclusive && (mouseexclusivebreaklevel > 0))
 			{
-				// Decrease break level
 				mouseexclusivebreaklevel--;
 
-				// All break levels resumed? Then lock the mouse again.
 				if(mouseexclusivebreaklevel == 0)
 					StartMouseExclusive();
 			}
 		}
 
-		// This releases all keys
 		internal void ReleaseAllKeys()
 		{
+			ReleaseInterruptedMouseEdit();
 			General.Actions.ReleaseAllKeys();
 			mousebuttons = MouseButtons.None;
 			shift = false;
@@ -1612,7 +1403,6 @@ namespace CodeImp.DoomBuilder.Windows
 			alt = false;
 		}
 		
-		// When the mouse wheel is changed
 		protected override void OnMouseWheel(MouseEventArgs e)
 		{
 			int mod = 0;
@@ -1620,32 +1410,23 @@ namespace CodeImp.DoomBuilder.Windows
 			if(shift) mod |= (int)Keys.Shift;
 			if(ctrl) mod |= (int)Keys.Control;
 
-			// Only send key events when the main window can be focused (i.e. no modal dialogs are open)
 			if (CanFocus)
 			{
-				// Scrollwheel up?
 				if (e.Delta > 0)
 				{
-					// Invoke actions for scrollwheel
-					//for(int i = 0; i < e.Delta; i += 120)
 					General.Actions.KeyPressed((int)SpecialKeys.MScrollUp | mod);
 					General.Actions.KeyReleased((int)SpecialKeys.MScrollUp | mod);
 				}
-				// Scrollwheel down?
 				else if (e.Delta < 0)
 				{
-					// Invoke actions for scrollwheel
-					//for(int i = 0; i > e.Delta; i -= 120)
 					General.Actions.KeyPressed((int)SpecialKeys.MScrollDown | mod);
 					General.Actions.KeyReleased((int)SpecialKeys.MScrollDown | mod);
 				}
 			}
 			
-			// Let the base know
 			base.OnMouseWheel(e);
 		}
 
-		// [ZZ]
 		private void OnMouseHWheel(int delta)
 		{
 			int mod = 0;
@@ -1653,7 +1434,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if (shift) mod |= (int)Keys.Shift;
 			if (ctrl) mod |= (int)Keys.Control;
 
-			// Scrollwheel left?
 			if (delta < 0)
 			{
 				General.Actions.KeyPressed((int)SpecialKeys.MScrollLeft | mod);
@@ -1665,7 +1445,6 @@ namespace CodeImp.DoomBuilder.Windows
 				General.Actions.KeyReleased((int)SpecialKeys.MScrollRight | mod);
 			}
 
-			// base? what base?
 		}
 		
 		private void MainForm_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
@@ -1674,12 +1453,10 @@ namespace CodeImp.DoomBuilder.Windows
 				e.IsInputKey = true;
 		}
 
-		// When a key is pressed
 		private void MainForm_KeyDown(object sender, KeyEventArgs e)
 		{
 			int mod = 0;
 			
-			// Keep key modifiers
 			alt = e.Alt;
 			shift = e.Shift;
 			ctrl = e.Control;
@@ -1687,35 +1464,26 @@ namespace CodeImp.DoomBuilder.Windows
 			if(shift) mod |= (int)Keys.Shift;
 			if(ctrl) mod |= (int)Keys.Control;
 
-			// Don't process any keys when they are meant for other input controls
 			if((e.KeyData != Keys.None) && ((ActiveControl == null) || (ActiveControl == display)))
 			{
-				// Invoke any actions associated with this key
 				General.Actions.UpdateModifiers(mod);
 				e.Handled = General.Actions.KeyPressed((int)e.KeyData);
 				
-				// Invoke on editing mode
 				if((General.Map != null) && (General.Editing.Mode != null))
 				{
 					General.Plugins.OnEditKeyDown(e);
 					General.Editing.Mode.OnKeyDown(e);
 				}
 
-				// Handled
 				if(e.Handled)
 					e.SuppressKeyPress = true;
 			}
 			
-			// F1 pressed?
 			if((e.KeyCode == Keys.F1) && (e.Modifiers == Keys.None))
 			{
-				// No action bound to F1?
 				Actions.Action[] f1actions = General.Actions.GetActionsByKey((int)e.KeyData);
 				if(f1actions.Length == 0)
 				{
-					// If we don't have any map open, show the Main Window help
-					// otherwise, give the help request to the editing mode so it
-					// can open the appropriate help file.
 					if((General.Map == null) || (General.Editing.Mode == null))
 					{
 						General.ShowHelp("introduction.html");
@@ -1738,12 +1506,10 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// When a key is released
 		private void MainForm_KeyUp(object sender, KeyEventArgs e)
 		{
 			int mod = 0;
 
-			// Keep key modifiers
 			alt = e.Alt;
 			shift = e.Shift;
 			ctrl = e.Control;
@@ -1751,21 +1517,17 @@ namespace CodeImp.DoomBuilder.Windows
 			if(shift) mod |= (int)Keys.Shift;
 			if(ctrl) mod |= (int)Keys.Control;
 			
-			// Don't process any keys when they are meant for other input controls
 			if((ActiveControl == null) || (ActiveControl == display))
 			{
-				// Invoke any actions associated with this key
 				General.Actions.UpdateModifiers(mod);
 				e.Handled = General.Actions.KeyReleased((int)e.KeyData);
 				
-				// Invoke on editing mode
 				if((General.Map != null) && (General.Editing.Mode != null))
 				{
 					General.Plugins.OnEditKeyUp(e);
 					General.Editing.Mode.OnKeyUp(e);
 				}
 				
-				// Handled
 				if(e.Handled)
 					e.SuppressKeyPress = true;
 			}
@@ -1781,20 +1543,17 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd. Sometimes it's handeled by RenderTargetControl, not by MainForm leading to keys being "stuck"
 		private void display_OnKeyReleased(object sender, KeyEventArgs e)
 		{
 			MainForm_KeyUp(sender, e);
 		}
 		
-		// These prevent focus changes by way of TAB or Arrow keys
 		protected override bool IsInputChar(char charCode) { return false; }
 		protected override bool IsInputKey(Keys keyData) { return false; }
 		protected override bool ProcessKeyPreview(ref Message m) { return false; }
 		protected override bool ProcessDialogKey(Keys keyData) { return false; }
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData) { return false; }
 		
-		// This fixes some odd input behaviour
 		private void display_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
 		{
 			if((ActiveControl == null) || (ActiveControl == display))
@@ -1809,11 +1568,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Toolbar
 		
-		// This updates the skills list
 		private void UpdateSkills()
 		{
-			// Clear list. Mono Winforms apparently tries to redraw the PlaceholderToolStripTextBox
-			// after it got removed, so let us manually dispose it, which seems to fix the probelm.
 			for (int i=0; i < buttontest.DropDownItems.Count; i++)
 			{
 				if (buttontest.DropDownItems[i] is PlaceholderToolStripTextBox item)
@@ -1823,15 +1579,12 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 			buttontest.DropDownItems.Clear();
 
-			// Map loaded?
 			if (General.Map != null)
 			{
 				int maxwidth = 0;
 
-				// Make the new items list
 				List<ToolStripItem> items = new List<ToolStripItem>(General.Map.Config.Skills.Count * 2 + General.Map.ConfigSettings.TestEngines.Count + 2);
 
-				// Positive skills are with monsters
 
 				if (General.Map.Config.Skills.Count > 0)
 				{ 
@@ -1849,10 +1602,8 @@ namespace CodeImp.DoomBuilder.Windows
 							maxwidth = width;
 					}
 
-					// Add separator
 					items.Add(new ToolStripSeparator { Padding = new Padding(0, 3, 0, 3) });
 
-					// Negative skills are without monsters
 					foreach (SkillInfo si in General.Map.Config.Skills)
 					{
 						ToolStripMenuItem menuitem = new ToolStripMenuItem(si.ToString());
@@ -1867,11 +1618,9 @@ namespace CodeImp.DoomBuilder.Windows
 							maxwidth = width;
 					}
 
-					//mxd. Add separator
 					items.Add(new ToolStripSeparator { Padding = new Padding(0, 3, 0, 3) });
 				}
 
-				//mxd. Add test engines
 				for (int i = 0; i < General.Map.ConfigSettings.TestEngines.Count; i++)
 				{
 					if(General.Map.ConfigSettings.TestEngines[i].TestProgramName == EngineInfo.DEFAULT_ENGINE_NAME) continue;
@@ -1887,10 +1636,8 @@ namespace CodeImp.DoomBuilder.Windows
 						maxwidth = width;
 				}
 
-				// Add separator
 				items.Add(new ToolStripSeparator { Padding = new Padding(0, 3, 0, 3) });
 
-				// Text box for additional parameters
 				PlaceholderToolStripTextBox ptstb = new PlaceholderToolStripTextBox();
 				ptstb.BorderStyle = BorderStyle.FixedSingle;
 				ptstb.PlaceholderText = "Additional parameters";
@@ -1901,12 +1648,10 @@ namespace CodeImp.DoomBuilder.Windows
 				ptstb.KeyDown += (sender, e) => { if(e.KeyCode == Keys.Enter) General.Map.Launcher.TestAtSkill(General.Map.ConfigSettings.TestSkill); };
 				items.Add(ptstb);
 
-				// Add to list
 				buttontest.DropDownItems.AddRange(items.ToArray());
 			}
 		}
 
-		//mxd
 		internal void DisableDynamicGridResize()
 		{
 			if(General.Settings.DynamicGridSize)
@@ -1917,7 +1662,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void TestEngine_Click(object sender, EventArgs e)
 		{
 			General.Map.ConfigSettings.CurrentEngineIndex = (int)(((ToolStripMenuItem)sender).Tag);
@@ -1929,7 +1673,6 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSkills();
 		}
 		
-		// Event handler for testing at a specific skill
 		private void TestSkill_Click(object sender, EventArgs e)
 		{
 			int skill = (int)((sender as ToolStripMenuItem).Tag);
@@ -1942,24 +1685,19 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSkills();
 		}
 		
-		// This loses focus
 		private void LoseFocus(object sender, EventArgs e)
 		{
-			// Lose focus!
 			try { display.Focus(); } catch(Exception) { }
 			this.ActiveControl = null;
 		}
 
-		//mxd. Things filter selected
 		private void thingfilters_DropDownItemClicked(object sender, EventArgs e)
 		{
-			// Only possible when a map is open
 			if((General.Map != null) && !updatingfilters)
 			{
 				updatingfilters = true;
 				ToolStripMenuItem clickeditem = sender as ToolStripMenuItem;
 
-				// Keep already selected items selected
 				if(!clickeditem.Checked)
 				{
 					clickeditem.Checked = true;
@@ -1967,35 +1705,28 @@ namespace CodeImp.DoomBuilder.Windows
 					return;
 				}
 
-				// Change filter
 				ThingsFilter f = clickeditem.Tag as ThingsFilter;
 				General.Map.ChangeThingFilter(f);
 
-				// Deselect other items...
 				foreach(var item in thingfilters.DropDown.Items)
 				{
 					if(item != clickeditem) ((ToolStripMenuItem)item).Checked = false;
 				}
 
-				// Update button text
 				thingfilters.Text = f.Name;
 
 				updatingfilters = false;
 			}
 			
-			// Lose focus
 			LoseFocus(sender, e);
 		}
 		
-		//mxd. This updates the things filter on the toolbar
 		internal void UpdateThingsFilters()
 		{
-			// Only possible to list filters when a map is open
 			if(General.Map != null)
 			{
 				ThingsFilter oldfilter = null;
 
-				// Anything selected?
 				foreach(var item in thingfilters.DropDown.Items)
 				{
 					if(((ToolStripMenuItem)item).Checked)
@@ -2007,22 +1738,18 @@ namespace CodeImp.DoomBuilder.Windows
 				
 				updatingfilters = true;
 
-				// Clear the list
 				thingfilters.DropDown.Items.Clear();
 
-				// Add null filter
 				if(General.Map.ThingsFilter is NullThingsFilter)
 					thingfilters.DropDown.Items.Add(CreateThingsFilterMenuItem(General.Map.ThingsFilter));
 				else
 					thingfilters.DropDown.Items.Add(CreateThingsFilterMenuItem(new NullThingsFilter()));
 
-				// Add all filters, select current one
 				foreach(ThingsFilter f in General.Map.ConfigSettings.ThingsFilters)
 					thingfilters.DropDown.Items.Add(CreateThingsFilterMenuItem(f));
 
 				updatingfilters = false;
 				
-				// No filter selected?
 				ToolStripMenuItem selecteditem = null;
 				foreach(var i in thingfilters.DropDown.Items)
 				{
@@ -2039,32 +1766,27 @@ namespace CodeImp.DoomBuilder.Windows
 					ToolStripMenuItem first = thingfilters.DropDown.Items[0] as ToolStripMenuItem;
 					first.Checked = true;
 				}
-				// Another filter got selected?
 				else if(selecteditem.Tag != oldfilter)
 				{
 					selecteditem.Checked = true;
 				}
 
-				// Update button text
 				if(selecteditem != null)
 					thingfilters.Text = ((ThingsFilter)selecteditem.Tag).Name;
 			}
 			else
 			{
-				// Clear the list
 				thingfilters.DropDown.Items.Clear();
 				thingfilters.Text = "(show all)";
 			}
 		}
 
-		// This selects the things filter based on the filter set on the map manager
 		internal void ReflectThingsFilter()
 		{
 			if(!updatingfilters)
 			{
 				updatingfilters = true;
 				
-				// Select current filter
 				bool selecteditemfound = false;
 				foreach(var i in thingfilters.DropDown.Items)
 				{
@@ -2083,21 +1805,17 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				// Not in the list?
 				if(!selecteditemfound)
 				{
-					// Select nothing
-					thingfilters.Text = "(show all)"; //mxd
+					thingfilters.Text = "(show all)";
 				}
 
 				updatingfilters = false;
 			}
 		}
 
-		//mxd
 		private ToolStripMenuItem CreateThingsFilterMenuItem(ThingsFilter f)
 		{
-			// Make decorated name
 			string name = f.Name;
 			if(f.Invert) name = "!" + name;
 			switch(f.DisplayMode)
@@ -2106,22 +1824,18 @@ namespace CodeImp.DoomBuilder.Windows
 				case ThingsFilterDisplayMode.VISUAL_MODES_ONLY: name += " [3D]"; break;
 			}
 
-			// Create and select the item
 			ToolStripMenuItem item = new ToolStripMenuItem(name) { CheckOnClick = true, Tag = f };
 			item.CheckedChanged += thingfilters_DropDownItemClicked;
 			item.Checked = (f == General.Map.ThingsFilter);
 			
-			// Update icon
 			if(!(f is NullThingsFilter) && !f.IsValid())
 			{
 				item.Image = Resources.Warning;
-				//item.ImageScaling = ToolStripItemImageScaling.None;
 			}
 
 			return item;
 		}
 
-		//mxd. Linedef color preset (de)selected
 		private void linedefcolorpresets_ItemClicked(object sender, EventArgs e)
 		{
 			ToolStripMenuItem item = sender as ToolStripMenuItem;
@@ -2133,32 +1847,26 @@ namespace CodeImp.DoomBuilder.Windows
 				if(p.Enabled) enablednames.Add(p.Name);
 			}
 
-			// Update button text
 			UpdateColorPresetsButtonText(linedefcolorpresets, enablednames);
 			
 			General.Map.Map.UpdateCustomLinedefColors();
 			General.Map.ConfigSettings.Changed = true;
 
-			// Update display
 			if(General.Editing.Mode is ClassicMode) General.Interface.RedrawDisplay();
 		}
 
-		//mxd. Handle Shift key...
 		private void linedefcolorpresets_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
 		{
 			linedefcolorpresets.DropDown.AutoClose = (ModifierKeys != Keys.Shift);
 		}
 
-		//mxd. Handles the mouse leaving linedefcolorpresets.DropDown and clicking on linedefcolorpresets button
 		private void linedefcolorpresets_MouseLeave(object sender, EventArgs e)
 		{
 			linedefcolorpresets.DropDown.AutoClose = true;
 		}
 
-		//mxd. This updates linedef color presets selector on the toolbar
 		internal void UpdateLinedefColorPresets()
 		{
-			// Refill the list
 			List<string> enablednames = new List<string>();
 			linedefcolorpresets.DropDown.Items.Clear();
 
@@ -2166,17 +1874,14 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				foreach(LinedefColorPreset p in General.Map.ConfigSettings.LinedefColorPresets)
 				{
-					// Create menu item
 					ToolStripMenuItem item = new ToolStripMenuItem(p.Name)
 					{
 						CheckOnClick = true,
 						Tag = p,
-						//ImageScaling = ToolStripItemImageScaling.None,
 						Checked = p.Enabled,
 						ToolTipText = "Hold Shift to toggle several items at once"
 					};
 
-					// Create icon
 					if(p.IsValid())
 					{
 						Bitmap icon = new Bitmap(16, 16);
@@ -2188,7 +1893,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 						item.Image = icon;
 					}
-					// Or use the warning icon
 					else
 					{
 						item.Image = Resources.Warning;
@@ -2200,11 +1904,9 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update button text
 			UpdateColorPresetsButtonText(linedefcolorpresets, enablednames);
 		}
 
-		//mxd
 		private static void UpdateColorPresetsButtonText(ToolStripItem button, List<string> names)
 		{
 			if(names.Count == 0)
@@ -2221,16 +1923,21 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		public void BeginToolbarUpdate()
 		{
 			if(toolbarupdatedepth++ != 0) return;
 			toolbar.SuspendLayout();
 			modestoolbar.SuspendLayout();
 			modecontrolsloolbar.SuspendLayout();
+#if !NO_WIN32
+			if(modestoolbar.Visible && modestoolbar.IsHandleCreated)
+			{
+				suspendedmodestoolbar = modestoolbar.Handle;
+				SendMessage(suspendedmodestoolbar, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+			}
+#endif
 		}
 
-		//mxd
 		public void EndToolbarUpdate()
 		{
 			if(toolbarupdatedepth == 0 || --toolbarupdatedepth != 0) return;
@@ -2241,6 +1948,12 @@ namespace CodeImp.DoomBuilder.Windows
 			separatorupdatepending = false;
 			try
 			{
+#if !NO_WIN32
+				if(suspendedmodestoolbar != IntPtr.Zero && modestoolbar.IsHandleCreated
+					&& modestoolbar.Handle == suspendedmodestoolbar)
+					SendMessage(suspendedmodestoolbar, WM_SETREDRAW, new IntPtr(1), IntPtr.Zero);
+				suspendedmodestoolbar = IntPtr.Zero;
+#endif
 				if(refresh) UpdateToolbar();
 				else if(refreshseparators) UpdateSeparators();
 			}
@@ -2248,32 +1961,28 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				toolbar.ResumeLayout(true);
 				modestoolbar.ResumeLayout(true);
+				modestoolbar.Invalidate();
 				modecontrolsloolbar.ResumeLayout(true);
 			}
 		}
 
-		// This adds a button to the toolbar
 		public void AddButton(ToolStripItem button) { AddButton(button, ToolbarSection.Custom, General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly())); }
 		public void AddButton(ToolStripItem button, ToolbarSection section) { AddButton(button, section, General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly())); }
 		private void AddButton(ToolStripItem button, ToolbarSection section, Plugin plugin)
 		{
-			// Fix tags to full action names
 			ToolStripItemCollection items = new ToolStripItemCollection(toolbar, new ToolStripItem[0]);
 			items.Add(button);
 			RenameTagsToFullActions(items, plugin);
 
-			// Add to the list so we can update it as needed
 			PluginToolbarButton buttoninfo = new PluginToolbarButton();
 			buttoninfo.button = button;
 			buttoninfo.section = section;
 			pluginbuttons.Add(buttoninfo);
 			
-			// Bind visible changed event
 			if(!(button is ToolStripSeparator)) button.VisibleChanged += buttonvisiblechangedhandler;
 
 			if (button is ToolStripActionButton) ((ToolStripActionButton)button).UpdateToolTip();
 			
-			// Insert the button in the right section
 			switch(section)
 			{
 				case ToolbarSection.File: toolbar.Items.Insert(toolbar.Items.IndexOf(seperatorfile), button); break;
@@ -2284,28 +1993,24 @@ namespace CodeImp.DoomBuilder.Windows
 				case ToolbarSection.Things: toolbar.Items.Insert(toolbar.Items.IndexOf(buttonviewnormal), button); break;
 				case ToolbarSection.Views: toolbar.Items.Insert(toolbar.Items.IndexOf(seperatorviews), button); break;
 				case ToolbarSection.Geometry: toolbar.Items.Insert(toolbar.Items.IndexOf(seperatorgeometry), button); break;
-				case ToolbarSection.Helpers: toolbar.Items.Insert(toolbar.Items.IndexOf(separatorgzmodes), button); break; //mxd
+				case ToolbarSection.Helpers: toolbar.Items.Insert(toolbar.Items.IndexOf(separatorgzmodes), button); break;
 				case ToolbarSection.Testing: toolbar.Items.Insert(toolbar.Items.IndexOf(seperatortesting), button); break;
-				case ToolbarSection.Modes: modestoolbar.Items.Add(button); break; //mxd
-				case ToolbarSection.Custom: modecontrolsloolbar.Items.Add(button); modecontrolsloolbar.Visible = true; break; //mxd
+				case ToolbarSection.Modes: modestoolbar.Items.Add(button); break;
+				case ToolbarSection.Custom: modecontrolsloolbar.Items.Add(button); modecontrolsloolbar.Visible = true; break;
 			}
 			
 			UpdateToolbar();
 		}
 
-		//mxd
 		public void AddModesButton(ToolStripItem button, string group) 
 		{
-			// Set proper styling
 			button.Padding = new Padding(0, 1, 0, 1);
 			button.Margin = new Padding();
 			
-			// Fix tags to full action names
 			ToolStripItemCollection items = new ToolStripItemCollection(toolbar, new ToolStripItem[0]);
 			items.Add(button);
 			RenameTagsToFullActions(items, General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly()));
 
-			// Add to the list so we can update it as needed
 			PluginToolbarButton buttoninfo = new PluginToolbarButton();
 			buttoninfo.button = button;
 			buttoninfo.section = ToolbarSection.Modes;
@@ -2313,7 +2018,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 			button.VisibleChanged += buttonvisiblechangedhandler;
 
-			//find the separator we need
 			for(int i = 0; i < modestoolbar.Items.Count; i++) 
 			{
 				if(modestoolbar.Items[i] is ToolStripSeparator && modestoolbar.Items[i].Text == group) 
@@ -2326,10 +2030,8 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateToolbar();
 		}
 
-		// Removes a button
 		public void RemoveButton(ToolStripItem button)
 		{
-			// Find in the list and remove it
 			PluginToolbarButton buttoninfo = new PluginToolbarButton();
 			for(int i = 0; i < pluginbuttons.Count; i++)
 			{
@@ -2343,10 +2045,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 			if(buttoninfo.button != null)
 			{
-				// Unbind visible changed event
 				if(!(button is ToolStripSeparator)) button.VisibleChanged -= buttonvisiblechangedhandler;
 
-				//mxd. Remove button from toolbars
 				switch(buttoninfo.section) 
 				{
 					case ToolbarSection.Modes:
@@ -2365,17 +2065,14 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This handle visibility changes in the toolbar buttons
 		private void ToolbarButtonVisibleChanged(object sender, EventArgs e)
 		{
 			if(!preventupdateseperators)
 			{
-				// Update the seeprators
 				UpdateSeparators();
 			}
 		}
 
-		// This hides redundant separators
 		internal void UpdateSeparators()
 		{
 			if(toolbarupdatedepth > 0)
@@ -2387,12 +2084,10 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateToolStripSeparators(toolbar.Items, false);
 			UpdateToolStripSeparators(menumode.DropDownItems, true);
 
-			//mxd
 			UpdateToolStripSeparators(modestoolbar.Items, true);
 			UpdateToolStripSeparators(modecontrolsloolbar.Items, true);
 		}
 		
-		// This hides redundant separators
 		private static void UpdateToolStripSeparators(ToolStripItemCollection items, bool defaultvisible)
 		{
 			ToolStripItem pvi = null;
@@ -2400,23 +2095,18 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				bool separatorvisible = false;
 
-				// This is a seperator?
 				if(i is ToolStripSeparator) 
 				{
-					// Make visible when previous item was not a seperator
 					separatorvisible = !(pvi is ToolStripSeparator) && (pvi != null);
 					i.Visible = separatorvisible;
 				}
 
-				// Keep as previous visible item
 				if(i.Visible || separatorvisible || (defaultvisible && !(i is ToolStripSeparator))) pvi = i;
 			}
 
-			// Hide last item if it is a seperator
 			if(pvi is ToolStripSeparator) pvi.Visible = false;
 		}
 		
-		// This enables or disables all editing mode items and toolbar buttons
 		private void UpdateToolbar()
 		{
 			if(toolbarupdatedepth > 0)
@@ -2427,12 +2117,11 @@ namespace CodeImp.DoomBuilder.Windows
 
 			preventupdateseperators = true;
 			
-			// Show/hide items based on preferences
-			bool maploaded = (General.Map != null); //mxd
+			bool maploaded = (General.Map != null);
 			buttonnewmap.Visible = General.Settings.ToolbarFile;
 			buttonopenmap.Visible = General.Settings.ToolbarFile;
 			buttonsavemap.Visible = General.Settings.ToolbarFile;
-			buttonscripteditor.Visible = General.Settings.ToolbarScript && maploaded && General.Map.Config.HasScriptLumps(); // Only show script editor if there a script lumps defined
+			buttonscripteditor.Visible = General.Settings.ToolbarScript && maploaded && General.Map.Config.HasScriptLumps();
 			buttonundo.Visible = General.Settings.ToolbarUndo && maploaded;
 			buttonredo.Visible = General.Settings.ToolbarUndo && maploaded;
 			buttoncut.Visible = General.Settings.ToolbarCopy && maploaded;
@@ -2442,41 +2131,40 @@ namespace CodeImp.DoomBuilder.Windows
 			buttoninsertpreviousprefab.Visible = General.Settings.ToolbarPrefabs && maploaded;
 			buttonthingsfilter.Visible = General.Settings.ToolbarFilter && maploaded;
 			thingfilters.Visible = General.Settings.ToolbarFilter && maploaded;
-			separatorlinecolors.Visible = General.Settings.ToolbarFilter && maploaded; //mxd
-			buttonlinededfcolors.Visible = General.Settings.ToolbarFilter && maploaded; //mxd
-			linedefcolorpresets.Visible = General.Settings.ToolbarFilter && maploaded; //mxd
-			separatorfilters.Visible = General.Settings.ToolbarViewModes && maploaded; //mxd
-			buttonfullbrightness.Visible = General.Settings.ToolbarViewModes && maploaded; //mxd
-			buttonfullbrightness.Checked = Renderer.FullBrightness; //mxd
-			buttontogglegrid.Visible = General.Settings.ToolbarViewModes && maploaded; //mxd
-			buttontogglegrid.Checked = General.Settings.RenderGrid; //mxd
-			buttontogglecomments.Visible = General.Settings.ToolbarViewModes && maploaded && General.Map.UDMF; //mxd
-			buttontogglecomments.Checked = General.Settings.RenderComments; //mxd
-			buttontogglefixedthingsscale.Visible = General.Settings.ToolbarViewModes && maploaded; //mxd
-			buttontogglefixedthingsscale.Checked = General.Settings.FixedThingsScale; //mxd
-			separatorfullbrightness.Visible = General.Settings.ToolbarViewModes && maploaded; //mxd
+			separatorlinecolors.Visible = General.Settings.ToolbarFilter && maploaded;
+			buttonlinededfcolors.Visible = General.Settings.ToolbarFilter && maploaded;
+			linedefcolorpresets.Visible = General.Settings.ToolbarFilter && maploaded;
+			separatorfilters.Visible = General.Settings.ToolbarViewModes && maploaded;
+			buttonfullbrightness.Visible = General.Settings.ToolbarViewModes && maploaded;
+			buttonfullbrightness.Checked = Renderer.FullBrightness;
+			buttontogglegrid.Visible = General.Settings.ToolbarViewModes && maploaded;
+			buttontogglegrid.Checked = General.Settings.RenderGrid;
+			buttontogglecomments.Visible = General.Settings.ToolbarViewModes && maploaded && General.Map.UDMF;
+			buttontogglecomments.Checked = General.Settings.RenderComments;
+			buttontogglefixedthingsscale.Visible = General.Settings.ToolbarViewModes && maploaded;
+			buttontogglefixedthingsscale.Checked = General.Settings.FixedThingsScale;
+			separatorfullbrightness.Visible = General.Settings.ToolbarViewModes && maploaded;
 			buttonviewbrightness.Visible = General.Settings.ToolbarViewModes && maploaded;
 			buttonviewceilings.Visible = General.Settings.ToolbarViewModes && maploaded;
 			buttonviewfloors.Visible = General.Settings.ToolbarViewModes && maploaded;
 			buttonviewnormal.Visible = General.Settings.ToolbarViewModes && maploaded;
-			separatorgeomergemodes.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
-			buttonmergegeoclassic.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
-			buttonmergegeo.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
-			buttonplacegeo.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
+			separatorgeomergemodes.Visible = General.Settings.ToolbarGeometry && maploaded;
+			buttonmergegeoclassic.Visible = General.Settings.ToolbarGeometry && maploaded;
+			buttonmergegeo.Visible = General.Settings.ToolbarGeometry && maploaded;
+			buttonplacegeo.Visible = General.Settings.ToolbarGeometry && maploaded;
 			buttonsnaptogrid.Visible = General.Settings.ToolbarGeometry && maploaded;
-			buttontoggledynamicgrid.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
-			buttontoggledynamicgrid.Checked = General.Settings.DynamicGridSize; //mxd
+			buttontoggledynamicgrid.Visible = General.Settings.ToolbarGeometry && maploaded;
+			buttontoggledynamicgrid.Checked = General.Settings.DynamicGridSize;
 			buttonautomerge.Visible = General.Settings.ToolbarGeometry && maploaded;
-			buttonsplitjoinedsectors.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
-			buttonsplitjoinedsectors.Checked = General.Settings.SplitJoinedSectors; //mxd
-			buttonautoclearsidetextures.Visible = General.Settings.ToolbarGeometry && maploaded; //mxd
+			buttonsplitjoinedsectors.Visible = General.Settings.ToolbarGeometry && maploaded;
+			buttonsplitjoinedsectors.Checked = General.Settings.SplitJoinedSectors;
+			buttonautoclearsidetextures.Visible = General.Settings.ToolbarGeometry && maploaded;
 			buttontest.Visible = General.Settings.ToolbarTesting && maploaded;
 			buttontoggleclassicrendering.Visible = General.Settings.GZToolbarGZDoom && maploaded;
 			buttontogglerendernights.Visible = General.Settings.ToolbarViewModes && maploaded;
 			buttontogglerenderzoomtubes.Visible = General.Settings.ToolbarViewModes && maploaded;
 			buttontogglerenderpolyobjects.Visible = General.Settings.ToolbarViewModes && maploaded;
 
-			//mxd
 			modelrendermode.Visible = maploaded && General.Map.Config.ModelRenderSupport;
 			dynamiclightmode.Visible = maploaded && General.Map.Config.DynamicLightSupport;
 			buttontogglefog.Visible = General.Settings.GZToolbarGZDoom && maploaded;
@@ -2491,13 +2179,10 @@ namespace CodeImp.DoomBuilder.Windows
 					((ToolStripActionButton)item).UpdateToolTip();
 			}
 
-			//mxd. Show/hide additional panels
 			modestoolbar.Visible = maploaded;
 			panelinfo.Visible = maploaded;
 			modecontrolsloolbar.Visible = (maploaded && modecontrolsloolbar.Items.Count > 0);
 			
-			//mxd. modestoolbar index in Controls gets messed up when it's invisible. This fixes it.
-			//TODO: find out why this happens in the first place
 			if(modestoolbar.Visible) 
 			{
 				int toolbarpos = this.Controls.IndexOf(toolbar);
@@ -2507,7 +2192,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update plugin buttons
 			foreach(PluginToolbarButton p in pluginbuttons)
 			{
 				switch(p.section)
@@ -2524,7 +2208,6 @@ namespace CodeImp.DoomBuilder.Windows
 					case ToolbarSection.Testing: p.button.Visible = General.Settings.ToolbarTesting; break;
 				}
 
-				// Update the tooltips of all buttons added by plugins
 				if (p.button is ToolStripActionButton)
 					((ToolStripActionButton)p.button).UpdateToolTip();
 			}
@@ -2534,63 +2217,49 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSeparators();
 		}
 
-		// This checks one of the edit mode items (and unchecks all others)
 		internal void CheckEditModeButton(string modeclassname)
 		{
-			// Go for all items
-			//foreach(ToolStripItem item in editmodeitems)
 			int itemCount = editmodeitems.Count;
 			for(int i = 0; i < itemCount; i++)
 			{
 				ToolStripItem item = editmodeitems[i];
-				// Check what type it is
 				if(item is ToolStripMenuItem)
 				{
-					// Check if mode type matches with given name
 					(item as ToolStripMenuItem).Checked = ((item.Tag as EditModeInfo).Type.Name == modeclassname);
 				}
 				else if(item is ToolStripButton)
 				{
-					// Check if mode type matches with given name
 					(item as ToolStripButton).Checked = ((item.Tag as EditModeInfo).Type.Name == modeclassname);
 				}
 			}
 		}
 		
-		// This removes the config-specific editing mode buttons
 		internal void RemoveEditModeButtons()
 		{
-			// Go for all items
-			//foreach(ToolStripItem item in editmodeitems)
 			int itemCount = editmodeitems.Count;
 			for (int i = 0; i < itemCount; i++)
 			{
 				ToolStripItem item = editmodeitems[i];
-				// Remove it and restart
 				menumode.DropDownItems.Remove(item);
 				item.Dispose();
 			}
 			
-			// Done
-			modestoolbar.Items.Clear(); //mxd
+			modestoolbar.Items.Clear();
 			editmodeitems.Clear();
 			UpdateSeparators();
 		}
 		
-		// This adds an editing mode seperator on the toolbar and menu
 		internal void AddEditModeSeperator(string group)
 		{
-			// Create a button
 			ToolStripSeparator item = new ToolStripSeparator();
-			item.Text = group; //mxd
-			item.Margin = new Padding(0, 3, 0, 3); //mxd
-			modestoolbar.Items.Add(item); //mxd
+			item.Text = group;
+			item.Margin = new Padding(0, 3, 0, 3);
+			modestoolbar.Items.Add(item);
 			editmodeitems.Add(item);
 			
-			// Create menu item
 			int index = menumode.DropDownItems.Count;
 			item = new ToolStripSeparator();
-			item.Text = group; //mxd
+			item.Text = group;
 			item.Margin = new Padding(0, 3, 0, 3);
 			menumode.DropDownItems.Insert(index, item);
 			editmodeitems.Add(item);
@@ -2598,22 +2267,19 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSeparators();
 		}
 		
-		// This adds an editing mode button to the toolbar and edit menu
 		internal void AddEditModeButton(EditModeInfo modeinfo)
 		{
 			string controlname = modeinfo.ButtonDesc.Replace("&", "&&");
 			
-			// Create a button
 			ToolStripItem item = new ToolStripActionButton(modeinfo.ButtonDesc, modeinfo.ButtonImage, EditModeButtonHandler);
 			item.DisplayStyle = ToolStripItemDisplayStyle.Image;
 			item.Padding = new Padding(0, 2, 0, 2);
 			item.Margin = new Padding();
 			item.Tag = modeinfo;
 			((ToolStripActionButton)item).UpdateToolTip();
-			modestoolbar.Items.Add(item); //mxd
+			modestoolbar.Items.Add(item);
 			editmodeitems.Add(item);
 			
-			// Create menu item
 			int index = menumode.DropDownItems.Count;
 			item = new ToolStripMenuItem(controlname, modeinfo.ButtonImage, EditModeButtonHandler);
 			item.Tag = modeinfo;
@@ -2625,7 +2291,6 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSeparators();
 		}
 
-		// This handles edit mode button clicks
 		private void EditModeButtonHandler(object sender, EventArgs e)
 		{
 			this.Update();
@@ -2634,7 +2299,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.Update();
 		}
 
-		//mxd
 		public void UpdateGZDoomPanel() 
 		{
 			if(General.Map != null && General.Settings.GZToolbarGZDoom) 
@@ -2809,23 +2473,20 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Menus
 
-		// This adds a menu to the menus bar
 		public void AddMenu(ToolStripItem menu) { AddMenu(menu, MenuSection.Top, General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly())); }
 		public void AddMenu(ToolStripItem menu, MenuSection section) { AddMenu(menu, section, General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly())); }
 		private void AddMenu(ToolStripItem menu, MenuSection section, Plugin plugin)
 		{
-			// Fix tags to full action names
 			ToolStripItemCollection items = new ToolStripItemCollection(this.menumain, new ToolStripItem[0]);
 			items.Add(menu);
 			RenameTagsToFullActions(items, plugin);
 			
-			// Insert the menu in the right location
 			switch(section)
 			{
 				case MenuSection.FileNewOpenClose: menufile.DropDownItems.Insert(menufile.DropDownItems.IndexOf(seperatorfileopen), menu); break;
 				case MenuSection.FileSave: menufile.DropDownItems.Insert(menufile.DropDownItems.IndexOf(seperatorfilesave), menu); break;
-				case MenuSection.FileImport: itemimport.DropDownItems.Add(menu); break; //mxd
-				case MenuSection.FileExport: itemexport.DropDownItems.Add(menu); break; //mxd
+				case MenuSection.FileImport: itemimport.DropDownItems.Add(menu); break;
+				case MenuSection.FileExport: itemexport.DropDownItems.Add(menu); break;
 				case MenuSection.FileRecent: menufile.DropDownItems.Insert(menufile.DropDownItems.IndexOf(seperatorfilerecent), menu); break;
 				case MenuSection.FileExit: menufile.DropDownItems.Insert(menufile.DropDownItems.IndexOf(itemexit), menu); break;
 				case MenuSection.EditUndoRedo: menuedit.DropDownItems.Insert(menuedit.DropDownItems.IndexOf(seperatoreditundo), menu); break;
@@ -2833,8 +2494,8 @@ namespace CodeImp.DoomBuilder.Windows
 				case MenuSection.EditGeometry: menuedit.DropDownItems.Insert(menuedit.DropDownItems.IndexOf(seperatoreditgeometry), menu); break;
 				case MenuSection.EditGrid: menuedit.DropDownItems.Insert(menuedit.DropDownItems.IndexOf(seperatoreditgrid), menu); break;
 				case MenuSection.EditMapOptions: menuedit.DropDownItems.Add(menu); break;
-				case MenuSection.ViewHelpers: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(separatorhelpers), menu); break; //mxd
-				case MenuSection.ViewRendering: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(separatorrendering), menu); break; //mxd
+				case MenuSection.ViewHelpers: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(separatorhelpers), menu); break;
+				case MenuSection.ViewRendering: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(separatorrendering), menu); break;
 				case MenuSection.ViewThings: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(seperatorviewthings), menu); break;
 				case MenuSection.ViewViews: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(seperatorviewviews), menu); break;
 				case MenuSection.ViewZoom: menuview.DropDownItems.Insert(menuview.DropDownItems.IndexOf(seperatorviewzoom), menu); break;
@@ -2852,15 +2513,12 @@ namespace CodeImp.DoomBuilder.Windows
 			ApplyShortcutKeys(items);
 		}
 
-		//mxd
 		public void AddModesMenu(ToolStripItem menu, string group) 
 		{
-			// Fix tags to full action names
 			ToolStripItemCollection items = new ToolStripItemCollection(this.menumain, new ToolStripItem[0]);
 			items.Add(menu);
 			RenameTagsToFullActions(items, General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly()));
 			
-			//find the separator we need
 			for(int i = 0; i < menumode.DropDownItems.Count; i++) 
 			{
 				if(menumode.DropDownItems[i] is ToolStripSeparator && menumode.DropDownItems[i].Text == group) 
@@ -2873,14 +2531,11 @@ namespace CodeImp.DoomBuilder.Windows
 			ApplyShortcutKeys(items);
 		}
 		
-		// Removes a menu
 		public void RemoveMenu(ToolStripItem menu)
 		{
-			// We actually have no idea in which menu this item is,
-			// so try removing from all menus and the top strip
 			menufile.DropDownItems.Remove(menu);
 			menuedit.DropDownItems.Remove(menu);
-			menumode.DropDownItems.Remove(menu); //mxd
+			menumode.DropDownItems.Remove(menu);
 			menuview.DropDownItems.Remove(menu);
 			menuprefabs.DropDownItems.Remove(menu);
 			menutools.DropDownItems.Remove(menu);
@@ -2888,80 +2543,58 @@ namespace CodeImp.DoomBuilder.Windows
 			menumain.Items.Remove(menu);
 		}
 		
-		// Public method to apply shortcut keys
 		internal void ApplyShortcutKeys()
 		{
-			// Apply shortcut keys to menus
 			ApplyShortcutKeys(menumain.Items);
 		}
 		
-		// This sets the shortcut keys on menu items
 		private static void ApplyShortcutKeys(ToolStripItemCollection items)
 		{
-			// Go for all controls to find menu items
 			foreach(ToolStripItem item in items)
 			{
-				// This is a menu item?
 				if(item is ToolStripMenuItem)
 				{
-					// Get the item in proper type
 					ToolStripMenuItem menuitem = (item as ToolStripMenuItem);
 
-					// Tag set for this item?
 					if(menuitem.Tag is string)
 					{
-						// Action with this name available?
 						string actionname = menuitem.Tag.ToString();
 						if(General.Actions.Exists(actionname))
 						{
-							// Put the action shortcut key on the menu item
 							menuitem.ShortcutKeyDisplayString = Actions.Action.GetShortcutKeyDesc(General.Actions[actionname].ShortcutKey);
 						}
 					}
-					// Edit mode info set for this item?
 					else if(menuitem.Tag is EditModeInfo)
 					{
-						// Action with this name available?
 						EditModeInfo modeinfo = (EditModeInfo)menuitem.Tag;
 						string actionname = modeinfo.SwitchAction.GetFullActionName(modeinfo.Plugin.Assembly);
 						if(General.Actions.Exists(actionname))
 						{
-							// Put the action shortcut key on the menu item
 							menuitem.ShortcutKeyDisplayString = Actions.Action.GetShortcutKeyDesc(General.Actions[actionname].ShortcutKey);
 						}
 					}
 
-					// Recursively apply shortcut keys to child menu items as well
 					ApplyShortcutKeys(menuitem.DropDownItems);
 				}
 			}
 		}
 
-		// This fixes short action names to fully qualified
-		// action names on menu item tags
 		private static void RenameTagsToFullActions(ToolStripItemCollection items, Plugin plugin)
 		{
-			// Go for all controls to find menu items
 			foreach(ToolStripItem item in items)
 			{
-				// Tag set for this item?
 				if(item.Tag is string)
 				{
-					// Check if the tag does not already begin with the assembly name
 					if(!((string)item.Tag).StartsWith(plugin.Name + "_", StringComparison.OrdinalIgnoreCase))
 					{
-						// Change the tag to a fully qualified action name
 						item.Tag = plugin.Name.ToLowerInvariant() + "_" + (string)item.Tag;
 					}
 				}
 
-				// This is a menu item?
 				if(item is ToolStripMenuItem)
 				{
-					// Get the item in proper type
 					ToolStripMenuItem menuitem = (item as ToolStripMenuItem);
 					
-					// Recursively perform operation on child menu items
 					RenameTagsToFullActions(menuitem.DropDownItems, plugin);
 				}
 			}
@@ -2971,48 +2604,39 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== File Menu
 
-		// This sets up the file menu
 		private void UpdateFileMenu()
 		{
-			//mxd. Show/hide items
-			bool show = (General.Map != null); //mxd
+			bool show = (General.Map != null);
 			itemclosemap.Visible = show;
 			itemsavemap.Visible = show;
 			itemsavemapas.Visible = show;
 			itemsavemapinto.Visible = show;
-			itemopenmapincurwad.Visible = show; //mxd
-			itemimport.Visible = show; //mxd
-			itemexport.Visible = show; //mxd
-			seperatorfileopen.Visible = show; //mxd
-			seperatorfilesave.Visible = show; //mxd
+			itemopenmapincurwad.Visible = show;
+			itemimport.Visible = show;
+			itemexport.Visible = show;
+			seperatorfileopen.Visible = show;
+			seperatorfilesave.Visible = show;
 
-			// Toolbar icons
 			buttonsavemap.Enabled = show;
 		}
 
-		// This sets the recent files from configuration
 		private void CreateRecentFiles()
 		{
 			bool anyitems = false;
 
-			// Where to insert
 			int insertindex = menufile.DropDownItems.IndexOf(itemnorecent);
 			
-			// Create all items
 			recentitems = new ToolStripMenuItem[General.Settings.MaxRecentFiles];
 			for(int i = 0; i < General.Settings.MaxRecentFiles; i++)
 			{
-				// Create item
 				recentitems[i] = new ToolStripMenuItem("");
 				recentitems[i].Tag = "";
 				recentitems[i].Click += recentitem_Click;
 				menufile.DropDownItems.Insert(insertindex + i, recentitems[i]);
 
-				// Get configuration setting
 				string filename = General.Settings.ReadSetting("recentfiles.file" + i, "");
 				if(!string.IsNullOrEmpty(filename) && File.Exists(filename))
 				{
-					// Set up item
 					int number = i + 1;
 					recentitems[i].Text = "&" + number + "  " + GetDisplayFilename(filename);
 					recentitems[i].Tag = filename;
@@ -3021,37 +2645,28 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 				else
 				{
-					// Hide item
 					recentitems[i].Visible = false;
 				}
 			}
 
-			// Hide the no recent item when there are items
 			itemnorecent.Visible = !anyitems;
 		}
 		
-		// This saves the recent files list
 		private void SaveRecentFiles()
 		{
-			// Go for all items
 			for(int i = 0; i < recentitems.Length; i++)
 			{
-				// Recent file set?
 				if(!string.IsNullOrEmpty(recentitems[i].Text))
 				{
-					// Save to configuration
 					General.Settings.WriteSetting("recentfiles.file" + i, recentitems[i].Tag.ToString());
 				}
 			}
 
-			// Save program configuration
 			General.SaveSettings();
 		}
 		
-		// This adds a recent file to the list
 		internal void AddRecentFile(string filename)
 		{
-			//mxd. Recreate recent files list
 			if(recentitems.Length != General.Settings.MaxRecentFiles)
 			{
 				UpdateRecentItems();
@@ -3059,104 +2674,81 @@ namespace CodeImp.DoomBuilder.Windows
 
 			int movedownto = General.Settings.MaxRecentFiles - 1;
 			
-			// Check if this file is already in the list
 			for(int i = 0; i < General.Settings.MaxRecentFiles; i++)
 			{
-				// File same as this item?
 				if(string.Compare(filename, recentitems[i].Tag.ToString(), true) == 0)
 				{
-					// Move down to here so that this item will disappear
 					movedownto = i;
 					break;
 				}
 			}
 			
-			// Go for all items, except the last one, backwards
 			for(int i = movedownto - 1; i >= 0; i--)
 			{
-				// Move recent file down the list
 				int number = i + 2;
 				recentitems[i + 1].Text = "&" + number + "  " + GetDisplayFilename(recentitems[i].Tag.ToString());
 				recentitems[i + 1].Tag = recentitems[i].Tag.ToString();
 				recentitems[i + 1].Visible = !string.IsNullOrEmpty(recentitems[i].Tag.ToString());
 			}
 
-			// Add new file at the top
 			recentitems[0].Text = "&1  " + GetDisplayFilename(filename);
 			recentitems[0].Tag = filename;
 			recentitems[0].Visible = true;
 
-			// Hide the no recent item
 			itemnorecent.Visible = false;
 
 			SaveRecentFiles();
 		}
 
-		//mxd
 		private void UpdateRecentItems()
 		{
 			foreach(ToolStripMenuItem item in recentitems)
 				menufile.DropDownItems.Remove(item);
 
-			//SaveRecentFiles();
 			CreateRecentFiles();
 		}
 
-		// This returns the trimmed file/path string
 		private string GetDisplayFilename(string filename)
 		{
-			// String doesnt fit?
 			if(MeasureString(filename, this.Font).Width > MAX_RECENT_FILES_PIXELS)
 			{
-				// Start chopping off characters
 				for(int i = filename.Length - 6; i >= 0; i--)
 				{
-					// Does it fit now?
 					string newname = filename.Substring(0, 3) + "..." + filename.Substring(filename.Length - i, i);
 					if(MeasureString(newname, this.Font).Width <= MAX_RECENT_FILES_PIXELS) return newname;
 				}
 
-				// Cant find anything that fits (most unlikely!)
 				return "wtf?!";
 			}
 			else
 			{
-				// The whole string fits
 				return filename;
 			}
 		}
 		
-		// Exit clicked
 		private void itemexit_Click(object sender, EventArgs e) { this.Close(); }
 
-		// Recent item clicked
 		private void recentitem_Click(object sender, EventArgs e)
 		{
-			// Get the item that was clicked
 			ToolStripItem item = (sender as ToolStripItem);
 
-			// The case of the filename might be different when the file was renamed, due to case sensitivity, so we need to find the exact file
 			string filename = item.Tag.ToString();
 			string[] possiblefiles = Directory.GetFiles(Path.GetDirectoryName(filename), Path.GetFileName(filename));
 
 			if (!possiblefiles.Contains(filename))
 			{
-				// This should never happen
 				if (possiblefiles.Length == 0)
 				{
 					General.Interface.DisplayStatus(StatusType.Warning, $"The file '{filename}  could not be found.");
 					return;
 				}
 
-				// Just pick the first matching file
 				filename = possiblefiles[0];
 			}
 
-			// Open this file
 			General.OpenMapFile(filename, null);
 		}
 
-		//mxd
 		private void menufile_DropDownOpening(object sender, EventArgs e)
 		{
 			UpdateRecentItems();
@@ -3166,11 +2758,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Edit Menu
 
-		// This sets up the edit menu
 		private void UpdateEditMenu()
 		{
-			// Keep stable references while a map/edit mode is being torn down. During
-			// shutdown General.Map can still exist while its services are unavailable.
 			MapManager map = General.Map;
 			EditMode mode = (General.Editing != null ? General.Editing.Mode : null);
 			UndoManager undoredo = (map != null ? map.UndoRedo : null);
@@ -3178,58 +2767,50 @@ namespace CodeImp.DoomBuilder.Windows
 			UndoSnapshot nextredo = (undoredo != null ? undoredo.NextRedo : null);
 			bool allowcopypaste = (map != null) && (mode != null) && mode.Attributes.AllowCopyPaste;
 
-			// No edit menu when no map open
 			menuedit.Visible = (map != null);
 
-			// Enable/disable items
 			itemundo.Enabled = (nextundo != null);
 			itemredo.Enabled = (nextredo != null);
 			itemcut.Enabled = allowcopypaste;
 			itemcopy.Enabled = allowcopypaste;
 			itempaste.Enabled = allowcopypaste;
 			itempastespecial.Enabled = allowcopypaste;
-			itemsplitjoinedsectors.Checked = General.Settings.SplitJoinedSectors; //mxd
-			itemautoclearsidetextures.Checked = General.Settings.AutoClearSidedefTextures; //mxd
-			itemdynamicgridsize.Enabled = (map != null); //mxd
-			itemdynamicgridsize.Checked = General.Settings.DynamicGridSize; //mxd
+			itemsplitjoinedsectors.Checked = General.Settings.SplitJoinedSectors;
+			itemautoclearsidetextures.Checked = General.Settings.AutoClearSidedefTextures;
+			itemdynamicgridsize.Enabled = (map != null);
+			itemdynamicgridsize.Checked = General.Settings.DynamicGridSize;
 			if(snapmaptogrid != null) snapmaptogrid.Enabled = map != null && mode != null && !mode.Attributes.Volatile
 				&& (mode is ClassicMode || mode is VisualMode) && mode.Attributes.AllowCopyPaste;
 
-			// Determine undo description
 			if(nextundo != null)
 				itemundo.Text = "Undo " + nextundo.Description;
 			else
 				itemundo.Text = "Undo";
 
-			// Determine redo description
 			if(nextredo != null)
 				itemredo.Text = "Redo " + nextredo.Description;
 			else
 				itemredo.Text = "Redo";
 			
-			// Toolbar icons
 			buttonundo.Enabled = itemundo.Enabled;
 			buttonredo.Enabled = itemredo.Enabled;
 			buttonundo.ToolTipText = itemundo.Text;
 			buttonredo.ToolTipText = itemredo.Text;
-			buttonautoclearsidetextures.Checked = itemautoclearsidetextures.Checked; //mxd
+			buttonautoclearsidetextures.Checked = itemautoclearsidetextures.Checked;
 			buttoncut.Enabled = itemcut.Enabled;
 			buttoncopy.Enabled = itemcopy.Enabled;
 			buttonpaste.Enabled = itempaste.Enabled;
 
-			//mxd. Geometry merge mode items
 			if(map != null)
 			{
 				for(int i = 0; i < geomergemodesbuttons.Length; i++)
 				{
-					// Check the correct item
 					geomergemodesbuttons[i].Checked = (i == (int)General.Settings.MergeGeometryMode);
 					geomergemodesitems[i].Checked = (i == (int)General.Settings.MergeGeometryMode);
 				}
 			}
 		}
 
-		//mxd
 		private void menuedit_DropDownOpening(object sender, EventArgs e) 
 		{
 			if(General.Map == null) 
@@ -3240,12 +2821,10 @@ namespace CodeImp.DoomBuilder.Windows
 				return;
 			}
 
-			//get data
 			ToolStripItem item;
 			GroupInfo[] infos = new GroupInfo[10];
 			for(int i = 0; i < infos.Length; i++) infos[i] = General.Map.Map.GetGroupInfo(i);
 
-			//update "Add to group" menu
 			addToGroup.Enabled = true;
 			addToGroup.DropDownItems.Clear();
 			foreach(GroupInfo gi in infos) 
@@ -3255,7 +2834,6 @@ namespace CodeImp.DoomBuilder.Windows
 				item.Click += InvokeTaggedAction;
 			}
 
-			//update "Select group" menu
 			selectGroup.DropDownItems.Clear();
 			foreach(GroupInfo gi in infos) 
 			{
@@ -3265,7 +2843,6 @@ namespace CodeImp.DoomBuilder.Windows
 				item.Click += InvokeTaggedAction;
 			}
 
-			//update "Clear group" menu
 			clearGroup.DropDownItems.Clear();
 			foreach(GroupInfo gi in infos) 
 			{
@@ -3279,7 +2856,6 @@ namespace CodeImp.DoomBuilder.Windows
 			clearGroup.Enabled = clearGroup.DropDownItems.Count > 0;
 		}
 
-		//mxd. Action to toggle comments rendering
 		[BeginAction("togglecomments")]
 		internal void ToggleComments()
 		{
@@ -3288,11 +2864,9 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Settings.RenderComments = buttontogglecomments.Checked;
 			DisplayStatus(StatusType.Action, "Comment icons are " + (buttontogglecomments.Checked ? "SHOWN" : "HIDDEN"));
 
-			// Redraw display to show changes
 			RedrawDisplay();
 		}
 
-		//mxd. Action to toggle fixed things scale
 		[BeginAction("togglefixedthingsscale")]
 		internal void ToggleFixedThingsScale()
 		{
@@ -3301,11 +2875,9 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Settings.FixedThingsScale = buttontogglefixedthingsscale.Checked;
 			DisplayStatus(StatusType.Action, "Fixed things scale is " + (buttontogglefixedthingsscale.Checked ? "ENABLED" : "DISABLED"));
 
-			// Redraw display to show changes
 			RedrawDisplay();
 		}
 		
-		//mxd. Action to toggle fixed things scale
 		[BeginAction("togglealwaysshowvertices")]
 		internal void ToggleAlwaysShowVertices()
 		{
@@ -3314,11 +2886,9 @@ namespace CodeImp.DoomBuilder.Windows
 			
 			DisplayStatus(StatusType.Action, "Always show vertices is " + (General.Settings.AlwaysShowVertices ? "ENABLED" : "DISABLED"));
 
-			// Redraw display to show changes
 			RedrawDisplay();
 		}
 
-		// Action to toggle snap to grid
 		[BeginAction("togglesnap")]
 		internal void ToggleSnapToGrid()
 		{
@@ -3327,7 +2897,6 @@ namespace CodeImp.DoomBuilder.Windows
 			DisplayStatus(StatusType.Action, "Snap to grid is " + (buttonsnaptogrid.Checked ? "ENABLED" : "DISABLED"));
 		}
 
-		// Action to toggle auto merge
 		[BeginAction("toggleautomerge")]
 		internal void ToggleAutoMerge()
 		{
@@ -3336,7 +2905,6 @@ namespace CodeImp.DoomBuilder.Windows
 			DisplayStatus(StatusType.Action, "Snap to geometry is " + (buttonautomerge.Checked ? "ENABLED" : "DISABLED"));
 		}
 
-		//mxd
 		[BeginAction("togglejoinedsectorssplitting")]
 		internal void ToggleJoinedSectorsSplitting()
 		{
@@ -3346,7 +2914,6 @@ namespace CodeImp.DoomBuilder.Windows
 			DisplayStatus(StatusType.Action, "Joined sectors splitting is " + (General.Settings.SplitJoinedSectors ? "ENABLED" : "DISABLED"));
 		}
 
-		//mxd
 		[BeginAction("togglebrightness")]
 		internal void ToggleBrightness() 
 		{
@@ -3363,11 +2930,9 @@ namespace CodeImp.DoomBuilder.Windows
 
 			General.ToastManager.ShowToast("togglebrightness", ToastType.INFO, "Changed full brightness", text, shorttext);
 
-			// Redraw display to show changes
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		[BeginAction("togglegrid")]
 		protected void ToggleGrid()
 		{
@@ -3379,7 +2944,6 @@ namespace CodeImp.DoomBuilder.Windows
 			buttontogglegrid.Checked = General.Settings.RenderGrid;
 			General.Interface.DisplayStatus(StatusType.Action, "Grid rendering is " + (General.Settings.RenderGrid ? "ENABLED" : "DISABLED"));
 
-			// Redraw display to show changes
 			General.Map.CRenderer2D.GridVisibilityChanged();
 			General.Interface.RedrawDisplay();
 		}
@@ -3434,7 +2998,6 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		[BeginAction("toggledynamicgrid")]
 		protected void ToggleDynamicGrid()
 		{
@@ -3443,12 +3006,10 @@ namespace CodeImp.DoomBuilder.Windows
 			buttontoggledynamicgrid.Checked = General.Settings.DynamicGridSize;
 			General.Interface.DisplayStatus(StatusType.Action, "Dynamic grid size is " + (General.Settings.DynamicGridSize ? "ENABLED" : "DISABLED"));
 
-			// Redraw display to show changes
 			if(General.Editing.Mode is ClassicMode) ((ClassicMode)General.Editing.Mode).MatchGridSizeToDisplayScale();
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		[BeginAction("toggleautoclearsidetextures")]
 		internal void ToggleAutoClearSideTextures() 
 		{
@@ -3458,7 +3019,6 @@ namespace CodeImp.DoomBuilder.Windows
 			DisplayStatus(StatusType.Action, "Auto removal of unused sidedef textures is " + (buttonautoclearsidetextures.Checked ? "ENABLED" : "DISABLED"));
 		}
 
-		//mxd
 		[BeginAction("viewusedtags")]
 		internal void ViewUsedTags() 
 		{
@@ -3469,7 +3029,6 @@ namespace CodeImp.DoomBuilder.Windows
 			f.ShowDialog(this);
 		}
 
-		//mxd
 		[BeginAction("viewthingtypes")]
 		internal void ViewThingTypes()
 		{
@@ -3480,7 +3039,6 @@ namespace CodeImp.DoomBuilder.Windows
 			f.ShowDialog(this);
 		}
 
-		//mxd
 		[BeginAction("geomergeclassic")]
 		private void GeoMergeClassic()
 		{
@@ -3490,7 +3048,6 @@ namespace CodeImp.DoomBuilder.Windows
 			DisplayStatus(StatusType.Action, "\"Merge Dragged Vertices Only\" mode selected");
 		}
 
-		//mxd
 		[BeginAction("geomerge")]
 		private void GeoMerge()
 		{
@@ -3500,7 +3057,6 @@ namespace CodeImp.DoomBuilder.Windows
 			DisplayStatus(StatusType.Action, "\"Merge Dragged Geometry\" mode selected");
 		}
 
-		//mxd
 		[BeginAction("georeplace")]
 		private void GeoReplace()
 		{
@@ -3514,19 +3070,17 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== View Menu
 
-		// This sets up the View menu
 		private void UpdateViewMenu()
 		{
-			menuview.Visible = (General.Map != null); //mxd
+			menuview.Visible = (General.Map != null);
 			
-			// Menu items
-			itemfullbrightness.Checked = Renderer.FullBrightness; //mxd
-			itemtogglegrid.Checked = General.Settings.RenderGrid; //mxd
+			itemfullbrightness.Checked = Renderer.FullBrightness;
+			itemtogglegrid.Checked = General.Settings.RenderGrid;
 			itemtoggleinfo.Checked = IsInfoPanelExpanded;
-			itemtogglecomments.Visible = (General.Map != null && General.Map.UDMF); //mxd
-			itemtogglecomments.Checked = General.Settings.RenderComments; //mxd
-			itemtogglefixedthingsscale.Visible = (General.Map != null); //mxd
-			itemtogglefixedthingsscale.Checked = General.Settings.FixedThingsScale; //mxd
+			itemtogglecomments.Visible = (General.Map != null && General.Map.UDMF);
+			itemtogglecomments.Checked = General.Settings.RenderComments;
+			itemtogglefixedthingsscale.Visible = (General.Map != null);
+			itemtogglefixedthingsscale.Checked = General.Settings.FixedThingsScale;
 			itemtogglefog.Checked = General.Settings.GZDrawFog;
 			itemtogglesky.Checked = General.Settings.GZDrawSky;
 			itemtoggleclassicrendering.Checked = General.Settings.ClassicRendering;
@@ -3537,37 +3091,31 @@ namespace CodeImp.DoomBuilder.Windows
 			itemtogglerenderzoomtubes.Checked = General.Settings.SRB2RenderZoomTubes;
 			itemtogglerenderpolyobjects.Checked = General.Settings.SRB2RenderPolyobjects;
 
-			// Can't read config parameters yet, so hardcoded disabling is required for SRB2
-			itemmodelmodes.Visible = false; // General.Map.Config.ModelRenderSupport
-			itemdynlightmodes.Visible = false; // General.Map.Config.DynamicLightSupport
+			itemmodelmodes.Visible = false;
+			itemdynlightmodes.Visible = false;
 
-			// Update Model Rendering Mode items...
 			foreach (ToolStripMenuItem item in itemmodelmodes.DropDownItems)
 			{
 				item.Checked = ((ModelRenderMode)item.Tag == General.Settings.GZDrawModelsMode);
 				if(item.Checked) itemmodelmodes.Image = item.Image;
 			}
 
-			// Update Dynamic Light Mode items...
 			foreach(ToolStripMenuItem item in itemdynlightmodes.DropDownItems)
 			{
 				item.Checked = ((LightRenderMode)item.Tag == General.Settings.GZDrawLightsMode);
 				if(item.Checked) itemdynlightmodes.Image = item.Image;
 			}
 			
-			// View mode items
 			if(General.Map != null)
 			{
 				for(int i = 0; i < Renderer2D.NUM_VIEW_MODES; i++)
 				{
-					// Check the correct item
 					viewmodesbuttons[i].Checked = (i == (int)General.Map.CRenderer2D.ViewMode);
 					viewmodesitems[i].Checked = (i == (int)General.Map.CRenderer2D.ViewMode);
 				}
 			}
 		}
 
-		//mxd
 		[BeginAction("gztoggleenhancedrendering")]
 		public void ToggleEnhancedRendering()
 		{
@@ -3591,32 +3139,6 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateViewMenu();
 		}
 
-		//mxd
-		[BeginAction("togglesrb2invisiblefof")]
-		public void ToggleSRB2InvisibleFOFRendering()
-		{
-			General.Settings.SRB2RenderingEffects = !General.Settings.SRB2RenderingEffects;
-
-			string shorttext = "Editor-only invisible FOF previews are " + (General.Settings.SRB2RenderingEffects ? "ENABLED" : "DISABLED") + ".";
-			string text = shorttext;
-			if(General.Settings.SRB2RenderingEffects)
-			{
-				text += " Right-click an invisible FOF surface or its control linedef, then change"
-					+ " 'Invisible FOF preview' in the Action box. Each FOF keeps its own editor-only"
-					+ " value and SRB2 rendering is unchanged.";
-			}
-			string key = Actions.Action.GetShortcutKeyDesc(General.Actions.Current.ShortcutKey);
-
-			if (!string.IsNullOrEmpty(key))
-				text += $" Press '{key}' to toggle.";
-
-			General.ToastManager.ShowToast("togglesrb2invisiblefof", ToastType.INFO, "Changed invisible FOF previews", text, shorttext);
-
-			UpdateGZDoomPanel();
-			UpdateViewMenu();
-		}
-
-		//mxd
 		[BeginAction("gztogglefog")]
 		internal void ToggleFog()
 		{
@@ -3630,7 +3152,6 @@ namespace CodeImp.DoomBuilder.Windows
 			General.MainWindow.UpdateGZDoomPanel();
 		}
 
-		//mxd
 		[BeginAction("gztogglesky")]
 		internal void ToggleSky()
 		{
@@ -3644,7 +3165,6 @@ namespace CodeImp.DoomBuilder.Windows
 			General.MainWindow.UpdateGZDoomPanel();
 		}
 		
-		//mxd
 		[BeginAction("toggleclassicrendering")]
 		internal void ToggleClassicRendering()
 		{
@@ -3735,7 +3255,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Mode Menu
 
-		// This sets up the modes menu
 		private void UpdateModeMenu()
 		{
 			menumode.Visible = (General.Map != null);
@@ -3745,21 +3264,18 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Help Menu
 		
-		// This sets up the help menu
 		private void UpdateHelpMenu()
 		{
-			itemhelpeditmode.Visible = (General.Map != null); //mxd
+			itemhelpeditmode.Visible = (General.Map != null);
 			itemhelpeditmode.Enabled = (General.Map != null && General.Editing.Mode != null);
 			itemhelpissues.Visible = false;
 		}
 
-		//mxd. Check updates clicked
 		private void itemhelpcheckupdates_Click(object sender, EventArgs e)
 		{
             UpdateChecker.PerformCheck(true);
 		}
 
-		// Issue tracker clicked
 		private void itemhelpissues_Click(object sender, EventArgs e)
 		{
 			MessageBox.Show(this,
@@ -3769,35 +3285,43 @@ namespace CodeImp.DoomBuilder.Windows
 				MessageBoxIcon.Information);
 		}
 		
-		// About clicked
 		private void itemhelpabout_Click(object sender, EventArgs e)
 		{
-			// Show about dialog
 			AboutForm aboutform = new AboutForm();
 			aboutform.ShowDialog(this);
 		}
 
-		// Reference Manual clicked
 		private void itemhelprefmanual_Click(object sender, EventArgs e)
 		{
 			General.ShowHelp("introduction.html");
 		}
 
-		// About this Editing Mode
 		private void itemhelpeditmode_Click(object sender, EventArgs e)
 		{
 			if((General.Map != null) && (General.Editing.Mode != null))
 				General.Editing.Mode.OnHelp();
 		}
 
-		//mxd
-		private void itemShortcutReference_Click(object sender, EventArgs e) 
+		private void itemShortcutReference_Click(object sender, EventArgs e)
+		{
+			string path;
+			try { path = WriteShortcutReference(); }
+			catch(Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				General.ShowErrorMessage("Could not save the shortcut reference.\n" + ex.Message, MessageBoxButtons.OK);
+				return;
+			}
+			DisplayStatus(StatusType.Info, "Shortcut reference saved to \"" + path + "\"");
+			General.OpenHelpDocument(path);
+		}
+
+		internal string WriteShortcutReference()
 		{
 			const string columnLabels = "<tr><td width=\"240px;\"><strong>Action</strong></td><td width=\"120px;\"><div align=\"center\"><strong>Shortcut</strong></div></td><td width=\"120px;\"><div align=\"center\"><strong>Modifiers</strong></div></td><td><strong>Description</strong></td></tr>";
 			const string categoryPadding = "<tr><td colspan=\"4\"></td></tr>";
 			const string categoryStart = "<tr><td colspan=\"4\" bgcolor=\"#333333\"><strong style=\"color:#FFFFFF\">";
 			const string categoryEnd = "</strong><div style=\"text-align:right; float:right\"><a style=\"color:#FFFFFF\" href=\"#top\">[to top]</a></div></td></tr>";
-			const string fileName = "GZDB Actions Reference.html";
+			const string fileName = "UZB Keyboard Shortcuts.html";
 
 			Actions.Action[] actions = General.Actions.GetAllActions();
 			Dictionary<string, List<Actions.Action>> sortedActions = new Dictionary<string, List<Actions.Action>>(StringComparer.Ordinal);
@@ -3811,24 +3335,22 @@ namespace CodeImp.DoomBuilder.Windows
 
 			System.Text.StringBuilder html = new System.Text.StringBuilder();
 
-			//head
 			html.AppendLine("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">" + Environment.NewLine +
 								"<html xmlns=\"http://www.w3.org/1999/xhtml\">" + Environment.NewLine +
-								"<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /><title>GZDoom Builder Actions Reference</title></head>" + Environment.NewLine +
+								"<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /><title>UZB Keyboard Shortcuts</title></head>" + Environment.NewLine +
 								"<body bgcolor=\"#666666\">" + Environment.NewLine +
 									"<div style=\"padding-left:60px; padding-right:60px; padding-top:20px; padding-bottom:20px;\">" + Environment.NewLine);
 
-			//table header
 			html.AppendLine("<table bgcolor=\"#FFFFFF\" width=\"100%\" border=\"0\" cellspacing=\"6\" cellpadding=\"6\" style=\"font-family: 'Trebuchet MS',georgia,Verdana,Sans-serif;\">" + Environment.NewLine +
-							"<tr><td colspan=\"4\" bgcolor=\"#333333\"><span style=\"font-size: 24px\"><a name=\"top\" id=\"top\"></a><strong style=\"color:#FFFFFF\">GZDoom Builder Actions Reference</strong></span></td></tr>");
+							"<tr><td colspan=\"4\" bgcolor=\"#333333\"><span style=\"font-size: 24px\"><a name=\"top\" id=\"top\"></a><strong style=\"color:#FFFFFF\">UZB Keyboard Shortcuts</strong></span></td></tr>");
 
-			//categories navigator
 			List<string> catnames = new List<string>(sortedActions.Count);
 			int counter = 0;
 			int numActions = 0;
 			foreach(KeyValuePair<string, List<Actions.Action>> category in sortedActions) 
 			{
-				catnames.Add("<a href=\"#cat" + (counter++) + "\">" + General.Actions.Categories[category.Key] + "</a>");
+				string name = General.Actions.Categories.TryGetValue(category.Key, out string title) ? title : category.Key;
+				catnames.Add("<a href=\"#cat" + (counter++) + "\">" + WebUtility.HtmlEncode(name) + "</a>");
 				numActions += category.Value.Count;
 			}
 
@@ -3836,101 +3358,63 @@ namespace CodeImp.DoomBuilder.Windows
 			html.AppendLine(string.Join(" | ", catnames.ToArray()));
 			html.AppendLine("</td></tr>" + Environment.NewLine);
 
-			//add descriptions
 			counter = 0;
 			foreach(KeyValuePair<string, List<Actions.Action>> category in sortedActions) 
 			{
-				//add category title
 				html.AppendLine(categoryPadding);
-				html.AppendLine(categoryStart + "<a name=\"cat" + counter + "\" id=\"cat" + counter + "\"></a>" + General.Actions.Categories[category.Key] + categoryEnd);
+				string name = General.Actions.Categories.TryGetValue(category.Key, out string title) ? title : category.Key;
+				html.AppendLine(categoryStart + "<a name=\"cat" + counter + "\" id=\"cat" + counter + "\"></a>" + WebUtility.HtmlEncode(name) + categoryEnd);
 				html.AppendLine(columnLabels);
 				counter++;
 
-				Dictionary<string, Actions.Action> actionsByTitle = new Dictionary<string, Actions.Action>(StringComparer.Ordinal);
-				List<string> actionTitles = new List<string>();
-
-				foreach(Actions.Action action in category.Value) 
+				foreach(Actions.Action a in category.Value.OrderBy(action => action.Title).ThenBy(action => action.Name, StringComparer.Ordinal))
 				{
-					actionsByTitle.Add(action.Title, action);
-					actionTitles.Add(action.Title);
-				}
-
-				actionTitles.Sort();
-
-				foreach(string title in actionTitles) 
-				{
-					Actions.Action a = actionsByTitle[title];
 					List<string> modifiers = new List<string>();
 
 					html.AppendLine("<tr>");
-					html.AppendLine("<td>" + title + "</td>");
-					html.AppendLine("<td><div align=\"center\">" + Actions.Action.GetShortcutKeyDesc(a.ShortcutKey) + "</div></td>");
+					html.AppendLine("<td>" + WebUtility.HtmlEncode(a.Title) + "</td>");
+					html.AppendLine("<td><div align=\"center\">" + WebUtility.HtmlEncode(Actions.Action.GetShortcutKeyDesc(a.ShortcutKey)) + "</div></td>");
 
 					if(a.DisregardControl) modifiers.Add("Ctrl");
 					if(a.DisregardAlt) modifiers.Add("Alt");
 					if(a.DisregardShift) modifiers.Add("Shift");
 
 					html.AppendLine("<td><div align=\"center\">" + string.Join(", ", modifiers.ToArray()) + "</div></td>");
-					html.AppendLine("<td>" + a.Description + "</td>");
+					html.AppendLine("<td>" + WebUtility.HtmlEncode(a.Description) + "</td>");
 					html.AppendLine("</tr>");
 				}
 			}
 
-			//add bottom
 			html.AppendLine("</table></div></body></html>");
 
-			//write
-			string path;
-			try 
-			{
-				path = Path.Combine(General.AppPath, fileName);
-				using(StreamWriter writer = File.CreateText(path)) 
-				{
-					writer.Write(html.ToString());
-				}
-			} 
-			catch(Exception) 
-			{
-				//Configurtions path SHOULD be accessible and not read-only, right?
-				path = Path.Combine(General.SettingsPath, fileName);
-				using(StreamWriter writer = File.CreateText(path)) 
-				{
-					writer.Write(html.ToString());
-				}
-			}
-
-			//open file
-			DisplayStatus(StatusType.Info, "Shortcut reference saved to \"" + path + "\"");
-			Process.Start(path);
+			string path = Path.Combine(General.SettingsPath, fileName);
+			File.WriteAllText(path, html.ToString());
+			return path;
 		}
 
-		//mxd
 		private void itemopenconfigfolder_Click(object sender, EventArgs e)
 		{
 			if(Directory.Exists(General.SettingsPath)) Process.Start(General.SettingsPath);
 			else General.ShowErrorMessage("Huh? Where did Settings folder go?.." + Environment.NewLine
-				+ "I swear it was here: \"" + General.SettingsPath + "\"!", MessageBoxButtons.OK); // I don't think this will ever happen
+				+ "I swear it was here: \"" + General.SettingsPath + "\"!", MessageBoxButtons.OK);
 		}
 		
 		#endregion
 
 		#region ================== Prefabs Menu
 
-		// This sets up the prefabs menu
 		private void UpdatePrefabsMenu()
 		{
 			MapManager map = General.Map;
 			EditMode mode = (General.Editing != null ? General.Editing.Mode : null);
 			bool allowcopypaste = (map != null) && (mode != null) && mode.Attributes.AllowCopyPaste;
 
-			menuprefabs.Visible = (map != null); //mxd
+			menuprefabs.Visible = (map != null);
 
-			// Enable/disable items
 			itemcreateprefab.Enabled = allowcopypaste;
 			iteminsertprefabfile.Enabled = allowcopypaste;
 			iteminsertpreviousprefab.Enabled = allowcopypaste && (map.CopyPaste != null) && map.CopyPaste.IsPreviousPrefabAvailable;
 			
-			// Toolbar icons
 			buttoninsertprefabfile.Enabled = iteminsertprefabfile.Enabled;
 			buttoninsertpreviousprefab.Enabled = iteminsertpreviousprefab.Enabled;
 		}
@@ -3939,23 +3423,26 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Tools Menu
 
-		// Adds the multi-WAD node rebuilding workflow without making it dependent on
-		// an open map or an optional editing-mode plugin.
 		private void AddBatchNodebuildMenu()
 		{
 			ToolStripMenuItem nodesitem = new ToolStripMenuItem("Batch &Rebuild Nodes...");
 			nodesitem.ToolTipText = "Rebuild nodes for selected maps in WAD or PK3 files.";
-			nodesitem.Click += delegate
-			{
-				using(BatchNodebuildForm form = new BatchNodebuildForm()) form.ShowDialog(this);
-			};
+			nodesitem.Click += (s, e) => BatchMapSources.ShowBatch(this,
+				BatchNodebuildForm.WindowTitle, maps => new BatchNodebuildForm(maps), modifiesSources: true);
 
 			ToolStripMenuItem edititem = new ToolStripMenuItem("Batch &Edit Maps...");
 			edititem.ToolTipText = "Preview and apply texture or object changes across selected maps.";
-			edititem.Click += delegate
-			{
-				using(BatchMapEditForm form = new BatchMapEditForm()) form.ShowDialog(this);
-			};
+			edititem.Click += (s, e) => BatchMapSources.ShowBatch(this,
+				BatchMapEditForm.WindowTitle, maps => new BatchMapEditForm(maps), modifiesSources: true);
+
+			ToolStripMenuItem checkitem = new ToolStripMenuItem("Batch &Check Maps...");
+			checkitem.ToolTipText = "Run Map Analysis on selected saved maps.";
+			checkitem.Click += (s, e) => BatchMapSources.ShowBatch(this,
+				BatchMapCheckForm.WindowTitle, maps => new BatchMapCheckForm(maps));
+
+			ToolStripMenuItem convertitem = new ToolStripMenuItem("Convert Maps to SRB2 &UDMF...");
+			convertitem.Click += (s, e) => BatchMapSources.ShowBatch(this,
+				BatchUdmfConvertForm.WindowTitle, maps => new BatchUdmfConvertForm(maps), convertsMaps: true);
 
 			ToolStripMenuItem cleanup = new ToolStripMenuItem("Clean Up &Mod Folder");
 			cleanup.DropDownItems.Add("Delete Backups and Map Settings (.dbs)...", null, delegate { MapFileCleanup.ShowCombined(this); });
@@ -3967,13 +3454,13 @@ namespace CodeImp.DoomBuilder.Windows
 			if(insertindex < 0) insertindex = menutools.DropDownItems.Count;
 			menutools.DropDownItems.Insert(insertindex++, nodesitem);
 			menutools.DropDownItems.Insert(insertindex++, edititem);
+			menutools.DropDownItems.Insert(insertindex++, checkitem);
+			menutools.DropDownItems.Insert(insertindex++, convertitem);
 			menutools.DropDownItems.Insert(insertindex, cleanup);
 		}
 
-		// This sets up the tools menu
 		private void UpdateToolsMenu()
 		{
-			//mxd. Enable/disable items
 			bool enabled = (General.Map != null);
 			itemreloadresources.Visible = enabled;
 			seperatortoolsconfig.Visible = enabled;
@@ -3987,65 +3474,50 @@ namespace CodeImp.DoomBuilder.Windows
 			itemReloadModedef.Visible = supported;
 		}
 		
-		// Errors and Warnings
 		[BeginAction("showerrors")]
 		internal void ShowErrors()
 		{
 			ErrorsForm errform = new ErrorsForm();
 			errform.ShowDialog(this);
 			errform.Dispose();
-			//mxd
 			SetWarningsCount(General.ErrorLogger.ErrorsCount, false);
 		}
 		
-		// Game Configuration action
 		[BeginAction("configuration")]
 		internal void ShowConfiguration()
 		{
-			// Show configuration dialog
 			ShowConfigurationPage(-1);
 		}
 
-		// This shows the configuration on a specific page
 		internal void ShowConfigurationPage(int pageindex)
 		{
-			// Show configuration dialog
 			ConfigForm cfgform = new ConfigForm();
 			if(pageindex > -1) cfgform.ShowTab(pageindex);
 			if(cfgform.ShowDialog(this) == DialogResult.OK)
 			{
-				// Update stuff
 				SetupInterface();
 				UpdateInterface();
 				General.Editing.UpdateCurrentEditModes();
 				General.Plugins.ProgramReconfigure();
 
-				// Save program configuration
 				General.SaveSettings();
 
-				// Reload resources if a map is open
 				if ((General.Map != null) && cfgform.ReloadResources) General.Actions.InvokeAction("builder_reloadresources");
 				
-				// Redraw display
 				RedrawDisplay();
 			}
 
-			// Done
 			cfgform.Dispose();
 		}
 
-		// Preferences action
 		[BeginAction("preferences")]
 		internal void ShowPreferences()
 		{
-			// Remember the old autostave state, so that we can enable/disable it
 			bool oldautosavestate = General.Settings.Autosave;
 
-			// Show preferences dialog
 			PreferencesForm prefform = new PreferencesForm();
 			if(prefform.ShowDialog(this) == DialogResult.OK)
 			{
-				// Update stuff
 				SetupInterface();
 				UpdateInterface();
 				ApplyShortcutKeys();
@@ -4053,19 +3525,15 @@ namespace CodeImp.DoomBuilder.Windows
 				General.Plugins.ProgramReconfigure();
 				ApplyVisualFrameRateSettings();
 
-				// Save program configuration
 				General.SaveSettings();
 				
-				// Map opened?
 				if(General.Map != null)
 				{
-					// Reload resources!
 					if(General.Map.ScriptEditor != null) General.Map.ScriptEditor.Editor.RefreshSettings();
 					General.Map.Graphics.SetupSettings();
 					General.Map.UpdateConfiguration();
 					if(prefform.ReloadResources) General.Actions.InvokeAction("builder_reloadresources");
 
-					// Autosave stats was changed, so we have to enable or disable it
 					if(oldautosavestate != General.Settings.Autosave)
 					{
 						if (General.Settings.Autosave)
@@ -4075,18 +3543,14 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 				
-				// Redraw display
 				RedrawDisplay();
 			}
 
-			// Done
 			prefform.Dispose();
 		}
 
-		//mxd
 		internal void SaveScreenshot(bool activeControlOnly) 
 		{
-			//pick a valid folder
 			string folder = General.Settings.ScreenshotsPath;
 			if(!Directory.Exists(folder)) 
 			{
@@ -4112,7 +3576,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Create name and bounds
 			string name;
 			Rectangle bounds;
 			bool displayextrainfo = false;
@@ -4142,37 +3605,30 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 
 			Point cursorLocation = Point.Empty;
-			//dont want to render the cursor in VisualMode
 			if(General.Editing.Mode == null || !(General.Editing.Mode is VisualMode))
 				cursorLocation = Cursor.Position - new Size(bounds.Location);
 
-			//create path
 			string date = DateTime.Now.ToString("yyyy.MM.dd HH-mm-ss.fff");
 			string revision = (General.DebugBuild ? "DEVBUILD" : "R" + General.ThisAssembly.GetName().Version.MinorRevision);
 			string path = Path.Combine(folder, name + date + " [" + revision + "].jpg");
 
-			//save image
 			using(Bitmap bitmap = new Bitmap(bounds.Width, bounds.Height)) 
 			{
 				using(Graphics g = Graphics.FromImage(bitmap)) 
 				{
 					g.CopyFromScreen(new Point(bounds.Left, bounds.Top), Point.Empty, bounds.Size);
 
-					//draw the cursor
 					if(!cursorLocation.IsEmpty) g.DrawImage(Resources.Cursor, cursorLocation);
 
-					//gather some info
 					string info;
 					if(displayextrainfo && General.Editing.Mode != null) 
 					{
 						info = General.Map.FileTitle + " | " + General.Map.Options.CurrentName + " | ";
 
-						//get map coordinates
 						if(General.Editing.Mode is ClassicMode) 
 						{
 							Vector2D pos = ((ClassicMode) General.Editing.Mode).MouseMapPos;
 
-							//mouse inside the view?
 							if(pos.IsFinite()) 
 							{
 								info += "X:" + Math.Round(pos.x) + " Y:" + Math.Round(pos.y);
@@ -4183,20 +3639,17 @@ namespace CodeImp.DoomBuilder.Windows
 							}
 						} 
 						else 
-						{ //should be visual mode
+						{
 							info += "X:" + Math.Round(General.Map.VisualCamera.Position.x) + " Y:" + Math.Round(General.Map.VisualCamera.Position.y) + " Z:" + Math.Round(General.Map.VisualCamera.Position.z);
 						}
 
-						//add the revision number
 						info += " | " + revision;
 					} 
 					else 
 					{
-						//just use the revision number
 						info = revision;
 					}
 
-					//draw info
 					Font font = new Font("Tahoma", 10);
 					SizeF rect = g.MeasureString(info, font);
 					float px = bounds.Width - rect.Width - 4;
@@ -4298,51 +3751,48 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Info Panels
 
-		// This toggles the panel expanded / collapsed
 		[BeginAction("toggleinfopanel")]
 		internal void ToggleInfoPanel()
 		{
 			if(IsInfoPanelExpanded)
 			{
 				panelinfo.Height = buttontoggleinfo.Height + buttontoggleinfo.Top;
-				buttontoggleinfo.Image = Resources.InfoPanelExpand; //mxd
+				buttontoggleinfo.Image = Resources.InfoPanelExpand;
 				if(linedefinfo.Visible) linedefinfo.Hide();
 				if(vertexinfo.Visible) vertexinfo.Hide();
 				if(sectorinfo.Visible) sectorinfo.Hide();
 				if(thinginfo.Visible) thinginfo.Hide();
 				modename.Visible = false;
 #if DEBUG
-				console.Visible = false; //mxd
+				console.Visible = false;
 #endif
-				statistics.Visible = false; //mxd
+				statistics.Visible = false;
 				labelcollapsedinfo.Visible = true;
 				itemtoggleinfo.Checked = false;
 			}
 			else
 			{
 				panelinfo.Height = heightpanel1.Height;
-				buttontoggleinfo.Image = Resources.InfoPanelCollapse; //mxd
+				buttontoggleinfo.Image = Resources.InfoPanelCollapse;
 				labelcollapsedinfo.Visible = false;
 				itemtoggleinfo.Checked = true;
 				if(lastinfoobject is Vertex) ShowVertexInfo((Vertex)lastinfoobject);
-				else if(lastinfoobject is Linedef) ShowLinedefInfo((Linedef)lastinfoobject);
+				else if(lastinfoobject is Linedef) ShowLinedefInfo((Linedef)lastinfoobject, lastinfosidedef, lastinfopegging);
 				else if(lastinfoobject is Sector) ShowSectorInfo((Sector)lastinfoobject);
 				else if(lastinfoobject is Thing) ShowThingInfo((Thing)lastinfoobject);
 				else HideInfo();
 			}
 
-			dockerspanel.Height = dockersspace.Height; //mxd
+			dockerspanel.Height = dockersspace.Height;
 			FocusDisplay();
 		}
 
-		// Mouse released on info panel toggle button
 		private void buttontoggleinfo_MouseUp(object sender, MouseEventArgs e)
 		{
-			dockerspanel.Height = dockersspace.Height; //mxd
+			dockerspanel.Height = dockersspace.Height;
 			FocusDisplay();
 		}
 		
-		// This displays the current mode name
 		internal void DisplayModeName(string name)
 		{
 			if(lastinfoobject == null) 
@@ -4354,16 +3804,14 @@ namespace CodeImp.DoomBuilder.Windows
 			modename.Refresh();
 		}
 		
-		// This hides all info panels
 		public void HideInfo()
 		{
-			// Hide them all
-			// [ZZ]
 			panelinfo.SuspendLayout();
-			bool showModeName = ((General.Map != null) && IsInfoPanelExpanded); //mxd
+			bool showModeName = ((General.Map != null) && IsInfoPanelExpanded);
 			lastinfoobject = null;
 			lastinfoversion = -1;
 			lastinfosidedef = null;
+			lastinfopegging = null;
 			lastinfohighlightceiling = false;
 			lastinfohighlightfloor = false;
 			if(linedefinfo.Visible) linedefinfo.Hide();
@@ -4378,33 +3826,25 @@ namespace CodeImp.DoomBuilder.Windows
 			modename.Visible = showModeName;
 #endif
 			modename.Refresh();
-			statistics.Visible = showModeName; //mxd
+			statistics.Visible = showModeName;
 
-			//mxd. Let the plugins know
 			General.Plugins.OnHighlightLost();
-			// [ZZ]
 			panelinfo.ResumeLayout();
 		}
 		
-		// This refreshes info
 		public void RefreshInfo()
 		{
-			// Explicit refreshes must bypass the hover cache even when the edited map
-			// element did not advance the general map revision yet.
 			lastinfoversion = -1;
 			if(lastinfoobject is Vertex) ShowVertexInfo((Vertex)lastinfoobject);
-			else if(lastinfoobject is Linedef) ShowLinedefInfo((Linedef)lastinfoobject);
+			else if(lastinfoobject is Linedef) ShowLinedefInfo((Linedef)lastinfoobject, lastinfosidedef, lastinfopegging);
 			else if(lastinfoobject is Sector) ShowSectorInfo((Sector)lastinfoobject);
 			else if(lastinfoobject is Thing) ShowThingInfo((Thing)lastinfoobject);
 
-			//mxd. Let the plugins know
-			// [ZZ]
 			panelinfo.SuspendLayout();
 			General.Plugins.OnHighlightRefreshed(lastinfoobject);
 			panelinfo.ResumeLayout();
 		}
 
-		//mxd
 		public void ShowHints(string hintsText) 
 		{
 			if(!string.IsNullOrEmpty(hintsText)) 
@@ -4417,61 +3857,63 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		public void ClearHints() 
 		{
 			hintsPanel.ClearHints();
 		}
 
-		//mxd
 		internal void AddHintsDocker() 
 		{
 			if(!dockerspanel.Contains(hintsDocker)) dockerspanel.Add(hintsDocker, false);
 		}
 
-		//mxd
 		internal void RemoveHintsDocker() 
 		{
 			dockerspanel.Remove(hintsDocker);
 		}
 
-		//mxd. Show linedef info
 		public void ShowLinedefInfo(Linedef l) 
 		{
 			ShowLinedefInfo(l, null);
 		}
 		
-		//mxd. Show linedef info and highlight given sidedef
 		public void ShowLinedefInfo(Linedef l, Sidedef highlightside)
 		{
-			if(l.IsDisposed)
+			ShowLinedefInfo(l, highlightside, null);
+		}
+
+		public void ShowLinedefInfo(Linedef l, Sidedef highlightside, SRB2WallPegging? pegging)
+		{
+			if(l == null || l.IsDisposed)
 			{
 				HideInfo();
 				return;
 			}
 
 			long currentversion = General.Map.ChangeVersion;
+			var peggingflags = (pegging?.IsUnpegged(true) ?? false, pegging?.IsUnpegged(false) ?? false);
 			if(object.ReferenceEquals(lastinfoobject, l) && object.ReferenceEquals(lastinfosidedef, highlightside)
-				&& lastinfoversion == currentversion && (!IsInfoPanelExpanded || linedefinfo.Visible)) return;
+				&& Nullable.Equals(lastinfopegging, pegging) && lastinfopeggingflags.Equals(peggingflags) && lastinfoversion == currentversion
+				&& (!IsInfoPanelExpanded || linedefinfo.Visible)) return;
 
-			// [ZZ]
 			panelinfo.SuspendLayout();
 			lastinfoobject = l;
 			lastinfoversion = currentversion;
 			lastinfosidedef = highlightside;
+			lastinfopegging = pegging;
+			lastinfopeggingflags = peggingflags;
 			lastinfohighlightceiling = false;
 			lastinfohighlightfloor = false;
 			modename.Visible = false;
 #if DEBUG
-			console.Visible = console.AlwaysOnTop; //mxd
+			console.Visible = console.AlwaysOnTop;
 #endif
-			statistics.Visible = false; //mxd
+			statistics.Visible = false;
 			if(vertexinfo.Visible) vertexinfo.Hide();
 			if(sectorinfo.Visible) sectorinfo.Hide();
 			if(thinginfo.Visible) thinginfo.Hide();
-			if(IsInfoPanelExpanded) linedefinfo.ShowInfo(l, highlightside);
+			if(IsInfoPanelExpanded) linedefinfo.ShowInfo(l, highlightside, pegging);
 
-			// Show info on collapsed label
 			if(General.Map.Config.LinedefActions.ContainsKey(l.Action)) 
 			{
 				LinedefActionInfo act = General.Map.Config.LinedefActions[l.Action];
@@ -4487,13 +3929,10 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 			labelcollapsedinfo.Invalidate();
 
-			//mxd. let the plugins know
 			General.Plugins.OnHighlightLinedef(l);
-			// [ZZ]
 			panelinfo.ResumeLayout();
 		}
 
-		// Show vertex info
 		public void ShowVertexInfo(Vertex v) 
 		{
 			if(v.IsDisposed) 
@@ -4506,7 +3945,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(object.ReferenceEquals(lastinfoobject, v) && lastinfoversion == currentversion
 				&& (!IsInfoPanelExpanded || vertexinfo.Visible)) return;
 			
-			// [ZZ]
 			panelinfo.SuspendLayout();
 			lastinfoobject = v;
 			lastinfoversion = currentversion;
@@ -4515,31 +3953,26 @@ namespace CodeImp.DoomBuilder.Windows
 			lastinfohighlightfloor = false;
 			modename.Visible = false;
 #if DEBUG
-			console.Visible = console.AlwaysOnTop; //mxd
+			console.Visible = console.AlwaysOnTop;
 #endif
-			statistics.Visible = false; //mxd
+			statistics.Visible = false;
 			if(linedefinfo.Visible) linedefinfo.Hide();
 			if(sectorinfo.Visible) sectorinfo.Hide();
 			if(thinginfo.Visible) thinginfo.Hide();
 			if(IsInfoPanelExpanded) vertexinfo.ShowInfo(v);
 
-			// Show info on collapsed label
 			labelcollapsedinfo.Text = v.Position.x.ToString("0.##") + ", " + v.Position.y.ToString("0.##");
 			labelcollapsedinfo.Invalidate();
 
-			//mxd. let the plugins know
 			General.Plugins.OnHighlightVertex(v);
-			// [ZZ]
 			panelinfo.ResumeLayout();
 		}
 
-		//mxd. Show sector info
 		public void ShowSectorInfo(Sector s) 
 		{
 			ShowSectorInfo(s, false, false);
 		}
 
-		// Show sector info
 		public void ShowSectorInfo(Sector s, bool highlightceiling, bool highlightfloor) 
 		{
 			if(s.IsDisposed) 
@@ -4553,7 +3986,6 @@ namespace CodeImp.DoomBuilder.Windows
 				&& lastinfohighlightceiling == highlightceiling && lastinfohighlightfloor == highlightfloor
 				&& (!IsInfoPanelExpanded || sectorinfo.Visible)) return;
 
-			// [ZZ]
 			panelinfo.SuspendLayout();
 			lastinfoobject = s;
 			lastinfoversion = currentversion;
@@ -4562,15 +3994,14 @@ namespace CodeImp.DoomBuilder.Windows
 			lastinfohighlightfloor = highlightfloor;
 			modename.Visible = false;
 #if DEBUG
-			console.Visible = console.AlwaysOnTop; //mxd
+			console.Visible = console.AlwaysOnTop;
 #endif
-			statistics.Visible = false; //mxd
+			statistics.Visible = false;
 			if(linedefinfo.Visible) linedefinfo.Hide();
 			if(vertexinfo.Visible) vertexinfo.Hide();
 			if(thinginfo.Visible) thinginfo.Hide();
-			if(IsInfoPanelExpanded) sectorinfo.ShowInfo(s, highlightceiling, highlightfloor); //mxd
+			if(IsInfoPanelExpanded) sectorinfo.ShowInfo(s, highlightceiling, highlightfloor);
 
-			// Show info on collapsed label
 			if(General.Map.Config.SectorEffects.ContainsKey(s.Effect))
 				labelcollapsedinfo.Text = General.Map.Config.SectorEffects[s.Effect].ToString();
 			else if(s.Effect == 0)
@@ -4580,13 +4011,10 @@ namespace CodeImp.DoomBuilder.Windows
 
 			labelcollapsedinfo.Invalidate();
 
-			//mxd. let the plugins know
 			General.Plugins.OnHighlightSector(s);
-			// [ZZ]
 			panelinfo.ResumeLayout();
 		}
 
-		// Show thing info
 		public void ShowThingInfo(Thing t)
 		{
 			if(t.IsDisposed)
@@ -4599,7 +4027,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(object.ReferenceEquals(lastinfoobject, t) && lastinfoversion == currentversion
 				&& (!IsInfoPanelExpanded || thinginfo.Visible)) return;
 
-			// [ZZ]
 			panelinfo.SuspendLayout();
 			lastinfoobject = t;
 			lastinfoversion = currentversion;
@@ -4608,22 +4035,19 @@ namespace CodeImp.DoomBuilder.Windows
 			lastinfohighlightfloor = false;
 			modename.Visible = false;
 #if DEBUG
-			console.Visible = console.AlwaysOnTop; //mxd
+			console.Visible = console.AlwaysOnTop;
 #endif
-			statistics.Visible = false; //mxd
+			statistics.Visible = false;
 			if(linedefinfo.Visible) linedefinfo.Hide();
 			if(vertexinfo.Visible) vertexinfo.Hide();
 			if(sectorinfo.Visible) sectorinfo.Hide();
 			if(IsInfoPanelExpanded) thinginfo.ShowInfo(t);
 
-			// Show info on collapsed label
 			ThingTypeInfo ti = General.Map.Data.GetThingInfo(t.Type);
 			labelcollapsedinfo.Text = t.Type + " - " + ti.Title;
 			labelcollapsedinfo.Invalidate();
 
-			//mxd. let the plugins know
 			General.Plugins.OnHighlightThing(t);
-			// [ZZ]
 			panelinfo.ResumeLayout();
 		}
 
@@ -4631,21 +4055,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Dialogs
 
-		// This browses for a texture
-		// Returns the new texture name or the same texture name when cancelled
 		public string BrowseTexture(IWin32Window owner, string initialvalue)
 		{
 			SuspendProcessing();
 			#if MONO_WINFORMS
-			//Mono's Winforms treat dialogs a little differently
-			//  they don't implicitly take focus from the parent window
-			//  and keyboard input from focus window isn't reset when the dialog takes focus
 			BreakExclusiveMouseInput();
 			ReleaseAllKeys();
 			#endif
 			try
 			{
-				return TextureBrowserForm.Browse(owner, initialvalue, false);//mxd
+				return TextureBrowserForm.Browse(owner, initialvalue, false);
 			}
 			finally
 			{
@@ -4656,21 +4075,16 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This browses for a flat
-		// Returns the new flat name or the same flat name when cancelled
 		public string BrowseFlat(IWin32Window owner, string initialvalue)
 		{
 			SuspendProcessing();
 			#if MONO_WINFORMS
-			//Mono's Winforms treat dialogs a little differently
-			//  they don't implicitly take focus from the parent window
-			//  and keyboard input from focus window isn't reset when the dialog takes focus
 			BreakExclusiveMouseInput();
 			ReleaseAllKeys();
 			#endif
 			try
 			{
-				return TextureBrowserForm.Browse(owner, initialvalue, true); //mxd. was FlatBrowserForm
+				return TextureBrowserForm.Browse(owner, initialvalue, true);
 			}
 			finally
 			{
@@ -4681,51 +4095,38 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// This browses the lindef types
-		// Returns the new action or the same action when cancelled
 		public int BrowseLinedefActions(IWin32Window owner, int initialvalue)
 		{
 			return ActionBrowserForm.BrowseAction(owner, initialvalue, false);
 		}
 		
-		//mxd. This browses the lindef types
-		// Returns the new action or the same action when cancelled
 		public int BrowseLinedefActions(IWin32Window owner, int initialvalue, bool addanyaction)
 		{
 			return ActionBrowserForm.BrowseAction(owner, initialvalue, addanyaction);
 		}
 
-		// This browses sector effects
-		// Returns the new effect or the same effect when cancelled
 		public int BrowseSectorEffect(IWin32Window owner, int initialvalue)
 		{
 			return EffectBrowserForm.BrowseEffect(owner, initialvalue, false);
 		}
 
-		//mxd. This browses sector effects
-		// Returns the new effect or the same effect when cancelled
 		public int BrowseSectorEffect(IWin32Window owner, int initialvalue, bool addanyeffect)
 		{
 			return EffectBrowserForm.BrowseEffect(owner, initialvalue, addanyeffect);
 		}
 
-		// This browses thing types
-		// Returns the new thing type or the same thing type when cancelled
 		public int BrowseThingType(IWin32Window owner, int initialvalue)
 		{
 			return ThingBrowserForm.BrowseThing(owner, initialvalue);
 		}
 
-		//mxd
 		public DialogResult ShowEditVertices(ICollection<Vertex> vertices) 
 		{
 			return ShowEditVertices(vertices, true);
 		}
 
-		//mxd. This shows the dialog to edit vertices
 		public DialogResult ShowEditVertices(ICollection<Vertex> vertices, bool allowPositionChange)
 		{
-			// Show sector edit dialog
 			VertexEditForm f = new VertexEditForm();
 			SuspendProcessing();
 			#if NO_WIN32
@@ -4735,12 +4136,10 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				f.Setup(vertices, allowPositionChange);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
-				editformopen = true; //mxd
-				return f.ShowDialog(this);
+				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				editformopen = false; //mxd
 				f.OnValuesChanged -= EditForm_OnValuesChanged;
 				f.Dispose();
 				#if NO_WIN32
@@ -4750,17 +4149,20 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// This shows the dialog to edit lines
 		public DialogResult ShowEditLinedefs(ICollection<Linedef> lines)
 		{
 			return ShowEditLinedefs(lines, false, false);
 		}
 		
-		// This shows the dialog to edit lines
 		public DialogResult ShowEditLinedefs(ICollection<Linedef> lines, bool selectfront, bool selectback)
 		{
-			// Show line edit dialog
-			ILinedefEditForm f = GetLinedefEditForm(selectfront, selectback);
+			return ShowEditLinedefs(lines, selectfront, selectback, null, null);
+		}
+
+		public DialogResult ShowEditLinedefs(ICollection<Linedef> lines, bool selectfront, bool selectback,
+			string lowerPeggingHint, SRB2WallPegging? pegging)
+		{
+			ILinedefEditForm f = GetLinedefEditForm(selectfront, selectback, lowerPeggingHint, pegging);
 			SuspendProcessing();
 			#if NO_WIN32
 			BreakExclusiveMouseInput();
@@ -4769,12 +4171,10 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				f.Setup(lines, selectfront, selectback);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
-				editformopen = true; //mxd
-				return f.ShowDialog(this);
+				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				editformopen = false; //mxd
 				f.OnValuesChanged -= EditForm_OnValuesChanged;
 				f.Dispose();
 				#if NO_WIN32
@@ -4784,11 +4184,45 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		private ILinedefEditForm GetLinedefEditForm(bool selectfront, bool selectback)
+		private DialogResult ShowPropertyDialog(Func<DialogResult> showDialog)
+		{
+			bool alreadyopen = editformopen;
+			editformopen = true;
+			try
+			{
+				if(!(General.Editing.Mode is VisualMode mode) || alreadyopen) return showDialog();
+
+				using(Timer preview = new Timer { Interval = 50 })
+				{
+					long previous = Clock.CurrentTime;
+					preview.Tick += (sender, args) =>
+					{
+						if(General.Map == null || !ReferenceEquals(General.Editing.Mode, mode)
+							|| processingpausecount > 1) return;
+
+						long now = Clock.CurrentTime;
+						long elapsed = Math.Max(0, now - previous);
+						previous = now;
+						DrainPriorityUIActions(MAX_UI_ACTIONS_PER_MESSAGE);
+						mode.OnPropertyPreview(elapsed);
+						RedrawDisplay();
+					};
+					preview.Start();
+					return showDialog();
+				}
+			}
+			finally
+			{
+				editformopen = alreadyopen;
+			}
+		}
+
+		private ILinedefEditForm GetLinedefEditForm(bool selectfront, bool selectback, string lowerPeggingHint,
+			SRB2WallPegging? pegging)
 		{
 			if (General.Map.UDMF)
 			{
-				return new LinedefEditFormSRB2(selectfront, selectback);
+				return new LinedefEditFormSRB2(selectfront, selectback, lowerPeggingHint, pegging);
 			}
 			else
 			{
@@ -4796,10 +4230,8 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This shows the dialog to edit sectors
 		public DialogResult ShowEditSectors(ICollection<Sector> sectors)
 		{
-			// Show sector edit dialog
 			ISectorEditForm f = GetSectorEditForm();
 			SuspendProcessing();
 			#if NO_WIN32
@@ -4809,12 +4241,10 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				f.Setup(sectors);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
-				editformopen = true; //mxd
-				return f.ShowDialog(this);
+				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				editformopen = false; //mxd
 				f.OnValuesChanged -= EditForm_OnValuesChanged;
 				f.Dispose();
 				#if NO_WIN32
@@ -4836,10 +4266,8 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// This shows the dialog to edit things
 		public DialogResult ShowEditThings(ICollection<Thing> things)
 		{
-			// Show thing edit dialog
 			IThingEditForm f = GetThingEditForm();
 			SuspendProcessing();
 			#if NO_WIN32
@@ -4849,12 +4277,10 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				f.Setup(things);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
-				editformopen = true; //mxd
-				return f.ShowDialog(this);
+				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				editformopen = false; //mxd
 				f.OnValuesChanged -= EditForm_OnValuesChanged;
 				f.Dispose();
 				#if NO_WIN32
@@ -4876,7 +4302,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		//mxd
 		private void EditForm_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(OnEditFormValuesChanged != null) 
@@ -4885,7 +4310,6 @@ namespace CodeImp.DoomBuilder.Windows
 			} 
 			else 
 			{
-				//If current mode doesn't handle this event, let's at least update the map and redraw display.
 				General.Map.Map.Update();
 				RedrawDisplay();
 			}
@@ -4938,21 +4362,25 @@ namespace CodeImp.DoomBuilder.Windows
 
 			ProcessPendingImageUpdates();
 
-			// Yield back to input and rendering between batches. Hundreds of decoded
-			// textures completing together used to monopolize the UI message pump.
 			if(hasmore) General.InvokeUIActions(this);
         }
 
 		internal void ProcessPriorityUIActions()
+		{
+			DrainPriorityUIActions(int.MaxValue);
+		}
+
+		private void DrainPriorityUIActions(int maximum)
 		{
 			if(InvokeRequired) return;
 
 			List<System.Action> queue;
 			lock(syncobject)
 			{
-				if(queuedPriorityActions.Count == 0) return;
-				queue = new List<System.Action>(queuedPriorityActions);
-				queuedPriorityActions.Clear();
+				int count = Math.Min(maximum, queuedPriorityActions.Count);
+				if(count == 0) return;
+				queue = queuedPriorityActions.GetRange(0, count);
+				queuedPriorityActions.RemoveRange(0, count);
 			}
 
 			processingqueueduiactions = true;
@@ -5042,10 +4470,8 @@ namespace CodeImp.DoomBuilder.Windows
 
         #region ================== Message Pump
 
-        // This handles messages
         protected override void WndProc(ref Message m)
 		{
-			// Notify message?
 			switch(m.Msg)
 			{
 				case General.WM_UIACTION:
@@ -5065,7 +4491,6 @@ namespace CodeImp.DoomBuilder.Windows
 					break;
 
                 case General.WM_SYSCOMMAND:
-					// We don't want to open a menu when ALT is pressed
 					if(m.WParam.ToInt32() != General.SC_KEYMENU)
 					{
 						base.WndProc(ref m);
@@ -5079,19 +4504,16 @@ namespace CodeImp.DoomBuilder.Windows
 					break;
 
 				default:
-					// Let the base handle the message
 					base.WndProc(ref m);
 					break;
 			}
 		}
 
-		//mxd. Warnings panel
 		private delegate void SetWarningsCountCallback(int count, bool blink);
 		internal void SetWarningsCount(int count, bool blink) 
 		{
             RunOnUIThread(() =>
             {
-                // Update icon, start annoying blinking if necessary
                 if (count > 0)
                 {
                     if (blink && !blinkTimer.Enabled) blinkTimer.Start();
@@ -5104,24 +4526,20 @@ namespace CodeImp.DoomBuilder.Windows
                     warnsLabel.BackColor = SystemColors.Control;
                 }
 
-                // Update errors count
                 warnsLabel.Text = count.ToString();
             });
 		}
 
-		//mxd. Bliks warnings indicator
 		private void Blink() 
 		{
 			warnsLabel.BackColor = (warnsLabel.BackColor == Color.Red ? SystemColors.Control : Color.Red);
 		}
 
-		//mxd
 		private void warnsLabel_Click(object sender, EventArgs e) 
 		{
 			ShowErrors();
 		}
 
-		//mxd
 		private void blinkTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e) 
 		{
 			if(!blinkTimer.Enabled) return;
@@ -5131,15 +4549,13 @@ namespace CodeImp.DoomBuilder.Windows
                 {
                     Blink();
                 });
-			} catch(ObjectDisposedException) { } //la-la-la. We don't care.
+			} catch(ObjectDisposedException) { }
 		}
 		
 		#endregion
 		
 		#region ================== Processing
 		
-		// This is called from the background thread when images are loaded
-		// but only when first loaded or when dimensions were changed
 		internal void ImageDataLoaded(ImageData img)
 		{
 			if(img == null || img.IsDisposed || General.Map == null || General.Map.Data == null
@@ -5147,17 +4563,13 @@ namespace CodeImp.DoomBuilder.Windows
 
 			General.Map.Data.NotifyImageLoadCompleted();
 
-			// Replace the temporary preview only when this is one of the six textures
-			// on the linedef currently shown in the information panel.
 			if(linedefinfo.Visible) linedefinfo.ImageLoaded(img);
 			if(sectorinfo.Visible) sectorinfo.ImageLoaded(img);
 
-			// Only flats require the sector surface-cache pass below. Wall textures
-			// update their own prepared geometry from Visual Mode's OnProcess path.
 			bool isflat = object.ReferenceEquals(General.Map.Data.GetFlatImage(img.LongName), img);
 			if(img.UsedInMap && isflat)
 			{
-				long imgshorthash = General.Map.Data.GetShortLongFlatName(img.LongName); //mxd. Part of long name support shennanigans
+				long imgshorthash = General.Map.Data.GetShortLongFlatName(img.LongName);
 				pendingloadedflatnames.Add(img.LongName);
 				pendingloadedflatnames.Add(imgshorthash);
 
@@ -5176,8 +4588,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 			bool updated = false;
 
-			// Update every affected surface in one sector pass for the entire batch,
-			// rather than scanning a Z5-sized map once per completed texture.
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
 				if(pendingloadedflatnames.Contains(s.LongFloorTexture))
@@ -5199,10 +4609,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public void EnableProcessing()
 		{
-			// Increase count
 			processingcount++;
 
-			// If not already enabled, enable processing now
 			if(!IsProcessingTimerRunning && (processingpausecount == 0))
 			{
 				StartProcessingTimer();
@@ -5213,11 +4621,9 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public void DisableProcessing()
 		{
-			// Increase count
 			processingcount--;
 			if(processingcount < 0) processingcount = 0;
 			
-			// Turn off
 			if(IsProcessingTimerRunning && (processingcount == 0))
 			{
 				StopProcessingTimer();
@@ -5225,16 +4631,12 @@ namespace CodeImp.DoomBuilder.Windows
 		}
 		internal void StopProcessing()
 		{
-			// Turn off
 			processingcount = 0;
 			processingpausecount = 0;
 			StopProcessingTimer();
 			nextprocessframetick = 0;
 		}
 
-		// Temporarily pause the processing timer without changing its reference
-		// count. Modal dialogs keep pumping Windows messages, so leaving visual mode
-		// active behind them can make right-click property menus appear to freeze.
 		private void SuspendProcessing()
 		{
 			processingpausecount++;
@@ -5318,21 +4720,17 @@ namespace CodeImp.DoomBuilder.Windows
 			nextprocessframetick = 0;
 		}
 
-		//mxd
 		internal void ResetClock()
 		{
-			// Let the autosaver know that the clock is about to be reset
 			General.AutoSaver.BeforeClockReset();
 
 			Clock.Reset();
 			lastupdatetime = 0;
 			
-			// Let the mode know...
 			if(General.Editing.Mode != null)
 				General.Editing.Mode.OnClockReset();
 		}
 		
-		// Processor event
 		private void processor_Tick(object sender, EventArgs e)
 		{
 			ProcessFrame();
@@ -5340,9 +4738,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void ProcessFrame()
 		{
-			// The Windows scheduler posts at most one private frame message at a time.
-			// This avoids the ~15.6 ms WM_TIMER ceiling while never flooding the UI
-			// queue if a heavy map takes longer than one interval to draw.
 			long tick = Stopwatch.GetTimestamp();
 			int fpslimit = (General.Settings != null ? General.Settings.VisualModeFPSLimit : 165);
 			if(fpslimit > 0)
@@ -5372,15 +4767,12 @@ namespace CodeImp.DoomBuilder.Windows
 			
 			if((General.Map != null) && (General.Editing.Mode != null))
 			{
-				// In exclusive mouse mode?
 				MouseInput currentmouseinput = mouseinput;
 				EditMode currentmode = General.Editing.Mode;
 				if(currentmouseinput != null)
 				{
 					Vector2D deltamouse = currentmouseinput.Process();
 
-					// Alt+Tab can tear down exclusive input while Process dispatches a
-					// pending raw-input message. Do not deliver that stale frame afterward.
 					if(windowactive && ReferenceEquals(currentmouseinput, mouseinput)
 						&& General.Map != null && ReferenceEquals(currentmode, General.Editing.Mode))
 					{
@@ -5389,7 +4781,8 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				// Process signal
+				if(General.Editing.Mode is VisualMode) DrainPriorityUIActions(MAX_UI_ACTIONS_PER_MESSAGE);
+
 				if(General.Map != null && General.Editing.Mode != null)
 					General.Editing.Mode.OnProcess(deltatime);
 			}
@@ -5399,71 +4792,55 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Dockers
 		
-		// This adds a docker
 		public void AddDocker(Docker d)
 		{
-			if(dockerspanel.Contains(d)) return; //mxd
+			if(dockerspanel.Contains(d)) return;
 			
-			// Make sure the full name is set with the plugin name as prefix
 			Plugin plugin = General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly());
 			d.MakeFullName(plugin.Name.ToLowerInvariant());
 
 			dockerspanel.Add(d, false);
 		}
 
-		//mxd. This also adds a docker
 		public void AddDocker(Docker d, bool notify)
 		{
-			if(dockerspanel.Contains(d)) return; //mxd
+			if(dockerspanel.Contains(d)) return;
 
-			// Make sure the full name is set with the plugin name as prefix
 			Plugin plugin = General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly());
 			d.MakeFullName(plugin.Name.ToLowerInvariant());
 			
 			dockerspanel.Add(d, notify);
 		}
 		
-		// This removes a docker
 		public bool RemoveDocker(Docker d)
 		{
-			if(!dockerspanel.Contains(d)) return true; //mxd. Already removed/never added
+			if(!dockerspanel.Contains(d)) return true;
 			
-			// Make sure the full name is set with the plugin name as prefix
-			//Plugin plugin = General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly());
-			//d.MakeFullName(plugin.Name.ToLowerInvariant());
 			
-			// We must release all keys because the focus may be stolen when
-			// this was the selected docker (the previous docker is automatically selected)
 			ReleaseAllKeys();
 			
 			return dockerspanel.Remove(d);
 		}
 		
-		// This selects a docker
 		public bool SelectDocker(Docker d)
 		{
-			if(!dockerspanel.Contains(d)) return false; //mxd
+			if(!dockerspanel.Contains(d)) return false;
 			
-			// Make sure the full name is set with the plugin name as prefix
 			Plugin plugin = General.Plugins.FindPluginByAssembly(Assembly.GetCallingAssembly());
 			d.MakeFullName(plugin.Name.ToLowerInvariant());
 			
-			// We must release all keys because the focus will be stolen
 			ReleaseAllKeys();
 			
 			return dockerspanel.SelectDocker(d);
 		}
 		
-		// This selects the previous selected docker
 		public void SelectPreviousDocker()
 		{
-			// We must release all keys because the focus will be stolen
 			ReleaseAllKeys();
 			
 			dockerspanel.SelectPrevious();
 		}
 		
-		// Mouse enters dockers window
 		private void dockerspanel_MouseContainerEnter(object sender, EventArgs e)
 		{
 			if(General.Settings.CollapseDockers)
@@ -5472,7 +4849,6 @@ namespace CodeImp.DoomBuilder.Windows
 			dockerspanel.Expand();
 		}
 		
-		// Automatic collapsing
 		private void dockerscollapser_Tick(object sender, EventArgs e)
 		{
 			if(General.Settings.CollapseDockers)
@@ -5494,7 +4870,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// User resizes the docker
 		private void dockerspanel_UserResize(object sender, EventArgs e)
 		{
 			General.Settings.DockersWidth = dockerspanel.Width;
@@ -5508,32 +4883,12 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#endregion
 
-		#region ================== Updater (mxd)
-
-		private delegate void UpdateAvailableCallback(int remoterev, string changelog);
-        internal void UpdateAvailable(int remoterev, string changelog)
-        {
-            RunOnUIThread(() => {
-                // Show the window
-                UpdateForm form = new UpdateForm(remoterev, changelog);
-                form.FormClosing += delegate
-                {
-                    // Update ignored revision number
-                    General.Settings.IgnoredRemoteRevision = (form.IgnoreThisUpdate ? remoterev : 0);
-                };
-                form.Show(this);
-            });
-		}
-
-		#endregion
-
 		#region ================== Graphics (mxd)
 
 		public SizeF MeasureString(string text, Font font)
 		{
 			SizeF length;
 
-			// Be thread safe
 			lock(graphics)
 			{
 				length = graphics.MeasureString(text, font);
@@ -5546,7 +4901,6 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			SizeF length;
 
-			// Be thread safe
 			lock (graphics)
 			{
 

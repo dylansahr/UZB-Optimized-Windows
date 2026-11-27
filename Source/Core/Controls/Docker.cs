@@ -44,7 +44,6 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Constructor
 		
-		// Constructor
 		public Docker(string name, string title, Control control)
 		{
 			this.shortname = name;
@@ -56,7 +55,6 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 		
-		// This makes the full name
 		internal void MakeFullName(string prefix)
 		{
 			fullname = prefix + "_" + shortname;

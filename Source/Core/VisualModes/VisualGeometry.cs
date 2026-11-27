@@ -20,7 +20,7 @@ using System;
 using System.Collections.Generic;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Geometry;
-using CodeImp.DoomBuilder.GZBuilder.Data; //mxd
+using CodeImp.DoomBuilder.GZBuilder.Data;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Rendering;
 
@@ -32,25 +32,20 @@ namespace CodeImp.DoomBuilder.VisualModes
 	{
 		#region ================== Constants
 
-		private const float FOG_DENSITY_SCALER = -1.442692f / 512000f; //mxd. It's -1.442692f / 64000f in GZDoom...;
-		private const int FADE_MULTIPLIER = 4; //mxd
+		private const float FOG_DENSITY_SCALER = -1.442692f / 512000f;
+		private const int FADE_MULTIPLIER = 4;
 
 		#endregion
 
 		#region ================== Variables
 
-		// Texture
 		private ImageData texture;
 		
-		// Vertices
 		private WorldVertex[] vertices;
 		private int triangles;
 		
-		// Selected?
 		protected bool selected;
 		
-		// Elements that this geometry is bound to
-		// Only the sector is required, sidedef is only for walls
 		private VisualSector sector;
 		private Sidedef sidedef;
 
@@ -64,18 +59,15 @@ namespace CodeImp.DoomBuilder.VisualModes
 		/// </summary>
 		protected double pickrayu;
 		
-		// Rendering
 		private RenderPass renderpass = RenderPass.Solid;
 		protected float fogfactor;
 		
-		// Sector buffer info
 		private int vertexoffset;
 
-		//mxd
 		private Vector3D[] boundingBox;
 		private double sortdistance;
 		protected VisualGeometryType geometrytype;
-		protected string partname; //UDMF part name
+		protected string partname;
 		protected bool renderassky;
 
 		protected Vector2f skew;
@@ -84,12 +76,10 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Properties
 		
-		// Internal properties
-		public WorldVertex[] Vertices { get { return vertices; } } //mxd
+		public WorldVertex[] Vertices { get { return vertices; } }
 		internal int VertexOffset { get { return vertexoffset; } set { vertexoffset = value; } }
 		public int Triangles { get { return triangles; } }
 
-		//mxd
 		public Vector3D[] BoundingBox { get { return boundingBox; } }
 		internal double SortDistance { get { return sortdistance; } set { sortdistance = value; } }
 		public VisualGeometryType GeometryType { get { return geometrytype; } }
@@ -144,7 +134,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 		protected VisualGeometry(VisualSector vs)
 		{
 			this.sector = vs;
-			this.geometrytype = VisualGeometryType.UNKNOWN; //mxd
+			this.geometrytype = VisualGeometryType.UNKNOWN;
 			skew = new Vector2f(0.0f);
 		}
 
@@ -155,7 +145,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 		{
 			this.sector = vs;
 			this.sidedef = sd;
-			this.geometrytype = VisualGeometryType.UNKNOWN; //mxd
+			this.geometrytype = VisualGeometryType.UNKNOWN;
 			skew = new Vector2f(0.0f);
 		}
 
@@ -163,17 +153,15 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Methods
 		
-		// This sets the vertices for this geometry
 		protected void SetVertices(ICollection<WorldVertex> verts)
 		{
-			// Copy vertices
-			if(verts != null) //mxd
+			if(verts != null)
 			{ 
 				vertices = new WorldVertex[verts.Count];
 				verts.CopyTo(vertices, 0);
 				triangles = vertices.Length / 3;
 
-				CalculateNormals(); //mxd
+				CalculateNormals();
 			} 
 			else 
 			{
@@ -184,7 +172,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			if(sector != null) sector.NeedsUpdateGeo = true;
 		}
 
-		//mxd. Normals calculation algorithm taken from OpenGl wiki 
 		private void CalculateNormals() 
 		{
 			if(triangles == 0) return;
@@ -216,10 +203,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			boundingBox = BoundingBoxTools.CalculateBoundingPlane(bbs);
 		}
 
-		//mxd. Calculate fogdistance
-		//TODO: this doesn't match any GZDoom light mode...
-		//GZDoom: gl_renderstate.h, SetFog();
-		//GZDoom: gl_lightlevel.cpp gl_SetFog();
 		protected float CalculateFogFactor(int brightness) { return CalculateFogFactor(Sector.Sector, brightness); }
 		public static float CalculateFogFactor(Sector sector, int brightness)
 		{
@@ -256,19 +239,16 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return density * FOG_DENSITY_SCALER;
 		}
 
-		//mxd. Used to get proper sector from 3d-floors
 		public virtual Sector GetControlSector() 
 		{
 			return sector.Sector;
 		}
 
-		//mxd. Used to get proper linedef from 3d-floors
 		public virtual Linedef GetControlLinedef() 
 		{
 			return sidedef.Line;
 		}
 
-		// This keeps the results for a sidedef intersection
 		internal void SetPickResults(Vector3D intersect, double u)
 		{
 			this.pickintersect = intersect;
@@ -293,13 +273,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return false;
 		}
 
-		//mxd
 		public abstract void PerformAutoSelection();
 
 		#endregion
 	}
 
-	//mxd
 	public enum VisualGeometryType
 	{
 		FLOOR,

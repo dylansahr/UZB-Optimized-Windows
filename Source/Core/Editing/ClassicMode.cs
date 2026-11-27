@@ -50,14 +50,11 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Variables
 
-		// Cancelled?
 		protected bool cancelled;
 
-		// Graphics
 		protected IRenderer2D renderer;
 		private Renderer2D renderer2d;
 		
-		// Mouse status
 		protected Vector2D mousepos;
 		protected Vector2D mouselastpos;
 		protected Vector2D mousemappos;
@@ -67,19 +64,16 @@ namespace CodeImp.DoomBuilder.Editing
 		protected bool mouseinside;
 		protected MouseButtons mousedragging = MouseButtons.None;
 		
-		// Selection
 		protected bool selecting;
-		protected bool selectpressed; //mxd
-		protected bool editpressed; //mxd
+		protected bool selectpressed;
+		protected bool editpressed;
 		protected Vector2D selectstart;
 		protected RectangleF selectionrect;
-		protected MarqueSelectionMode marqueSelectionMode; //mxd
+		protected MarqueSelectionMode marqueSelectionMode;
 
-		// View panning
 		protected bool panning;
 		private bool autopanenabled;
 
-		//mxd. used in "Play From Here" Action
 		private Thing playerStart;
 		private Vector3D playerStartPosition;
 		private bool playerStartIsTempThing;
@@ -89,10 +83,8 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Properties
 		
-		// If false, then vertices will not be drawn if "hide vertices outside vertex mode" is enabled
 		public virtual bool AlwaysShowVertices { get { return false;  } }
 		
-		// Mouse status
 		public Vector2D MousePos { get { return mousepos; } }
 		public Vector2D MouseLastPos { get { return mouselastpos; } }
 		public Vector2D MouseMapPos { get { return mousemappos; } }
@@ -101,18 +93,16 @@ namespace CodeImp.DoomBuilder.Editing
 		public MouseButtons MouseButtons { get { return mousebuttons; } }
 		public bool IsMouseInside { get { return mouseinside; } }
 		public MouseButtons MouseDragging { get { return mousedragging; } }
+		protected bool EditReleaseInterrupted { get; private set; }
 
 		public bool Cancelled { get { return cancelled; } }
 
-		// Selection
 		public bool IsSelecting { get { return selecting; } }
 		public Vector2D SelectionStart { get { return selectstart; } }
 		public RectangleF SelectionRect { get { return selectionrect; } }
 		
-		// Panning
 		public bool IsPanning { get { return panning; } }
 
-		// Rendering
 		public IRenderer2D Renderer { get { return renderer; } }
 
 		#endregion
@@ -124,15 +114,12 @@ namespace CodeImp.DoomBuilder.Editing
 		/// </summary>
 		protected ClassicMode()
 		{
-			// Initialize
 			this.renderer = General.Map.Renderer2D;
 			this.renderer2d = (Renderer2D)General.Map.Renderer2D;
 
-			// If the current mode is a ClassicMode, copy mouse properties
 			ClassicMode oldmode = General.Editing.Mode as ClassicMode;
 			if(oldmode != null)
 			{
-				// Copy mouse properties
 				mousepos = oldmode.mousepos;
 				mousemappos = oldmode.mousemappos;
 				mousedownpos = oldmode.mousedownpos;
@@ -143,15 +130,11 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -160,139 +143,95 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Scroll / Zoom
 
-		// This scrolls the view north
 		[BeginAction("scrollnorth", BaseAction = true)]
 		public virtual void ScrollNorth()
 		{
-			// Scroll
 			ScrollBy(0f, 100f / renderer2d.Scale);
 		}
 
-		// This scrolls the view south
 		[BeginAction("scrollsouth", BaseAction = true)]
 		public virtual void ScrollSouth()
 		{
-			// Scroll
 			ScrollBy(0f, -100f / renderer2d.Scale);
 		}
 
-		// This scrolls the view west
 		[BeginAction("scrollwest", BaseAction = true)]
 		public virtual void ScrollWest()
 		{
-			// Scroll
 			ScrollBy(-100f / renderer2d.Scale, 0f);
 		}
 
-		// This scrolls the view east
 		[BeginAction("scrolleast", BaseAction = true)]
 		public virtual void ScrollEast()
 		{
-			// Scroll
 			ScrollBy(100f / renderer2d.Scale, 0f);
 		}
 
-		// This zooms in
 		[BeginAction("zoomin", BaseAction = true)]
 		public virtual void ZoomIn()
 		{
 			float z = 1.0f + General.Settings.ZoomFactor * 0.1f;
 
-			// Zoom
 			ZoomBy(z);
 		}
 
-		// This zooms out
 		[BeginAction("zoomout", BaseAction = true)]
 		public virtual void ZoomOut()
 		{
 			float z = 1.0f + General.Settings.ZoomFactor * 0.1f;
 
-			// Zoom
 			ZoomBy(1.0f / z);
 		}
 
-		// This scrolls anywhere
 		private void ScrollBy(double deltax, double deltay)
 		{
-			//mxd. Don't stroll too far from map boundaries
 			Vector2D offset = ClampViewOffset(renderer2d.OffsetX + deltax, renderer2d.OffsetY + deltay);
 
-			// Scroll now
 			renderer2d.PositionView((float)offset.x, (float)offset.y);
 			this.OnViewChanged();
 			
-			// Redraw
 			General.MainWindow.RedrawDisplay();
 
-			// Determine new unprojected mouse coordinates
 			mousemappos = renderer2d.DisplayToMap(mousepos);
 			General.MainWindow.UpdateCoordinates(mousemappos, true);
 		}
 
-		// This sets the view to be centered at x,y
-		/*private void ScrollTo(float x, float y)
-		{
-			// Scroll now
-			renderer2d.PositionView(x, y);
-			this.OnViewChanged();
 
-			// Redraw
-			General.MainWindow.RedrawDisplay();
-
-			// Determine new unprojected mouse coordinates
-			mousemappos = renderer2d.DisplayToMap(mousepos);
-			General.MainWindow.UpdateCoordinates(mousemappos);
-		}*/
-
-		// This zooms
 		private void ZoomBy(float deltaz)
 		{
 			Vector2D zoompos;
 
-			// This will be the new zoom scale
 			float newscale = renderer2d.Scale * deltaz;
 
-			// Limit scale
 			if(newscale > SCALE_MAX) newscale = SCALE_MAX;
 			if(newscale < SCALE_MIN) newscale = SCALE_MIN;
 			
-			// Get the dimensions of the display
 			Vector2D clientsize = new Vector2D(General.Map.Graphics.RenderTarget.ClientSize.Width,
 			                                   General.Map.Graphics.RenderTarget.ClientSize.Height);
 			
-			// When mouse is inside display
 			if(mouseinside)
 			{
-				// Zoom into or from mouse position
 				zoompos = (mousepos / clientsize) - new Vector2D(0.5f, 0.5f);
 			}
 			else
 			{
-				// Zoom into or from center
 				zoompos = new Vector2D(0f, 0f);
 			}
 
-			// Calculate view position difference
 			Vector2D diff = ((clientsize / newscale) - (clientsize / renderer2d.Scale)) * zoompos;
-			Vector2D offset = ClampViewOffset(renderer2d.OffsetX - diff.x, renderer2d.OffsetY + diff.y); //mxd
+			Vector2D offset = ClampViewOffset(renderer2d.OffsetX - diff.x, renderer2d.OffsetY + diff.y);
 
-			// Zoom now
 			renderer2d.PositionView((float)offset.x, (float)offset.y);
 			renderer2d.ScaleView(newscale);
 			this.OnViewChanged();
 
-			//mxd. Change grid size?
 			MatchGridSizeToDisplayScale();
 
-			// Redraw
 			General.MainWindow.RedrawDisplay();
 			
-			// Give a new mousemove event to update coordinates
 			if(mouseinside) OnMouseMove(new MouseEventArgs(mousebuttons, 0, (int)mousepos.x, (int)mousepos.y, 0));
 		}
 
-		//mxd. Makes sure given offset stays within map boundaries
 		private static Vector2D ClampViewOffset(double x, double y)
 		{
 			Vector2D diff = new Vector2D(x, y);
@@ -301,22 +240,17 @@ namespace CodeImp.DoomBuilder.Editing
 			return diff - (diff - safediff);
 		}
 
-		//mxd. This changes current grid size based on current zoom level
 		internal void MatchGridSizeToDisplayScale()
 		{
 			if(!General.Settings.DynamicGridSize) return;
 
-			// Get the dimensions of the display
 			Vector2D clientsize = new Vector2D(General.Map.Graphics.RenderTarget.ClientSize.Width,
 											   General.Map.Graphics.RenderTarget.ClientSize.Height);
 
 			Vector2D clientscale = clientsize / renderer2d.Scale;
 
-			// Aim for roughly 32 grid lines on screen. SRB2's editable grid never
-			// goes below one map unit, even at the closest zoom level.
 			int targetsize = Math.Max(1, (int)Math.Ceiling(Math.Min(clientscale.x, clientscale.y) / 32.0));
 
-			// Convert to nearest power of 2
 			targetsize--;
 			targetsize |= targetsize >> 1;
 			targetsize |= targetsize >> 2;
@@ -325,29 +259,21 @@ namespace CodeImp.DoomBuilder.Editing
 			targetsize |= targetsize >> 16;
 			targetsize++;
 
-			// Apply changes
 			General.Map.Grid.SetGridSize(targetsize);
 		}
 
-		// This zooms to a specific level
 		public void SetZoom(float newscale)
 		{
-			// Zoom now
 			renderer2d.ScaleView(newscale);
 			this.OnViewChanged();
 
-			//mxd. Change grid size?
 			MatchGridSizeToDisplayScale();
 
-			// Redraw
-			//General.Map.Map.Update();
 			General.MainWindow.RedrawDisplay();
 
-			// Give a new mousemove event to update coordinates
 			if(mouseinside) OnMouseMove(new MouseEventArgs(mousebuttons, 0, (int)mousepos.x, (int)mousepos.y, 0));
 		}
 		
-		// This zooms and scrolls to fit the map in the window
 		[BeginAction("centerinscreen", BaseAction = true)]
 		public void CenterInScreen()
 		{
@@ -357,13 +283,10 @@ namespace CodeImp.DoomBuilder.Editing
 			double bottom = double.MinValue;
 			bool anything = false;
 			
-			// Go for all vertices
 			foreach(Vertex v in General.Map.Map.Vertices)
 			{
-				// Vertex used?
 				if(v.Linedefs.Count > 0)
 				{
-					// Adjust boundaries by vertices
 					if(v.Position.x < left) left = v.Position.x;
 					if(v.Position.x > right) right = v.Position.x;
 					if(v.Position.y < top) top = v.Position.y;
@@ -372,13 +295,10 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 			}
 
-			// Not already found something to center in view?
 			if(!anything)
 			{
-				// Go for all things
 				foreach(Thing t in General.Map.Map.Things)
 				{
-					// Adjust boundaries by vertices
 					if(t.Position.x < left) left = t.Position.x;
 					if(t.Position.x > right) right = t.Position.x;
 					if(t.Position.y < top) top = t.Position.y;
@@ -387,7 +307,6 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 			}
 			
-			// Anything found to center in view?
 			if(anything)
 			{
 				RectangleF area = new RectangleF((float)left, (float)top, (float)(right - left), (float)(bottom - top));
@@ -395,59 +314,44 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 			else
 			{
-				// Default view
 				SetDefaultZoom();
 			}
 		}
 		
-		// This zooms and moves to view the given area
 		public void CenterOnArea(RectangleF area, float padding)
 		{
-			// Add size to the area for better overview
 			area.Inflate(area.Width * padding, area.Height * padding);
 			
-			// Calculate scale to view map at
 			float scalew = General.Map.Graphics.RenderTarget.ClientSize.Width / area.Width;
 			float scaleh = General.Map.Graphics.RenderTarget.ClientSize.Height / area.Height;
 			float scale = scalew < scaleh ? scalew : scaleh;
 			
-			//mxd. Change the view to see the whole map
 			CenterOnCoordinates(new Vector2D(area.Left + area.Width * 0.5f, area.Top + area.Height * 0.5f), scale);
 		}
 
-		//mxd
 		public void CenterOnCoordinates(Vector2D offset, float scale)
 		{
-			// Change the view
 			renderer2d.ScaleView(scale);
 			renderer2d.PositionView((float)offset.x, (float)offset.y);
 			this.OnViewChanged();
 
-			//mxd. Change grid size?
 			MatchGridSizeToDisplayScale();
 			
-			// Redraw
 			General.MainWindow.RedrawDisplay();
 			
-			// Give a new mousemove event to update coordinates
 			if(mouseinside) OnMouseMove(new MouseEventArgs(mousebuttons, 0, (int)mousepos.x, (int)mousepos.y, 0));
 		}
 		
-		// This sets up the default view
 		public void SetDefaultZoom()
 		{
-			// View middle of map at 50% zoom
 			renderer2d.ScaleView(0.5f);
 			renderer2d.PositionView(0.0f, 0.0f);
 			this.OnViewChanged();
 
-			//mxd. Change grid size?
 			MatchGridSizeToDisplayScale();
 			
-			// Redraw
 			General.MainWindow.RedrawDisplay();
 
-			// Give a new mousemove event to update coordinates
 			if(mouseinside) OnMouseMove(new MouseEventArgs(mousebuttons, 0, (int)mousepos.x, (int)mousepos.y, 0));
 		}
 		
@@ -458,7 +362,6 @@ namespace CodeImp.DoomBuilder.Editing
 		{
 		}
 		
-		// This enabled automatic panning, if preferred
 		protected void EnableAutoPanning()
 		{
 			if(General.Settings.AutoScrollSpeed > 0)
@@ -471,7 +374,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		// This disabls automatic panning
 		protected void DisableAutoPanning()
 		{
 			if(autopanenabled)
@@ -485,7 +387,6 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Processing
 
-		// Processing
 		public override void OnProcess(long deltatime)
 		{
 			base.OnProcess(deltatime);
@@ -494,30 +395,24 @@ namespace CodeImp.DoomBuilder.Editing
 			{
 				Vector2D panamount = new Vector2D();
 				
-				// How much to pan the view in X?
 				if(mousepos.x < AUTOPAN_BORDER_SIZE)
 					panamount.x = -AUTOPAN_BORDER_SIZE + mousepos.x;
 				else if(mousepos.x > (General.MainWindow.Display.ClientSize.Width - AUTOPAN_BORDER_SIZE))
 					panamount.x = mousepos.x - (General.MainWindow.Display.ClientSize.Width - AUTOPAN_BORDER_SIZE);
 
-				// How much to pan the view in Y?
 				if(mousepos.y < AUTOPAN_BORDER_SIZE)
 					panamount.y = AUTOPAN_BORDER_SIZE - mousepos.y;
 				else if(mousepos.y > (General.MainWindow.Display.ClientSize.Height - AUTOPAN_BORDER_SIZE))
 					panamount.y = -(mousepos.y - (General.MainWindow.Display.ClientSize.Height - AUTOPAN_BORDER_SIZE));
 
-				// Do any panning?
 				if(panamount.GetManhattanLength() > 0.0f)
 				{
-					// Scale and power this for nicer usability
 					Vector2D pansign = panamount.GetSign();
 					panamount = (panamount * panamount) * pansign * 0.0001f * General.Settings.AutoScrollSpeed / renderer.Scale;
 					
-					// Multiply by delta time
 					panamount.x *= deltatime;
 					panamount.y *= deltatime;
 
-					// Pan the view
 					ScrollBy(panamount.x, panamount.y);
 				}
 			}
@@ -527,72 +422,52 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Input
 
-		// Mouse leaves the display
 		public override void OnMouseLeave(EventArgs e)
 		{
-			// Mouse is outside the display
 			mouseinside = false;
-			mousepos = new Vector2D(float.NaN, float.NaN);
-			mousemappos = mousepos;
-			mousebuttons = MouseButtons.None;
+			Vector2D outside = new Vector2D(double.NaN, double.NaN);
+			if(mousedragging == MouseButtons.None)
+			{
+				mousepos = outside;
+				mousemappos = outside;
+				mousebuttons = MouseButtons.None;
+			}
+			General.MainWindow.UpdateCoordinates(outside, true);
 			
-			// Determine new unprojected mouse coordinates
-			General.MainWindow.UpdateCoordinates(mousemappos, true);
-			
-			// Let the base class know
 			base.OnMouseLeave(e);
 		}
 
-		// Mouse moved inside the display
 		public override void OnMouseMove(MouseEventArgs e)
 		{
-			// Record last position
 			mouseinside = true;
 			mouselastpos = mousepos;
 			mousepos = new Vector2D(e.X, e.Y);
 			mousemappos = renderer2d.DisplayToMap(mousepos);
 			mousebuttons = e.Button;
 			
-			// Update labels in main window
 			General.MainWindow.UpdateCoordinates(mousemappos, true);
 			
-			// Holding a button?
 			if(e.Button != MouseButtons.None)
 			{
-				// Not dragging?
 				if(mousedragging == MouseButtons.None)
 				{
-					// Check if moved enough pixels for dragging
-					Vector2D delta = mousedownpos - mousepos;
-					if((Math.Abs(delta.x) > DRAG_START_MOVE_PIXELS) ||
-					   (Math.Abs(delta.y) > DRAG_START_MOVE_PIXELS))
+					if(IsPastDragThreshold(mousepos.x, mousepos.y))
 					{
-						// Dragging starts now
 						mousedragging = e.Button;
 						OnDragStart(e);
 					}
 				}
 			}
 			
-			// Selecting?
 			if(selecting) OnUpdateMultiSelection();
 
-			// Panning?
 			if(panning) OnUpdateViewPanning();
 			
-			// Let the base class know
 			base.OnMouseMove(e);
 		}
 
-		// Mouse button pressed
-		public override void OnMouseDown(MouseEventArgs e)
+		internal void PrepareMouseDown(MouseEventArgs e)
 		{
-			// A button-down message is allowed to arrive without a preceding mouse-move
-			// message (after focus changes, modal windows and mode switches in particular).
-			// Using the last hover position here made a right-drag pick the old linedef,
-			// or no linedef at all, until entering and leaving Visual Mode happened to
-			// refresh the cached cursor position. Treat the event coordinates as the
-			// authoritative drag origin.
 			mouseinside = true;
 			mouselastpos = mousepos;
 			mousepos = new Vector2D(e.X, e.Y);
@@ -602,43 +477,53 @@ namespace CodeImp.DoomBuilder.Editing
 			mousedownmappos = mousemappos;
 			General.MainWindow.UpdateCoordinates(mousemappos, true);
 
-			//mxd. Looks like in some cases (very detailed maps / slow CPUs) OnMouseUp is not fired
-			// This is my attempt at fixing this...
-			if(e.Button == mousedragging) mousedragging = MouseButtons.None;
-			
-			// Let the base class know
-			base.OnMouseDown(e);
+			mousedragging &= ~e.Button;
 		}
 
-		// Mouse button released
+		internal void UpdateEditReleasePosition(MouseEventArgs e)
+		{
+			if(mousepos.x == e.X && mousepos.y == e.Y) return;
+
+			if((mousedragging & e.Button) != 0 || IsPastDragThreshold(e.X, e.Y))
+				OnMouseMove(new MouseEventArgs(e.Button, 0, e.X, e.Y, 0));
+		}
+
+		internal void CancelMouseEdit(MouseButtons button)
+		{
+			EditReleaseInterrupted = true;
+			editpressed = false;
+			mousebuttons &= ~button;
+			mousedragging &= ~button;
+		}
+
+		private bool IsPastDragThreshold(double x, double y)
+		{
+			return Math.Abs(mousedownpos.x - x) > DRAG_START_MOVE_PIXELS
+				|| Math.Abs(mousedownpos.y - y) > DRAG_START_MOVE_PIXELS;
+		}
+
 		public override void OnMouseUp(MouseEventArgs e)
 		{
-			// Releasing drag button?
-			if(e.Button == mousedragging)
+			mousebuttons &= ~e.Button;
+			if((mousedragging & e.Button) != 0)
 			{
-				// No longer dragging
-				OnDragStop(e);
-				mousedragging = MouseButtons.None;
+				mousedragging &= ~e.Button;
+				if(mousedragging == MouseButtons.None) OnDragStop(e);
 			}
 			
-			// Let the base class know
 			base.OnMouseUp(e);
 		}
 
-		//mxd
 		public override void OnKeyDown(KeyEventArgs e)
 		{
-			// Update marque color when modifier keys are pressed
 			if(selecting && (e.Control || e.Shift) && marqueSelectionMode != GetMultiSelectionMode())
 				OnUpdateMultiSelection();
 
 			base.OnKeyDown(e);
 		}
 
-		//mxd
 		public override void OnKeyUp(KeyEventArgs e)
 		{
-			// Update marque color when modifier keys are released
 			if(selecting && (!e.Control || !e.Shift) && marqueSelectionMode != GetMultiSelectionMode())
 				OnUpdateMultiSelection();
 
@@ -663,13 +548,11 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Display
 
-		// This just refreshes the display
 		public override void OnPresentDisplay()
 		{
 			renderer2d.Present();
 		}
 
-		// This sets the view mode
 		internal static void SetViewMode(ViewMode mode)
 		{
 			General.Map.CRenderer2D.SetViewMode(mode);
@@ -686,10 +569,8 @@ namespace CodeImp.DoomBuilder.Editing
 		/// </summary>
 		public override void OnEngage()
 		{
-			//mxd. Clear display overlay
 			if(renderer.StartOverlay(true))
 			{
-				//mxd. Center 2d view on camera position in 3d view
 				if(General.Settings.GZSynchCameras && !General.Interface.CtrlState 
 					&& General.Editing.PreviousMode != null && General.Editing.PreviousMode.IsSubclassOf(typeof(VisualMode)))
 				{
@@ -700,7 +581,6 @@ namespace CodeImp.DoomBuilder.Editing
 				renderer.Finish();
 			}
 			
-			//mxd. We want map center drawn by default
 			renderer.DrawMapCenter = true;
 
 			base.OnEngage();
@@ -715,7 +595,6 @@ namespace CodeImp.DoomBuilder.Editing
 			base.OnCancel();
 		}
 
-		//mxd
 		public override bool OnMapTestBegin(bool testFromCurrentPosition) 
 		{
 			if(testFromCurrentPosition) 
@@ -728,7 +607,6 @@ namespace CodeImp.DoomBuilder.Editing
 					return false;
 				}
 
-				//now check if cursor is located inside a sector
 				Sector s = General.Map.Map.GetSectorByCoordinates(mousemappos);
 
 				if (s == null)
@@ -737,7 +615,6 @@ namespace CodeImp.DoomBuilder.Editing
 					return false;
 				}
 
-				// Spawning sector height isn't too low to cause a stuck player.
 				int playerheight = General.Map.Config.ReadSetting("thingtypes.players.height", 56);
 				if (s.CeilHeight - s.FloorHeight < playerheight)
 				{
@@ -745,45 +622,36 @@ namespace CodeImp.DoomBuilder.Editing
 					return false;
 				}
 
-				// Capture whether the map was changed before modifying player things.
 				mapWasChangedBeforeTest = General.Map.IsChanged;
 
-				//find Single Player Start. Should be type 1 in all games
 				Thing start = null;
 				
 				foreach(Thing t in General.Map.Map.Things) 
 				{
 					if(t.Type == 1) 
 					{
-						// biwa. In Hexen format and UDMF a map can have multiple valid player starts because of
-						// hubs. The player by default stats at the player start withe arg0 set to 0
 						if ((General.Map.HEXEN || General.Map.UDMF) && t.Args[0] != 0)
 							continue;
 
-						//store thing and position
 						if(start == null) 
 						{
 							start = t;
 						} 
 						else if(t.Index > start.Index) 
 						{
-							//if there are several Player Start 1 things, GZDoom uses one with the biggest index.
 							start = t;
 						}
 					}
 				}
 
-				if(start == null) // biwa. If there's no existing valid player start create one
+				if(start == null)
 				{
 					playerStartIsTempThing = true;
 
-					// We have to circumvent the undo manager when creating the temporary player start, otherwise undoing
-					// stuff will crash: https://github.com/jewalky/UltimateDoomBuilder/issues/573
 					start = General.Map.Map.CreateTempThing();
 
 					if (start != null)
 					{
-						// We have to ignore property changes, otherwise the undo manager will try to record the changes
 						General.Map.UndoRedo.IgnorePropChanges = true;
 						General.Settings.ApplyCleanThingSettings(start, 1);
 					}
@@ -798,11 +666,9 @@ namespace CodeImp.DoomBuilder.Editing
 					playerStartIsTempThing = false;
 				}
 				
-				//store initial position
 				playerStart = start;
 				playerStartPosition = start.Position;
 
-				//everything should be valid, let's move player start here
 				start.Move(new Vector3D(mousemappos.x, mousemappos.y, 0));
 
 				General.Map.UndoRedo.IgnorePropChanges = oldignorepropchanges;
@@ -815,20 +681,17 @@ namespace CodeImp.DoomBuilder.Editing
 		{
 			if(testFromCurrentPosition) 
 			{
-				if (playerStartIsTempThing) // biwa
+				if (playerStartIsTempThing)
 				{
 					General.Map.Map.RemoveThing(playerStart.Index);
 				}
 				else
 				{
-					//restore position
 					playerStart.Move(playerStartPosition);
 				}
 
 				playerStart = null;
 
-				// Restore the value of General.Map.IsChanged before player
-				// things were modified in OnMapTestBegin().
 				if (!mapWasChangedBeforeTest)
 				{
 					General.Map.ForceMapIsChangedFalse();
@@ -843,7 +706,8 @@ namespace CodeImp.DoomBuilder.Editing
 		[BeginAction("classicedit", BaseAction = true)]
 		protected virtual void OnEditBegin()
 		{
-			editpressed = true; //mxd
+			EditReleaseInterrupted = false;
+			editpressed = true;
 		}
 
 		/// <summary>
@@ -853,7 +717,8 @@ namespace CodeImp.DoomBuilder.Editing
 		[EndAction("classicedit", BaseAction = true)]
 		protected virtual void OnEditEnd()
 		{
-			editpressed = false; //mxd
+			EditReleaseInterrupted = false;
+			editpressed = false;
 		}
 
 		/// <summary>
@@ -863,7 +728,7 @@ namespace CodeImp.DoomBuilder.Editing
 		[BeginAction("classicselect", BaseAction = true)]
 		protected virtual void OnSelectBegin()
 		{
-			selectpressed = true;//mxd
+			selectpressed = true;
 		}
 
 		/// <summary>
@@ -873,7 +738,7 @@ namespace CodeImp.DoomBuilder.Editing
 		[EndAction("classicselect", BaseAction = true)]
 		protected virtual void OnSelectEnd()
 		{
-			selectpressed = false;//mxd
+			selectpressed = false;
 			if(selecting) OnEndMultiSelection();
 		}
 
@@ -895,7 +760,6 @@ namespace CodeImp.DoomBuilder.Editing
 			selectstart = mousedownmappos;
 			selectionrect = new RectangleF((float)selectstart.x, (float)selectstart.y, 0, 0);
 
-			//mxd
 			General.Hints.ShowHints(this.GetType(), HintsManager.MULTISELECTION);
 		}
 
@@ -904,7 +768,7 @@ namespace CodeImp.DoomBuilder.Editing
 		/// </summary>
 		protected virtual void OnUpdateMultiSelection()
 		{
-			marqueSelectionMode = GetMultiSelectionMode(); //mxd
+			marqueSelectionMode = GetMultiSelectionMode();
 			
 			selectionrect.X = (float)selectstart.x;
 			selectionrect.Y = (float)selectstart.y;
@@ -924,7 +788,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		//mxd
 		protected virtual MarqueSelectionMode GetMultiSelectionMode()
 		{
 			return MarqueSelectionMode.SELECT;
@@ -936,7 +799,6 @@ namespace CodeImp.DoomBuilder.Editing
 		/// </summary>
 		protected virtual void RenderMultiSelection()
 		{
-			//mxd
 			PixelColor marqueColor;
 
 			switch(marqueSelectionMode) 
@@ -953,7 +815,7 @@ namespace CodeImp.DoomBuilder.Editing
 					marqueColor = General.Colors.Selection.WithAlpha(SELECTION_ALPHA).InverseKeepAlpha();
 					break;
 
-				default: //should be Intersect
+				default:
 					marqueColor = General.Colors.Highlight.WithAlpha(SELECTION_ALPHA).InverseKeepAlpha();
 					break;
 			}
@@ -966,14 +828,10 @@ namespace CodeImp.DoomBuilder.Editing
 		/// </summary>
 		protected virtual void OnUpdateViewPanning()
 		{
-			// We can only drag the map when the mouse pointer is inside
-			// otherwise we don't have coordinates where to drag the map to
 			if(mouseinside && !double.IsNaN(mouselastpos.x) && !double.IsNaN(mouselastpos.y))
 			{
-				// Get the map coordinates of the last mouse posision (before it moved)
 				Vector2D lastmappos = renderer2d.DisplayToMap(mouselastpos);
 				
-				// Do the scroll
 				ScrollBy(lastmappos.x - mousemappos.x, lastmappos.y - mousemappos.y);
 			}
 		}
@@ -1032,7 +890,6 @@ namespace CodeImp.DoomBuilder.Editing
 			SetViewMode(ViewMode.CeilingTextures);
 		}
 
-		//mxd
 		[BeginAction("nextviewmode", BaseAction = true)]
 		protected virtual void NextViewMode()
 		{
@@ -1043,7 +900,6 @@ namespace CodeImp.DoomBuilder.Editing
 			SetViewMode(vmodes[curmode]);
 		}
 
-		//mxd
 		[BeginAction("previousviewmode", BaseAction = true)]
 		protected virtual void PreviousViewMode()
 		{
@@ -1054,21 +910,17 @@ namespace CodeImp.DoomBuilder.Editing
 			SetViewMode(vmodes[curmode]);
 		}
 
-		//mxd
 		[BeginAction("centeroncoordinates", BaseAction = true)]
 		protected virtual void CenterOnCoordinates() 
 		{
-			//show form...
 			CenterOnCoordinatesForm form = new CenterOnCoordinatesForm();
 			if(form.ShowDialog() == DialogResult.OK) 
 			{
-				//center view
 				renderer2d.PositionView((float)form.Coordinates.x, (float)form.Coordinates.y);
 				General.Interface.RedrawDisplay();
 			}
 		}
 
-		//mxd
 		[BeginAction("togglehighlight", BaseAction = true)]
 		protected virtual void ToggleHighlight()
 		{
@@ -1083,14 +935,12 @@ namespace CodeImp.DoomBuilder.Editing
 
 			General.ToastManager.ShowToast("togglehighlight", ToastType.INFO, "Changed highlight", message, new StatusInfo(StatusType.Action, shortmessage));
 
-			// Redraw display to show changes
 			General.Interface.RedrawDisplay();
 		}
 
 		#endregion
 	}
 
-	//mxd
 	public enum MarqueSelectionMode
 	{
 		SELECT,

@@ -1,15 +1,8 @@
-//**************************************************************************
-//**
-//** zspecials.acs
-//**
-//**************************************************************************
 
 special
-//	  1:Polyobj_StartLine
 	  2:Polyobj_RotateLeft(3),
 	  3:Polyobj_RotateRight(3),
 	  4:Polyobj_Move(4),
-//	  5:Polyobj_ExplicitLine
 	  6:Polyobj_MoveTimes8(4),
 	  7:Polyobj_DoorSwing(4),
 	  8:Polyobj_DoorSlide(5),
@@ -20,7 +13,6 @@ special
 	 13:Door_LockedRaise(4,5),
 	 14:Door_Animated(3,4),
 	 15:Autosave(0),
-//	 16:Transfer_WallLight
 	 17:Thing_Raise(1,2),
 	 18:StartConversation(1,2),
 	 19:Thing_Stop(1),
@@ -52,17 +44,13 @@ special
 	 45:Ceiling_CrushRaiseAndStay(3,4),
 	 46:Floor_CrushStop(1),
 	 47:Ceiling_MoveToValue(3,5),
-//	 48:Sector_Attach3dMidtex
 	 49:GlassBreak(0,2),
-//	 50:ExtraFloor_LightOnly
 	 51:Sector_SetLink(4),
 	 52:Scroll_Wall(5),
 	 53:Line_SetTextureOffset(5),
 	 54:Sector_ChangeFlags(3),
 	 55:Line_SetBlocking(3),
 	 56:Line_SetTextureScale(5),
-//	 57: Sector_SetPortal
-//	 58: Sector_CopyScroller
 	 59:Polyobj_OR_MoveToSpot(3),
 	 60:Plat_PerpetualRaise(3),
  	 61:Plat_Stop(1,2),
@@ -104,10 +92,6 @@ special
 	 97:Ceiling_LowerAndCrushDist(3,5),
 	 98:Sector_SetTranslucent(3,4),
 	 99:Floor_RaiseAndCrushDoom(3,4),
-//	100:Scroll_Texture_Left
-//	101:Scroll_Texture_Right
-//	102:Scroll_Texture_Up
-//	103:Scroll_Texture_Down
 	104:Ceiling_CrushAndRaiseSilentDist(4,5),
 	105:Door_WaitRaise(4,5),
 	106:Door_WaitClose(3,4),
@@ -122,16 +106,14 @@ special
 	115:Light_Flicker(3),
 	116:Light_Strobe(5),
 	117:Light_Stop(1),
-//	118:Plane_Copy
 	119:Thing_Damage(2,3),
 	120:Radius_Quake(5),
-//	121:Line_SetIdentification
 	
 	125:Thing_Move(2,3),
 	
 	127:Thing_SetSpecial(5),
 	128:ThrustThingZ(4),
-	129:UsePuzzleItem(0),	// only for setting it on a line. Cannot be called!
+	129:UsePuzzleItem(0),
 	130:Thing_Activate(1),
 	131:Thing_Deactivate(1),
 	132:Thing_Remove(1),
@@ -144,20 +126,18 @@ special
 	139:Thing_SpawnFacing(2,4),
 	140:Sector_ChangeSound(2),
 	
-	143:Player_RemoveItem(2),			// Skulltag Functions
-	144:Player_GiveItem(2),				// Skulltag Functions
-	145:Player_SetTeam(1),				// Skulltag Functions
+	143:Player_RemoveItem(2),
+	144:Player_GiveItem(2),
+	145:Player_SetTeam(1),
 	150:Line_SetHealth(2),
 	151:Sector_SetHealth(3),
-	152:Team_Score(2),					// Skulltag Functions
-	153:Team_GivePoints(3),				// Skulltag Functions
+	152:Team_Score(2),
+	153:Team_GivePoints(3),
 	154:Teleport_NoStop(2, 3),
 
-	157:SetGlobalFogParameter(2),		// GZDoom only!
+	157:SetGlobalFogParameter(2),
 	158:FS_Execute(1,4),
-	159:Sector_SetPlaneReflection(3),	// GZDoom only!
-//	160:Sector_Set3DFloor
-//	161:Sector_SetContents
+	159:Sector_SetPlaneReflection(3),
 	
 	168:Ceiling_CrushAndRaiseDist(3,5),
 	169:Generic_Crusher2(5),
@@ -172,7 +152,6 @@ special
 	178:Thing_ProjectileAimed(4,5),
 	179:ChangeSkill(1),
 	180:Thing_SetTranslation(2),
-//	181:Plane_Align,
 	182:Line_Mirror(0),
 	183:Line_AlignCeiling(2),
 	184:Line_AlignFloor(2),
@@ -199,9 +178,6 @@ special
 	206:Plat_DownWaitUpStayLip(4,5),
 	207:Plat_PerpetualRaiseLip(4),
 	208:TranslucentLine(2,3),
-//	209:Transfer_Heights,
-//	210:Transfer_FloorLight,
-//	211:Transfer_CeilingLight,
 	212:Sector_SetColor(4,5),
 	213:Sector_SetFade(4),
 	214:Sector_SetDamage(3,5),
@@ -212,12 +188,9 @@ special
 	219:Sector_SetFriction(2),
 	220:Sector_SetCurrent(4),
 	221:Scroll_Texture_Both(5),
-//	222:Scroll_Texture_Model,
 	223:Scroll_Floor(4),
 	224:Scroll_Ceiling(4),
-//	225:Scroll_Texture_Offsets,
 	226:ACS_ExecuteAlways(2,5),
-//	227:PointPush_SetForce,
 	228:Plat_RaiseAndStayTx0(2,3),
 	229:Thing_SetGoal(3,4),
 	230:Plat_UpByValueStayTx(3),
@@ -247,7 +220,6 @@ special
 	254:Ceiling_LowerToFloor(2,5),
 	255:Ceiling_CrushRaiseAndStaySilA(4,5),
 
-	// These are specialized versions of the Generic_* specials which are defined for EE Extradata.
 	256:Floor_LowerToHighestEE(2, 3),
 	257:Floor_RaiseToLowest(2, 3),
 	258:Floor_LowerToLowestCeiling(2,3),
@@ -266,7 +238,6 @@ special
 	271:Stairs_BuildUpDoomSync(4),
 	272:Stairs_BuildDownDoomSync(4),
 	
-	// New additions can go above 255 now.
 	273:Stairs_BuildUpDoomCrush(5),
 	274:Door_AnimatedClose(2),
 	275:Floor_Stop(1),
@@ -278,12 +249,8 @@ special
 	281:Line_SetAutomapFlags(3),
 	282:Line_SetAutomapStyle(2),
 	
-	// new to Eternity
-//	300:Portal_Define(5),
-//	301:Line_QuickPortal(1),
 	
 	
-	// internal functions have negative values
 	-1:GetLineUDMFInt(2),
 	-2:GetLineUDMFFixed(2),
 	-3:GetThingUDMFInt(2),
@@ -348,7 +315,7 @@ special
 	-62:StopSound(1,2),
 	-63:strcmp(2,3),
 	-64:stricmp(2,3),
-	-64:strcasecmp(2,3),	// an alias for stricmp
+	-64:strcasecmp(2,3),
 	-65:StrLeft(2),
 	-66:StrRight(2),
 	-67:StrMid(3),
@@ -385,7 +352,6 @@ special
 	-98:CheckProximity(3, 6),
 	-99:CheckActorState(2,3),
 	
-	// Zandronum's
 	-100:ResetMap(0),
 	-101:PlayerIsSpectator(1),
 	-102:ConsolePlayerNumber(0),
@@ -435,9 +401,8 @@ special
 	-149:GetMapRotationSize(0),
 	-150:GetMapRotationInfo(2),
 
-	// -1xx are reserved for Zandronum
 	-200:CheckClass(1),
-	-201:DamageActor(6), // [arookas]
+	-201:DamageActor(6),
 	-202:SetActorFlag(3),
 	-203:SetTranslation(2),
 	-204:GetActorFloorTexture(1),
@@ -446,22 +411,19 @@ special
 	-207:Floor(1),
 	-208:Round(1),
 	-209:Ceil(1),
-	-210:ScriptCall(2, 100),	// ACS does not know varargs so use something large as maximum.
+	-210:ScriptCall(2, 100),
 	-211:StartSlideshow(1),
 	-212:GetSectorHealth(2),
 	-213:GetLineHealth(1),
 	
 	
-	// Eternity's
 	-300:GetLineX(3),
 	-301:GetLineY(3),
 	-302:SetAirFriction(1),
 	
-	// GZDoom OpenGL
 	-400:SetSectorGlow(6),
 	-401:SetFogDensity(2),
 	
-	// ZDaemon's
 	-19620:GetTeamScore(1),
 	-19621:SetTeamScore(2),
 	

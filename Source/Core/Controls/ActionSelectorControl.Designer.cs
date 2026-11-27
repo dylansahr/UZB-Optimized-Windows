@@ -33,9 +33,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.numberpanel = new System.Windows.Forms.Panel();
 			this.numberpanel.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// number
-			// 
 			this.number.BorderStyle = System.Windows.Forms.BorderStyle.None;
 			this.number.ImeMode = System.Windows.Forms.ImeMode.Off;
 			this.number.Location = new System.Drawing.Point(3, 1);
@@ -47,9 +44,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.number.TextChanged += new System.EventHandler(this.number_TextChanged);
 			this.number.KeyDown += new System.Windows.Forms.KeyEventHandler(this.number_KeyDown);
 			this.number.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.number_KeyPress);
-			// 
-			// list
-			// 
 			this.list.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
 			this.list.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.list.FormattingEnabled = true;
@@ -63,9 +57,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.list.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.list_DrawItem);
 			this.list.SelectionChangeCommitted += new System.EventHandler(this.list_SelectionChangeCommitted);
 			this.list.DropDownClosed += new System.EventHandler(this.list_DropDownClosed);
-			// 
-			// numberpanel
-			// 
 			this.numberpanel.BackColor = System.Drawing.SystemColors.Window;
 			this.numberpanel.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.numberpanel.Controls.Add(this.number);
@@ -73,9 +64,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.numberpanel.Name = "numberpanel";
 			this.numberpanel.Size = new System.Drawing.Size(53, 21);
 			this.numberpanel.TabIndex = 0;
-			// 
-			// ActionSelectorControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackColor = System.Drawing.Color.Transparent;

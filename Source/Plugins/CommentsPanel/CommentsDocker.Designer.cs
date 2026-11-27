@@ -2,17 +2,17 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 {
 	partial class CommentsDocker
 	{
-		/// <summary> 
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
 		#region Component Designer generated code
 
-		/// <summary> 
-		/// Required method for Designer support - do not modify 
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.components = new System.ComponentModel.Container();
@@ -40,9 +40,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.contextmenu.SuspendLayout();
 			this.addcommentgroup.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// optionsgroup
-			// 
 			this.optionsgroup.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.optionsgroup.Controls.Add(this.clickselects);
@@ -52,9 +49,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.optionsgroup.Size = new System.Drawing.Size(244, 93);
 			this.optionsgroup.TabIndex = 1;
 			this.optionsgroup.TabStop = false;
-			// 
-			// clickselects
-			// 
 			this.clickselects.AutoSize = true;
 			this.clickselects.Location = new System.Drawing.Point(15, 57);
 			this.clickselects.Name = "clickselects";
@@ -63,9 +57,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.clickselects.Text = "Select on click";
 			this.clickselects.UseVisualStyleBackColor = true;
 			this.clickselects.CheckedChanged += new System.EventHandler(this.clickselects_CheckedChanged);
-			// 
-			// filtermode
-			// 
 			this.filtermode.AutoSize = true;
 			this.filtermode.Location = new System.Drawing.Point(15, 25);
 			this.filtermode.Name = "filtermode";
@@ -74,9 +65,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.filtermode.Text = "Comments from this mode only";
 			this.filtermode.UseVisualStyleBackColor = true;
 			this.filtermode.CheckedChanged += new System.EventHandler(this.filtermode_CheckedChanged);
-			// 
-			// grid
-			// 
 			this.grid.AllowUserToAddRows = false;
 			this.grid.AllowUserToDeleteRows = false;
 			this.grid.AllowUserToResizeColumns = false;
@@ -115,9 +103,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.grid.Leave += new System.EventHandler(this.grid_Leave);
 			this.grid.MouseDown += new System.Windows.Forms.MouseEventHandler(this.grid_MouseDown);
 			this.grid.MouseUp += new System.Windows.Forms.MouseEventHandler(this.grid_MouseUp);
-			// 
-			// iconcolumn
-			// 
 			this.iconcolumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
 			this.iconcolumn.HeaderText = "Icon";
 			this.iconcolumn.MinimumWidth = 20;
@@ -125,20 +110,11 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.iconcolumn.ReadOnly = true;
 			this.iconcolumn.Resizable = System.Windows.Forms.DataGridViewTriState.False;
 			this.iconcolumn.Width = 24;
-			// 
-			// textcolumn
-			// 
 			this.textcolumn.HeaderText = "Text";
 			this.textcolumn.Name = "textcolumn";
 			this.textcolumn.ReadOnly = true;
-			// 
-			// updatetimer
-			// 
 			this.updatetimer.Interval = 750;
 			this.updatetimer.Tick += new System.EventHandler(this.updatetimer_Tick);
-			// 
-			// contextmenu
-			// 
 			this.contextmenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.editobjectitem,
             this.toolStripMenuItem1,
@@ -149,49 +125,28 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.contextmenu.Name = "contextMenuStrip1";
 			this.contextmenu.Size = new System.Drawing.Size(175, 116);
 			this.contextmenu.Closed += new System.Windows.Forms.ToolStripDropDownClosedEventHandler(this.contextmenu_Closed);
-			// 
-			// editobjectitem
-			// 
 			this.editobjectitem.Name = "editobjectitem";
 			this.editobjectitem.Size = new System.Drawing.Size(174, 22);
 			this.editobjectitem.Text = "Edit Objects";
 			this.editobjectitem.Click += new System.EventHandler(this.editobjectitem_Click);
-			// 
-			// toolStripMenuItem1
-			// 
 			this.toolStripMenuItem1.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.toolStripMenuItem1.Name = "toolStripMenuItem1";
 			this.toolStripMenuItem1.Size = new System.Drawing.Size(171, 6);
-			// 
-			// selectitem
-			// 
 			this.selectitem.Name = "selectitem";
 			this.selectitem.Size = new System.Drawing.Size(174, 22);
 			this.selectitem.Text = "Select";
 			this.selectitem.Click += new System.EventHandler(this.selectitem_Click);
-			// 
-			// selectadditiveitem
-			// 
 			this.selectadditiveitem.Name = "selectadditiveitem";
 			this.selectadditiveitem.Size = new System.Drawing.Size(174, 22);
 			this.selectadditiveitem.Text = "Select Additive";
 			this.selectadditiveitem.Click += new System.EventHandler(this.selectadditiveitem_Click);
-			// 
-			// toolStripMenuItem2
-			// 
 			this.toolStripMenuItem2.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.toolStripMenuItem2.Name = "toolStripMenuItem2";
 			this.toolStripMenuItem2.Size = new System.Drawing.Size(171, 6);
-			// 
-			// removecommentsitem
-			// 
 			this.removecommentsitem.Name = "removecommentsitem";
 			this.removecommentsitem.Size = new System.Drawing.Size(174, 22);
 			this.removecommentsitem.Text = "Remove Comment";
 			this.removecommentsitem.Click += new System.EventHandler(this.removecommentsitem_Click);
-			// 
-			// addcomment
-			// 
 			this.addcomment.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.addcomment.Location = new System.Drawing.Point(6, 45);
@@ -201,9 +156,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.addcomment.Text = "Set Selection Comment";
 			this.addcomment.UseVisualStyleBackColor = true;
 			this.addcomment.Click += new System.EventHandler(this.addcomment_Click);
-			// 
-			// addcommentgroup
-			// 
 			this.addcommentgroup.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.addcommentgroup.Controls.Add(this.addcommenttext);
@@ -213,9 +165,6 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.addcommentgroup.Size = new System.Drawing.Size(244, 84);
 			this.addcommentgroup.TabIndex = 8;
 			this.addcommentgroup.TabStop = false;
-			// 
-			// addcommenttext
-			// 
 			this.addcommenttext.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.addcommenttext.Location = new System.Drawing.Point(6, 19);
@@ -223,14 +172,8 @@ namespace CodeImp.DoomBuilder.CommentsPanel
 			this.addcommenttext.Size = new System.Drawing.Size(232, 20);
 			this.addcommenttext.TabIndex = 8;
 			this.addcommenttext.KeyDown += new System.Windows.Forms.KeyEventHandler(this.addcommenttext_KeyDown);
-			// 
-			// enabledtimer
-			// 
 			this.enabledtimer.Interval = 333;
 			this.enabledtimer.Tick += new System.EventHandler(this.enabledtimer_Tick);
-			// 
-			// CommentsDocker
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.addcommentgroup);

@@ -7,7 +7,6 @@ using System.Text;
 
 namespace CodeImp.DoomBuilder.IO
 {
-	// Keep the saved TEXTMAP and the compiled nodes in the same index order.
 	internal sealed class UdmfNodeInput
 	{
 		private static readonly byte[] CompactSRB2Header = Encoding.ASCII.GetBytes(UniversalStreamReader.CompactSRB2Namespace);
@@ -39,8 +38,6 @@ namespace CodeImp.DoomBuilder.IO
 				return new UdmfNodeInput(restored, true);
 			}
 
-			// A second rebuild of an already restored map must keep its compact
-			// TEXTMAP. ZDBSP expands it and may renumber vertices when it does so.
 			return text.Take(CompactSRB2Header.Length).SequenceEqual(CompactSRB2Header) ? new UdmfNodeInput(text) : null;
 		}
 
@@ -130,8 +127,6 @@ namespace CodeImp.DoomBuilder.IO
 				&& Math.Abs(Number(a, "y") - Number(b, "y")) <= tolerance;
 		}
 
-		// ZDBSP may renumber original vertices or drop unused ones. Rewrite the
-		// seg indices to the saved TEXTMAP order while keeping the split vertices.
 		private static void CheckNodeSegments(WAD wad, int textmap, int linecount, int vertexcount, int[] vertexmap, bool remap)
 		{
 			int index = textmap + 1;
@@ -164,7 +159,7 @@ namespace CodeImp.DoomBuilder.IO
 				{
 					CheckVertex(reader, writer, vertexcount, vertexmap, added, remap);
 					if(normal) CheckVertex(reader, writer, vertexcount, vertexmap, added, remap);
-					else stream.Position += 4; // Partner segment.
+					else stream.Position += 4;
 					uint line = widelines ? reader.ReadUInt32() : reader.ReadUInt16();
 					uint miniseg = widelines ? uint.MaxValue : ushort.MaxValue;
 					byte side = reader.ReadByte();

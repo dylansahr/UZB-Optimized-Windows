@@ -76,7 +76,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Constructor
 
-		// Constructor
 		public OptimizedListView()
 		{
 			this.DoubleBuffered = true;
@@ -87,42 +86,37 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Methods
 
-		//mxd. Collapsible groups support. Created using http://www.codeproject.com/Articles/31276/Add-Group-Collapse-Behavior-on-a-Listview-Control as a reference
 		public bool SetGroupCollapsed(ListViewGroup group, bool collapsed) 
 		{
-			// Insanity checks...
 			if(!this.Groups.Contains(group)) return false;
-			if(Environment.OSVersion.Version.Major < 6) return false; //Only Vista and forward allows collapse of ListViewGroups
+			if(Environment.OSVersion.Version.Major < 6) return false;
 			if(this.InvokeRequired) return (bool)this.Invoke(new CallBackSetGroupCollapsible(SetGroupCollapsed), group, collapsed);
 
 			LVGROUP groupstruct = new LVGROUP();
 			groupstruct.cbSize = Marshal.SizeOf(typeof(LVGROUP));
 			groupstruct.state = (int)((collapsed ? GroupState.COLLAPSED : GroupState.EXPANDED) | GroupState.COLLAPSIBLE);
 			groupstruct.stateMask = (int)(GroupState.COLLAPSIBLE | GroupState.COLLAPSED);
-			groupstruct.mask = 4; // LVGF_STATE 
-			SendMessage(this.Handle, 0x1000 + 147, GetGroupID(group), ref groupstruct); // #define LVM_SETGROUPINFO (LVM_FIRST + 147)
+			groupstruct.mask = 4;
+			SendMessage(this.Handle, 0x1000 + 147, GetGroupID(group), ref groupstruct);
 
 			return true;
 		}
 
-		//mxd. Collapsible groups support. Created using http://fed.googlecode.com/svn/trunk/Plain.Forms/ListViewGroupEx.cs as a reference
 		public bool IsGroupCollapsed(ListViewGroup group) 
 		{
-			// Insanity checks...
 			if(!this.Groups.Contains(group)) return false;
-			if(Environment.OSVersion.Version.Major < 6) return false; //Only Vista and forward allows collapse of ListViewGroups
+			if(Environment.OSVersion.Version.Major < 6) return false;
 			if(this.InvokeRequired) return (bool)this.Invoke(new CallBackGetGroupCollapsed(IsGroupCollapsed), group);
 
 			LVGROUP groupstruct = new LVGROUP();
 			groupstruct.cbSize = Marshal.SizeOf(typeof(LVGROUP));
 			groupstruct.stateMask = (int)(GroupState.COLLAPSIBLE | GroupState.COLLAPSED);
-			groupstruct.mask = 4; // LVGF_STATE
+			groupstruct.mask = 4;
 
-			SendMessage(this.Handle, 0x1000 + 149, GetGroupID(group), ref groupstruct); // #define LVM_GETGROUPINFO (LVM_FIRST + 149)
+			SendMessage(this.Handle, 0x1000 + 149, GetGroupID(group), ref groupstruct);
 			return (groupstruct.state & (int)GroupState.COLLAPSED) != 0;
 		}
 
-		//mxd.
 		private static int GetGroupID(ListViewGroup group) 
 		{
 			int id = int.MinValue;
@@ -138,12 +132,11 @@ namespace CodeImp.DoomBuilder.Controls
 			return id;
 		}
 
-		//mxd. Required to make "Expand/Collapse" group header button work.
 		protected override void WndProc(ref Message m) 
 		{
 			switch(m.Msg) 
 			{
-				case 0x202: // WM_LBUTTONUP
+				case 0x202:
 					base.DefWndProc(ref m);
 					base.WndProc(ref m);
 					break;

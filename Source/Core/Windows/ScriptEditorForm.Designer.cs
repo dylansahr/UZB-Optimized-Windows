@@ -31,9 +31,6 @@ namespace CodeImp.DoomBuilder.Windows
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ScriptEditorForm));
             this.editor = new CodeImp.DoomBuilder.Controls.ScriptEditorPanel();
             this.SuspendLayout();
-            // 
-            // editor
-            // 
             this.editor.BackColor = System.Drawing.SystemColors.Control;
             this.editor.Dock = System.Windows.Forms.DockStyle.Fill;
             this.editor.Location = new System.Drawing.Point(0, 0);
@@ -41,9 +38,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.editor.Size = new System.Drawing.Size(729, 574);
             this.editor.TabIndex = 0;
             this.editor.TabStop = false;
-            // 
-            // ScriptEditorForm
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.ClientSize = new System.Drawing.Size(729, 574);

@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -6,9 +5,6 @@
 
 `#description Remove unused tags and linedef actions. Keep in mind seemingly unused tags may be used by external scripts, so use with caution!`;
 
-// Example:
-// [409, [0, 1]] reads as:
-// "Linedef action 409 uses arguments 0 and 1 to reference sector tags"
 const lineArgsWithSectorIDs = new Map([
     [6, [0]],
     [7, [0]],
@@ -77,9 +73,6 @@ const lineArgsWithSectorIDs = new Map([
     [720, [0, 1, 2, 3]],
 ]);
 
-// Example:
-// [74, [0, 3]] reads as:
-// "Linedef action 74 uses arguments 0 and 3 to reference linedef tags"
 const lineArgsWithLineIDs = new Map([
     [64, [0]],
     [20, [4]],
@@ -102,9 +95,6 @@ const lineArgsWithLineIDs = new Map([
     [502, [0]],
 ]);
 
-// Example:
-// [20, [0, 1]] reads as:
-// "Linedef action 20 uses arguments 0 and 1 to reference thing tags"
 const lineArgsWithThingIDs = new Map([
     [20, [0, 1]],
     [30, [0]],
@@ -125,9 +115,6 @@ const lineArgsWithThingIDs = new Map([
     [704, [1, 2, 3]],
 ]);
 
-// Example:
-// [200, [2, 3, 4]] reads as:
-// "Thing type 200 uses arguments 2, 3 and 4 to reference linedef tags"
 const thingArgsWithLineIDs = new Map([
     [110, [0]],
     [200, [2, 3, 4]],
@@ -178,7 +165,6 @@ const thingArgsWithLineIDs = new Map([
     [1807, [0]],
 ]);
 
-// Linedef actions that will be automatically cleared if no longer used
 const clearableLineActions = new Set([
     2,
     8,

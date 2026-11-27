@@ -38,18 +38,15 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public SimpleTextureImage(string name, string lumpname, float scalex, float scaley)
 		{
-			// Initialize
 			this.scale.x = scalex;
 			this.scale.y = scaley;
 			this.lumpname = lumpname;
 			texturenamespace = TextureNamespace.TEXTURE;
 			SetName(name);
-			virtualname = "[Textures]/" + this.name; //mxd
+			virtualname = "[Textures]/" + this.name;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -57,20 +54,17 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		// This loads the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
-			// Get the patch data stream
 			Bitmap bitmap = null;
             string error = null;
-			string patchlocation = string.Empty; //mxd
+			string patchlocation = string.Empty;
 			Stream patchdata = General.Map.Data.GetTextureData(lumpname, hasLongName, ref patchlocation);
 			if(patchdata != null)
 			{
-				// Copy patch data to memory
 				byte[] membytes = new byte[(int)patchdata.Length];
 
-				lock(patchdata) //mxd
+				lock(patchdata)
 				{
 					patchdata.Seek(0, SeekOrigin.Begin);
 					patchdata.Read(membytes, 0, (int)patchdata.Length);
@@ -81,13 +75,11 @@ namespace CodeImp.DoomBuilder.Data
 
 				bitmap = ImageDataFormat.TryLoadImage(mem, ImageDataFormat.DOOMPICTURE, General.Map.Data.Palette);
 
-				// Not loaded?
 				if(bitmap == null)
 				{
 					error = "Image lump \"" + Path.Combine(patchlocation, lumpname) + "\" data format could not be read, while loading texture \"" + this.Name + "\". Does this lump contain valid picture data at all?";
 				}
 
-				// Done
 				mem.Dispose();
 			}
 			else

@@ -28,16 +28,13 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		public VisualVertexHandle() 
 		{
-			// Create geometry
 			ReloadResource();
 
-			// Register as resource
 			General.Map.Graphics.RegisterResource(this);
 		}
 
 		public void Dispose() 
 		{
-			// Not already disposed?
 			if(!isdisposed) 
 			{
 				if(upper != null) upper.Dispose();
@@ -45,10 +42,8 @@ namespace CodeImp.DoomBuilder.Rendering
 				if(lower != null) lower.Dispose();
 				lower = null;
 
-				// Unregister resource
 				General.Map.Graphics.UnregisterResource(this);
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -57,8 +52,6 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Methods
 
-		// This is called resets when the device is reset
-		// (when resized or display adapter was changed)
 		public void ReloadResource() 
 		{
 			float radius = VisualVertex.DEFAULT_SIZE * General.Settings.GZVertexScale3D;
@@ -101,11 +94,8 @@ namespace CodeImp.DoomBuilder.Rendering
             General.Map.Graphics.SetBufferData(lower, vl);
 		}
 
-		// This is called before a device is reset
-		// (when resized or display adapter was changed)
 		public void UnloadResource() 
 		{
-			// Trash geometry buffers
 			if(upper != null) upper.Dispose();
 			upper = null;
 			if(lower != null) lower.Dispose();

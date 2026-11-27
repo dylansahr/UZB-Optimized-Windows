@@ -64,7 +64,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			List<SlopeVertexGroup> svgs = ((SlopeMode)General.Editing.Mode).GetSelectedSlopeVertexGroups();
 
-			// Can only add sectors to one slope vertex group
 			if (svgs.Count != 1)
 				return;
 
@@ -99,7 +98,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			List<SlopeVertexGroup> svgs = ((SlopeMode)General.Editing.Mode).GetSelectedSlopeVertexGroups();
 
-			// Can only add sectors to one slope vertex group
 			if (svgs.Count != 1)
 				return;
 
@@ -132,8 +130,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private void addsectorscontextmenu_Opening(object sender, CancelEventArgs e)
 		{
-			// Disable adding if more than one slope vertex group is selected,
-			// otherwise enable adding
 			List<SlopeVertexGroup> svgs = ((SlopeMode)General.Editing.Mode).GetSelectedSlopeVertexGroups();
 
 			addslopefloor.Enabled = svgs.Count == 1;

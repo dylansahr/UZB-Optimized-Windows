@@ -13,7 +13,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 	internal enum ImageBrowserItemType
 	{
-		// Values order is used when sorting ImageBrowserItems!
 		FOLDER_UP,
 		FOLDER,
 		IMAGE,
@@ -49,10 +48,7 @@ namespace CodeImp.DoomBuilder.Controls
 		public virtual bool IsPreviewLoaded { get { return icon.IsPreviewLoaded; } }
 		public bool ShowFullName { set { showfullname = value; } get { return showfullname && (!(icon is PK3FileImage) || !((PK3FileImage)icon).IsBadForLongTextureNames); } }
 		public virtual string TextureName { get { return (ShowFullName ? icon.Name : icon.ShortName); } }
-		public virtual int TextureNameWidth { get { return ShowFullName ? icon.NameWidth : icon.ShortNameWidth; } } // biwa
-		// Layout can involve tens of thousands of entries. Use a conservative width
-		// estimate there and reserve the exact GDI measurement for items that are
-		// actually painted on screen.
+		public virtual int TextureNameWidth { get { return ShowFullName ? icon.NameWidth : icon.ShortNameWidth; } }
 		public virtual int EstimatedTextureNameWidth { get { return TextureName.Length * 9 + 6; } }
 		public string ToolTip { get { return tooltip; } }
 
@@ -60,16 +56,14 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Constructor
 
-		// Constructors
-		protected ImageBrowserItem() { } //mxd. Needed for inheritance...
+		protected ImageBrowserItem() { }
 		public ImageBrowserItem(ImageData icon, string tooltip, bool showfullname)
 		{
-			// Initialize
 			this.icon = icon;
-			this.itemtype = ImageBrowserItemType.IMAGE; //mxd
-			this.showfullname = showfullname; //mxd
-			this.imageloaded = icon.IsPreviewLoaded; //mxd
-			this.tooltip = tooltip; //mxd
+			this.itemtype = ImageBrowserItemType.IMAGE;
+			this.showfullname = showfullname;
+			this.imageloaded = icon.IsPreviewLoaded;
+			this.tooltip = tooltip;
 		}
 
 		#endregion
@@ -90,9 +84,8 @@ namespace CodeImp.DoomBuilder.Controls
         {
             if (size_builder == null)
             {
-                size_builder = new StringBuilder(11); // 11 for 2 parens + 1 'x' + 4 * 2 numbers
+                size_builder = new StringBuilder(11);
             }
-            // Pick colors and brushes
             if (General.Settings.BlackBrowsers)
             {
                 bgcolor = Color.Black;
@@ -106,9 +99,6 @@ namespace CodeImp.DoomBuilder.Controls
                 }
                 else
                 {
-                    // FIXME - ano - okay this is a bit off
-                    // [ZZ] this is not "a bit" off. this is completely off. especially when items have different sizes.
-                    //      moved to item drawing.
                 }
 
                 frame_used = Pens.Orange;
@@ -178,10 +168,8 @@ namespace CodeImp.DoomBuilder.Controls
             int ix = (iw < w ? x + (w - iw) / 2 : x);
 			int iy = (ih < h2 ? y + (h2 - ih) / 2 : y);
 
-			// Item bg
 			g.FillRectangle(bgbrush, x - 2, y - 2, w + 3, h + 8 + messageBoxFontHeight);
 
-            // Selected image bg
             if (selected)
             {
                 if (!classicview)
@@ -190,7 +178,6 @@ namespace CodeImp.DoomBuilder.Controls
                 }
                 else
                 {
-                    // calculate selectedbgbrush here. once.
                     Color topselected = Color.FromArgb(255, 37, 67, 151);
                     Color bottomselected = Color.FromArgb(255, 1, 20, 83);
                     selectedbgbrush = new LinearGradientBrush(new Point(x - 2, y - 3), new Point(x - 2, y + h + fontH), topselected, bottomselected);
@@ -199,16 +186,13 @@ namespace CodeImp.DoomBuilder.Controls
                 }
             }
 
-			// Image
 			g.DrawImage(bmp, ix, iy, iw, ih);
 
-			// Frame
 			if(selected && !classicview)
 			{
 				g.DrawRectangle(selection, x - 1, y - 1, w + 1, h2 + 1);
 				g.DrawRectangle(selection, x - 2, y - 2, w + 3, h2 + 3);
 
-				// Image name bg
 				g.FillRectangle(selectionbrush, x - 2, y + h2 + 2, w + 4, messageBoxFontHeight + (General.Settings.TextureSizesBelow ? fontH : 0));
 			}
 			else if (!classicview)
@@ -216,17 +200,13 @@ namespace CodeImp.DoomBuilder.Controls
                 g.DrawRectangle(used ? frame_used : frame_unused , x - 1, y - 1, w + 1, h2 + 1);
 			}
 
-            // Image name
             float textureNameX = classicview ? (x + (float)w / 2 - TextureNameWidth / 2) : (x - 2);
             g.DrawString(TextureName, messageBoxFont, (selected ? selectiontextbrush : (used ? fgbrush_used : fgbrush_unused)), textureNameX, y + h2 + 1);
 
-			// Image size
 			if(General.Settings.ShowTextureSizes && icon.IsPreviewLoaded && itemtype == ImageBrowserItemType.IMAGE)
 			{
                 if (!General.Settings.TextureSizesBelow)
                 {
-                    //string imagesize = Math.Abs(icon.ScaledWidth) + "x" + Math.Abs(icon.ScaledHeight);
-                    //ano - let's do this with a stringbuilder instead
                     size_builder.Length = 0;
                     size_builder.Append(Math.Abs(icon.ScaledWidth));
                     size_builder.Append('x');
@@ -238,7 +218,6 @@ namespace CodeImp.DoomBuilder.Controls
                     textsize.Width += 2;
                     textsize.Height -= 3;
 
-                    // Draw bg
                     if (selected)
                     {
                         g.FillRectangle(selectionbrush, x, y, textsize.Width, textsize.Height);
@@ -252,8 +231,6 @@ namespace CodeImp.DoomBuilder.Controls
                 }
                 else
                 {
-                    //string imagesize = "(" + Math.Abs(icon.ScaledWidth) + "x" + Math.Abs(icon.ScaledHeight) + ")";
-                    //ano - let's do this with a stringbuilder instead
                     size_builder.Length = 0;
                     size_builder.Append("(");
                     size_builder.Append(Math.Abs(icon.ScaledWidth));
@@ -263,9 +240,8 @@ namespace CodeImp.DoomBuilder.Controls
 
                     string imagesize = size_builder.ToString();
 
-                    // [ZZ] we can't draw it with the regular font: it blends in with the texture name.
                     SolidBrush brush = new SolidBrush(((SolidBrush)(selected ? selectiontextbrush : (used ? fgbrush_used : fgbrush_unused))).Color);
-                    brush.Color = Color.FromArgb((int)(brush.Color.A/* * 0.75f*/), brush.Color.R, brush.Color.G, brush.Color.B);
+                    brush.Color = Color.FromArgb((int)(brush.Color.A ), brush.Color.R, brush.Color.G, brush.Color.B);
                     
                     SizeF textsize = g.MeasureString(imagesize, pixelSizeFont);
 
@@ -277,7 +253,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// Comparer
 		public int CompareTo(ImageBrowserItem other)
 		{
 			if(itemtype != other.itemtype) return ((int)itemtype).CompareTo((int)other.itemtype);

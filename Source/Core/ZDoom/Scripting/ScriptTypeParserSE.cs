@@ -6,7 +6,6 @@ using CodeImp.DoomBuilder.Data;
 
 #endregion
 
-//mxd. Parser used to determine which script type given text is.
 namespace CodeImp.DoomBuilder.ZDoom.Scripting
 {
 	internal sealed class ScriptTypeParserSE : ZDTextParser
@@ -21,17 +20,14 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true))
 			{
 				string token = ReadToken();
@@ -44,9 +40,9 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 					if(token == "MODEL")
 					{
 						SkipWhitespace(true);
-						ReadToken(); //should be model name
+						ReadToken();
 						SkipWhitespace(true);
-						token = ReadToken();//should be opening brace
+						token = ReadToken();
 
 						if(token == "{")
 						{
@@ -58,11 +54,11 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 					else if(token == "SCRIPT")
 					{
 						SkipWhitespace(true);
-						ReadToken(); //should be script name or number
+						ReadToken();
 						SkipWhitespace(true);
-						ReadToken(); //should be script parameters/type
+						ReadToken();
 						SkipWhitespace(true);
-						token = ReadToken(); //should be opening brace
+						token = ReadToken();
 
 						if(token == "{")
 						{
@@ -71,15 +67,14 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 						}
 
 					}
-					else if(token == "ACTOR") // [ZZ] note: by the looks of it, this doesn't handle the case when we write actor with DoomEdNum.
+					else if(token == "ACTOR")
 					{
 						SkipWhitespace(true);
-						ReadToken(); //should be actor name
+						ReadToken();
 
 						SkipWhitespace(true);
 						token = ReadToken();
 
-                        // [ZZ] note: original code compared token to REPLACES without doing ToUpper
 						if(token == ":" || token == "{" || (token != null && token.ToUpperInvariant() == "REPLACES"))
 						{
 							scripttype = ScriptType.DECORATE;
@@ -87,10 +82,9 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 						}
 
 						SkipWhitespace(true);
-						token = ReadToken(); //should be actor name
+						token = ReadToken();
 
-                        // [ZZ]
-                        if (token != "{") // actor bla : bla2 10666 {
+                        if (token != "{")
                         {
                             SkipWhitespace(true);
                             token = ReadToken();
@@ -112,10 +106,10 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
                                 token = token.ToUpperInvariant();
                         }
 
-                        string otoken = token; // original token
+                        string otoken = token;
 
                         SkipWhitespace(true);
-                        ReadToken(); //should be actor name
+                        ReadToken();
 
                         SkipWhitespace(true);
                         token = ReadToken();
@@ -127,7 +121,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
                         }
 
                         SkipWhitespace(true);
-                        token = ReadToken(); //should be actor name
+                        token = ReadToken();
 
                         if (token == "{" || token == ";")
                         {
@@ -138,7 +132,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
                     }
 				}
 
-                datastream.Position = cpos; // [ZZ] read next token, not whatever is left after possibly unsuccessful parsing.
+                datastream.Position = cpos;
 			}
 
 			return false;

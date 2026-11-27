@@ -65,9 +65,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		#region ================== Methods
 
-		/// <summary>
-		/// Creates the context menu for file items.
-		/// </summary>
+		
+
+
 		private void CreateFileContextMenu()
 		{
 			ToolStripMenuItem edititem = new ToolStripMenuItem("Edit");
@@ -97,9 +97,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 			});
 		}
 
-		/// <summary>
-		/// Creates the context menu for folder items.
-		/// </summary>
+		
+
+
 		private void CreateFolderContextMenu()
 		{
 			ToolStripMenuItem openitem = new ToolStripMenuItem("Open in Explorer");
@@ -112,11 +112,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 			});
 		}
 
-		/// <summary>
-		/// Returns the hotkey text for a script s lot.
-		/// </summary>
-		/// <param name="slot">Slot to get the hotkey text for</param>
-		/// <returns>The hotkey text</returns>
+		
+
+
+
+
 		private string GetHotkeyText(int slot)
 		{
 			string actionname = "udbscript_udbscriptexecuteslot" + slot;
@@ -129,9 +129,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return keytext;
 		}
 
-		/// <summary>
-		/// Updates the context menu of the slots so that the items show the script name and hotkey (if applicable)
-		/// </summary>
+		
+
+
 		private void UpdateFileContextMenu()
 		{
 			for (int i = 0; i < BuilderPlug.NUM_SCRIPT_SLOTS; i++)
@@ -145,35 +145,33 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Recursively updates the tree, so that the items show the hotkey (if applicable)
-		/// </summary>
-		/// <param name="node"></param>
+		
+
+
+
 		private void UpdateTree(TreeNode node)
 		{
 			ScriptInfo si = node.Tag as ScriptInfo;
 
-			// Update the item
 			if(si != null)
 			{
 				int slot = BuilderPlug.Me.GetScriptSlotByScriptInfo(si);
 
-				if (slot == 0) // Not assigned to a slot, just set the name
+				if (slot == 0)
 					node.Text = si.Name;
-				else // It's assigned to a slot, so set the name and the hotkey
+				else
 					node.Text = si.Name + " [" + GetHotkeyText(slot) + "]";
 			}
 
-			// Update all children
 			foreach(TreeNode childnode in node.Nodes)
 				UpdateTree(childnode);
 		}
 
-		/// <summary>
-		/// Assignes a script to a slot.
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
+		
+
+
+
+
 		private void ItemClicked(object sender, ToolStripItemClickedEventArgs e)
 		{
 			ScriptInfo si = filetree.SelectedNodes[0].Tag as ScriptInfo;
@@ -200,11 +198,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 				UpdateTree(node);
 		}
 
-		/// <summary>
-		/// Edits a script.
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
+		
+
+
+
+
 		private void EditScriptClicked(object sender, EventArgs e)
 		{
 			ScriptInfo si = filetree.SelectedNodes[0].Tag as ScriptInfo;
@@ -212,13 +210,12 @@ namespace CodeImp.DoomBuilder.UDBScript
 			if (si == null)
 				return;
 
-			//MessageBox.Show("Edit script " + si.ScriptFile);
 			BuilderPlug.Me.EditScript(si.ScriptFile);
 		}
 
-		/// <summary>
-		/// Fills the tree of all available scripts. Tries to re-select a previously selected script
-		/// </summary>
+		
+
+
 		public void FillTree()
 		{
 			string previousscriptfile = string.Empty;
@@ -251,15 +248,14 @@ namespace CodeImp.DoomBuilder.UDBScript
 			filetree.EndUpdate();
 		}
 
-		/// <summary>
-		/// Recursively tries to find a tree node by the script file name. Based on https://stackoverflow.com/a/19227024 by user "King King"
-		/// </summary>
-		/// <param name="name">Script file name to look for</param>
-		/// <param name="root">TreeNode node to start looking at</param>
-		/// <returns>Found TreeNode or null</returns>
+		
+
+
+
+
+
 		private TreeNode FindScriptTreeNode(string name, TreeNode root)
 		{
-			// The "root" node might already be the one we're looking for
 			if (root.Tag is ScriptInfo && ((ScriptInfo)root.Tag).ScriptFile == name)
 				return root;
 
@@ -277,13 +273,13 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return null;
 		}
 
-		/// <summary>
-		/// Recursively adds nodes to the tree. Optionally filters script, showing only the ones containing the filter text in
-		/// the script name or description.
-		/// </summary>
-		/// <param name="filtertext">Text to filter by. null or an empty string will not filter at all</param>
-		/// <param name="sds">Directory structur or crawl through</param>
-		/// <returns></returns>
+		
+
+
+
+
+
+
 		private TreeNode[] AddToTree(string filtertext, ScriptDirectoryStructure sds)
 		{
 			List<TreeNode> newnodes = new List<TreeNode>();
@@ -291,7 +287,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			if (sds == null)
 				return newnodes.ToArray();
 
-			// Go through folders and add files (and other folders) recusrively
 			foreach (ScriptDirectoryStructure subsds in sds.Directories.OrderBy(s => s.Name))
 			{
 				TreeNode[] children = AddToTree(filtertext, subsds);
@@ -307,11 +302,8 @@ namespace CodeImp.DoomBuilder.UDBScript
 				newnodes.Add(tn);
 			}
 
-			// Add the scripts in to folder to the tree
 			foreach(ScriptInfo si in sds.Scripts.OrderBy(s => s.Name))
 			{
-				// Check if there's a text to filter scripts by, and if there is, skip scripts that do not contain
-				// the filter in the script name or description
 				if (!string.IsNullOrWhiteSpace(filtertext))
 				{
 					if (!si.Name.ToLowerInvariant().Contains(filtertext) && !si.Description.ToLowerInvariant().Contains(filtertext))
@@ -321,9 +313,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 				TreeNode tn = new TreeNode();
 				int slot = BuilderPlug.Me.GetScriptSlotByScriptInfo(si);
 
-				if (slot == 0) // Not assigned to a slot, just set the name
+				if (slot == 0)
 					tn.Text = si.Name;
-				else // It's assigned to a slot, so set the name and the hotkey
+				else
 					tn.Text = si.Name + " [" + GetHotkeyText(slot) + "]";
 
 				tn.Tag = si;
@@ -336,10 +328,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return newnodes.ToArray();
 		}
 
-		/// <summary>
-		/// Ends editing the currently edited grid view cell. This is required so that the value is applied before running the script if the cell is currently
-		/// being editing (i.e. typing in a value, then running the script without clicking somewhere else first)
-		/// </summary>
+		
+
+
+
 		public void EndEdit()
 		{
 			scriptoptions.EndEdit();
@@ -349,11 +341,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		#region ================== Events
 
-		/// <summary>
-		/// Sets up the the script options control for the currently selected script
-		/// </summary>
-		/// <param name="sender">the sender</param>
-		/// <param name="e">the event</param>
+		
+
+
+
+
 		private void filetree_AfterSelect(object sender, TreeViewEventArgs e)
 		{
 			if (e.Node.Tag == null)
@@ -387,21 +379,21 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Runs the currently selected script immediately
-		/// </summary>
-		/// <param name="sender">the sender</param>
-		/// <param name="e">the event</param>
+		
+
+
+
+
 		private void btnRunScript_Click(object sender, EventArgs e)
 		{
 			BuilderPlug.Me.ScriptExecute();
 		}
 
-		/// <summary>
-		/// Resets all options of the currently selected script to their default values
-		/// </summary>
-		/// <param name="sender">the sender</param>
-		/// <param name="e">the event</param>
+		
+
+
+
+
 		private void btnResetToDefaults_Click(object sender, EventArgs e)
 		{
 			foreach (DataGridViewRow row in scriptoptions.ParametersView.Rows)
@@ -418,12 +410,12 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Sets the node that was clicked on as the selected node. This is needed for the context menu, because it's the easiest
-		/// way to know which node the context menu was opened for.
-		/// </summary>
-		/// <param name="sender">The sender</param>
-		/// <param name="e">The event</param>
+		
+
+
+
+
+
 		private void filetree_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
 		{
 			((TreeView)sender).SelectedNode = e.Node;
@@ -448,7 +440,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		private void tbFilter_TextChanged(object sender, EventArgs e)
 		{
-			// TreeNodes can't by dynamically hidden, so it's easier to just fill the tholw tree again
 			FillTree();
 		}
 
@@ -464,7 +455,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 				sds.Expanded = false;
 			}
 
-			// Immedeiately save the status, otherwise folders will be expanded/collapsed incorrectly on hot reload
 			BuilderPlug.Me.SaveScriptDirectoryExpansionStatus(BuilderPlug.Me.ScriptDirectoryStructure);
 		}
 
@@ -478,7 +468,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 				sds.Expanded = true;
 			}
 
-			// Immedeiately save the status, otherwise folders will be expanded/collapsed incorrectly on hot reload
 			BuilderPlug.Me.SaveScriptDirectoryExpansionStatus(BuilderPlug.Me.ScriptDirectoryStructure);
 		}
 	}

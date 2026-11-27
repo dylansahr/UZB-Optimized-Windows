@@ -39,7 +39,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.BeginToolbarUpdate();
 
 #if MONO_WINFORMS
-			// Mono fix
 			toolStrip1.Items.Clear();
 #endif
 
@@ -83,14 +82,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void reset_Click(object sender, EventArgs e) 
 		{
-			// Reset values
 			blockevents = true;
 			spikiness.Value = 0;
 			angle.Value = 0;
 			subdivs.Value = 6;
 			blockevents = false;
 
-			// Dispatch event
 			OnValueChanged(this, EventArgs.Empty);
 		}
 

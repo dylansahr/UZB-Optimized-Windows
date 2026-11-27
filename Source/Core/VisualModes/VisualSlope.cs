@@ -13,16 +13,12 @@ namespace CodeImp.DoomBuilder.VisualModes
 	{
 		#region ================== Variables
 
-		// Selected?
 		protected bool selected;
 
-		// Pivot?
 		protected bool pivot;
 
-		// Smart Pivot?
 		protected bool smartpivot;
 
-		// Was changed?
 		private bool changed;
 
 		protected VisualSlopeType type;
@@ -68,13 +64,10 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Methods
 
-		// This is called before a device is reset (when resized or display adapter was changed)
 		public void UnloadResource()
 		{
 		}
 
-		// This is called resets when the device is reset
-		// (when resized or display adapter was changed)
 		public void ReloadResource()
 		{
 		}
@@ -105,11 +98,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 		{
 			Line3D line3d = new Line3D(new Vector3D(line.v1, plane.GetZ(line.v1)), new Vector3D(line.v2, plane.GetZ(line.v2)));
 
-			// This vector is perpendicular to the line, with a 90° angle between it and the plane normal
 			Vector3D perpendicularvector = Vector3D.CrossProduct(line3d.GetDelta().GetNormal(), plane.Normal) * (-1);
 
-			// This vector is on the plane, with a 90° angle to the perpendicular vector (so effectively
-			// it's on the line, but in 3D
 			Vector3D linevector = Vector3D.CrossProduct(plane.Normal, perpendicularvector) * (-1);
 
 			Matrix m = Matrix.Null;
@@ -128,7 +118,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 			m.M44 = 1.0f;
 
-			// The matrix is at the 0,0 origin, so move it to the start vertex of the line
 			Vector3D tp = new Vector3D(line.v1, plane.GetZ(line.v1));
 
 			position = Matrix.Multiply(m, Matrix.Translation(RenderDevice.V3(tp)));

@@ -40,11 +40,6 @@ namespace CodeImp.DoomBuilder.Data
 		private const int REUSABLE_FILE_CACHE_MAX_ITEM_BYTES = 2 * 1024 * 1024;
 		private const long REUSABLE_FILE_CACHE_MAX_BYTES = 64L * 1024L * 1024L;
 
-		// Definition files are read repeatedly when maps are reopened or when resources
-		// are reloaded. Decompressing the same DECORATE/SOC/Lua/TEXTURES data each time
-		// wastes a noticeable part of a warm load. Keep a small process-wide LRU of the
-		// decompressed bytes. The archive path, size and timestamp are part of the key,
-		// so replacing a resource automatically makes every old entry unreachable.
 		private sealed class ReusableFileCacheEntry
 		{
 			internal readonly byte[] Data;
@@ -65,12 +60,12 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Variables
 
-		private /*readonly*/ DirectoryFilesList files;
-		private IArchive archive; //mxd
+		private   DirectoryFilesList files;
+		private IArchive archive;
 		private Dictionary<string, IArchiveEntry> archiveentries;
-		private /*readonly*/ ArchiveType archivetype; //mxd
-		private /*readonly*/ Dictionary<string, byte[]> sevenzipentries; //mxd
-		private bool batchmode = true; //mxd
+		private   ArchiveType archivetype;
+		private   Dictionary<string, byte[]> sevenzipentries;
+		private bool batchmode = true;
 		private FileStream filestream;
 		private string reusablefilecacheprefix;
 		private int reusablefilecachehits;
@@ -101,7 +96,6 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public PK3Reader(DataLocation dl, GameConfiguration config, bool asreadonly) : base(dl, asreadonly)
 		{
             LoadFrom(dl, config, asreadonly);
@@ -114,16 +108,13 @@ namespace CodeImp.DoomBuilder.Data
 
 			isreadonly = asreadonly;
 
-			// Determine if opening for read only
 			if (isreadonly)
 			{
-				// Read only
 				access = FileAccess.Read;
 				share = FileShare.ReadWrite | FileShare.Delete;
 			}
 			else
 			{
-				// Private access
 				access = FileAccess.ReadWrite;
 				share = FileShare.Read;
 			}
@@ -137,10 +128,6 @@ namespace CodeImp.DoomBuilder.Data
 			reusablefilecacheprefix = Path.GetFullPath(location.location).ToUpperInvariant() + "|"
 				+ sourceinfo.Length.ToString() + "|" + sourceinfo.LastWriteTimeUtc.Ticks.ToString() + "|";
 
-			// Opening large PK3 central directories accounted for a substantial part of
-			// repeated map loads. Cache the unfiltered entry list on disk and invalidate it
-			// using the source file's size and last-write timestamp. File contents are still
-			// read from the archive, so the cache cannot make textures or definitions stale.
 			List<DirectoryFileEntry> fileentries;
 			if(TryLoadResourceIndexCache(out fileentries))
 			{
@@ -151,17 +138,14 @@ namespace CodeImp.DoomBuilder.Data
 			{
 				fileentries = new List<DirectoryFileEntry>();
 
-				// Take the detour with a FileStream because SharpCompress doesn't directly support opening files as read-only
 				filestream = File.Open(location.location, FileMode.OpenOrCreate, access, share);
 
-				// Create archive
 				archive = ArchiveFactory.Open(filestream);
 				archivetype = archive.Type;
 
-				// Random access of 7z archives works TERRIBLY slow in SharpCompress
 				if (archivetype == ArchiveType.SevenZip)
 				{
-					isreadonly = true; // Unsaveable...
+					isreadonly = true;
 					sevenzipentries = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
 					IReader reader = archive.ExtractAllEntries();
@@ -180,10 +164,6 @@ namespace CodeImp.DoomBuilder.Data
 					BuildArchiveEntryLookup(fileentries);
 				}
 
-				// SevenZip data has already been extracted into memory. ZIP-family
-				// archives remain open in batch mode so Initialize can reuse both the
-				// parsed central directory and lookup instead of reopening and enumerating
-				// the same archive on the first image or definition.
 				if(archivetype == ArchiveType.SevenZip)
 				{
 					archive.Dispose();
@@ -195,13 +175,10 @@ namespace CodeImp.DoomBuilder.Data
 				if(archivetype == ArchiveType.Zip) SaveResourceIndexCache(fileentries);
 			}
 
-            // Make files list
             files = new DirectoryFilesList(dl.GetDisplayName(), config, Silent, fileentries);
 
-            // Initialize without path (because we use paths relative to the PK3 file)
             Initialize(config);
 
-            // We have no destructor
             GC.SuppressFinalize(this);
         }
 
@@ -274,15 +251,11 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			catch(Exception)
 			{
-				// The cache is optional. Read-only folders and antivirus locks must not
-				// prevent a resource from loading normally.
 			}
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
 				General.WriteLogLine("Closing " + Path.GetExtension(location.location).ToUpper().Replace(".", "") + " resource \"" + location.location + "\"");
@@ -290,14 +263,12 @@ namespace CodeImp.DoomBuilder.Data
 					General.WriteLogLine("Reusable definition cache for \"" + location.GetDisplayName() + "\": "
 						+ reusablefilecachehits + " hits, " + reusablefilecachemisses + " misses.");
 
-				//mxd. Remove temp files
 				foreach(WADReader wr in wads)
 				{
 					try { File.Delete(wr.Location.location); }
 					catch(Exception) { }
 				}
 
-				//mxd
 				if(archive != null)
 				{
 					archive.Dispose();
@@ -311,19 +282,15 @@ namespace CodeImp.DoomBuilder.Data
 					filestream = null;
 				}
 
-				// Done
 				base.Dispose();
 			}
 		}
 
-		//mxd
 		public override void Suspend()
 		{
 			lock(this)
 			{
 				base.Suspend();
-				// A PK3 map save replaces the archive atomically. Keeping the batch
-				// reader open here both locks the old file and retains its old offsets.
 				if(archive != null) { archive.Dispose(); archive = null; archiveentries = null; }
 				if(filestream != null) { filestream.Dispose(); filestream = null; }
 			}
@@ -352,33 +319,24 @@ namespace CodeImp.DoomBuilder.Data
 					FileAccess access;
 					FileShare share;
 
-					// Determine if opening for read only
 					if (isreadonly)
 					{
-						// Read only
 						access = FileAccess.Read;
 						share = FileShare.ReadWrite | FileShare.Delete;
 					}
 					else
 					{
-						// Private access
 						access = FileAccess.ReadWrite;
 						share = FileShare.Read;
 					}
 
-					// The file might have vanished in the meantime
 					if (!File.Exists(location.location))
 						throw new FileNotFoundException("Could not find the file \"" + location.location + "\"", location.location);
 
-					// Take the detour with a FileStream because SharpCompress doesn't directly support opening files as read-only
 					filestream = File.Open(location.location, FileMode.OpenOrCreate, access, share);
 
 					archive = ArchiveFactory.Open(filestream);
 
-					// SharpCompress exposes archive entries as an enumerable. Looking up every
-					// texture by scanning that enumerable made loading N images from a large
-					// PK3 approach O(N * archive entries). Build one case-insensitive lookup
-					// for the lifetime of this open archive instead.
 					BuildArchiveEntryLookup(null);
 				}
 				else if (!enable && !batchmode && archive != null)
@@ -409,15 +367,11 @@ namespace CodeImp.DoomBuilder.Data
 
         #region ================== Textures
 
-        // This finds and returns a patch stream
         public override Stream GetPatchData(string pname, bool longname, ref string patchlocation)
 		{
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
-			// Find in any of the wad files
-			// Note the backward order, because the last wad's images have priority
-			if(!longname) //mxd. Patches with long names can't be in wads
+			if(!longname)
 			{
 				for(int i = wads.Count - 1; i >= 0; i--)
 				{
@@ -427,7 +381,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				//mxd. Long names are absolute
 				if(FileExists(pname))
 				{
 					patchlocation = location.GetDisplayName();
@@ -438,7 +391,6 @@ namespace CodeImp.DoomBuilder.Data
 
 			if(General.Map.Config.MixTexturesFlats)
 			{
-				//mxd. Find in directories ZDoom expects them to be
 				foreach(string loc in PatchLocations)
 				{
 					string filename = FindFirstFile(loc, pname, true);
@@ -451,7 +403,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				// Find in patches directory
 				string filename = FindFirstFile(PATCHES_DIR, pname, true);
 				if((filename != null) && FileExists(filename))
 				{
@@ -460,19 +411,14 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			// Nothing found
 			return null;
 		}
 
-		// This finds and returns a textue stream
 		public override Stream GetTextureData(string pname, bool longname, ref string texturelocation)
 		{
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
-			// Find in any of the wad files
-			// Note the backward order, because the last wad's images have priority
-			if(!longname) //mxd. Textures with long names can't be in wads
+			if(!longname)
 			{
 				for(int i = wads.Count - 1; i >= 0; i--)
 				{
@@ -482,7 +428,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				//mxd. Long names are absolute
 				if(FileExists(pname))
 				{
 					texturelocation = location.GetDisplayName();
@@ -491,7 +436,6 @@ namespace CodeImp.DoomBuilder.Data
 				return null;
 			}
 
-			// Find in textures directory
 			string filename = FindFirstFile(TEXTURES_DIR, pname, true);
 			if(!string.IsNullOrEmpty(filename) && FileExists(filename))
 			{
@@ -499,25 +443,19 @@ namespace CodeImp.DoomBuilder.Data
 				return LoadFile(filename);
 			}
 
-			// Nothing found
 			return null;
 		}
 
-		//mxd. This finds and returns a HiRes textue stream
 		public override Stream GetHiResTextureData(string name, ref string hireslocation)
 		{
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
-			// Find in any of the wad files
-			// Note the backward order, because the last wad's images have priority
 			for(int i = wads.Count - 1; i >= 0; i--)
 			{
 				Stream data = wads[i].GetTextureData(name, false, ref hireslocation);
 				if(data != null) return data;
 			}
 
-			// Find in HiRes directory
 			string filename = FindFirstFile(HIRES_DIR, name, true);
 			if(!string.IsNullOrEmpty(filename) && FileExists(filename))
 			{
@@ -525,32 +463,25 @@ namespace CodeImp.DoomBuilder.Data
 				return LoadFile(filename);
 			}
 
-			// Nothing found
 			return null;
 		}
 
-		// This finds and returns a colormap stream
 		public override Stream GetColormapData(string pname)
 		{
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
-			// Find in any of the wad files
-			// Note the backward order, because the last wad's images have priority
 			for(int i = wads.Count - 1; i >= 0; i--)
 			{
 				Stream data = wads[i].GetColormapData(pname);
 				if(data != null) return data;
 			}
 
-			// Find in patches directory
 			string filename = FindFirstFile(COLORMAPS_DIR, pname, true);
 			if((filename != null) && FileExists(filename))
 			{
 				return LoadFile(filename);
 			}
 
-			// Nothing found
 			return null;
 		}
 
@@ -558,55 +489,45 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Sprites
 
-		// This finds and returns a sprite stream
 		public override Stream GetSpriteData(string pname, ref string spritelocation)
 		{
 			string pfilename = pname.Replace('\\', '^');
 
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
-			// Find in any of the wad files
 			for(int i = wads.Count - 1; i >= 0; i--)
 			{
 				Stream sprite = wads[i].GetSpriteData(pname, ref spritelocation);
 				if(sprite != null) return sprite;
 			}
 
-			// Find in sprites directory
 			string filename = FindFirstFile(SPRITES_DIR, pfilename, true);
 			if((filename != null) && FileExists(filename))
 			{
-				spritelocation = location.GetDisplayName(); //mxd
+				spritelocation = location.GetDisplayName();
 				return LoadFile(filename);
 			}
 
-			// Nothing found
 			return null;
 		}
 
-		// This checks if the given sprite exists
 		public override bool GetSpriteExists(string pname)
 		{
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
 			string pfilename = pname.Replace('\\', '^');
 
-			// Find in any of the wad files
 			for(int i = wads.Count - 1; i >= 0; i--)
 			{
 				if(wads[i].GetSpriteExists(pname)) return true;
 			}
 
-			// Find in sprites directory
 			string filename = FindFirstFile(SPRITES_DIR, pfilename, true);
 			if((filename != null) && FileExists(filename))
 			{
 				return true;
 			}
 
-			// Nothing found
 			return false;
 		}
 
@@ -614,13 +535,10 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Voxels (mxd)
 
-		//mxd. This finds and returns a voxel stream or null if no voxel was found
 		public override Stream GetVoxelData(string name, ref string voxellocation) 
 		{
-			// Error when suspended
 			if(issuspended) throw new Exception("Data reader is suspended");
 
-			// Find in any of the wad files
 			for(int i = wads.Count - 1; i >= 0; i--) 
 			{
 				Stream voxel = wads[i].GetVoxelData(name, ref voxellocation);
@@ -631,15 +549,8 @@ namespace CodeImp.DoomBuilder.Data
 
 			try
 			{
-				// Find in voxels directory
 				string filename = null;
 
-				// There are different places we have to look for the file, depending on how it was defined. Right now
-				// there's no way to know if the definition comes from VOXELDEF or spreite replacement, so we're assuming
-				// it's from VOXELDEF if there's an extension given.
-				// - Auto-detect for sprite name: must be in the "voxels" directory
-				// - Just given as file name without path in VOXELDEF: must be in the root directory
-				// - Given as full path and file name in VOXELDEF: must be in exactly that spot
 				string path = Path.GetDirectoryName(name);
 				if (string.IsNullOrWhiteSpace(path))
 				{
@@ -664,7 +575,6 @@ namespace CodeImp.DoomBuilder.Data
 				if (!Silent) General.ErrorLogger.Add(ErrorType.Error, e.GetType().Name + " while loading voxel \"" + name + "\" from PK3: " + e.Message);
 			}
 
-			// Nothing found
 			return null;
 		}
 
@@ -672,13 +582,11 @@ namespace CodeImp.DoomBuilder.Data
 		
 		#region ================== Methods
 
-		// Return a short name for this data location
 		public override string GetTitle()
 		{
 			return Path.GetFileName(location.location);
 		}
 
-		// This creates an image
 		protected override ImageData CreateImage(string filename, int imagetype)
 		{
 			switch(imagetype)
@@ -697,56 +605,47 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// This returns true if the specified file exists
 		internal override bool FileExists(string filename, int unused) { return files.FileExists(filename); }
 		internal override bool FileExists(string filename)
 		{
 			return files.FileExists(filename);
 		}
 
-		// This returns all files in a given directory
 		protected override string[] GetAllFiles(string path, bool subfolders)
 		{
 			return files.GetAllFiles(path, subfolders).ToArray();
 		}
 
-		//mxd. This returns wad files in the root directory
 		protected override string[] GetWadFiles()
 		{
 			return files.GetWadFiles().ToArray();
 		}
 		
-		// This returns all files in a given directory that have the given title
 		protected override string[] GetAllFilesWithTitle(string path, string title, bool subfolders)
 		{
 			return files.GetAllFilesWithTitle(path, title, subfolders).ToArray();
 		}
 
-		//mxd. This returns all files in a given directory which title starts with given title
 		protected override string[] GetAllFilesWhichTitleStartsWith(string path, string title, bool subfolders) 
 		{
 			return files.GetAllFilesWhichTitleStartsWith(path, title, subfolders).ToArray();
 		}
 		
-		// This returns all files in a given directory that match the given extension
 		internal override string[] GetFilesWithExt(string path, string extension, bool subfolders)
 		{
 			return files.GetAllFiles(path, extension, subfolders).ToArray();
 		}
 
-		// This finds the first file that has the specific name, regardless of file extension
 		internal override string FindFirstFile(string beginswith, bool subfolders)
 		{
 			return files.GetFirstFile(beginswith, subfolders);
 		}
 
-		// This finds the first file that has the specific name, regardless of file extension
 		protected override string FindFirstFile(string path, string beginswith, bool subfolders)
 		{
 			return files.GetFirstFile(path, beginswith, subfolders);
 		}
 
-		// This finds the first file that has the specific name
 		protected override string FindFirstFileWithExt(string path, string beginswith, bool subfolders)
 		{
 			string title = Path.GetFileNameWithoutExtension(beginswith);
@@ -755,12 +654,10 @@ namespace CodeImp.DoomBuilder.Data
 			return files.GetFirstFile(path, title, subfolders, ext);
 		}
 
-		// This loads an entire file in memory and returns the stream
-		// NOTE: Callers are responsible for disposing the stream!
 		internal override MemoryStream LoadFile(string filename)
 		{
 			MemoryStream filedata = null;
-			string fn = filename.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar); //mxd
+			string fn = filename.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 			string cachekey = null;
 			if(isreadonly && IsReusableDefinitionFile(fn))
 			{
@@ -774,7 +671,6 @@ namespace CodeImp.DoomBuilder.Data
 				reusablefilecachemisses++;
 			}
 
-			//mxd. This works waaaaaay faster with 7z archive
 			if(archivetype == ArchiveType.SevenZip)
 			{
 				fn = fn.ToLowerInvariant();
@@ -797,7 +693,6 @@ namespace CodeImp.DoomBuilder.Data
 						}
 						catch(SharpCompress.Compressors.Deflate.ZlibException)
 						{
-							// This happens when the PK3 was modified externally and the resources were not reloaded
 							if (!Silent) General.ErrorLogger.Add(ErrorType.Error, "Cannot load the file \"" + filename + "\" from archive \"" + location.GetDisplayName() + "\". Did you modify the archive without reloading the resouces?");
 
 							filedata.Dispose();
@@ -820,15 +715,13 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 			
-			// Nothing found?
 			if(filedata == null)
 			{
-				//mxd
 				if (!Silent) General.ErrorLogger.Add(ErrorType.Error, "Cannot find the file \"" + filename + "\" in archive \"" + location.GetDisplayName() + "\".");
 				return null;
 			}
 
-			filedata.Position = 0; //mxd. rewind before use
+			filedata.Position = 0;
 			if(cachekey != null && filedata.Length <= REUSABLE_FILE_CACHE_MAX_ITEM_BYTES)
 			{
 				byte[] data = filedata.ToArray();
@@ -901,17 +794,13 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		//mxd
 		internal override bool SaveFile(MemoryStream stream, string filename, int unused) { return SaveFile(stream, filename); }
 		internal override bool SaveFile(MemoryStream stream, string filename)
 		{
-			// Not implemented in SevenZipArchive...
 			if(isreadonly || archivetype == ArchiveType.SevenZip) return false;
 
-			// Convert slashes...
 			filename = filename.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
-			// Check if target file is locked...
 			var checkresult = FileLockChecker.CheckFile(location.location);
 			if(!string.IsNullOrEmpty(checkresult.Error))
 			{
@@ -921,7 +810,6 @@ namespace CodeImp.DoomBuilder.Data
 					string processpath = string.Empty;
 					try
 					{
-						// All manner of exceptions are possible here...
 						processpath = checkresult.Processes[0].MainModule.FileName;
 					}
 					catch { }
@@ -946,7 +834,6 @@ namespace CodeImp.DoomBuilder.Data
 						return false;
 					}
 
-					// Find and remove original entry...
 					foreach(ZipArchiveEntry entry in za.Entries)
 					{
 						if(!entry.IsDirectory && entry.Key == filename)
@@ -956,26 +843,20 @@ namespace CodeImp.DoomBuilder.Data
 						}
 					}
 
-					// Add new entry and save the archive to stream...
 					za.AddEntry(filename, stream, 0L, DateTime.Now);
 					za.SaveTo(savestream, CompressionType.Deflate);
 				}
 
-				// Replace archive file...
 				File.WriteAllBytes(location.location, savestream.ToArray());
 			}
 
-			// Rewind the stream (because DirectoryReader/WADReader don't modify stream Position in SaveFile)
 			stream.Position = 0;
 
 			return true;
 		}
 
-		// This creates a temp file for the speciied file and return the absolute path to the temp file
-		// NOTE: Callers are responsible for removing the temp file when done!
 		protected override string CreateTempFile(string filename)
 		{
-			// Just copy the file
 			string tempfile = General.MakeTempFilename(General.Map.TempPath, "wad");
 			MemoryStream filedata = LoadFile(filename);
 			File.WriteAllBytes(tempfile, filedata.ToArray());
@@ -983,7 +864,6 @@ namespace CodeImp.DoomBuilder.Data
 			return tempfile;
 		}
 
-		//mxd. This replicates System.IO.Path.CheckInvalidPathChars() internal function
 		private bool CheckInvalidPathChars(string path)
 		{
 			foreach(char c in path)
@@ -1011,15 +891,11 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Compiling (mxd)
 
-		// This compiles a script lump and returns any errors that may have occurred
-		// Returns true when our code worked properly (even when the compiler returned errors)
 		internal override bool CompileLump(string filename, int unused, ScriptConfiguration scriptconfig, List<CompilerError> errors) { return CompileLump(filename, scriptconfig, errors); }
 		internal override bool CompileLump(string filename, ScriptConfiguration scriptconfig, List<CompilerError> errors)
 		{
-			// No compiling required
 			if(scriptconfig.Compiler == null) return true;
 
-			// Initialize compiler
 			Compiler compiler;
 			try
 			{
@@ -1027,22 +903,18 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			catch(Exception e)
 			{
-				// Fail
 				errors.Add(new CompilerError("Unable to initialize compiler. " + e.GetType().Name + ": " + e.Message));
 				return false;
 			}
 
-			// Extract the source file into the temporary directory
 			string inputfile = Path.Combine(compiler.Location, Path.GetFileName(filename));
 			using(MemoryStream stream = LoadFile(filename))
 			{
 				File.WriteAllBytes(inputfile, stream.ToArray());
 			}
 
-			// Make random output filename
 			string outputfile = General.MakeTempFilename(compiler.Location, "tmp");
 
-			// Run compiler
 			compiler.Parameters = scriptconfig.Parameters;
 			compiler.InputFile = inputfile;
 			compiler.OutputFile = Path.GetFileName(outputfile);
@@ -1050,30 +922,24 @@ namespace CodeImp.DoomBuilder.Data
 			compiler.WorkingDirectory = Path.GetDirectoryName(inputfile);
 			if(compiler.Run())
 			{
-				// Fetch errors
 				foreach(CompilerError e in compiler.Errors)
 				{
 					CompilerError newerr = e;
 
-					// If the error's filename equals our temporary file, // replace it with the original source filename
 					if(String.Compare(e.filename, inputfile, true) == 0) newerr.filename = filename;
 
 					errors.Add(newerr);
 				}
 
-				// No errors and output file exists?
 				if(compiler.Errors.Length == 0)
 				{
-					// Output file exists?
 					if(!File.Exists(outputfile))
 					{
-						// Fail
 						compiler.Dispose();
 						errors.Add(new CompilerError("Output file \"" + outputfile + "\" doesn't exist."));
 						return false;
 					}
 
-					//mxd. Move and rename the result file
 					string targetfilename;
 					if (compiler is AccCompiler acccompiler)
 					{
@@ -1081,10 +947,8 @@ namespace CodeImp.DoomBuilder.Data
 					}
 					else
 					{
-						//mxd. No can't do...
 						if (String.IsNullOrEmpty(scriptconfig.ResultLump))
 						{
-							// Fail
 							compiler.Dispose();
 							errors.Add(new CompilerError("Unable to create target file: unable to determine target filename. Make sure \"ResultLump\" property is set in the \"" + scriptconfig + "\" script configuration."));
 							return false;
@@ -1093,7 +957,6 @@ namespace CodeImp.DoomBuilder.Data
 						targetfilename = Path.Combine(Path.GetDirectoryName(filename), scriptconfig.ResultLump);
 					}
 
-					// Rename and add to source archive
 					try
 					{
 						byte[] buffer = File.ReadAllBytes(outputfile);
@@ -1105,19 +968,16 @@ namespace CodeImp.DoomBuilder.Data
 					}
 					catch(Exception e)
 					{
-						// Fail
 						compiler.Dispose();
 						errors.Add(new CompilerError("Unable to create library file \"" + targetfilename + "\". " + e.GetType().Name + ": " + e.Message));
 						return false;
 					}
 				}
 
-				// Done
 				compiler.Dispose();
 				return true;
 			}
 
-			// Fail
 			compiler.Dispose();
 			return false;
 		}

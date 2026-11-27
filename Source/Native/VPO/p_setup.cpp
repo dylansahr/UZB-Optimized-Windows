@@ -33,9 +33,6 @@ namespace vpo
 
 
 
-// this exception is thrown during P_SetupLevel() when a map with bad data
-// is detected (e.g. vertex number out of range).  The above message buffer
-// should contain the error message.  [added by andrewj]
 class invalid_data_exception { };
 
 
@@ -45,20 +42,18 @@ class invalid_data_exception { };
 
 static int R_TextureNumForName (const char * name)
 {
-	// "NoTexture" marker.
 	if (name[0] == '-')         
 		return 0;
 
-	return 1;  // dummy value
+	return 1;
 }
 
 static int R_FlatNumForName (const char * name)
 {
-	// SKY ?
 	if (name[0] == 'F' && name[1] == '_' && name[2] == 'S' && name[3] == 'K')
 		return skyflatnum;
 
-	return 1;  // dummy value
+	return 1;
 }
 
 
@@ -75,9 +70,6 @@ void Context::LevelError(const char *msg, ...)
 }
 
 
-//
-// P_LoadVertexes
-//
 void Context::P_LoadVertexes (int lump)
 {
 	byte*		data;
@@ -85,44 +77,31 @@ void Context::P_LoadVertexes (int lump)
 	mapvertex_t*	ml;
 	vertex_t*		li;
 
-	// Determine number of lumps:
-	//  total lump length / vertex record length.
 	numvertexes = W_LumpLength (lump) / sizeof(mapvertex_t);
 
-	// Allocate zone memory for buffer.
 	vertexes = new vertex_t[numvertexes];
 
-	// Load data into cache.
 	data = W_LoadLump (lump);
 
 	ml = (mapvertex_t *)data;
 	li = vertexes;
 
-	// Copy and convert vertex coordinates,
-	// internal representation as fixed.
 	for (i=0 ; i < numvertexes ; i++, li++, ml++)
 	{
 		li->x = SHORT(ml->x)<<FRACBITS;
 		li->y = SHORT(ml->y)<<FRACBITS;
 	}
 
-	// Free buffer memory.
 	W_FreeLump(data);
 }
 
 
-//
-// GetSectorAtNullAddress
-//
 sector_t * Context::GetSectorAtNullAddress(void)
 {
 	return sectors + 0;
 }
 
 
-//
-// P_LoadSegs
-//
 void Context::P_LoadSegs (int lump)
 {
 	byte*		data;
@@ -178,11 +157,6 @@ void Context::P_LoadSegs (int lump)
 		{
 			sidenum = ldef->sidenum[side ^ 1];
 
-			// If the sidenum is out of range, this may be a "glass hack"
-			// impassible window.  Point at side #0 (this may not be
-			// the correct Vanilla behavior; however, it seems to work for
-			// OTTAWAU.WAD, which is the one place I've seen this trick
-			// used).
 
 			if (sidenum < 0 || sidenum >= numsides)
 			{
@@ -203,9 +177,6 @@ void Context::P_LoadSegs (int lump)
 }
 
 
-//
-// P_LoadSubsectors
-//
 void Context::P_LoadSubsectors (int lump)
 {
 	byte*		data;
@@ -232,7 +203,6 @@ void Context::P_LoadSubsectors (int lump)
 }
 
 
-// andrewj: added this
 void Context::ValidateSubsectors ()
 {
 	int i;
@@ -249,9 +219,6 @@ void Context::ValidateSubsectors ()
 }
 
 
-//
-// P_LoadSectors
-//
 void Context::P_LoadSectors (int lump)
 {
 	byte*		data;
@@ -277,7 +244,6 @@ void Context::P_LoadSectors (int lump)
 		ss->lightlevel = SHORT(ms->lightlevel);
 		ss->special = SHORT(ms->special);
 		ss->tag = SHORT(ms->tag);
-		///	ss->thinglist = NULL;
 	}
 
 	W_FreeLump(data);
@@ -293,9 +259,6 @@ bool Context::isChildValid(unsigned short child)
 }
 
 
-//
-// P_LoadNodes
-//
 void Context::P_LoadNodes (int lump)
 {
 	byte*	data;
@@ -338,7 +301,6 @@ void Context::P_LoadNodes (int lump)
 }
 
 
-/* andrewj : removed P_LoadThings(), not needed for Visplane Explorer */
 
 
 void Context::LineDef_CommonSetup(line_t *ld)
@@ -383,7 +345,6 @@ void Context::LineDef_CommonSetup(line_t *ld)
 		ld->bbox[BOXTOP] = v1->y;
 	}
 
-	// andrewj: be tolerant of bad sidedef numbers
 	if (ld->sidenum[0] < 0 || ld->sidenum[0] >= numsides)
 	{
 		if (numsides == 0)
@@ -408,10 +369,6 @@ void Context::LineDef_CommonSetup(line_t *ld)
 }
 
 
-//
-// P_LoadLineDefs
-// Also counts secret lines for intermissions.
-//
 void Context::P_LoadLineDefs (int lump)
 {
 	byte*		data;
@@ -455,7 +412,6 @@ void Context::P_LoadLineDefs (int lump)
 }
 
 
-// andrewj: added this for Hexen support
 void Context::P_LoadLineDefs_Hexen (int lump)
 {
 	byte*			data;
@@ -502,9 +458,6 @@ void Context::P_LoadLineDefs_Hexen (int lump)
 }
 
 
-//
-// P_LoadSideDefs
-//
 void Context::P_LoadSideDefs (int lump)
 {
 	byte*		data;
@@ -525,7 +478,6 @@ void Context::P_LoadSideDefs (int lump)
 	{
 		int sec_idx = SHORT(msd->sector);
 
-		// andrewj : silently fix a bad sector number
 		if (sec_idx < 0 || sec_idx >= numsectors)
 		{
 			if (numsectors == 0)
@@ -547,11 +499,6 @@ void Context::P_LoadSideDefs (int lump)
 
 
 
-//
-// P_GroupLines
-// Builds sector line lists and subsector sector numbers.
-// Finds block bounding boxes for sectors.
-//
 void Context::P_GroupLines (void)
 {
 	line_t**		linebuffer;
@@ -564,7 +511,6 @@ void Context::P_GroupLines (void)
 	fixed_t		bbox[4];
 	int  totallines;
 
-	// look up sector number for each subsector
 	ss = subsectors;
 	for (i=0 ; i < numsubsectors ; i++, ss++)
 	{
@@ -572,7 +518,6 @@ void Context::P_GroupLines (void)
 		ss->sector = seg->sidedef->sector;
 	}
 
-	// count number of lines in each sector
 	li = lines;
 	totallines = 0;
 	for (i=0 ; i < numlines ; i++, li++)
@@ -587,23 +532,18 @@ void Context::P_GroupLines (void)
 		}
 	}
 
-	// build line tables for each sector	
 	linebuffer = new line_t* [totallines];
 
 	for (i=0; i < numsectors; ++i)
 	{
-		// Assign the line buffer for this sector
 
 		sectors[i].lines = linebuffer;
 		linebuffer += sectors[i].linecount;
 
-		// Reset linecount to zero so in the next stage we can count
-		// lines into the list.
 
 		sectors[i].linecount = 0;
 	}
 
-	// Assign lines to sectors
 
 	for (i=0; i < numlines; ++i)
 	{ 
@@ -626,7 +566,6 @@ void Context::P_GroupLines (void)
 		}
 	}
 
-	// Generate bounding boxes for sectors
 
 	sector = sectors;
 	for (i=0 ; i < numsectors ; i++, sector++)
@@ -642,7 +581,6 @@ void Context::P_GroupLines (void)
 		}
 	}
 
-	// andrewj : generate bounding box for level
 
 	M_ClearBox (Map_bbox);
 
@@ -656,13 +594,6 @@ void Context::P_GroupLines (void)
 }
 
 
-//
-// andrewj: added this
-//
-// Find sectors which seem to be doors.
-// Main criterion is that sector is closed, and either has a tag
-// or one of the linedefs has a manual door type.
-//
 int Context::HasManualDoor(const sector_t *sec)
 {
 	int k;
@@ -676,7 +607,7 @@ int Context::HasManualDoor(const sector_t *sec)
 			switch (L->special)
 			{
 				case 10: case 11: case 12: case 13:
-				case 202: /* zdoom's Generic_Door */
+				case 202:
 				{
 					if (L->args[0] == 0)
 						return +1;
@@ -703,9 +634,8 @@ int Context::HasManualDoor(const sector_t *sec)
 
 void Context::CalcDoorAltHeight(sector_t *sec)
 {
-	fixed_t door_h = sec->floorheight;  // == sec->ceilingheight
+	fixed_t door_h = sec->floorheight;
 
-	// compute lowest ceiling and highest floor of neighbor sectors
 	fixed_t low_ceil   = INT32_MAX;
 	fixed_t high_floor = INT32_MIN;
 
@@ -730,8 +660,6 @@ void Context::CalcDoorAltHeight(sector_t *sec)
 		}
 	}
 
-	// see if this is actually a lowering floor
-	// (like used on MAP12 of DOOM 2)
 
 	fixed_t mid_h = (low_ceil >> 1) + (high_floor >> 1);
 
@@ -742,7 +670,6 @@ void Context::CalcDoorAltHeight(sector_t *sec)
 	}
 	else
 	{
-		// is_door already set to +1
 		sec->alt_height = low_ceil - (4 * FRACUNIT);
 	}
 }
@@ -768,12 +695,6 @@ void Context::P_DetectDoorSectors()
 }
 
 
-//
-// P_SetupLevel
-//
-// Returns an error message if something went wrong
-// or NULL on success.
-//
 const char * Context::P_SetupLevel ( const char *lumpname, bool *is_hexen )
 {
 	int base = W_CheckNumForName(lumpname);
@@ -789,7 +710,6 @@ const char * Context::P_SetupLevel ( const char *lumpname, bool *is_hexen )
 	if (is_hexen)
 		*is_hexen = level_is_hexen;
 
-	// check that we have some nodes
 	if (lumpinfo[base + ML_SEGS].size == 0)
 	{
 		sprintf(level_error_msg, "Missing nodes for: %s", lumpname);
@@ -800,8 +720,6 @@ const char * Context::P_SetupLevel ( const char *lumpname, bool *is_hexen )
 
 	try
 	{
-		// note: most of this ordering is important	
-		///    P_LoadBlockMap (base + ML_BLOCKMAP);
 		P_LoadVertexes (base + ML_VERTEXES);
 		P_LoadSectors (base + ML_SECTORS);
 		P_LoadSideDefs (base + ML_SIDEDEFS);
@@ -829,7 +747,6 @@ const char * Context::P_SetupLevel ( const char *lumpname, bool *is_hexen )
 
 	P_GroupLines ();
 
-	// andrewj: added this
 	P_DetectDoorSectors();
 
 	return NULL;
@@ -889,8 +806,5 @@ void Context::P_FreeLevelData ()
 }
 
 
-} // namespace vpo
+}
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab
-// Emacs style mode select   -*- C++ -*- 

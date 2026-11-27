@@ -21,16 +21,16 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		private class SpecialThings
 		{
-			public readonly Dictionary<int, List<Thing>> PatrolPoints; // PatrolPoint tag, list of PatrolPoints
+			public readonly Dictionary<int, List<Thing>> PatrolPoints;
 			public readonly List<Thing> PatrolSpecials;
-			public readonly Dictionary<int, List<PathNode>> InterpolationPoints; // InterpolationPoint tag, list of InterpolationPoints
+			public readonly Dictionary<int, List<PathNode>> InterpolationPoints;
 			public readonly List<Thing> InterpolationSpecials;
 			public readonly List<Thing> ThingsWithGoal;
 			public readonly List<Thing> Cameras;
-			public readonly Dictionary<int, List<Thing>> ActorMovers; // ActorMover target tag, list of ActorMovers
+			public readonly Dictionary<int, List<Thing>> ActorMovers;
 			public readonly List<Thing> PathFollowers;
-			public readonly Dictionary<int, List<Thing>> PolyobjectAnchors; //angle, list of PolyobjectAnchors
-			public readonly Dictionary<int, List<Thing>> PolyobjectStartSpots; //angle, list of PolyobjectStartSpots
+			public readonly Dictionary<int, List<Thing>> PolyobjectAnchors;
+			public readonly Dictionary<int, List<Thing>> PolyobjectStartSpots;
 
 			public SpecialThings()
 			{
@@ -59,8 +59,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			private readonly Dictionary<int, PathNode> prevnodes;
 
 			public Thing Thing { get { return thing; } }
-			public Dictionary<int, PathNode> NextNodes { get { return nextnodes; } } // Thing index, PathNode
-			public Dictionary<int, PathNode> PreviousNodes { get { return prevnodes; } } // Thing index, PathNode
+			public Dictionary<int, PathNode> NextNodes { get { return nextnodes; } }
+			public Dictionary<int, PathNode> PreviousNodes { get { return prevnodes; } }
 			public Vector3D Position { get { return position; } }
 			public bool IsCurved;
 
@@ -150,7 +150,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		{
 			SpecialThings result = new SpecialThings();
 
-			// Process oh so special things
 			foreach(Thing t in things)
 			{
 				ThingTypeInfo info = General.Map.Data.GetThingInfoEx(t.Type);
@@ -182,7 +181,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 						break;
 				}
 
-				// Process Thing_SetGoal action
 				if(t.Action != 0
 					&& General.Map.Config.LinedefActions.ContainsKey(t.Action)
 					&& General.Map.Config.LinedefActions[t.Action].Id.ToLowerInvariant() == "thing_setgoal"
@@ -193,7 +191,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// We may need all of these actors...
 			foreach(Thing t in General.Map.ThingsFilter.VisibleThings)
 			{
 				ThingTypeInfo info = General.Map.Data.GetThingInfoEx(t.Type);
@@ -235,7 +232,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			var lines = new List<Line3D>();
 			var actormovertargets = new Dictionary<int, List<Thing>>();
 
-			// Get ActorMover targets
 			if(result.ActorMovers.Count > 0)
 			{
 				foreach(Thing t in General.Map.Map.Things)
@@ -248,7 +244,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 			Vector3D start, end;
 
-			// Process patrol points
 			foreach(KeyValuePair<int, List<Thing>> group in result.PatrolPoints)
 			{
 				foreach(Thing t in group.Value)
@@ -267,7 +262,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// Process things with Thing_SetGoal
 			foreach(Thing t in result.ThingsWithGoal)
 			{
 				if(!result.PatrolPoints.ContainsKey(t.Args[1])) continue;
@@ -284,7 +278,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// Process patrol specials
 			foreach (Thing t in result.PatrolSpecials)
 			{
 				if (!result.PatrolPoints.ContainsKey(t.Tag)) continue;
@@ -301,11 +294,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// Process cameras [CAN USE INTERPOLATION]
 			foreach(Thing t in result.Cameras)
 			{
 				int targettag = t.Args[0] + (t.Args[1] << 8);
-				if(targettag == 0 || !result.InterpolationPoints.ContainsKey(targettag)) continue; //no target / target doesn't exist
+				if(targettag == 0 || !result.InterpolationPoints.ContainsKey(targettag)) continue;
 				bool interpolatepath = ((t.Args[2] & 1) != 1);
 
 				start = t.Position;
@@ -318,14 +310,12 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			//process actor movers [CAN USE INTERPOLATION]
 			foreach(List<Thing> things in result.ActorMovers.Values)
 			{
 				foreach(Thing t in things)
 				{
 					int targettag = t.Args[0] + (t.Args[1] << 8);
 
-					// Add interpolation point targets
 					if(targettag != 0 && result.InterpolationPoints.ContainsKey(targettag))
 					{
 						bool interpolatepath = ((t.Args[2] & 1) != 1);
@@ -339,7 +329,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 						}
 					}
 
-					// Add thing-to-move targets
 					if(actormovertargets.ContainsKey(t.Args[3]))
 					{
 						start = t.Position;
@@ -355,11 +344,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// Process path followers [CAN USE INTERPOLATION]
 			foreach(Thing t in result.PathFollowers)
 			{
 				int targettag = t.Args[0] + (t.Args[1] << 8);
-				if(targettag == 0 || !result.InterpolationPoints.ContainsKey(targettag)) continue; //no target / target doesn't exist
+				if(targettag == 0 || !result.InterpolationPoints.ContainsKey(targettag)) continue;
 				bool interpolatepath = (t.Args[2] & 1) != 1;
 
 				start = t.Position;
@@ -372,7 +360,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// Process polyobjects
 			foreach(KeyValuePair<int, List<Thing>> group in result.PolyobjectAnchors)
 			{
 				if(!result.PolyobjectStartSpots.ContainsKey(group.Key)) continue;
@@ -390,8 +377,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			// Process interpolation points [CAN BE INTERPOLATED]
-			// 1. Connect PathNodes
 			foreach(KeyValuePair<int, List<PathNode>> group in result.InterpolationPoints)
 			{
 				foreach(PathNode node in group.Value)
@@ -401,44 +386,38 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 					foreach(PathNode targetnode in result.InterpolationPoints[targettag])
 					{
-						// Connect both ways
 						if(!node.NextNodes.ContainsKey(targetnode.Thing.Index)) node.NextNodes.Add(targetnode.Thing.Index, targetnode);
 						if(!targetnode.PreviousNodes.ContainsKey(node.Thing.Index)) targetnode.PreviousNodes.Add(node.Thing.Index, node);
 					}
 				}
 			}
 
-			// 2. Propagate IsCurved flag
 			foreach(KeyValuePair<int, List<PathNode>> group in result.InterpolationPoints)
 			{
 				foreach(PathNode node in group.Value) node.PropagateCurvedFlag();
 			}
 
-			// Process interpolation specials
 			foreach (Thing t in result.InterpolationSpecials)
 			{
 				int targettag = t.Tag;
-				if (targettag == 0 || !result.InterpolationPoints.ContainsKey(targettag)) continue; //no target / target doesn't exist
+				if (targettag == 0 || !result.InterpolationPoints.ContainsKey(targettag)) continue;
 
 				start = t.Position;
 				start.z += GetCorrectHeight(t, blockmap, true);
 
 				foreach (PathNode node in result.InterpolationPoints[targettag])
 				{
-					//Do not connect specials to the first or last node of a curved path, since those are used as spline control points only
 					if (node.IsCurved && (node.PreviousNodes.Count == 0 || node.NextNodes.Count == 0))
 						continue;
 					lines.Add(new Line3D(start, node.Position, General.Colors.Selection));
 				}
 			}
 
-			// 3. Make lines
 			HashSet<int> processedindices = new HashSet<int>();
 			foreach(KeyValuePair<int, List<PathNode>> group in result.InterpolationPoints)
 			{
 				foreach(PathNode node in group.Value)
 				{
-					// Draw as a curve?
 					if(node.IsCurved && !processedindices.Contains(node.Thing.Index) && node.NextNodes.Count > 0 && node.PreviousNodes.Count > 0)
 					{
 						PathNode prev = General.GetByIndex(node.PreviousNodes, 0).Value;
@@ -447,7 +426,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 						{
 							PathNode nextnext = General.GetByIndex(next.NextNodes, 0).Value;
 
-								// Generate curve points
 								List<Vector3D> points = new List<Vector3D>(11);
 								for(int i = 0; i < 11; i++)
 								{
@@ -459,7 +437,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 									));
 								}
 
-								// Add line segments
 								for(int i = 1; i < 11; i++)
 								{
 									lines.Add(new Line3D(points[i - 1], points[i], i == 10));
@@ -469,8 +446,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 						}
 					}
 
-					// Draw regular lines
-					bool startnode = (node.IsCurved && node.PreviousNodes.Count == 0); // When using curves, this node won't be used by camera (the last node won't be used as well), so draw them using different color
+					bool startnode = (node.IsCurved && node.PreviousNodes.Count == 0);
 					foreach(PathNode targetnode in node.NextNodes.Values)
 					{
 						bool isskipped = (startnode || (targetnode.IsCurved && targetnode.NextNodes.Count == 0));
@@ -486,7 +462,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		#region ================== GetThingArgumentShapes
 
-		// Create argument value/min/max shapes
 		private static List<Line3D> GetThingArgumentShapes(ICollection<Thing> things, VisualBlockMap blockmap, int numsides)
 		{
 			var lines = new List<Line3D>();
@@ -505,8 +480,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 				for(int i = 0; i < t.Args.Length; i++)
 				{
-					if(t.Args[i] == 0) continue; // Avoid visual noise
-					var a = tti.Args[i]; //TODO: can this be null?
+					if(t.Args[i] == 0) continue;
+					var a = tti.Args[i];
 
 					switch(a.RenderStyle)
 					{
@@ -539,13 +514,11 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
         public static List<Line3D> GetPointLightShape(Thing t, bool highlight, GZGeneral.LightData ld, int linealpha)
         {
-            // TODO: this basically duplicates VisualThing.UpdateLight()...
-            // Determine light radiii
             int primaryradius;
             int secondaryradius = 0;
 
             if (ld.LightDef != GZGeneral.LightDef.VAVOOM_GENERIC &&
-                ld.LightDef != GZGeneral.LightDef.VAVOOM_COLORED) //if it's gzdoom light
+                ld.LightDef != GZGeneral.LightDef.VAVOOM_COLORED)
             {
                 if (ld.LightModifier == GZGeneral.LightModifier.SECTOR)
                 {
@@ -555,19 +528,17 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
                 }
                 else
                 {
-                    primaryradius = t.Args[3] * 2; //works... that.. way in GZDoom
+                    primaryradius = t.Args[3] * 2;
                     if (ld.LightAnimated) secondaryradius = t.Args[4] * 2;
                 }
             }
-            else //it's one of vavoom lights
+            else
             {
                 primaryradius = t.Args[0] * 8;
             }
 
-            // Check radii...
             if (primaryradius < 1 && secondaryradius < 1) return null;
 
-            // Determine light color
             PixelColor color;
             if (highlight)
             {
@@ -577,16 +548,15 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
             {
                 switch (t.DynamicLightType.LightDef)
                 {
-                    case GZGeneral.LightDef.VAVOOM_GENERIC: // Vavoom light
+                    case GZGeneral.LightDef.VAVOOM_GENERIC:
                         color = new PixelColor((byte)linealpha, 255, 255, 255);
                         break;
 
-                    case GZGeneral.LightDef.VAVOOM_COLORED: // Vavoom colored light
+                    case GZGeneral.LightDef.VAVOOM_COLORED:
                         color = new PixelColor((byte)linealpha, (byte)t.Args[1], (byte)t.Args[2], (byte)t.Args[3]);
                         break;
 
 					case GZGeneral.LightDef.POINT_LIGHTMAP:
-						// ZDRay static lights have an intensity that's set through the thing's alpha value
 						double intensity = t.Fields.GetValue("alpha", 1.0);
 						byte r = (byte)General.Clamp(t.Args[0] * intensity, 0.0, 255.0);
 						byte g = (byte)General.Clamp(t.Args[1] * intensity, 0.0, 255.0);
@@ -599,7 +569,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
                 }
             }
 
-            // Add lines if visible
             List<Line3D> circles = new List<Line3D>();
             if (primaryradius > 0) circles.AddRange(MakeCircleLines(t.Position, color, primaryradius, CIRCLE_SIDES));
             if (secondaryradius > 0) circles.AddRange(MakeCircleLines(t.Position, color, secondaryradius, CIRCLE_SIDES));
@@ -627,7 +596,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
             }
             else color = new PixelColor((byte)linealpha, (byte)((t.Args[0] & 0xFF0000) >> 16), (byte)((t.Args[0] & 0x00FF00) >> 8), (byte)((t.Args[0] & 0x0000FF)));
 
-			// ZDRay static lights have an intensity that's set through the thing's alpha value
 			if (t.DynamicLightType.LightDef == GZGeneral.LightDef.SPOT_LIGHTMAP)
 			{
 				double intensity = t.Fields.GetValue("alpha", 1.0);
@@ -680,7 +648,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
                 }
             }
 
-            // draw another circle to show the front cone shape
             int numsides = CIRCLE_SIDES * 2;
             double anglestep = Angle2D.PI2 / numsides;
             for (int j = -1; j <= 1; j++)
@@ -734,13 +701,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
                 shapes.Add(new Line3D(new Vector3D(0, 0, 0), new Vector3D(lDirX2, -lDirY2, 0), color_secondary, false));
             }
 
-            // do translation and rotation
             foreach (Line3D l3d in shapes)
             {
-                // rotate
                 l3d.Start = GetRotatedVertex(l3d.Start, t.Angle-1.5708f, Angle2D.DegToRad(t.Pitch));
                 l3d.End = GetRotatedVertex(l3d.End, t.Angle-1.5708f, Angle2D.DegToRad(t.Pitch));
-                // translate
                 l3d.Start += t.Position;
                 l3d.End += t.Position;
             }
@@ -771,7 +735,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
                 }
             }
 
-            // Done
             return circles;
         }
 
@@ -799,13 +762,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				{
 					int soundindex = 0;
 
-					//arg0: ambient slot
-					//arg1: (optional) sound volume, in percent. 1 is nearly silent, 100 and above are full volume. If left to zero, full volume is also used.
-					//arg2: (optional) minimum distance, in map units, at which volume attenuation begins. Note that arg3 must also be set. If both are left to zero, normal rolloff is used instead.
-					//arg3: (optional) maximum distance, in map units, at which the sound can be heard. If left to zero or lower than arg2, normal rolloff is used instead.
-					//arg4: (optional) scalar by which to multiply the values of arg2 and arg3. If left to zero, no multiplication takes place.
 
-					// Use regex to get the ambient sound index from class name, if applicable
 					Regex regex = new Regex(@"^\$AmbientSound(\d+)$");
 					Match match = regex.Match(info.ClassName);
 					if(match.Success)
@@ -820,7 +777,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					if (soundindex == 0 || !General.Map.Data.AmbientSounds.ContainsKey(soundindex))
 						continue;
 
-					// Use custom radii?
 					if(t.Args[2] > 0 && t.Args[3] > 0 && t.Args[3] > t.Args[2])
 					{
 						minradius = t.Args[2] * (t.Args[4] != 0 ? t.Args[4] : 1.0f);
@@ -837,10 +793,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					continue;
 				}
 
-				// Determine color
 				PixelColor color = (highlight ? General.Colors.Highlight.WithAlpha(linealpha) : t.Color.WithAlpha(linealpha));
 
-				// Add lines if visible
 				if(minradius > 0) circles.AddRange(MakeCircleLines(t.Position, color, minradius, CIRCLE_SIDES));
 				if(maxradius > 0) circles.AddRange(MakeCircleLines(t.Position, color, maxradius, CIRCLE_SIDES));
 			}
@@ -851,7 +805,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		public static List<Line3D> GetSRB2Lines()
 		{
 			List<Line3D> eventlines = new List<Line3D>();
-			//List<ITextLabel> textlabels = new List<ITextLabel>();
 
 			if (!(General.Settings.SRB2RenderNiGHTS || General.Settings.SRB2RenderZoomTubes || General.Settings.SRB2RenderPolyobjects))
 				return eventlines;
@@ -863,7 +816,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			List<Thing> polyspawns = new List<Thing>();
 			List<Linedef> firstlines = new List<Linedef>();
 
-			// Collect relevant things
 			foreach (Thing t in General.Map.Map.Things)
 			{
 				if (General.Settings.SRB2RenderNiGHTS && t.Type == 1700)
@@ -878,17 +830,13 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					polyspawns.Add(t);
 			}
 
-			// Sort by axis number and mare number.
 			axistransferlines = axistransferlines.OrderBy(x => x.Args[0]).ThenBy(x => x.Args[1]).ToList();
 
-			// Sort waypoints by order and sequence number.
 			waypoints = waypoints.OrderBy(x => x.Args[0]).ThenBy(x => x.Args[1]).ToList();
 
-			// Sort polyobject stuff by "angle"/tag
 			polyanchors.Sort((x, y) => x.Tag.CompareTo(y.Tag));
 			polyspawns.Sort((x, y) => x.Tag.CompareTo(y.Tag));
 
-			// Collect relevant lines
 			if (General.Settings.SRB2RenderPolyobjects)
 			{
 				foreach (Linedef l in General.Map.Map.Linedefs)
@@ -896,11 +844,9 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					if (l.Action == 20) firstlines.Add(l);
 				}
 
-				//Sort polyobject first lines by tag
 				firstlines.Sort((x, y) => x.Args[0].CompareTo(y.Args[0]));
 			}
 
-			//Render (zoom tube) waypoint sequences.
 			if (General.Settings.SRB2RenderZoomTubes)
 			{
 				int i = 0;
@@ -909,35 +855,25 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				while (i < size)
 				{
 					int iNext = i + 1;
-					if (waypoints[i].Args[1] == 0) // start of a new sequence?
+					if (waypoints[i].Args[1] == 0)
 					{
 						seqStart = i;
-						//TextLabel l = new TextLabel();
-						//l.Text = waypoints[i].Args[0].ToString();
-						//l.Location = waypoints[i].Position;
-						//l.Color = PixelColor.FromColor(Color.FromArgb(255, 0, 255, 192));
-						//l.TransformCoords = true;
-						//textlabels.Add(l);
 					}
 
 					if (iNext < size)
 					{
-						// draw line between this waypoint and the next
 						if (waypoints[iNext].Args[1] == waypoints[i].Args[1] + 1)
 							eventlines.Add(new Line3D(waypoints[i].Position, waypoints[iNext].Position, PixelColor.FromColor(Color.FromArgb(255, 0, 255, 192))));
 
-						// mark duplicate waypoints
 						else if (waypoints[iNext].Args[1] == waypoints[i].Args[1])
 						{
 							eventlines.AddRange(MakeCircleLines(waypoints[i].Position, PixelColor.FromColor(Color.Red), 32, CIRCLE_SIDES));
 							eventlines.AddRange(MakeCircleLines(waypoints[iNext].Position, PixelColor.FromColor(Color.Red), 32, CIRCLE_SIDES));
 						}
 
-						// mark inaccessible waypoints
 						else if (i > 0 && waypoints[i].Args[1] - waypoints[i - 1].Args[1] > 1)
 							eventlines.AddRange(MakeCircleLines(waypoints[i].Position, PixelColor.FromColor(Color.Red), 32, CIRCLE_SIDES));
 
-						// draw different line between last and first waypoint of this sequence
 						else if (waypoints[i].Args[0] == waypoints[seqStart].Args[0] && waypoints[iNext].Args[0] > waypoints[i].Args[0])
 							eventlines.Add(new Line3D(waypoints[i].Position, waypoints[seqStart].Position, PixelColor.FromColor(Color.FromArgb(255, 0, 192, 255))));
 					}
@@ -945,7 +881,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 				}
 			}
 
-			//Render axis transfer lines.
 			if (General.Settings.SRB2RenderNiGHTS)
 			{
 				int i = 0;
@@ -959,16 +894,13 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					{
 						int mare = axistransferlines[i].Args[0];
 						eventlines.Add(new Line3D(axistransferlines[i].Position, axistransferlines[iNext].Position, General.Colors.GetNiGHTSColor(mare)));
-						/* Start looking for partners for the one beyond iNext. */
 						i = iNext + 1;
 					}
 					else
 					{
-						/* No partner, so start looking for partners for iNext. */
 						i = iNext;
 					}
 				}
-				//Render axes.
 				foreach (Thing axis in axes)
 				{
 					int mare = axis.Args[0];
@@ -994,12 +926,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 					{
 						while (j + 1 < polyspawns.Count && polyspawns[j].Tag == polyspawns[j + 1].Tag)
 						{
-							//TextLabel l = new TextLabel();
-							//l.Text = polyspawns[j].Tag.ToString();
-							//l.Location = polyspawns[j].Position;
-							//l.Color = PixelColor.FromColor(Color.Red);
-							//l.TransformCoords = true;
-							//textlabels.Add(l);
 							j++;
 						}
 
@@ -1017,35 +943,16 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 							eventlines.Add(new Line3D(start, end, PixelColor.FromColor(Color.FromArgb(255, 128, 255, 0)), false));
 						}
 
-						//TextLabel ls = new TextLabel();
-						//ls.Text = polyspawns[j].Tag.ToString();
-						//ls.Location = polyspawns[j].Position;
-						//ls.Color = PixelColor.FromColor(Color.FromArgb(255, 128, 255, 0));
-						//ls.TransformCoords = true;
-						//textlabels.Add(ls);
 
-						//TextLabel la = new TextLabel();
-						//la.Text = polyanchors[j].Tag.ToString();
-						//la.Location = polyanchors[j].Position;
-						//la.Color = PixelColor.FromColor(Color.FromArgb(255, 255, 192, 0));
-						//la.TransformCoords = true;
-						//textlabels.Add(la);
 					}
 					else
 					{
-						//TextLabel l = new TextLabel();
-						//l.Text = polyanchors[j].Tag.ToString();
-						//l.Location = polyanchors[j].Position;
-						//l.Color = PixelColor.FromColor(Color.Red);
-						//l.TransformCoords = true;
-						//textlabels.Add(l);
 					}
 
 					i++;
 				}
 			}
 
-			//General.Map.Renderer2D.RenderText(textlabels);
 			return eventlines;
 		}
 
@@ -1053,7 +960,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		#region ================== Utility
 
-		// Taken from Xabis' "curved interpolation points paths" patch.
 		private static double SplineLerp(double u, double p1, double p2, double p3, double p4)
 		{
 			double t2 = u;
@@ -1066,7 +972,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 			return 0.5f * res;
 		}
 
-		// Required only when called from VisualMode
 		private static double GetCorrectHeight(Thing thing, VisualBlockMap blockmap, bool usethingcenter)
 		{
 			if (blockmap == null) return 0f;

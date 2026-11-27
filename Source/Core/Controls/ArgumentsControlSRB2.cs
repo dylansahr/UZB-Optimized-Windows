@@ -29,7 +29,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Variables
 
-		private int action;
+		private int action = -1;
 		private ArgumentInfo[] arginfo;
 		private ArgumentInfo[] stringarginfo;
 		private Label[] labels;
@@ -59,16 +59,21 @@ namespace CodeImp.DoomBuilder.Controls
 
 		public void Reset()
 		{
-			// Only when running (this.DesignMode won't do when not this, but one of parent controls is in design mode)
 			if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
 			{
-				// do nothing.
 			}
 		}
 
 		public void SetValue(Linedef l, bool first)
 		{
 			SetValue(l.Fields, l.Args, first);
+		}
+
+		internal void ClearValues()
+		{
+			foreach(ArgumentBox arg in args)
+				if(!string.IsNullOrEmpty(arg.Text)) arg.ClearValue();
+			foreach(TextBox arg in stringargs) arg.Clear();
 		}
 
 		public void SetValue(Thing t, bool first)
@@ -78,7 +83,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void SetValue(UniFields fields, int[] newargs, bool first)
 		{
-			// Update arguments
 			for (int i = 0; i < args.Length; i++)
 			{
 				if (first)
@@ -124,67 +128,44 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Update
 
-		//TODO: Info for string args
 		public void UpdateAction(int action, bool setuponly)
 		{
-			// Update arguments
-			int showaction = 0;
-			ArgumentInfo[] oldarginfo = (arginfo != null ? (ArgumentInfo[])arginfo.Clone() : null); //mxd
-			ArgumentInfo[] oldstringarginfo = (stringarginfo != null ? (ArgumentInfo[])stringarginfo.Clone() : null);
+			int showaction = General.Map.Config.LinedefActions.ContainsKey(action) ? action : 0;
+			LinedefActionInfo info = General.Map.Config.LinedefActions[showaction];
+			if(this.action == showaction && ReferenceEquals(arginfo, info.Args)) return;
+			ArgumentInfo[] oldarginfo = arginfo;
+			ArgumentInfo[] oldstringarginfo = stringarginfo;
+			arginfo = info.Args;
+			stringarginfo = info.StringArgs;
 
-			// Only when action type is known
-			if (General.Map.Config.LinedefActions.ContainsKey(action)) showaction = action;
-
-			// Update argument infos
-			arginfo = General.Map.Config.LinedefActions[showaction].Args;
-			stringarginfo = General.Map.Config.LinedefActions[showaction].StringArgs;
-
-			//mxd. Don't update action args when old and new argument infos match
-			if (arginfo != null && oldarginfo != null && stringarginfo != null && oldstringarginfo != null && ArgumentInfosMatch(arginfo, oldarginfo) && ArgumentInfosMatch(stringarginfo, oldstringarginfo))
-				return;
-
-			// Change the argument descriptions
-			this.BeginUpdate();
-
-			for (int i = 0; i < args.Length; i++)
-				UpdateArgument(args[i], labels[i], arginfo[i]);
-			
-			for (int i = 0; i < stringargs.Length; i++)
-				UpdateStringArgument(stringargs[i], stringlabels[i], stringarginfo[i]);
-			
-			if (!setuponly)
+			BeginUpdate();
+			try
 			{
-				// Apply action's default arguments
-				if (showaction != 0)
+				for(int i = 0; i < args.Length; i++)
 				{
-					for (int i = 0; i < args.Length; i++)
-						if (!ArgumentInfoMatches(arginfo, oldarginfo, i))
-							args[i].SetDefaultValue();
+					if(!ArgumentPresentationMatches(arginfo, oldarginfo, i))
+						UpdateArgument(args[i], labels[i], arginfo[i], true);
+					if(setuponly) continue;
+					if(showaction == 0) args[i].SetValue(0);
+					else if(!ArgumentInfoMatches(arginfo, oldarginfo, i)) args[i].SetDefaultValue();
 				}
-				else //or set them to 0
+				for(int i = 0; i < stringargs.Length; i++)
 				{
-					for (int i = 0; i < args.Length; i++)
-						args[i].SetValue(0);
-				}
-
-				for (int i = 0; i < stringargs.Length; i++)
-					if (!ArgumentInfoMatches(stringarginfo, oldstringarginfo, i))
+					if(!ArgumentPresentationMatches(stringarginfo, oldstringarginfo, i))
+						UpdateStringArgument(stringargs[i], stringlabels[i], stringarginfo[i]);
+					if(!setuponly && !ArgumentInfoMatches(stringarginfo, oldstringarginfo, i))
 						stringargs[i].Text = string.Empty;
+				}
+				this.action = showaction;
 			}
-
-			// Store current action
-			this.action = showaction;
-
-			this.EndUpdate();
+			finally { EndUpdate(); }
 		}
 
 		public void UpdateThingType(ThingTypeInfo info)
 		{
-			// Update arguments
-			ArgumentInfo[] oldarginfo = (arginfo != null ? (ArgumentInfo[])arginfo.Clone() : null); //mxd
+			ArgumentInfo[] oldarginfo = (arginfo != null ? (ArgumentInfo[])arginfo.Clone() : null);
 			ArgumentInfo[] oldstringarginfo = (stringarginfo != null ? (ArgumentInfo[])stringarginfo.Clone() : null);
 
-			// Update argument infos
 			if (info != null)
 			{
 				arginfo = info.Args;
@@ -196,11 +177,9 @@ namespace CodeImp.DoomBuilder.Controls
 				stringarginfo = General.Map.Config.LinedefActions[0].Args;
 			}
 
-			//mxd. Don't update args when old and new argument infos match
 			if (arginfo != null && oldarginfo != null && stringarginfo != null && oldstringarginfo != null && ArgumentInfosMatch(arginfo, oldarginfo) && ArgumentInfosMatch(stringarginfo, oldstringarginfo))
 				return;
 
-			// Change the argument descriptions
 			this.BeginUpdate();
 
 			for (int i = 0; i < args.Length; i++)
@@ -209,14 +188,13 @@ namespace CodeImp.DoomBuilder.Controls
 			for (int i = 0; i < stringargs.Length; i++)
 				UpdateStringArgument(stringargs[i], stringlabels[i], stringarginfo[i]);
 
-			// Apply thing's default arguments
 			if (info != null)
 			{
 				for (int i = 0; i < args.Length; i++)
 					if (!ArgumentInfoMatches(arginfo, oldarginfo, i))
 						args[i].SetDefaultValue();
 			}
-			else //or set them to 0
+			else
 			{
 				for (int i = 0; i < args.Length; i++)
 					args[i].SetValue(0);
@@ -242,13 +220,31 @@ namespace CodeImp.DoomBuilder.Controls
 			return true;
 		}
 
+		internal ArgumentBox GetArgument(int index)
+		{
+			return args[index];
+		}
+
 		/// <summary>Sets one argument to an exact value, including zero.</summary>
 		public bool SetArgument(int index, int value)
 		{
 			if(index < 0 || index >= args.Length) return false;
-			if(args[index].GetResult(0) == value) return false;
+			if(!string.IsNullOrEmpty(args[index].Text) && !args[index].CheckIsRelative() && args[index].GetResult(0) == value) return false;
 			args[index].SetValue(value);
 			return true;
+		}
+
+		internal System.Collections.Generic.IEnumerable<int> GetEnteredTargetTags()
+		{
+			if(arginfo == null) yield break;
+			for(int i = 0; i < args.Length; i++)
+			{
+				UniversalType type = (UniversalType)arginfo[i].Type;
+				if(!arginfo[i].Used || args[i].CheckIsRelative() || (type != UniversalType.SectorTag
+					&& type != UniversalType.LinedefTag && type != UniversalType.ThingTag)) continue;
+				int tag = args[i].GetResult(0);
+				if(tag > 0) yield return tag;
+			}
 		}
 
 		/// <summary>
@@ -290,25 +286,21 @@ namespace CodeImp.DoomBuilder.Controls
 			return false;
 		}
 
-		private void UpdateArgument(ArgumentBox arg, Label label, ArgumentInfo info)
+		private void UpdateArgument(ArgumentBox arg, Label label, ArgumentInfo info, bool deferOptions = false)
 		{
-			// Update labels
 			label.Text = info.Title + ":";
 			label.Enabled = info.Used;
 			arg.ForeColor = (label.Enabled ? SystemColors.WindowText : SystemColors.GrayText);
-			arg.Setup(info);
+			arg.Setup(info, deferOptions);
 
-			// Update tooltip
 			UpdateToolTip(label, info);
 		}
 		private void UpdateStringArgument(TextBox arg, Label label, ArgumentInfo info)
 		{
-			// Update labels
 			label.Text = info.Title + ":";
 			label.Enabled = info.Used;
 			arg.ForeColor = (label.Enabled ? SystemColors.WindowText : SystemColors.GrayText);
 
-			// Update tooltip
 			UpdateToolTip(label, info);
 		}
 
@@ -328,11 +320,10 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		//mxd
 		private static bool ArgumentInfosMatch(ArgumentInfo[] info1, ArgumentInfo[] info2)
 		{
 			if (info1.Length != info2.Length) return false;
-			bool haveusedargs = false; // Arguments should still be reset if all arguments are unused
+			bool haveusedargs = false;
 
 			for (int i = 0; i < info1.Length; i++)
 			{
@@ -349,8 +340,20 @@ namespace CodeImp.DoomBuilder.Controls
 		private static bool ArgumentInfoMatches(ArgumentInfo[] info1, ArgumentInfo[] info2, int i)
 		{
 			if (info1 == null || info2 == null) return false;
-			return !(info1[i].Used != info2[i].Used || info1[i].Type != info2[i].Type
-				|| info1[i].Title.ToUpperInvariant() != info2[i].Title.ToUpperInvariant());
+			return info1[i].Used == info2[i].Used && info1[i].Type == info2[i].Type
+				&& string.Equals(info1[i].Title, info2[i].Title, StringComparison.OrdinalIgnoreCase);
+		}
+
+		private static bool ArgumentPresentationMatches(ArgumentInfo[] current, ArgumentInfo[] previous, int index)
+		{
+			if(!ArgumentInfoMatches(current, previous, index)) return false;
+			var next = current[index];
+			var old = previous[index];
+			return next.Title == old.Title && next.ToolTip == old.ToolTip && Equals(next.DefaultValue, old.DefaultValue)
+				&& (ReferenceEquals(next.Enum, old.Enum) || (next.Enum.Count == 0 && old.Enum.Count == 0))
+				&& (ReferenceEquals(next.Flags, old.Flags) || (next.Flags.Count == 0 && old.Flags.Count == 0))
+				&& (next.Type != (int)UniversalType.ThingTag
+					|| (next.TargetTypes.SetEquals(old.TargetTypes) && next.TargetClasses.SetEquals(old.TargetClasses)));
 		}
 
 		#endregion
@@ -365,8 +368,6 @@ namespace CodeImp.DoomBuilder.Controls
 		private void EndUpdate()
 		{
 			SendMessage(this.Parent.Handle, WM_SETREDRAW, true, 0);
-			// Let Windows combine rapid action-wheel changes into one repaint. Refresh()
-			// blocks the dialog until every child has painted and made scrolling stutter.
 			this.Parent.Invalidate(true);
 		}
 

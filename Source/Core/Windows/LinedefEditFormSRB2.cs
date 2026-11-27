@@ -34,31 +34,44 @@ namespace CodeImp.DoomBuilder.Windows
 	internal partial class LinedefEditFormSRB2 : DelayedForm, ILinedefEditForm
 	{
 		private const double SRB2_TICS_PER_SECOND = 35.0;
+		private const int WaterFofAction = 120;
+		private const int CustomFofAction = 259;
+		private const int FofFlagsArgument = 3;
 		public ICollection<Linedef> EditedLinedefs { get { return lines; } }
 		public bool InvisibleFOFPreviewAlphaChanged { get { return notifyinginvisiblefofpreviewalpha; } }
+		private readonly string lowerPeggingHint;
+		private readonly SRB2WallPegging? pegging;
+		private CheckBox upperPeggingFlag;
+		private CheckBox lowerPeggingFlag;
+		private CheckBox transferFlag;
+		private bool waterPlanesHidden;
+		private int? firstIdentificationTag;
+		private int displayedAction;
+		private bool displayedNoAction;
+		private bool HasNoAction => !action.Empty && action.Value == 0;
 
 		#region ================== Events
 
-		public event EventHandler OnValuesChanged; //mxd
+		public event EventHandler OnValuesChanged;
 
 		#endregion
 
 		#region ================== Variables
 
 		private ICollection<Linedef> lines;
-		private List<LinedefProperties> linedefprops; //mxd
+		private List<LinedefProperties> linedefprops;
 		private bool preventchanges;
-		private bool undocreated; //mxd
-		private readonly string[] renderstyles; //mxd
-		private readonly List<PairedFieldsControl> frontUdmfControls; //mxd
-		private readonly List<PairedFieldsControl> backUdmfControls; //mxd
+		private bool undocreated;
+		private readonly string[] renderstyles;
+		private readonly List<PairedFieldsControl> frontUdmfControls;
+		private readonly List<PairedFieldsControl> backUdmfControls;
 		private bool oldmapischanged;
 		private bool syncingexecutordelay;
 		private bool syncinginvisiblefofpreviewalpha;
 		private bool invisiblefofpreviewalphachanged;
 		private bool notifyinginvisiblefofpreviewalpha;
 
-		private struct LinedefProperties //mxd
+		private struct LinedefProperties
 		{
 			public readonly Dictionary<string, bool> Flags;
 			public readonly double Alpha;
@@ -81,7 +94,7 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		private class SidedefProperties //mxd
+		private class SidedefProperties
 		{
 			public readonly int RepeatCount;
 
@@ -117,14 +130,12 @@ namespace CodeImp.DoomBuilder.Windows
 
 				Flags = side.GetFlags();
 
-				// Offset
 				OffsetX = side.OffsetX;
 				OffsetY = side.OffsetY;
 
 				Brightness = UniFields.GetInteger(side.Fields, "light", 0);
 				AbsoluteBrightness = side.Fields.GetValue("lightabsolute", false);
 
-				// Scale
 				ScaleTopX = UniFields.GetFloat(side.Fields, "scalex_top", 1.0f);
 				ScaleTopY = UniFields.GetFloat(side.Fields, "scaley_top", 1.0f);
 				ScaleMidX = UniFields.GetFloat(side.Fields, "scalex_mid", 1.0f);
@@ -132,7 +143,6 @@ namespace CodeImp.DoomBuilder.Windows
 				ScaleBottomX = UniFields.GetFloat(side.Fields, "scalex_bottom", 1.0f);
 				ScaleBottomY = UniFields.GetFloat(side.Fields, "scaley_bottom", 1.0f);
 
-				// Local offsets
 				OffsetTopX = UniFields.GetFloat(side.Fields, "offsetx_top", 0f);
 				OffsetTopY = UniFields.GetFloat(side.Fields, "offsety_top", 0f);
 				OffsetMidX = UniFields.GetFloat(side.Fields, "offsetx_mid", 0f);
@@ -140,7 +150,6 @@ namespace CodeImp.DoomBuilder.Windows
 				OffsetBottomX = UniFields.GetFloat(side.Fields, "offsetx_bottom", 0f);
 				OffsetBottomY = UniFields.GetFloat(side.Fields, "offsety_bottom", 0f);
 
-				// Textures
 				HighTexture = side.HighTexture;
 				MiddleTexture = side.MiddleTexture;
 				LowTexture = side.LowTexture;
@@ -151,29 +160,29 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		public LinedefEditFormSRB2(bool selectfront, bool selectback)
+		public LinedefEditFormSRB2(bool selectfront, bool selectback, string lowerPeggingHint, SRB2WallPegging? pegging)
 		{
-			// Initialize
+			this.lowerPeggingHint = lowerPeggingHint;
+			this.pegging = pegging;
 			InitializeComponent();
+			argscontrol.GetArgument(FofFlagsArgument).BrowseOverride = BrowseWaterFlags;
 			tagsselector.OnValueChanged += tagsselector_OnValueChanged;
+			tagsselector.EnteredActionTags = argscontrol.GetEnteredTargetTags;
 
 			DoUDMFControls(tabproperties, General.Map.Config.LinedefFields);
 			DoUDMFControls(tabfront, General.Map.Config.SidedefFields);
 			DoUDMFControls(tabback, General.Map.Config.SidedefFields);
 
-			// Widow setup
 			if (General.Settings.StoreSelectedEditTab)
 			{
 				int activetab = General.Settings.ReadSetting("windows." + configname + ".activetab", 0);
 				
-				// When front or back tab was previously selected, switch to appropriate side (selectfront/selectback are set in BaseVisualGeometrySidedef.OnEditEnd)
 				if((selectfront || selectback) && (activetab == 1 || activetab == 2))
 					tabs.SelectTab(selectfront ? 1 : 2);
 				else
 					tabs.SelectTab(activetab);
 			}
 			
-			// Fill flags lists
 			foreach(KeyValuePair<string, string> lf in General.Map.Config.LinedefFlags)
 			{
 				string text = lf.Value;
@@ -193,11 +202,21 @@ namespace CodeImp.DoomBuilder.Windows
 				else if (text == "Repeat Midtexture")
 					text = "&Repeat Midtexture";
 
-				flags.Add(text, lf.Key);
+				CheckBox flag = flags.Add(text, lf.Key);
+				if(lf.Key == "skewtd")
+					tooltip.SetToolTip(flag, "Makes upper, lower and rendered FOF side textures follow a slope. For Transfer Line FOFs, use the transferred line's flag.");
+				else if(lf.Key == "noskew")
+					tooltip.SetToolTip(flag, "Keeps ordinary middle textures level, including middle textures on the control sector's own walls.");
+				else if(lf.Key == General.Map.Config.LowerUnpeggedFlag)
+					tooltip.SetToolTip(flag, "Also controls FOF pegging on this boundary unless the FOF uses Transfer Line.");
+				else if(lf.Key == "transfer")
+					tooltip.SetToolTip(flag, "On the FOF control linedef, takes each FOF side's texture and flags from the matching control-sector linedef. The control and target sectors need matching linedef order.");
+
+				if(pegging.HasValue) ConfigurePeggingFlag(flag, lf.Key, pegging.Value);
 			}
 			flags.Enabled = General.Map.Config.LinedefFlags.Count > 0;
+			if(pegging.HasValue) Text = "Edit FOF Side";
 
-			// Fill sidedef flags lists
 			foreach(KeyValuePair<string, string> lf in General.Map.Config.SidedefFlags) 
 			{
 				flagsFront.Add(lf.Value, lf.Key);
@@ -206,10 +225,8 @@ namespace CodeImp.DoomBuilder.Windows
 			flagsFront.Enabled = General.Map.Config.SidedefFlags.Count > 0;
 			flagsBack.Enabled = General.Map.Config.SidedefFlags.Count > 0;
 
-			// Fill actions list
 			action.AddInfo(General.Map.Config.SortedLinedefActions.ToArray());
 			
-			// Initialize image selectors
 			fronthigh.Initialize();
 			frontmid.Initialize();
 			frontlow.Initialize();
@@ -217,27 +234,21 @@ namespace CodeImp.DoomBuilder.Windows
 			backmid.Initialize();
 			backlow.Initialize();
 
-			// Initialize custom fields editor
 			fieldslist.Setup("linedef");
 
-			// Fill universal fields list
 			fieldslist.ListFixedFields(General.Map.Config.LinedefFields);
 
-			// Initialize controls
 			frontUdmfControls = new List<PairedFieldsControl> { pfcFrontOffsetTop, pfcFrontOffsetMid, pfcFrontOffsetBottom, pfcFrontScaleTop, pfcFrontScaleMid, pfcFrontScaleBottom };
 			backUdmfControls = new List<PairedFieldsControl> { pfcBackOffsetTop, pfcBackOffsetMid, pfcBackOffsetBottom, pfcBackScaleTop, pfcBackScaleMid, pfcBackScaleBottom };
 
-			// Setup renderstyles
 			renderstyles = new string[General.Map.Config.LinedefRenderStyles.Count];
 			General.Map.Config.LinedefRenderStyles.Keys.CopyTo(renderstyles, 0);
 			renderStyle.Enabled = (General.Map.Config.LinedefRenderStyles.Count > 0);
 			labelrenderstyle.Enabled = (General.Map.Config.LinedefRenderStyles.Count > 0);
 
-			// Fill renderstyles
 			foreach(KeyValuePair<string, string> lf in General.Map.Config.LinedefRenderStyles)
 				renderStyle.Items.Add(lf.Value);
 
-			// Restore value linking
 			pfcFrontScaleTop.LinkValues = General.Settings.ReadSetting("windows." + configname + ".linkfronttopscale", false);
 			pfcFrontScaleMid.LinkValues = General.Settings.ReadSetting("windows." + configname + ".linkfrontmidscale", false);
 			pfcFrontScaleBottom.LinkValues = General.Settings.ReadSetting("windows." + configname + ".linkfrontbottomscale", false);
@@ -245,31 +256,110 @@ namespace CodeImp.DoomBuilder.Windows
 			pfcBackScaleMid.LinkValues = General.Settings.ReadSetting("windows." + configname + ".linkbackmidscale", false);
 			pfcBackScaleBottom.LinkValues = General.Settings.ReadSetting("windows." + configname + ".linkbackbottomscale", false);
 
-			// Upper/middle/lower brightness of front sidedef
 			lightfrontupper.Setup(VisualModes.VisualGeometryType.WALL_UPPER);
 			lightfrontmiddle.Setup(VisualModes.VisualGeometryType.WALL_MIDDLE);
 			lightfrontlower.Setup(VisualModes.VisualGeometryType.WALL_LOWER);
 
-			// Upper/middle/lower brightness of back sidedef
 			lightbackupper.Setup(VisualModes.VisualGeometryType.WALL_UPPER);
 			lightbackmiddle.Setup(VisualModes.VisualGeometryType.WALL_MIDDLE);
 			lightbacklower.Setup(VisualModes.VisualGeometryType.WALL_LOWER);
+
+			MouseDown += FinishArgumentEditing;
+			tabs.MouseDown += FinishArgumentEditing;
+			WatchPropertiesBackground(tabproperties);
 		}
 
 		#endregion
 
 		#region ================== Methods
 
-		// This sets up the form to edit the given lines
+		private void ConfigurePeggingFlag(CheckBox checkbox, string flag, SRB2WallPegging surface)
+		{
+			if(flag == "transfer")
+			{
+				transferFlag = checkbox;
+				checkbox.AutoCheck = false;
+				checkbox.TabStop = false;
+				tooltip.SetToolTip(checkbox, "Transfer Line state on the FOF's defining linedef. Shift+right-click the FOF to edit the sidedef supplying its side texture.");
+				return;
+			}
+
+			if(flag == General.Map.Config.UpperUnpeggedFlag)
+			{
+				upperPeggingFlag = checkbox;
+				tooltip.SetToolTip(checkbox, surface.IsUnpegged(true)
+					? "Clear this flag from an older version of UZB. Lower Unpegged controls the FOF anchor in SRB2."
+					: "FOF sides use Lower Unpegged to choose the texture anchor.");
+				return;
+			}
+			if(flag != General.Map.Config.LowerUnpeggedFlag) return;
+			lowerPeggingFlag = checkbox;
+
+			tooltip.SetToolTip(checkbox, lowerPeggingHint ?? (!surface.IsAvailable
+				? "This surface needs a matching control linedef."
+				: "Check to anchor this FOF side to the bottom. Clear to anchor it to the top."));
+		}
+
+		private bool IsSurfaceFlag(CheckBox checkbox)
+		{
+			return checkbox == upperPeggingFlag || checkbox == lowerPeggingFlag || checkbox == transferFlag;
+		}
+
+		private void WatchPropertiesBackground(Control control)
+		{
+			if(control is TabPage || control is GroupBox || control is Panel || control is Label || control is UserControl)
+				control.MouseDown += FinishArgumentEditing;
+			foreach(Control child in control.Controls) WatchPropertiesBackground(child);
+		}
+
+		private void FinishArgumentEditing(object sender, MouseEventArgs e)
+		{
+			if(e.Button == MouseButtons.Left && (action.ContainsFocus || argscontrol.ContainsFocus || tagsselector.ContainsFocus))
+				apply.Focus();
+		}
+
+		private void ResetNoActionArguments()
+		{
+			displayedNoAction = HasNoAction;
+			if(displayedNoAction) argscontrol.ClearValues();
+		}
+
+		private void UpdatePeggingFlags(SRB2WallPegging surface)
+		{
+			if(upperPeggingFlag != null)
+			{
+				upperPeggingFlag.Checked = surface.IsUnpegged(true);
+				upperPeggingFlag.Enabled = upperPeggingFlag.Checked;
+			}
+			if(lowerPeggingFlag != null)
+			{
+				lowerPeggingFlag.Checked = surface.IsUnpegged(false);
+				lowerPeggingFlag.Enabled = surface.IsAvailable && lowerPeggingHint == null;
+			}
+			if(transferFlag != null) transferFlag.Checked = SRB2FOFOffsets.UsesTransferLine(surface.FofControl);
+		}
+
+		private bool ApplyPeggingFlag()
+		{
+			if(!pegging.HasValue || !pegging.Value.IsAvailable) return false;
+			var surface = pegging.Value;
+			if(upperPeggingFlag?.Enabled == true && !upperPeggingFlag.Checked && surface.IsUnpegged(true))
+			{
+				surface.SetUnpegged(true, false);
+				upperPeggingFlag.Enabled = false;
+				return true;
+			}
+			if(lowerPeggingFlag?.Enabled != true || lowerPeggingFlag.Checked == surface.IsUnpegged(false)) return false;
+			surface.SetUnpegged(false, lowerPeggingFlag.Checked);
+			return true;
+		}
+
 		public void Setup(ICollection<Linedef> lines, bool selectfront, bool selectback)
 		{
-            // Window setup
-            // ano - moved this here because we don't reinstantiate the thing every time anymore
             if (General.Settings.StoreSelectedEditTab)
             {
                 int activetab = General.Settings.ReadSetting("windows." + configname + ".activetab", 0);
 
-                // When front or back tab was previously selected, switch to appropriate side (selectfront/selectback are set in BaseVisualGeometrySidedef.OnEditEnd)
                 if ((selectfront || selectback) && (activetab == 1 || activetab == 2))
                     tabs.SelectTab(selectfront ? 1 : 2);
                 else
@@ -277,6 +367,8 @@ namespace CodeImp.DoomBuilder.Windows
             }
 
             preventchanges = true;
+			displayedAction = -1;
+			waterPlanesHidden = false;
 			oldmapischanged = General.Map.IsChanged;
             undocreated = false;
 			invisiblefofpreviewalphachanged = false;
@@ -285,40 +377,42 @@ namespace CodeImp.DoomBuilder.Windows
             argscontrol.Reset();
             tagsselector.Reset();
 
-            // Keep this list
             this.lines = lines;
 			if(lines.Count > 1) this.Text = "Edit Linedefs (" + lines.Count + ")";
 			linedefprops = new List<LinedefProperties>();
 			
-			////////////////////////////////////////////////////////////////////////
-			// Set all options to the first linedef properties
-			////////////////////////////////////////////////////////////////////////
 
-			// Get first line
 			Linedef fl = General.GetByIndex(lines, 0);
 			
-			// Flags
 			foreach(CheckBox c in flags.Checkboxes)
-				if(fl.Flags.ContainsKey(c.Tag.ToString())) c.Checked = fl.Flags[c.Tag.ToString()];
+			{
+				if(IsSurfaceFlag(c)) continue;
+				string flag = c.Tag.ToString();
+				c.Checked = fl.IsFlagSet(flag);
+				if(flag == General.Map.Config.LowerUnpeggedFlag && lowerPeggingHint != null)
+				{
+					c.Enabled = false;
+					tooltip.SetToolTip(c, lowerPeggingHint);
+					tooltip.SetToolTip(flagsgroup, lowerPeggingHint);
+				}
+			}
+			if(pegging.HasValue) UpdatePeggingFlags(pegging.Value);
 
-			fieldslist.SetValues(fl.Fields, true); // Custom fields
-			commenteditor.SetValues(fl.Fields, true); //mxd. Comments
+			fieldslist.SetValues(fl.Fields, true);
+			commenteditor.SetValues(fl.Fields, true);
 			renderStyle.SelectedIndex = Array.IndexOf(renderstyles, fl.Fields.GetValue("renderstyle", "translucent"));
 			alpha.Text = General.Clamp(fl.Fields.GetValue("alpha", 1.0), 0.0, 1.0).ToString();
 			int initialexecutordelay = UniFields.GetInteger(fl.Fields, "executordelay", 0);
 			executordelay.Text = initialexecutordelay.ToString(CultureInfo.CurrentCulture);
 			executordelayseconds.Text = FormatExecutorDelaySeconds(initialexecutordelay);
 
-			// Action
 			if (action.Value != fl.Action)
 				action.Value = fl.Action;
 			else
 				action_ValueChanges(action, EventArgs.Empty);
 
-			//mxd. Args
 			argscontrol.SetValue(fl, true);
 			
-			// Front side and back side checkboxes
 			frontside.Checked = (fl.Front != null);
 			#if MONO_WINFORMS
 			frontgroup.Enabled = (fl.Front != null);
@@ -328,29 +422,22 @@ namespace CodeImp.DoomBuilder.Windows
 			backgroup.Enabled = (fl.Back != null);
 			#endif
 
-			// A mixed selection can begin with a one-sided line. Initialize each tab
-			// from the first side which actually exists, then compare every other
-			// existing side below. This prevents a missing side on the first line from
-			// leaving blank/stale offsets for valid sides later in the selection.
 			Sidedef firstfront = lines.Select(l => l.Front).FirstOrDefault(s => s != null);
 			Sidedef firstback = lines.Select(l => l.Back).FirstOrDefault(s => s != null);
 
-			// Front settings
 			if(firstfront != null)
 			{
 				fronthigh.TextureName = firstfront.HighTexture;
 				frontmid.TextureName = firstfront.MiddleTexture;
 				frontlow.TextureName = firstfront.LowTexture;
-				fronthigh.Required = firstfront.HighRequired();
-				frontmid.Required = firstfront.MiddleRequired();
-				frontlow.Required = firstfront.LowRequired();
+				fronthigh.Required = firstfront.HighRequiredForWarning();
+				frontmid.Required = firstfront.MiddleRequiredForWarning();
+				frontlow.Required = firstfront.LowRequiredForWarning();
 				frontsector.Text = firstfront.Sector.Index.ToString();
 
-				// Flags
 				foreach(CheckBox c in flagsFront.Checkboxes)
 					if(firstfront.Flags.ContainsKey(c.Tag.ToString())) c.Checked = firstfront.Flags[c.Tag.ToString()];
 
-				// Front settings
 				foreach(PairedFieldsControl pfc in frontUdmfControls)
 					pfc.SetValuesFrom(firstfront.Fields, true);
 
@@ -359,31 +446,27 @@ namespace CodeImp.DoomBuilder.Windows
 				lightFront.Text = UniFields.GetInteger(firstfront.Fields, "light", 0).ToString();
 				cbLightAbsoluteFront.Checked = firstfront.Fields.GetValue("lightabsolute", false);
 
-				frontTextureOffset.SetValues(firstfront.OffsetX, firstfront.OffsetY, true); //mxd
+				frontTextureOffset.SetValues(firstfront.OffsetX, firstfront.OffsetY, true);
 
-				// Upper/middle/lower brightness of front sidedef
 				lightfrontupper.SetValues(firstfront, true);
 				lightfrontmiddle.SetValues(firstfront, true);
 				lightfrontlower.SetValues(firstfront, true);
 
 			}
 
-			// Back settings
 			if(firstback != null)
 			{
 				backhigh.TextureName = firstback.HighTexture;
 				backmid.TextureName = firstback.MiddleTexture;
 				backlow.TextureName = firstback.LowTexture;
-				backhigh.Required = firstback.HighRequired();
-				backmid.Required = firstback.MiddleRequired();
-				backlow.Required = firstback.LowRequired();
+				backhigh.Required = firstback.HighRequiredForWarning();
+				backmid.Required = firstback.MiddleRequiredForWarning();
+				backlow.Required = firstback.LowRequiredForWarning();
 				backsector.Text = firstback.Sector.Index.ToString();
 
-				// Flags
 				foreach(CheckBox c in flagsBack.Checkboxes)
 					if(firstback.Flags.ContainsKey(c.Tag.ToString())) c.Checked = firstback.Flags[c.Tag.ToString()];
 
-				// Back settings
 				foreach(PairedFieldsControl pfc in backUdmfControls)
 					pfc.SetValuesFrom(firstback.Fields, true);
 
@@ -392,25 +475,20 @@ namespace CodeImp.DoomBuilder.Windows
 				lightBack.Text = UniFields.GetInteger(firstback.Fields, "light", 0).ToString();
 				cbLightAbsoluteBack.Checked = firstback.Fields.GetValue("lightabsolute", false);
 
-				backTextureOffset.SetValues(firstback.OffsetX, firstback.OffsetY, true); //mxd
+				backTextureOffset.SetValues(firstback.OffsetX, firstback.OffsetY, true);
 
-				// Upper/middle/lower brightness of back sidedef
 				lightbackupper.SetValues(firstback, true);
 				lightbackmiddle.SetValues(firstback, true);
 				lightbacklower.SetValues(firstback, true);
 			}
 
-			////////////////////////////////////////////////////////////////////////
-			// Now go for all lines and change the options when a setting is different
-			////////////////////////////////////////////////////////////////////////
 
-			// Go for all lines
 			foreach(Linedef l in lines)
 			{
-				// Flags
 				foreach(CheckBox c in flags.Checkboxes)
 				{
-					if(c.CheckState == CheckState.Indeterminate) continue; //mxd
+					if(IsSurfaceFlag(c)) continue;
+					if(c.CheckState == CheckState.Indeterminate) continue;
 					if(l.IsFlagSet(c.Tag.ToString()) != c.Checked) 
 					{
 						c.ThreeState = true;
@@ -418,13 +496,10 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				//mxd. UDMF Settings
 
-				// Render style
 				if(renderStyle.SelectedIndex > -1 && renderStyle.SelectedIndex != Array.IndexOf(renderstyles, l.Fields.GetValue("renderstyle", "translucent")))
 					renderStyle.SelectedIndex = -1;
 
-				// Alpha
 				if(!string.IsNullOrEmpty(alpha.Text) && General.Clamp(alpha.GetResultFloat(1.0), 0.0, 1.0) != l.Fields.GetValue("alpha", 1.0))
 					alpha.Text = string.Empty;
 
@@ -438,19 +513,14 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				// Custom fields
 				fieldslist.SetValues(l.Fields, false);
 
-				//mxd. Comments
 				commenteditor.SetValues(l.Fields, false);
 
-				// Action
 				if(l.Action != action.Value) action.Empty = true;
 
-				//mxd. Arguments
 				argscontrol.SetValue(l, false);
 				
-				// Front side checkbox
 				if((l.Front != null) != frontside.Checked)
 				{
 					frontside.ThreeState = true;
@@ -458,7 +528,6 @@ namespace CodeImp.DoomBuilder.Windows
 					frontside.AutoCheck = false;
 				}
 
-				// Back side checkbox
 				if((l.Back != null) != backside.Checked)
 				{
 					backside.ThreeState = true;
@@ -466,31 +535,28 @@ namespace CodeImp.DoomBuilder.Windows
 					backside.AutoCheck = false;
 				}
 
-				// Front settings
 				if(l.Front != null)
 				{
-					//mxd
 					if(!string.IsNullOrEmpty(fronthigh.TextureName) && fronthigh.TextureName != l.Front.HighTexture) 
 					{
-						if(!fronthigh.Required && l.Front.HighRequired()) fronthigh.Required = true;
+						if(!fronthigh.Required && l.Front.HighRequiredForWarning()) fronthigh.Required = true;
 						fronthigh.MultipleTextures = true;
 						fronthigh.TextureName = string.Empty;
 					}
-					if(!string.IsNullOrEmpty(frontmid.TextureName) && frontmid.TextureName != l.Front.MiddleTexture) 
+					if(!frontmid.Required && l.Front.MiddleRequiredForWarning()) frontmid.Required = true;
+					if(!string.IsNullOrEmpty(frontmid.TextureName) && frontmid.TextureName != l.Front.MiddleTexture)
 					{
-						if(!frontmid.Required && l.Front.MiddleRequired()) frontmid.Required = true;
 						frontmid.MultipleTextures = true;
 						frontmid.TextureName = string.Empty;
 					}
 					if(!string.IsNullOrEmpty(frontlow.TextureName) && frontlow.TextureName != l.Front.LowTexture) 
 					{
-						if(!frontlow.Required && l.Front.LowRequired()) frontlow.Required = true;
-						frontlow.MultipleTextures = true; //mxd
+						if(!frontlow.Required && l.Front.LowRequiredForWarning()) frontlow.Required = true;
+						frontlow.MultipleTextures = true;
 						frontlow.TextureName = string.Empty;
 					}
 					if(frontsector.Text != l.Front.Sector.Index.ToString()) frontsector.Text = string.Empty;
 
-					//flags
 					foreach(CheckBox c in flagsFront.Checkboxes) 
 					{
 						if(c.CheckState == CheckState.Indeterminate) continue;
@@ -501,7 +567,6 @@ namespace CodeImp.DoomBuilder.Windows
 						}
 					}
 
-					//mxd
 					foreach(PairedFieldsControl pfc in frontUdmfControls)
 						pfc.SetValuesFrom(l.Front.Fields, false);
 
@@ -517,39 +582,35 @@ namespace CodeImp.DoomBuilder.Windows
 						cbLightAbsoluteFront.CheckState = CheckState.Indeterminate;
 					}
 
-					frontTextureOffset.SetValues(l.Front.OffsetX, l.Front.OffsetY, false); //mxd
+					frontTextureOffset.SetValues(l.Front.OffsetX, l.Front.OffsetY, false);
 
-					// Upper/middle/lower brightness of front sidedef
 					lightfrontupper.SetValues(l.Front, false);
 					lightfrontmiddle.SetValues(l.Front, false);
 					lightfrontlower.SetValues(l.Front, false);
 				}
 
-				// Back settings
 				if(l.Back != null)
 				{
-					//mxd
 					if(!string.IsNullOrEmpty(backhigh.TextureName) && backhigh.TextureName != l.Back.HighTexture) 
 					{
-						if(!backhigh.Required && l.Back.HighRequired()) backhigh.Required = true;
+						if(!backhigh.Required && l.Back.HighRequiredForWarning()) backhigh.Required = true;
 						backhigh.MultipleTextures = true;
 						backhigh.TextureName = string.Empty;
 					}
-					if(!string.IsNullOrEmpty(backmid.TextureName) && backmid.TextureName != l.Back.MiddleTexture) 
+					if(!backmid.Required && l.Back.MiddleRequiredForWarning()) backmid.Required = true;
+					if(!string.IsNullOrEmpty(backmid.TextureName) && backmid.TextureName != l.Back.MiddleTexture)
 					{
-						if(!backmid.Required && l.Back.MiddleRequired()) backmid.Required = true;
 						backmid.MultipleTextures = true;
 						backmid.TextureName = string.Empty;
 					}
 					if(!string.IsNullOrEmpty(backlow.TextureName) && backlow.TextureName != l.Back.LowTexture) 
 					{
-						if(!backlow.Required && l.Back.LowRequired()) backlow.Required = true;
+						if(!backlow.Required && l.Back.LowRequiredForWarning()) backlow.Required = true;
 						backlow.MultipleTextures = true;
 						backlow.TextureName = string.Empty;
 					}
 					if(backsector.Text != l.Back.Sector.Index.ToString()) backsector.Text = string.Empty;
 
-					//flags
 					foreach(CheckBox c in flagsBack.Checkboxes) 
 					{
 						if(c.CheckState == CheckState.Indeterminate) continue;
@@ -560,7 +621,6 @@ namespace CodeImp.DoomBuilder.Windows
 						}
 					}
 
-					//mxd
 					foreach(PairedFieldsControl pfc in backUdmfControls)
 						pfc.SetValuesFrom(l.Back.Fields, false);
 
@@ -583,22 +643,20 @@ namespace CodeImp.DoomBuilder.Windows
 						cbLightAbsoluteBack.CheckState = CheckState.Indeterminate;
 					}
 
-					backTextureOffset.SetValues(l.Back.OffsetX, l.Back.OffsetY, false); //mxd
+					backTextureOffset.SetValues(l.Back.OffsetX, l.Back.OffsetY, false);
 
-					// Upper/middle/lower brightness of back sidedef
 					lightbackupper.SetValues(l.Back, false);
 					lightbackmiddle.SetValues(l.Back, false);
 					lightbacklower.SetValues(l.Back, false);
 				}
 
-				//mxd
 				linedefprops.Add(new LinedefProperties(l));
 			}
 
-			//mxd. Set tags
 			tagsselector.SetValues(lines);
+			firstIdentificationTag = tagsselector.TryGetFirstTagIncludingZero(out int firstTag) ? (int?)firstTag : null;
+			ResetNoActionArguments();
 			
-			// Refresh controls so that they show their image
 			backhigh.Refresh();
 			backmid.Refresh();
 			backlow.Refresh();
@@ -609,33 +667,28 @@ namespace CodeImp.DoomBuilder.Windows
 
 			preventchanges = false;
 
-			argscontrol.UpdateScriptControls(); //mxd
-			actionhelp.UpdateAction(action.GetValue()); //mxd
-			commenteditor.FinishSetup(); //mxd
+			argscontrol.UpdateScriptControls();
+			actionhelp.UpdateAction(action.GetValue());
+			commenteditor.FinishSetup();
 
-			//mxd. Update "Reset" buttons
 			resetfrontlight.Visible = (cbLightAbsoluteFront.CheckState != CheckState.Unchecked || lightFront.GetResult(0) != 0);
 			resetbacklight.Visible = (cbLightAbsoluteBack.CheckState != CheckState.Unchecked || lightBack.GetResult(0) != 0);
 			if (alpha.Text == "1") resetalpha.Visible = false;
 
-			// Upper/middle/lower brightness of front sidedef
 			lightfrontupper.FinalizeSetup();
 			lightfrontmiddle.FinalizeSetup();
 			lightfrontlower.FinalizeSetup();
 
-			// Upper/middle/lower brightness of back sidedef
 			lightbackupper.FinalizeSetup();
 			lightbackmiddle.FinalizeSetup();
 			lightbacklower.FinalizeSetup();
 		}
 
-		//mxd
 		public void MakeUndo() 
 		{
 			if(undocreated) return;
 			undocreated = true;
 
-			//mxd. Make undo
 			General.Map.UndoRedo.CreateUndo("Edit " + (lines.Count > 1 ? lines.Count + " linedefs" : "linedef"));
 
 			if(General.Map.FormatInterface.HasCustomFields) 
@@ -685,7 +738,7 @@ namespace CodeImp.DoomBuilder.Windows
 				return;
 			}
 
-			value = General.Clamp(value, 1, 255);
+			value = General.Clamp(value, 0, 255);
 			if(line.Fields.ContainsKey(field))
 				line.Fields[field].Value = value;
 			else
@@ -710,6 +763,52 @@ namespace CodeImp.DoomBuilder.Windows
 			syncinginvisiblefofpreviewalpha = true;
 			invisiblefofpreviewalpha.Text = mixed ? string.Empty : value.ToString(CultureInfo.CurrentCulture);
 			syncinginvisiblefofpreviewalpha = false;
+		}
+
+		private bool BrowseWaterFlags()
+		{
+			if(action.Empty || displayedAction != WaterFofAction || !General.Map.UDMF
+				|| !string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase)
+				|| !General.Map.Config.LinedefActions.ContainsKey(CustomFofAction)) return false;
+
+			ArgumentBox argument = argscontrol.GetArgument(FofFlagsArgument);
+			EnumList flags = General.Map.Config.LinedefActions[WaterFofAction].Args[FofFlagsArgument].Enum;
+			int mask = 0;
+			foreach(EnumItem flag in flags) mask |= flag.GetIntValue();
+			int current = argument.GetResult(0);
+			using(var dialog = new BitFlagsForm())
+			{
+				dialog.Setup(flags, current);
+				CheckBox hidePlanes = dialog.AddOption("Don't render planes (save as Custom FOF)", waterPlanesHidden);
+				if(dialog.ShowDialog(argument) == DialogResult.OK)
+				{
+					waterPlanesHidden = hidePlanes.Checked;
+					if(dialog.Value != (current & mask)) argument.SetValue((current & ~mask) | dialog.Value);
+				}
+			}
+			return true;
+		}
+
+		private void ApplyWaterPlaneSetting(Linedef line)
+		{
+			if(line.Action == WaterFofAction && waterPlanesHidden)
+			{
+				line.Action = CustomFofAction;
+				line.Args[FofFlagsArgument] = GetWaterFlagsWithoutPlanes(line.Args[FofFlagsArgument]);
+			}
+		}
+
+		private static int GetWaterFlagsWithoutPlanes(int waterFlags)
+		{
+			var flags = SRB2FofFlags.Exists | SRB2FofFlags.Swimmable | SRB2FofFlags.BothPlanes |
+				SRB2FofFlags.CutExtra | SRB2FofFlags.Extra | SRB2FofFlags.CutSprites;
+			if((waterFlags & 1) == 0) flags |= SRB2FofFlags.RenderSides | SRB2FofFlags.AllSides;
+			if((waterFlags & 2) != 0) flags |= SRB2FofFlags.DoubleShadow;
+			if((waterFlags & 4) != 0) flags |= SRB2FofFlags.ColormapOnly;
+			if((waterFlags & 8) == 0) flags |= SRB2FofFlags.Ripple;
+			if((waterFlags & 16) != 0) flags |= SRB2FofFlags.GooWater;
+			if((waterFlags & 32) != 0) flags |= SRB2FofFlags.Splat;
+			return (int)flags;
 		}
 
 		private void NotifyInvisibleFOFPreviewAlphaChanged()
@@ -754,38 +853,35 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		// Apply clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// Verify the action
 			if((action.Value < General.Map.FormatInterface.MinAction) || (action.Value > General.Map.FormatInterface.MaxAction))
 			{
 				General.ShowWarningMessage("Linedef action must be between " + General.Map.FormatInterface.MinAction + " and " + General.Map.FormatInterface.MaxAction + ".", MessageBoxButtons.OK);
 				return;
 			}
 
+			action_ValueChanges(action, EventArgs.Empty);
 			MakeUndo();
 
 			
-			// Go for all the lines
-			int offset = 0; //mxd
+			int offset = 0;
+			bool noAction = HasNoAction;
 			foreach(Linedef l in lines)
 			{			
-				// Action
+				bool clearArguments = noAction && l.Action != 0;
 				if(!action.Empty) l.Action = action.Value;
 
-				//mxd. Apply args
+				if(clearArguments) Array.Clear(l.Args, 0, l.Args.Length);
 				argscontrol.Apply(l, offset++);
+				ApplyWaterPlaneSetting(l);
 				
-				// Remove front side?
 				if((l.Front != null) && (frontside.CheckState == CheckState.Unchecked))
 				{
 					l.Front.Dispose();
 				}
-				// Create or modify front side?
 				else if(frontside.CheckState == CheckState.Checked)
 				{
-					// Make sure we have a valid sector (make a new one if needed)
 					int index = (l.Front != null ? l.Front.Sector.Index : -1);
 					index = frontsector.GetResult(index);
 					if((index > -1) && (index < General.Map.Map.Sectors.Count))
@@ -793,24 +889,19 @@ namespace CodeImp.DoomBuilder.Windows
 						Sector s = (General.Map.Map.GetSectorByIndex(index) ?? General.Map.Map.CreateSector());
 						if(s != null)
 						{
-							// Create new sidedef?
 							if(l.Front == null) General.Map.Map.CreateSidedef(l, true, s);
 
-							// Change sector?
 							if(l.Front != null && l.Front.Sector != s) l.Front.SetSector(s);
 						}
 					}
 				}
 
-				// Remove back side?
 				if((l.Back != null) && (backside.CheckState == CheckState.Unchecked))
 				{
 					l.Back.Dispose();
 				}
-				// Create or modify back side?
 				else if(backside.CheckState == CheckState.Checked)
 				{
-					// Make sure we have a valid sector (make a new one if needed)
 					int index = (l.Back != null ? l.Back.Sector.Index : -1);
 					index = backsector.GetResult(index);
 					if((index > -1) && (index < General.Map.Map.Sectors.Count))
@@ -818,147 +909,114 @@ namespace CodeImp.DoomBuilder.Windows
 						Sector s = (General.Map.Map.GetSectorByIndex(index) ?? General.Map.Map.CreateSector());
 						if(s != null)
 						{
-							// Create new sidedef?
 							if(l.Back == null) General.Map.Map.CreateSidedef(l, false, s);
 							
-							// Change sector?
 							if(l.Back != null && l.Back.Sector != s) l.Back.SetSector(s);
 						}
 					}
 				}
 
-				//mxd. UDMF Settings
 				fieldslist.Apply(l.Fields);
 				commenteditor.Apply(l.Fields);
 			}
 
-			//mxd. Apply tags
 			tagsselector.ApplyTo(lines);
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			
-			// Done
 			General.Map.IsChanged = true;
-			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty); //mxd
+			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			//mxd. Let's pretend nothing of this really happened...
 			if (undocreated)
 			{
 				General.Map.UndoRedo.WithdrawUndo();
 
-				// Changing certain properties of the linedef, like textures will set General.Map.IsChanged to true.
-				// But if cancel is pressed and the changes are discarded, and the map was not changed before, we have to force
-				// General.Map.IsChanged back to false
 				if (General.Map.IsChanged && oldmapischanged == false)
 					General.Map.ForceMapIsChangedFalse();
 			}
 
-			// The undo withdrawal restored the per-FOF editor metadata. Refresh only
-			// geometry driven by these control lines so the cancelled preview is gone.
 			if(invisiblefofpreviewalphachanged) NotifyInvisibleFOFPreviewAlphaChanged();
 			
-			// Be gone
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// Front side (un)checked
 		private void frontside_CheckStateChanged(object sender, EventArgs e) 
 		{
-			// Enable/disable panel
-			// NOTE: Also enabled when checkbox is grayed!
 			frontgroup.Enabled = (frontside.CheckState != CheckState.Unchecked);
 			tabfront.ImageIndex = (frontside.CheckState == CheckState.Unchecked ? 1 : 0);
 		}
 
-		// Back side (un)checked
 		private void backside_CheckStateChanged(object sender, EventArgs e) 
 		{
-			// Enable/disable panel
-			// NOTE: Also enabled when checkbox is grayed!
 			backgroup.Enabled = (backside.CheckState != CheckState.Unchecked);
 			tabback.ImageIndex = (backside.CheckState == CheckState.Unchecked ? 1 : 0);
 		}
 
-		// Action changes
 		private void action_ValueChanges(object sender, EventArgs e)
 		{
-			int showaction = 0;
-			
-			// Only when line type is known
-			if(General.Map.Config.LinedefActions.ContainsKey(action.Value)) showaction = action.Value;
+			int value = action.Value;
+			int showaction = General.Map.Config.LinedefActions.ContainsKey(value) ? value : 0;
+			if(showaction == displayedAction)
+			{
+				if(!preventchanges && displayedNoAction != HasNoAction) ResetNoActionArguments();
+				return;
+			}
+			displayedAction = showaction;
+			waterPlanesHidden = false;
 
-			//mxd. Change the argument descriptions
 			argscontrol.UpdateAction(showaction, preventchanges);
 
 			if(!preventchanges) 
 			{
-				// Merely browsing actions has not changed the map yet; creating a complete
-				// undo snapshot here made the first wheel step freeze on large maps. Apply
-				// creates the undo before it commits the chosen action and arguments.
 
-				// Action 100 targets a sector and Action 412 targets a Teleport
-				// Destination thing in UDMF. Their identification tag and target argument
-				// are two views of the same value in this editor, including zero.
-				int targettag;
-				if(lines != null && lines.Count == 1)
+				if(tagsselector.TryGetFirstTag(out int targettag))
 				{
-					if(action.Value == 100 && tagsselector.TryGetFirstTagIncludingZero(out targettag))
-						argscontrol.SetFirstSectorTagArgument(targettag);
-					else if(action.Value == 412 && tagsselector.TryGetFirstTagIncludingZero(out targettag))
+					if(action.Value == 412)
 						argscontrol.SetFirstThingTagArgument(targettag);
-					else if(tagsselector.TryGetFirstTag(out targettag))
+					else
 						argscontrol.SetFirstSectorTagArgumentIfEmpty(targettag);
 				}
 
-				//mxd. Update what must be updated
 				argscontrol.UpdateScriptControls();
 				actionhelp.UpdateAction(showaction);
+				ResetNoActionArguments();
 			}
 
 			UpdateInvisibleFOFPreviewAlphaControl();
 		}
 
-		// Keep the identification tag synchronized with the target argument for the
-		// two SRB2 actions which expose the same value in both places.
 		private void tagsselector_OnValueChanged(object sender, EventArgs e)
 		{
-			if(preventchanges || lines == null || lines.Count != 1
-				|| (action.Value != 100 && action.Value != 412)) return;
+			if(preventchanges || lines == null) return;
+			int? target = tagsselector.TryGetFirstTagIncludingZero(out int tag) ? (int?)tag : null;
+			if(target == firstIdentificationTag) return;
+			firstIdentificationTag = target;
+			if(!target.HasValue || action.Empty) return;
 
-			int targettag;
-			if(tagsselector.TryGetFirstTagIncludingZero(out targettag))
-			{
-				if(action.Value == 100)
-					argscontrol.SetFirstSectorTagArgument(targettag);
-				else
-					argscontrol.SetFirstThingTagArgument(targettag);
-			}
+			if(action.Value == 412)
+				argscontrol.SetFirstThingTagArgument(target.Value);
+			else if(IsSRB2FOFAction(action.Value))
+				argscontrol.SetFirstSectorTagArgument(target.Value);
 		}
 
-		// Browse Action clicked
 		private void browseaction_Click(object sender, EventArgs e)
 		{
 			action.Value = ActionBrowserForm.BrowseAction(this, action.Value);
 		}
 
-		//mxd
 		private void tabcustom_MouseEnter(object sender, EventArgs e) 
 		{
 			fieldslist.Focus();
 		}
 
-		//mxd. Store window settings
 		private void LinedefEditForm_FormClosing(object sender, FormClosingEventArgs e) 
 		{
-			// Save settings
 			General.Settings.WriteSetting("windows." + configname + ".activetab", tabs.SelectedIndex);
 
 			General.Settings.WriteSetting("windows." + configname + ".linkfronttopscale", pfcFrontScaleTop.LinkValues);
@@ -969,7 +1027,6 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Settings.WriteSetting("windows." + configname + ".linkbackbottomscale", pfcBackScaleBottom.LinkValues);
 		}
 
-		// Help!
 		private void LinedefEditForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_linedefedit.html");
@@ -983,9 +1040,8 @@ namespace CodeImp.DoomBuilder.Windows
 		private void cbRenderStyle_SelectedIndexChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
-			//update values
 			foreach(Linedef l in lines)
 				UniFields.SetString(l.Fields, "renderstyle", renderstyles[renderStyle.SelectedIndex], "translucent");
 
@@ -996,16 +1052,15 @@ namespace CodeImp.DoomBuilder.Windows
 		private void alpha_WhenTextChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			//restore values
 			if(string.IsNullOrEmpty(alpha.Text)) 
 			{
 				foreach(Linedef l in lines) 
 					UniFields.SetFloat(l.Fields, "alpha", linedefprops[i++].Alpha, 1.0);
 			} 
-			else //update values
+			else
 			{
 				foreach(Linedef l in lines) 
 				{
@@ -1053,7 +1108,7 @@ namespace CodeImp.DoomBuilder.Windows
 			else
 			{
 				int value = General.Clamp(invisiblefofpreviewalpha.GetResult(
-					General.Settings.SRB2InvisibleFOFAlpha), 1, 255);
+					General.Settings.SRB2InvisibleFOFAlpha), 0, 255);
 				syncinginvisiblefofpreviewalpha = true;
 				invisiblefofpreviewalpha.Text = value.ToString(CultureInfo.CurrentCulture);
 				syncinginvisiblefofpreviewalpha = false;
@@ -1086,37 +1141,42 @@ namespace CodeImp.DoomBuilder.Windows
 		private void flags_OnValueChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
-			int i = 0;
+			MakeUndo();
 
-			foreach(Linedef l in lines) 
+			if(!ApplyPeggingFlag()) ApplyLinedefFlags();
+
+			General.Map.IsChanged = true;
+			OnValuesChanged?.Invoke(this, EventArgs.Empty);
+		}
+
+		private void ApplyLinedefFlags()
+		{
+			int i = 0;
+			foreach(Linedef l in lines)
 			{
-				// Apply all flags
-				foreach(CheckBox c in flags.Checkboxes) 
+				foreach(CheckBox c in flags.Checkboxes)
 				{
+					if(IsSurfaceFlag(c)) continue;
+					string flag = c.Tag.ToString();
+					if(flag == General.Map.Config.LowerUnpeggedFlag && lowerPeggingHint != null) continue;
 					if(c.CheckState == CheckState.Checked)
 						l.SetFlag(c.Tag.ToString(), true);
 					else if(c.CheckState == CheckState.Unchecked)
 						l.SetFlag(c.Tag.ToString(), false);
 					else if(linedefprops[i].Flags.ContainsKey(c.Tag.ToString()))
 						l.SetFlag(c.Tag.ToString(), linedefprops[i].Flags[c.Tag.ToString()]);
-					else //linedefs created in the editor have empty Flags by default
+					else
 						l.SetFlag(c.Tag.ToString(), false);
 				}
 
 				i++;
 			}
-			
-			General.Map.IsChanged = true;
-			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 		}
 
 		private void executordelay_WhenTextChanged(object sender, EventArgs e)
 		{
 			if(preventchanges || syncingexecutordelay) return;
 
-			// Keep the friendlier seconds display synchronized while preserving the
-			// exact integer tic value which SRB2 stores in the map.
 			syncingexecutordelay = true;
 			if(string.IsNullOrEmpty(executordelay.Text) || executordelay.CheckIsRelative())
 				executordelayseconds.Text = string.Empty;
@@ -1150,19 +1210,17 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void ApplyExecutorDelayFromTics()
 		{
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			executordelay.ResetIncrementStep();
 
-			//restore values
 			if (string.IsNullOrEmpty(executordelay.Text))
 			{
 				foreach (Linedef l in lines)
 					UniFields.SetInteger(l.Fields, "executordelay", linedefprops[i++].ExecutorDelay, 0);
 			}
-			else //update values
+			else
 			{
 				foreach (Linedef l in lines)
 				{
@@ -1188,13 +1246,11 @@ namespace CodeImp.DoomBuilder.Windows
 		private void repeatcntFront_WhenTextChanged(object sender, EventArgs e)
 		{
 			if (preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			repeatcntFront.ResetIncrementStep();
 
-	        //restore values
 			if (string.IsNullOrEmpty(repeatcntFront.Text))
 			{
 				foreach (Linedef l in lines)
@@ -1204,7 +1260,7 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			else //update values
+			else
 			{
 				foreach (Linedef l in lines)
 				{
@@ -1224,13 +1280,11 @@ namespace CodeImp.DoomBuilder.Windows
 		private void repeatcntBack_WhenTextChanged(object sender, EventArgs e)
 		{
 			if (preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			repeatcntBack.ResetIncrementStep();
 
-			//restore values
 			if (string.IsNullOrEmpty(repeatcntBack.Text))
 			{
 				foreach (Linedef l in lines)
@@ -1240,7 +1294,7 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			else //update values
+			else
 			{
 				foreach (Linedef l in lines)
 				{
@@ -1261,19 +1315,15 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region Custom fields changed
 
-		// Custom fields on front sides
 		private void customfrontbutton_Click(object sender, EventArgs e) 
 		{
-			// Make collection of front sides
 			List<MapElement> sides = new List<MapElement>(lines.Count);
 			foreach(Linedef l in lines) if(l.Front != null) sides.Add(l.Front);
 
 			if(!CustomFieldsForm.ShowDialog(this, MakeUndo, "Front side custom fields", "sidedef", sides, General.Map.Config.SidedefFields)) return;
 
-			//Apply values
 			Sidedef fs = General.GetByIndex(sides, 0) as Sidedef;
 
-			//..to the first side
 			foreach(PairedFieldsControl pfc in frontUdmfControls)
 				pfc.SetValuesFrom(fs.Fields, true);
 
@@ -1283,11 +1333,9 @@ namespace CodeImp.DoomBuilder.Windows
 			cbLightAbsoluteFront.ThreeState = false;
 			cbLightAbsoluteFront.Checked = fs.Fields.GetValue("lightabsolute", false);
 
-			//flags
 			foreach (CheckBox c in flagsFront.Checkboxes)
 				if(fs.Flags.ContainsKey(c.Tag.ToString())) c.Checked = fs.Flags[c.Tag.ToString()];
 
-			//..then to all of them
 			foreach(Sidedef s in sides)
 			{
 				foreach(PairedFieldsControl pfc in frontUdmfControls)
@@ -1311,7 +1359,6 @@ namespace CodeImp.DoomBuilder.Windows
 					cbLightAbsoluteFront.CheckState = CheckState.Indeterminate;
 				}
 
-				//flags
 				foreach (CheckBox c in flagsFront.Checkboxes) 
 				{
 					if(c.CheckState == CheckState.Indeterminate) continue;
@@ -1331,20 +1378,15 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		// Custom fields on back sides
 		private void custombackbutton_Click(object sender, EventArgs e) 
 		{
-			// Make collection of back sides
 			List<MapElement> sides = new List<MapElement>(lines.Count);
 			foreach(Linedef l in lines) if(l.Back != null) sides.Add(l.Back);
 
-			// Edit these
 			if(!CustomFieldsForm.ShowDialog(this, MakeUndo, "Back side custom fields", "sidedef", sides, General.Map.Config.SidedefFields)) return;
 
-			//Apply values
 			Sidedef fs = General.GetByIndex(sides, 0) as Sidedef;
 
-			//..to the first side
 			foreach(PairedFieldsControl pfc in backUdmfControls)
 				pfc.SetValuesFrom(fs.Fields, true);
 
@@ -1354,11 +1396,9 @@ namespace CodeImp.DoomBuilder.Windows
 			cbLightAbsoluteBack.ThreeState = false;
 			cbLightAbsoluteBack.Checked = fs.Fields.GetValue("lightabsolute", false);
 
-			//flags
 			foreach (CheckBox c in flagsBack.Checkboxes)
 				if(fs.Flags.ContainsKey(c.Tag.ToString())) c.Checked = fs.Flags[c.Tag.ToString()];
 
-			//..then to all of them
 			foreach(Sidedef s in sides) 
 			{
 				foreach(PairedFieldsControl pfc in backUdmfControls)
@@ -1382,7 +1422,6 @@ namespace CodeImp.DoomBuilder.Windows
 					cbLightAbsoluteBack.CheckState = CheckState.Indeterminate;
 				}
 
-				//flags
 				foreach (CheckBox c in flagsBack.Checkboxes) 
 				{
 					if(c.CheckState == CheckState.Indeterminate) continue;
@@ -1408,7 +1447,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(fronthigh.TextureName)) 
 			{
 				int i = 0;
@@ -1418,7 +1456,6 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			// Update values
 			else 
 			{
 				foreach(Linedef l in lines)
@@ -1427,7 +1464,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -1439,7 +1475,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(frontmid.TextureName)) 
 			{
 				int i = 0;
@@ -1449,7 +1484,6 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			// Update values
 			else 
 			{
 				foreach(Linedef l in lines)
@@ -1458,7 +1492,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -1470,7 +1503,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(frontlow.TextureName)) 
 			{
 				int i = 0;
@@ -1480,7 +1512,6 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			// Update values
 			else
 			{
 				foreach(Linedef l in lines)
@@ -1489,7 +1520,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -1501,7 +1531,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(backhigh.TextureName)) 
 			{
 				int i = 0;
@@ -1511,7 +1540,6 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			// Update values
 			else 
 			{
 				foreach(Linedef l in lines)
@@ -1520,7 +1548,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -1532,7 +1559,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(backmid.TextureName)) 
 			{
 				int i = 0;
@@ -1542,7 +1568,6 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			// Update values
 			else
 			{
 				foreach(Linedef l in lines)
@@ -1551,7 +1576,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -1563,7 +1587,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(backlow.TextureName)) 
 			{
 				int i = 0;
@@ -1573,7 +1596,6 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			// Update values
 			else 
 			{
 				foreach(Linedef l in lines)
@@ -1582,7 +1604,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 
 			General.Map.IsChanged = true;
@@ -1596,13 +1617,11 @@ namespace CodeImp.DoomBuilder.Windows
 		private void lightFront_WhenTextChanged(object sender, EventArgs e)
 		{
 			if (preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			lightFront.ResetIncrementStep();
 
-			//restore values
 			if (string.IsNullOrEmpty(lightFront.Text))
 			{
 				foreach (Linedef l in lines)
@@ -1612,7 +1631,7 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			else //update values
+			else
 			{
 				foreach (Linedef l in lines)
 				{
@@ -1644,10 +1663,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void lightBack_WhenTextChanged(object sender, EventArgs e)
 		{
 			if (preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			//restore values
 			if (string.IsNullOrEmpty(lightBack.Text))
 			{
 				foreach (Linedef l in lines)
@@ -1657,7 +1675,7 @@ namespace CodeImp.DoomBuilder.Windows
 					i++;
 				}
 			}
-			else //update values
+			else
 			{
 				foreach (Linedef l in lines)
 				{
@@ -1689,7 +1707,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private void cbLightAbsoluteFront_CheckedChanged(object sender, EventArgs e)
 		{
 			if (preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			if (cbLightAbsoluteFront.Checked)
 			{
@@ -1736,7 +1754,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private void cbLightAbsoluteBack_CheckedChanged(object sender, EventArgs e)
 		{
 			if (preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			if (cbLightAbsoluteBack.Checked)
 			{
@@ -1782,7 +1800,7 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void resetfrontlight_Click(object sender, EventArgs e)
 		{
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			preventchanges = true;
 
@@ -1806,7 +1824,7 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void resetbacklight_Click(object sender, EventArgs e)
 		{
-			MakeUndo(); //mxd
+			MakeUndo();
 
 			preventchanges = true;
 
@@ -1835,10 +1853,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void frontTextureOffset_OnValuesChanged(object sender, EventArgs e)
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			frontTextureOffset.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -1867,10 +1884,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void backTextureOffset_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			backTextureOffset.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -1903,10 +1919,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcFrontOffsetTop_OnValuesChanged(object sender, EventArgs e)
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcFrontOffsetTop.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -1927,10 +1942,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcFrontOffsetMid_OnValuesChanged(object sender, EventArgs e)
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcFrontOffsetMid.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -1952,10 +1966,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcFrontOffsetBottom_OnValuesChanged(object sender, EventArgs e)
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcFrontOffsetBottom.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -1977,10 +1990,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcBackOffsetTop_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcBackOffsetTop.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2002,10 +2014,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcBackOffsetMid_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcBackOffsetMid.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2027,10 +2038,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcBackOffsetBottom_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcBackOffsetBottom.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2057,10 +2067,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcFrontScaleTop_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcFrontScaleTop.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2082,10 +2091,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcFrontScaleMid_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcFrontScaleMid.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2107,10 +2115,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcFrontScaleBottom_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcFrontScaleBottom.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2132,10 +2139,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcBackScaleTop_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcBackScaleTop.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2157,10 +2163,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcBackScaleMid_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcBackScaleMid.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2182,10 +2187,9 @@ namespace CodeImp.DoomBuilder.Windows
 		private void pfcBackScaleBottom_OnValuesChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
-			// Reset increment steps, otherwise it's just keep counting and counting
 			pfcBackScaleBottom.ResetIncrementStep();
 
 			foreach (Linedef l in lines) 
@@ -2211,14 +2215,13 @@ namespace CodeImp.DoomBuilder.Windows
 		private void flagsFront_OnValueChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
 			foreach(Linedef l in lines) 
 			{
 				if(l.Front == null) continue;
 				
-				// Apply all flags
 				foreach(CheckBox c in flagsFront.Checkboxes) 
 				{
 					if(c.CheckState == CheckState.Checked)
@@ -2227,7 +2230,7 @@ namespace CodeImp.DoomBuilder.Windows
 						l.Front.SetFlag(c.Tag.ToString(), false);
 					else if(linedefprops[i].Front.Flags.ContainsKey(c.Tag.ToString()))
 						l.Front.SetFlag(c.Tag.ToString(), linedefprops[i].Front.Flags[c.Tag.ToString()]);
-					else //linedefs created in the editor have empty Flags by default
+					else
 						l.Front.SetFlag(c.Tag.ToString(), false);
 				}
 
@@ -2241,14 +2244,13 @@ namespace CodeImp.DoomBuilder.Windows
 		private void flagsBack_OnValueChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
-			MakeUndo(); //mxd
+			MakeUndo();
 			int i = 0;
 
 			foreach(Linedef l in lines) 
 			{
 				if(l.Back == null) continue;
 
-				// Apply all flags
 				foreach(CheckBox c in flagsBack.Checkboxes) 
 				{
 					if(c.CheckState == CheckState.Checked)
@@ -2257,7 +2259,7 @@ namespace CodeImp.DoomBuilder.Windows
 						l.Back.SetFlag(c.Tag.ToString(), false);
 					else if(linedefprops[i].Back.Flags.ContainsKey(c.Tag.ToString()))
 						l.Back.SetFlag(c.Tag.ToString(), linedefprops[i].Back.Flags[c.Tag.ToString()]);
-					else //linedefs created in the editor have empty Flags by default
+					else
 						l.Back.SetFlag(c.Tag.ToString(), false);
 				}
 

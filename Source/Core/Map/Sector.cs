@@ -28,29 +28,25 @@ using System.Collections.ObjectModel;
 
 namespace CodeImp.DoomBuilder.Map
 {
-	public enum SectorFogMode //mxd
+	public enum SectorFogMode
 	{
-		NONE,			   // no fog
-		CLASSIC,		   // black fog when sector brightness < 243
-		FOGDENSITY,		   // sector uses "fogdensity" MAPINFO property
-		OUTSIDEFOGDENSITY, // sector uses "outsidefogdensity" MAPINFO property
-		FADE			   // sector uses UDMF "fade" sector property
+		NONE,
+		CLASSIC,
+		FOGDENSITY,
+		OUTSIDEFOGDENSITY,
+		FADE
 	}
 
 	public sealed class Sector : SelectableElement, IMultiTaggedMapElement
 	{
 		#region ================== Variables
 
-		// Map
 		private MapSet map;
 
-		// List items
 		private LinkedListNode<Sector> selecteditem;
 
-		// Sidedefs
 		private LinkedList<Sidedef> sidedefs;
 
-		// Properties
 		private int fixedindex;
 		private int floorheight;
 		private int ceilheight;
@@ -59,17 +55,14 @@ namespace CodeImp.DoomBuilder.Map
 		private long longfloortexname;
 		private long longceiltexname;
 		private int effect;
-		private List<int> tags; //mxd
+		private List<int> tags;
 		private int brightness;
 
-		//mxd. UDMF properties
 		private Dictionary<string, bool> flags;
 
-		// Cloning
 		private Sector clone;
 		private int serializedindex;
 
-		// Triangulation
 		private bool updateneeded;
 		private bool triangulationneeded;
 		private RectangleF bbox;
@@ -78,12 +71,10 @@ namespace CodeImp.DoomBuilder.Map
 		private ReadOnlyCollection<LabelPositionInfo> labels;
 		private readonly SurfaceEntryCollection surfaceentries;
 
-		//mxd. Rendering
 		private Color4 fogcolor;
 		private SectorFogMode fogmode;
         private int lastProcessed;
 
-		//mxd. Slopes
 		private Vector3D floorslope;
 		private double flooroffset;
 		private Vector3D ceilslope;
@@ -109,10 +100,10 @@ namespace CodeImp.DoomBuilder.Map
 		public bool HasSkyCeiling { get { return ceiltexname == General.Map.Config.SkyFlatName; } }
 		public bool HasSkyFloor { get { return floortexname == General.Map.Config.SkyFlatName; } }
 
-		internal Dictionary<string, bool> Flags { get { return flags; } } //mxd
+		internal Dictionary<string, bool> Flags { get { return flags; } }
 		public int Effect { get { return effect; } set { BeforePropsChange(); effect = value; } }
-		public int Tag { get { return tags[0]; } set { BeforePropsChange(); tags[0] = value; if((value < General.Map.FormatInterface.MinTag) || (value > General.Map.FormatInterface.MaxTag)) throw new ArgumentOutOfRangeException("Tag", "Invalid tag number"); } } //mxd
-		public List<int> Tags { get { return tags; } set { BeforePropsChange(); tags = value; } } //mxd
+		public int Tag { get { return tags[0]; } set { BeforePropsChange(); tags[0] = value; if((value < General.Map.FormatInterface.MinTag) || (value > General.Map.FormatInterface.MaxTag)) throw new ArgumentOutOfRangeException("Tag", "Invalid tag number"); } }
+		public List<int> Tags { get { return tags; } set { BeforePropsChange(); tags = value; } }
 		public int Brightness { get { return brightness; } set { BeforePropsChange(); brightness = value; updateneeded = true; } }
 		public bool UpdateNeeded { get { return updateneeded; } set { updateneeded |= value; triangulationneeded |= value; } }
 		public RectangleF BBox { get { return bbox; } }
@@ -122,17 +113,12 @@ namespace CodeImp.DoomBuilder.Map
 		public FlatVertex[] FlatVertices { get { return flatvertices; } }
 		public ReadOnlyCollection<LabelPositionInfo> Labels { get { return labels; } }
 
-		//mxd. Rednering
 		public Color4 FogColor { get { return fogcolor; } }
 		public SectorFogMode FogMode { get { return fogmode; } }
         public double Desaturation
         {
             get
             {
-                // A visual-sector instance can survive for the few instructions between
-                // undo/redo replacing its map sector and the renderer rebuilding its
-                // visible lists. MapElement.Dispose clears Fields, so never dereference
-                // the table (or an incompletely restored value) without validating it.
                 UniFields customfields = Fields;
                 if(IsDisposed || customfields == null || General.Map == null || !General.Map.UDMF)
                     return 0.0;
@@ -147,7 +133,6 @@ namespace CodeImp.DoomBuilder.Map
             }
         }
 
-		//mxd. Slopes
 		public Vector3D FloorSlope { get { return floorslope; } set { BeforePropsChange(); floorslope = value; updateneeded = true; } }
 		public double FloorSlopeOffset { get { return flooroffset; } set { BeforePropsChange(); flooroffset = value; updateneeded = true; } }
 		public Vector3D CeilSlope { get { return ceilslope; } set { BeforePropsChange(); ceilslope = value; updateneeded = true; } }
@@ -158,11 +143,9 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal Sector(MapSet map, int listindex, int index)
 		{
-			// Initialize
-			this.elementtype = MapElementType.SECTOR; //mxd
+			this.elementtype = MapElementType.SECTOR;
 			this.map = map;
 			this.listindex = listindex;
 			this.sidedefs = new LinkedList<Sidedef>();
@@ -171,31 +154,25 @@ namespace CodeImp.DoomBuilder.Map
 			this.ceiltexname = "-";
 			this.longfloortexname = MapSet.EmptyLongName;
 			this.longceiltexname = MapSet.EmptyLongName;
-			this.flags = new Dictionary<string, bool>(StringComparer.Ordinal); //mxd
-			this.tags = new List<int> { 0 }; //mxd
+			this.flags = new Dictionary<string, bool>(StringComparer.Ordinal);
+			this.tags = new List<int> { 0 };
 			this.updateneeded = true;
 			this.triangulationneeded = true;
-			this.triangles = new Triangulation(); //mxd
+			this.triangles = new Triangulation();
 			this.surfaceentries = new SurfaceEntryCollection();
 
 			if(map == General.Map.Map)
 				General.Map.UndoRedo.RecAddSector(this);
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Already set isdisposed so that changes can be prohibited
 				isdisposed = true;
 
-				// Dispose the sidedefs that are attached to this sector
-				// because a sidedef cannot exist without reference to its sector.
 				if(map.AutoRemove)
 					foreach(Sidedef sd in sidedefs) sd.Dispose();
 				else
@@ -204,23 +181,17 @@ namespace CodeImp.DoomBuilder.Map
 				if(map == General.Map.Map)
 					General.Map.UndoRedo.RecRemSector(this);
 
-				// Remove from main list
 				map.RemoveSector(listindex);
 
-				// Register the index as free
 				map.AddSectorIndexHole(fixedindex);
 
-				// Free surface entry
-				General.Map.CRenderer2D.Surfaces.FreeSurfaces(surfaceentries);
+				General.Map.CRenderer2D?.Surfaces.FreeSurfaces(surfaceentries);
 
-				// Clean up
 				sidedefs = null;
 				map = null;
 
-				//mxd. Restore isdisposed so base classes can do their disposal job
 				isdisposed = false;
 
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -229,14 +200,12 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Management
 
-		// Call this before changing properties
 		protected override void BeforePropsChange()
 		{
 			if(map == General.Map.Map)
 				General.Map.UndoRedo.RecPrpSector(this);
 		}
 
-		// Serialize / deserialize (passive: this doesn't record)
 		new internal void ReadWrite(IReadWriteStream s)
 		{
 			if(!s.IsWriting)
@@ -247,7 +216,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			base.ReadWrite(s);
 
-			//mxd
 			if(s.IsWriting)
 			{
 				s.wInt(flags.Count);
@@ -281,7 +249,6 @@ namespace CodeImp.DoomBuilder.Map
 			s.rwInt(ref effect);
 			s.rwInt(ref brightness);
 
-			//mxd. (Re)store tags
 			if(s.IsWriting)
 			{
 				s.wInt(tags.Count);
@@ -300,14 +267,12 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			//mxd. Slopes
 			s.rwDouble(ref flooroffset);
 			s.rwVector3D(ref floorslope);
 			s.rwDouble(ref ceiloffset);
 			s.rwVector3D(ref ceilslope);
 		}
 
-		// After deserialization
 		internal void PostDeserialize(MapSet map)
 		{
 			triangles.PostDeserialize(map);
@@ -315,12 +280,10 @@ namespace CodeImp.DoomBuilder.Map
 			triangulationneeded = true;
 		}
 
-		// This copies all properties to another sector
 		public void CopyPropertiesTo(Sector s)
 		{
 			s.BeforePropsChange();
 
-			// Copy properties
 			s.ceilheight = ceilheight;
 			s.ceiltexname = ceiltexname;
 			s.longceiltexname = longceiltexname;
@@ -328,18 +291,17 @@ namespace CodeImp.DoomBuilder.Map
 			s.floortexname = floortexname;
 			s.longfloortexname = longfloortexname;
 			s.effect = effect;
-			s.tags = new List<int>(tags); //mxd
-			s.flags = new Dictionary<string, bool>(flags); //mxd
+			s.tags = new List<int>(tags);
+			s.flags = new Dictionary<string, bool>(flags);
 			s.brightness = brightness;
-			s.flooroffset = flooroffset; //mxd
-			s.floorslope = floorslope; //mxd
-			s.ceiloffset = ceiloffset; //mxd
-			s.ceilslope = ceilslope; //mxd
+			s.flooroffset = flooroffset;
+			s.floorslope = floorslope;
+			s.ceiloffset = ceiloffset;
+			s.ceilslope = ceilslope;
 			s.updateneeded = true;
 			base.CopyPropertiesTo(s);
 		}
 
-		// This attaches a sidedef and returns the listitem
 		internal LinkedListNode<Sidedef> AttachSidedefP(Sidedef sd)
 		{
 			updateneeded = true;
@@ -347,58 +309,45 @@ namespace CodeImp.DoomBuilder.Map
 			return sidedefs.AddLast(sd);
 		}
 
-		// This detaches a sidedef
 		internal void DetachSidedefP(LinkedListNode<Sidedef> l)
 		{
-			// Not disposing?
 			if(!isdisposed)
 			{
-				// Remove sidedef
 				updateneeded = true;
 				triangulationneeded = true;
 				sidedefs.Remove(l);
 
-				// No more sidedefs left?
 				if((sidedefs.Count == 0) && map.AutoRemove)
 				{
-					// This sector is now useless, dispose it
 					this.Dispose();
 				}
 			}
 		}
 
-		// This triangulates the sector geometry
 		internal void Triangulate()
 		{
 			if(updateneeded)
 			{
-				// Triangulate again?
 				if(triangulationneeded || (triangles == null))
 				{
-					// Triangulate sector
 					triangles = Triangulation.Create(this);
 					triangulationneeded = false;
 					updateneeded = true;
 
-					// Make label positions
 					labels = Array.AsReadOnly(Tools.FindLabelPositions(this).ToArray());
 
-					// Number of vertices changed?
 					if(triangles.Vertices.Count != surfaceentries.totalvertices)
 						General.Map.CRenderer2D.Surfaces.FreeSurfaces(surfaceentries);
 				}
 			}
 		}
 
-		// This makes new vertices as well as floor and ceiling surfaces
 		internal void CreateSurfaces()
 		{
 			if(updateneeded)
 			{
-				// Brightness color
 				int brightint = General.Map.Renderer2D.CalculateBrightness(brightness);
 
-				// Make vertices
 				flatvertices = new FlatVertex[triangles.Vertices.Count];
 				for(int i = 0; i < triangles.Vertices.Count; i++)
 				{
@@ -410,10 +359,8 @@ namespace CodeImp.DoomBuilder.Map
                     flatvertices[i].v = flatvertices[i].y;
                 }
 
-				// Create bounding box
 				bbox = CreateBBox();
 
-				// Make update info (this lets the plugin fill in texture coordinates and such)
 				SurfaceUpdate updateinfo = new SurfaceUpdate(flatvertices.Length, true, true);
 				flatvertices.CopyTo(updateinfo.floorvertices, 0);
 				General.Plugins.OnSectorFloorSurfaceUpdate(this, ref updateinfo.floorvertices);
@@ -424,20 +371,16 @@ namespace CodeImp.DoomBuilder.Map
 				updateinfo.hidden = IsFlagSet("hidden");
 				updateinfo.desaturation = this.Desaturation;
 
-                // Update surfaces
                 General.Map.CRenderer2D.Surfaces.UpdateSurfaces(surfaceentries, updateinfo);
 
-				// Updated
 				updateneeded = false;
 			}
 		}
 
-		// This updates the floor surface
 		public void UpdateFloorSurface()
 		{
             if (flatvertices == null) return;
 
-			// Create floor vertices
 			SurfaceUpdate updateinfo = new SurfaceUpdate(flatvertices.Length, true, false);
 			flatvertices.CopyTo(updateinfo.floorvertices, 0);
 			General.Plugins.OnSectorFloorSurfaceUpdate(this, ref updateinfo.floorvertices);
@@ -445,17 +388,14 @@ namespace CodeImp.DoomBuilder.Map
 			updateinfo.hidden = IsFlagSet("hidden");
 			updateinfo.desaturation = this.Desaturation;
 
-			// Update entry
 			General.Map.CRenderer2D.Surfaces.UpdateSurfaces(surfaceentries, updateinfo);
 			General.Map.CRenderer2D.Surfaces.UnlockBuffers();
 		}
 
-		// This updates the ceiling surface
 		public void UpdateCeilingSurface()
 		{
 			if(flatvertices == null) return;
 
-			// Create ceiling vertices
 			SurfaceUpdate updateinfo = new SurfaceUpdate(flatvertices.Length, false, true);
 			flatvertices.CopyTo(updateinfo.ceilvertices, 0);
 			General.Plugins.OnSectorCeilingSurfaceUpdate(this, ref updateinfo.ceilvertices);
@@ -463,15 +403,12 @@ namespace CodeImp.DoomBuilder.Map
 			updateinfo.hidden = IsFlagSet("hidden");
 			updateinfo.desaturation = this.Desaturation;
 
-			// Update entry
 			General.Map.CRenderer2D.Surfaces.UpdateSurfaces(surfaceentries, updateinfo);
 			General.Map.CRenderer2D.Surfaces.UnlockBuffers();
 		}
 
-		// This updates the sector when changes have been made
 		public void UpdateCache()
 		{
-			// Update if needed
 			if(updateneeded)
 			{
 				Triangulate();
@@ -482,14 +419,12 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// Selected
 		protected override void DoSelect()
 		{
 			base.DoSelect();
 			selecteditem = map.SelectedSectors.AddLast(this);
 		}
 
-		// Deselect
 		protected override void DoUnselect()
 		{
 			base.DoUnselect();
@@ -497,17 +432,14 @@ namespace CodeImp.DoomBuilder.Map
 			selecteditem = null;
 		}
 
-		// This removes UDMF stuff (mxd)
 		internal void TranslateFromUDMF()
 		{
-			// Clear UDMF-related properties (but keep VirtualSectorField!)
 			bool isvirtual = this.Fields.ContainsKey(MapSet.VirtualSectorField);
 			this.Fields.Clear();
 			if(isvirtual) this.Fields.Add(MapSet.VirtualSectorField, MapSet.VirtualSectorValue);
 			this.Flags.Clear();
 			this.fogmode = SectorFogMode.NONE;
 
-			// Reset Slopes
 			floorslope = new Vector3D();
 			flooroffset = 0;
 			ceilslope = new Vector3D();
@@ -518,13 +450,11 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Methods
 
-		// This checks and returns a flag without creating it
 		public bool IsFlagSet(string flagname)
 		{
 			return flags.ContainsKey(flagname) && flags[flagname];
 		}
 
-		// This sets a flag
 		public void SetFlag(string flagname, bool value)
 		{
 			if(!flags.ContainsKey(flagname) || (IsFlagSet(flagname) != value))
@@ -533,19 +463,16 @@ namespace CodeImp.DoomBuilder.Map
 
 				flags[flagname] = value;
 
-				// [XA] TODO: de-hardcode this special case thing
 				if(flagname == "hidden")
 					updateneeded = true;
 			}
 		}
 
-		// This returns a copy of the flags dictionary
 		public Dictionary<string, bool> GetFlags()
 		{
 			return new Dictionary<string, bool>(flags);
 		}
 
-		//mxd. This returns enabled flags
 		public HashSet<string> GetEnabledFlags()
 		{
 			HashSet<string> result = new HashSet<string>();
@@ -554,71 +481,58 @@ namespace CodeImp.DoomBuilder.Map
 			return result;
 		}
 
-		// This clears all flags
 		public void ClearFlags()
 		{
 			BeforePropsChange();
 			flags.Clear();
 		}
 
-		// This checks if the given point is inside the sector polygon
-		// See: http://paulbourke.net/geometry/polygonmesh/index.html#insidepoly
 		public bool Intersect(Vector2D p) { return Intersect(p, true); }
 		public bool Intersect(Vector2D p, bool countontopastrue)
 		{
-			//mxd. Check bounding box first
 			if(p.x < bbox.Left || p.x > bbox.Right || p.y < bbox.Top || p.y > bbox.Bottom) return false;
 
 			uint c = 0;
 			Vector2D v1, v2;
 			bool selfreferencing = true;
 
-			// Go for all linedefs
 			foreach(Sidedef sd in sidedefs)
 			{
-				// Get vertices
 				v1 = sd.Line.Start.Position;
 				v2 = sd.Line.End.Position;
 
-				//mxd. On top of a vertex?
 				if(p == v1 || p == v2) return countontopastrue;
 
-				// If both sidedefs of any one line aren't referencing the same sector, then it's not a self-referencing sector
 				if (sd.Other == null || (sd.Other != null && sd.Other.Sector != this))
 					selfreferencing = false;
 
-				// Check for intersection
-				if(v1.y != v2.y //mxd. If line is not horizontal...
-				  && p.y >  (v1.y < v2.y ? v1.y : v2.y) //mxd. ...And test point y intersects with the line y bounds...
-				  && p.y <= (v1.y > v2.y ? v1.y : v2.y) //mxd
-				  && (p.x < (v1.x < v2.x ? v1.x : v2.x) || (p.x <= (v1.x > v2.x ? v1.x : v2.x) //mxd. ...And test point x is to the left of the line, or is inside line x bounds and intersects it
+				if(v1.y != v2.y
+				  && p.y >  (v1.y < v2.y ? v1.y : v2.y)
+				  && p.y <= (v1.y > v2.y ? v1.y : v2.y)
+				  && (p.x < (v1.x < v2.x ? v1.x : v2.x) || (p.x <= (v1.x > v2.x ? v1.x : v2.x)
 						&& (v1.x == v2.x || p.x <= ((p.y - v1.y) * (v2.x - v1.x) / (v2.y - v1.y) + v1.x)))))
-					c++; //mxd. ...Count the line as crossed
+					c++;
 			}
 
-			// Inside this polygon when we crossed odd number of polygon lines (for non-self-referencing sectors)
 			if (!selfreferencing)
 				return (c % 2 != 0);
 			else
 				return (c % 2 == 0);
 		}
 
-		// This creates a bounding box rectangle
 		private RectangleF CreateBBox()
 		{
-			if(sidedefs.Count == 0) return new RectangleF(); //mxd
+			if(sidedefs.Count == 0) return new RectangleF();
 
-			// Setup
 			double left = double.MaxValue;
 			double top = double.MaxValue;
 			double right = double.MinValue;
 			double bottom = double.MinValue;
 
-			HashSet<Vertex> processed = new HashSet<Vertex>(); //mxd
+			HashSet<Vertex> processed = new HashSet<Vertex>();
 
 			foreach(Sidedef s in sidedefs)
 			{
-				//start...
 				if(!processed.Contains(s.Line.Start))
 				{
 					if(s.Line.Start.Position.x < left) left = s.Line.Start.Position.x;
@@ -628,7 +542,6 @@ namespace CodeImp.DoomBuilder.Map
 					processed.Add(s.Line.Start);
 				}
 
-				//end...
 				if(!processed.Contains(s.Line.End))
 				{
 					if(s.Line.End.Position.x < left) left = s.Line.End.Position.x;
@@ -639,44 +552,33 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			// Return rectangle
 			return new RectangleF((float)left, (float)top, (float)(right - left), (float)(bottom - top));
 		}
 
-		//mxd
 		public void UpdateBBox()
 		{
 			bbox = CreateBBox();
 		}
 
-		// This joins the sector with another sector
-		// This sector will be disposed
 		public void Join(Sector other)
 		{
-			// Any sidedefs to move?
 			if(sidedefs.Count > 0)
 			{
-				// Change secter reference on my sidedefs
-				// This automatically disposes this sector
 				while(sidedefs != null)
 					sidedefs.First.Value.SetSector(other);
 			}
 			else
 			{
-				// No sidedefs attached
-				// Dispose manually
 				this.Dispose();
 			}
 
 			General.Map.IsChanged = true;
 		}
 
-		//mxd
 		public static Geometry.Plane GetFloorPlane(Sector s)
 		{
 			if(General.Map.UDMF)
 			{
-				// UDMF Sector slope?
 				if(s.FloorSlope.GetLengthSq() > 0 && !double.IsNaN(s.FloorSlopeOffset / s.FloorSlope.z))
 					return new Geometry.Plane(s.FloorSlope, s.FloorSlopeOffset);
 
@@ -687,18 +589,14 @@ namespace CodeImp.DoomBuilder.Map
 					bool sloped = false;
 					int index = 0;
 
-					// Check vertices
 					foreach(Sidedef sd in s.Sidedefs)
 					{
 						Vertex v = sd.IsFront ? sd.Line.End : sd.Line.Start;
 
-						//create "normal" vertices
 						verts[index] = new Vector3D(v.Position);
 
-						// Check floor
 						if(!double.IsNaN(v.ZFloor))
 						{
-							//vertex offset is absolute
 							verts[index].z = v.ZFloor;
 							sloped = true;
 						}
@@ -710,21 +608,17 @@ namespace CodeImp.DoomBuilder.Map
 						index++;
 					}
 
-					// Have slope?
 					if(sloped)
 						return new Geometry.Plane(verts[0], verts[1], verts[2], true);
 				}
 			}
 
-			// Have line slope?
 			foreach(Sidedef side in s.sidedefs)
 			{
-				// Carbon copy of EffectLineSlope class here...
 				if(side.Line.Action == 700 && side.Line.Args[0] == (side.IsFront ? 1 : 2) && side.Other != null)
 				{
 					Linedef l = side.Line;
 
-					// Find the vertex furthest from the line
 					Vertex foundv = null;
 					double founddist = -1.0f;
 					foreach(Sidedef sd in s.Sidedefs)
@@ -746,18 +640,14 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			//TODO: other types of slopes...
 
-			// Normal (flat) floor plane
 			return new Geometry.Plane(new Vector3D(0, 0, 1), -s.FloorHeight);
 		}
 
-		//mxd
 		public static Geometry.Plane GetCeilingPlane(Sector s)
 		{
 			if(General.Map.UDMF)
 			{
-				// UDMF Sector slope?
 				if(s.CeilSlope.GetLengthSq() > 0 && !double.IsNaN(s.CeilSlopeOffset / s.CeilSlope.z))
 					return new Geometry.Plane(s.CeilSlope, s.CeilSlopeOffset);
 
@@ -768,18 +658,14 @@ namespace CodeImp.DoomBuilder.Map
 					bool sloped = false;
 					int index = 0;
 
-					// Check vertices
 					foreach(Sidedef sd in s.Sidedefs)
 					{
 						Vertex v = sd.IsFront ? sd.Line.End : sd.Line.Start;
 
-						//create "normal" vertices
 						verts[index] = new Vector3D(v.Position);
 
-						// Check floor
 						if(!double.IsNaN(v.ZCeiling))
 						{
-							//vertex offset is absolute
 							verts[index].z = v.ZCeiling;
 							sloped = true;
 						}
@@ -791,21 +677,17 @@ namespace CodeImp.DoomBuilder.Map
 						index++;
 					}
 
-					// Have slope?
 					if(sloped)
 						return new Geometry.Plane(verts[0], verts[2], verts[1], false);
 				}
 			}
 
-			// Have line slope?
 			foreach(Sidedef side in s.sidedefs)
 			{
-				// Carbon copy of EffectLineSlope class here...
 				if(side.Line.Action == 700 && side.Line.Args[1] == (side.IsFront ? 1 : 2) && side.Other != null)
 				{
 					Linedef l = side.Line;
 
-					// Find the vertex furthest from the line
 					Vertex foundv = null;
 					double founddist = -1.0f;
 					foreach(Sidedef sd in s.Sidedefs)
@@ -827,9 +709,7 @@ namespace CodeImp.DoomBuilder.Map
 				}
 			}
 
-			//TODO: other types of slopes...
 
-			// Normal (flat) ceiling plane
 			return new Geometry.Plane(new Vector3D(0, 0, -1), s.CeilHeight);
 		}
 
@@ -843,11 +723,10 @@ namespace CodeImp.DoomBuilder.Map
 			map?.ChangeSectorIndex(Index, newindex);
 		}
 
-		// String representation
 		public override string ToString()
 		{
 #if DEBUG
-			return "Sector " + listindex + (marked ? " (marked)" : ""); //mxd
+			return "Sector " + listindex + (marked ? " (marked)" : "");
 #else
 			return "Sector " + listindex;
 #endif
@@ -857,69 +736,60 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Changes
 
-		//mxd. This updates all properties (Doom/Hexen version)
 		public void Update(int hfloor, int hceil, string tfloor, string tceil, int effect, int tag, int brightness)
 		{
 			Update(hfloor, hceil, tfloor, tceil, effect, new Dictionary<string, bool>(StringComparer.Ordinal), new List<int> { tag }, brightness, 0, new Vector3D(), 0, new Vector3D());
 		}
 
-		//mxd. This updates all properties (UDMF version)
 		public void Update(int hfloor, int hceil, string tfloor, string tceil, int effect, Dictionary<string, bool> flags, List<int> tags, int brightness, double flooroffset, Vector3D floorslope, double ceiloffset, Vector3D ceilslope)
 		{
 			BeforePropsChange();
 
-			// Apply changes
 			this.floorheight = hfloor;
 			this.ceilheight = hceil;
 			this.effect = effect;
-			this.tags = new List<int>(tags); //mxd
-			this.flags = new Dictionary<string, bool>(flags); //mxd
+			this.tags = new List<int>(tags);
+			this.flags = new Dictionary<string, bool>(flags);
 			this.brightness = brightness;
-			this.flooroffset = flooroffset; //mxd
-			this.floorslope = floorslope; //mxd
-			this.ceiloffset = ceiloffset; //mxd
-			this.ceilslope = ceilslope; //mxd
+			this.flooroffset = flooroffset;
+			this.floorslope = floorslope;
+			this.ceiloffset = ceiloffset;
+			this.ceilslope = ceilslope;
 
-			//mxd. Set ceil texture
 			if(string.IsNullOrEmpty(tceil)) tceil = "-";
 			ceiltexname = tceil;
 			longceiltexname = Lump.MakeLongName(ceiltexname);
 
-			//mxd. Set floor texture
-			if(string.IsNullOrEmpty(tfloor)) tfloor = "-"; //mxd
+			if(string.IsNullOrEmpty(tfloor)) tfloor = "-";
 			floortexname = tfloor;
 			longfloortexname = Lump.MakeLongName(tfloor);
 
-			//mxd. Map is changed
 			General.Map.IsChanged = true;
 			updateneeded = true;
 		}
 
-		// This sets texture
 		public void SetFloorTexture(string name)
 		{
 			BeforePropsChange();
 
-			if(string.IsNullOrEmpty(name)) name = "-"; //mxd
+			if(string.IsNullOrEmpty(name)) name = "-";
 			floortexname = name;
 			longfloortexname = Lump.MakeLongName(name);
 			updateneeded = true;
 			General.Map.IsChanged = true;
 		}
 
-		// This sets texture
 		public void SetCeilTexture(string name)
 		{
 			BeforePropsChange();
 
-			if(string.IsNullOrEmpty(name)) name = "-"; //mxd
+			if(string.IsNullOrEmpty(name)) name = "-";
 			ceiltexname = name;
 			longceiltexname = Lump.MakeLongName(name);
 			updateneeded = true;
 			General.Map.IsChanged = true;
 		}
 
-		//mxd
 		public void UpdateFogColor()
 		{
 			if(General.Map.UDMF && Fields.ContainsKey("fadecolor"))
@@ -927,7 +797,6 @@ namespace CodeImp.DoomBuilder.Map
 				fogcolor = new Color4((int)Fields["fadecolor"].Value);
 				fogmode = SectorFogMode.FADE;
 			}
-			// Sector uses outisde fog when it's ceiling is sky or Sector_Outside effect (87) is set
 			else if(General.Map.Data.MapInfo.HasOutsideFogColor &&
 				(HasSkyCeiling || (effect == 87 && General.Map.Config.SectorEffects.ContainsKey(effect))))
 			{

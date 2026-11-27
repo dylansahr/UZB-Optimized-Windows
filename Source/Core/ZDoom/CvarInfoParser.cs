@@ -33,7 +33,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			cvars = new CvarsCollection();
 
-			// Required for the "handlertoken" format
 			specialtokens += "()=";
 		}
 
@@ -43,17 +42,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			// Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			HashSet<string> knowntypes = new HashSet<string> { "int", "float", "color", "bool", "string" };
 			HashSet<string> flags = new HashSet<string> { "user", "server", "nosave", "noarchive", "cheat", "latch", "local", "handlerclass" };
 			while(SkipWhitespace(true))
@@ -61,18 +57,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 				string token = ReadToken().ToLowerInvariant();
 				if(string.IsNullOrEmpty(token)) continue;
 
-				// According to the ZDoom wikie (https://zdoom.org/wiki/CVARINFO) the format has to be
-				//   <scope> [noarchive] [cheat] [latch] [handlerclass("<classname>")] <type> <name> [= <defaultvalue>];
-				// where <scope> is one of "user", "server", or "nosave". This it just the intended format, GZDoom actually
-				// accepts and combination of the scope variables (apparently for backwards compatibility), even when it
-				// doesn't make sense.
-				// Zandronum also has the "local" scope, which is not mentioned in the ZDoom wiki.
-				// See https://github.com/jewalky/UltimateDoomBuilder/issues/748
-				// handlerclass doesn't actually have to be in quotes
 
 				if (flags.Contains(token))
 				{
-					// read (skip) flags and handlerclass
 					do
 					{
 						if (token == "handlerclass")
@@ -90,7 +77,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						token = ReadToken().ToLowerInvariant();
 					} while (true);
 
-					// Next should be the type
 					SkipWhitespace(true);
 					string type = ReadToken().ToLowerInvariant();
 
@@ -100,7 +86,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						return false;
 					}
 
-					// Name
 					SkipWhitespace(true);
 					string name = ReadToken();
 
@@ -110,7 +95,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						return false;
 					}
 
-					// Either "=" or ";"
 					SkipWhitespace(true);
 					token = ReadToken();
 
@@ -126,10 +110,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 								return false;
 							}
 
-							// Add to collection
 							if (!AddValue(name, type, value)) return false;
 
-							// Next should be ";"
 							if (!NextTokenIs(";")) return false;
 							break;
 
@@ -162,7 +144,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// The class can be an identifier or string literal
 			SkipWhitespace(true);
 			token = ReadToken();
 			if(!token.All(c => char.IsLetterOrDigit(c) || c == '"' || c == '_'))

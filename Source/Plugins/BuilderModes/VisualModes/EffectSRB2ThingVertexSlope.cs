@@ -10,19 +10,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	internal class EffectSRB2ThingVertexSlope : SectorEffect
 	{
-		// Thing used to create this effect
 		private List<Thing> things;
 
-		// Floor or ceiling?
 		private bool slopefloor;
 
-		// Constructor
 		public EffectSRB2ThingVertexSlope(SectorData data, List<Thing> sourcethings, bool floor) : base(data)
 		{
 			things = sourcethings;
 			slopefloor = floor;
 
-			// New effect added: This sector needs an update!
 			if(data.Mode.VisualSectorExists(data.Sector))
 			{
 				BaseVisualSector vs = (BaseVisualSector)data.Mode.GetVisualSector(data.Sector);
@@ -30,7 +26,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This makes sure we are updated with the source linedef information
 		public override void Update()
 		{
 			Vector3D[] verts = new Vector3D[3];
@@ -46,17 +41,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if (t.Sector != null)
 					{
 						verts[index].z += t.Sector.FloorHeight;
-						// A relative slope vertex moves with the floor beneath it, even when
-						// that floor is in a remote control sector.
 						if(t.Sector != data.Sector)
 							data.Mode.GetSectorData(t.Sector).AddUpdateSector(data.Sector, true);
 					}
 				}
 				index++;
-				if (index > 2) break; //Only the first three vertices are used
+				if (index > 2) break;
 			}
 
-			// Make new plane
 			if (slopefloor)
 				data.Floor.plane = new Plane(verts[0], verts[1], verts[2], true);
 			else

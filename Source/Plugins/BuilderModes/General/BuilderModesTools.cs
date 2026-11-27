@@ -16,7 +16,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	#region ================== Structs
 
-	// A struct, which contains information about visual sides connected to start and end of given visual side
 	internal class SortedVisualSide
 	{
 		internal readonly BaseVisualGeometrySidedef Side;
@@ -30,7 +29,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		internal int GroupIndex = -1;
 		private static int index;
 
-		//Initial texture coordinates
 		private readonly double OffsetX;
 		private readonly double OffsetY;
 		private readonly double ControlSideOffsetX;
@@ -119,7 +117,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(side == null || side.Sidedef == null || side.Sidedef.Line == null || side.Vertices == null)
 				return Rectangle.Empty;
 
-			// We are interested in width, height and vertical position only
 			float miny = float.MaxValue;
 			float maxy = float.MinValue;
 			bool hasvertices = false;
@@ -163,7 +160,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						rect.Y = -side.Sector.CeilHeight;
 					}
-					else if(side.Other != null && side.Other.Sector != null) // Double-sided
+					else if(side.Other != null && side.Other.Sector != null)
 					{
 						rect.Y = -Math.Min(side.Sector.CeilHeight, side.Other.Sector.CeilHeight);
 					}
@@ -181,7 +178,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			List<SortedVisualSide> result = new List<SortedVisualSide>();
 
-			// Sort by texture
 			Dictionary<long, List<BaseVisualGeometrySidedef>> sidesbytexture = new Dictionary<long, List<BaseVisualGeometrySidedef>>();
 			foreach(BaseVisualGeometrySidedef side in tosort)
 			{
@@ -197,19 +193,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else texturelong = side.Sidedef.LongMiddleTexture;
 
-				if(texturelong == MapSet.EmptyLongName) continue; //not interested...
+				if(texturelong == MapSet.EmptyLongName) continue;
 
 				if(!sidesbytexture.ContainsKey(texturelong)) sidesbytexture.Add(texturelong, new List<BaseVisualGeometrySidedef>());
 				sidesbytexture[texturelong].Add(side);
 			}
 
-			// Connect sides
 			foreach(KeyValuePair<long, List<BaseVisualGeometrySidedef>> pair in sidesbytexture)
 			{
-				// Create strips
 				Dictionary<int, List<SortedVisualSide>> strips = ConnectSides(pair.Value);
 
-				// Calculate global bounds...
 				foreach(List<SortedVisualSide> group in strips.Values) 
 				{
 					int minx = int.MaxValue;
@@ -227,18 +220,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					Rectangle bounds = new Rectangle(minx, miny, maxx - minx, maxy - miny);
 
-					// Normalize Y-offset
 					int offsety = bounds.Y;
 					bounds.Y = 0;
 
-					// Apply changes
 					foreach(SortedVisualSide side in group) 
 					{
 						side.Bounds.Y -= offsety;
 						side.GlobalBounds = bounds;
 					}
 
-					// Add to result
 					result.AddRange(group);
 				}
 			}
@@ -246,9 +236,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return result;
 		}
 
-		// Consistent fine scaling for walls, flats and FOF surfaces. A scale of zero
-		// is invalid and causes divisions by zero throughout rendering and analysis,
-		// so fine steps stop at 0.01 instead of crossing through zero.
 		internal static double AdjustTextureScale(double current, int increment)
 		{
 			const double finestep = 0.01;
@@ -278,9 +265,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return Math.Round(result, 4);
 		}
 
-		// Connect sides, left to right and sort them into connected groups
-		// NextSides - sides connected to the right (Start) vertex, 
-		// PreviousSides - sides connected to the left (End) vertex
 		private static Dictionary<int, List<SortedVisualSide>> ConnectSides(List<BaseVisualGeometrySidedef> allsides)
 		{
 			Dictionary<int, List<SortedVisualSide>> result = new Dictionary<int, List<SortedVisualSide>>();
@@ -296,13 +280,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				if(curside.GroupIndex == -1) curside.GroupIndex = groupindex++;
 				
-				// Find sides connected to the end of curside
 				foreach(SortedVisualSide nextside in sides) 
 				{
 					if(curside.Index == nextside.Index) continue;
 					if(nextside.Start == curside.End && nextside.End != curside.Start) 
 					{
-						// Add both ways
 						if(!nextside.PreviousSides.ContainsKey(curside)) 
 						{
 							nextside.PreviousSides.Add(curside, false);
@@ -316,13 +298,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Find sides connected to the start of curside
 				foreach(SortedVisualSide prevside in sides) 
 				{
 					if(curside.Index == prevside.Index) continue;
 					if(prevside.End == curside.Start && prevside.Start != curside.End) 
 					{
-						// Add both ways
 						if(!prevside.NextSides.ContainsKey(curside)) 
 						{
 							prevside.NextSides.Add(curside, false);
@@ -336,12 +316,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Add to collection
 				if(!result.ContainsKey(curside.GroupIndex)) result.Add(curside.GroupIndex, new List<SortedVisualSide>());
 				result[curside.GroupIndex].Add(curside);
 			}
 
-			// Try to find the left-most side
 			foreach(KeyValuePair<int, List<SortedVisualSide>> pair in result) 
 			{
 				SortedVisualSide start = pair.Value[0];
@@ -353,7 +331,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Set horizontal offsets...
 				ApplyHorizontalOffset(start, null, true, new Dictionary<int, bool>());
 			}
 
@@ -362,7 +339,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private static void ApplyHorizontalOffset(SortedVisualSide side, SortedVisualSide prevside, bool forward, Dictionary<int, bool> processed) 
 		{
-			// Set offset
 			if(!processed.ContainsKey(side.Index))
 			{
 				if(prevside != null)
@@ -376,14 +352,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				processed.Add(side.Index, false);
 			}
 
-			// Repeat for NextSides
 			foreach(KeyValuePair<SortedVisualSide, bool> pair in side.NextSides)
 			{
 				if(!processed.ContainsKey(pair.Key.Index))
 					ApplyHorizontalOffset(pair.Key, side, true, processed);
 			}
 
-			// Repeat for PreviousSides
 			foreach(KeyValuePair<SortedVisualSide, bool> pair in side.PreviousSides) 
 			{
 				if(!processed.ContainsKey(pair.Key.Index)) 
@@ -408,7 +382,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return pos.z;
 			}
 
-			// Get things, which bounding boxes intersect with target thing
 			IEnumerable<Thing> intersectingthings = GetIntersectingThings(mode, thing.Thing);
 
 			double fz = (absolute ? 0 : sd.Floor.plane.GetZ(pos));
@@ -416,18 +389,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			
 			if(hangs)
 			{
-				// Transform to floor-aligned position
 				Vector3D floorpos = new Vector3D(pos, (cz - fz) - pos.z - thingheight);
 				double highertingz = GetNextHigherThingZ(mode, intersectingthings, floorpos.z, thingheight);
 				double higherfloorz = double.MinValue;
 
-				// Do it only when there are extrafloors
 				if(sd.LightLevels.Count > 2)
 				{
-					// Unlike sd.ExtraFloors, these are sorted by height
 					foreach(SectorLevel level in sd.LightLevels)
 					{
-						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue; // Skip lights and glows
+						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue;
 						double z = level.plane.GetZ(floorpos) - fz;
 						if(level.type == SectorLevelType.Ceiling) z -= thingheight;
 						if(z > floorpos.z)
@@ -440,36 +410,31 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if(higherfloorz != float.MinValue && highertingz != float.MaxValue)
 				{
-					// Transform back to ceiling-aligned position
 					return cz - fz - Math.Max(Math.Min(higherfloorz, highertingz), 0) - thingheight; 
 				}
 				
 				if(higherfloorz != float.MinValue)
 				{
-					// Transform back to ceiling-aligned position
 					return Math.Max(cz - fz - higherfloorz - thingheight, 0); 
 				}
 				
 				if(highertingz != float.MaxValue)
 				{
-					// Transform back to ceiling-aligned position
 					return Math.Max(cz - fz - highertingz - thingheight, 0); 
 				}
 
-				return 0; // Align to real ceiling
+				return 0;
 			}
 			else
 			{
 				double highertingz = GetNextHigherThingZ(mode, intersectingthings, (absolute ? pos.z - fz : pos.z), thingheight);
 				double higherfloorz = double.MinValue;
 				
-				// Do it only when there are extrafloors
 				if(sd.LightLevels.Count > 2)
 				{
-					// Unlike sd.ExtraFloors, these are sorted by height
 					foreach(SectorLevel level in sd.LightLevels)
 					{
-						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue; // Skip lights and glows
+						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue;
 						double z = level.plane.GetZ(pos) - fz;
 						if(level.type == SectorLevelType.Ceiling) z -= thingheight;
 						if(z > pos.z)
@@ -481,13 +446,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 
 				double floorz = sd.Floor.plane.GetZ(pos);
-				double ceilpos = cz - floorz - thingheight; // Ceiling-aligned relative target thing z
+				double ceilpos = cz - floorz - thingheight;
 				
 				if(higherfloorz != double.MinValue && highertingz != double.MaxValue) ceilpos = Math.Min(ceilpos, Math.Min(higherfloorz, highertingz));
 				if(higherfloorz != double.MinValue) ceilpos = Math.Min(ceilpos, higherfloorz);
 				if(highertingz != double.MaxValue) ceilpos = Math.Min(ceilpos, highertingz);
 				
-				return (absolute ? ceilpos + floorz : ceilpos); // Convert to absolute position if necessary
+				return (absolute ? ceilpos + floorz : ceilpos);
 			}
 		}
 
@@ -504,7 +469,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return pos.z;
 			}
 
-			// Get things, which bounding boxes intersect with target thing
 			IEnumerable<Thing> intersectingthings = GetIntersectingThings(mode, thing.Thing);
 
 			double fz = (absolute ? 0 : sd.Floor.plane.GetZ(pos));
@@ -512,19 +476,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(hangs) 
 			{
-				// Transform to floor-aligned position
 				Vector3D floorpos = new Vector3D(pos, (cz - fz) - pos.z - thingheight);
 				double lowertingz = GetNextLowerThingZ(mode, intersectingthings, floorpos.z, thingheight);
 				double lowerfloorz = double.MaxValue;
 
-				// Do it only when there are extrafloors
 				if(sd.LightLevels.Count > 2)
 				{
-					// Unlike sd.ExtraFloors, these are sorted by height
 					for(int i = sd.LightLevels.Count - 1; i > -1; i--)
 					{
 						SectorLevel level = sd.LightLevels[i];
-						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue; // Skip lights and glows
+						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue;
 						double z = level.plane.GetZ(floorpos) - fz;
 						if(level.type == SectorLevelType.Ceiling) z -= thingheight;
 						if(z < floorpos.z)
@@ -535,41 +496,36 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				double floorz = cz - fz; // Floor height when counted from ceiling
+				double floorz = cz - fz;
 
 				if(lowerfloorz != double.MaxValue && lowertingz != double.MinValue)
 				{
-					// Transform back to ceiling-aligned position
 					return cz - fz - Math.Min(Math.Max(lowerfloorz, lowertingz), floorz) - thingheight;
 				}
 
 				if(lowerfloorz != float.MaxValue)
 				{
-					// Transform back to ceiling-aligned position
 					return cz - fz - Math.Min(lowerfloorz, floorz) - thingheight;
 				}
 
 				if(lowertingz != float.MinValue)
 				{
-					// Transform back to ceiling-aligned position
 					return cz - fz - Math.Min(lowertingz, floorz) - thingheight;
 				}
 
-				return floorz - thingheight; // Align to real floor
+				return floorz - thingheight;
 			} 
 			else 
 			{
 				double lowertingz = GetNextLowerThingZ(mode, intersectingthings, (absolute ? pos.z - fz : pos.z), thingheight);
 				double lowerfloorz = double.MaxValue;
 				
-				// Do it only when there are extrafloors
 				if(sd.LightLevels.Count > 2)
 				{
-					// Unlike sd.ExtraFloors, these are sorted by height
 					for(int i = sd.LightLevels.Count - 1; i > -1; i--)
 					{
 						SectorLevel level = sd.LightLevels[i];
-						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue; // Skip lights and glows
+						if(level.type == SectorLevelType.Light || level.type == SectorLevelType.Glow) continue;
 						double z = level.plane.GetZ(pos) - fz;
 						if(level.type == SectorLevelType.Ceiling) z -= thingheight;
 						if(z < pos.z)
@@ -580,18 +536,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				double floorz = sd.Floor.plane.GetZ(pos); // Floor-aligned relative target thing z
+				double floorz = sd.Floor.plane.GetZ(pos);
 				double floorpos = 0;
 
 				if(lowerfloorz != double.MaxValue && lowertingz != double.MinValue) floorpos = Math.Max(Math.Max(lowerfloorz, lowertingz), floorz);
 				if(lowerfloorz != double.MaxValue) floorpos = Math.Max(lowerfloorz, floorz);
 				if(lowertingz != double.MinValue) floorpos = Math.Max(lowertingz, floorz);
 
-				return (absolute ? floorpos + floorz : floorpos); // Convert to absolute position if necessary
+				return (absolute ? floorpos + floorz : floorpos);
 			}
 		}
 
-		//mxd. Gets thing z next higher to target thing z
 		private static double GetNextHigherThingZ(BaseVisualMode mode, IEnumerable<Thing> things, double thingz, double thingheight)
 		{
 			double higherthingz = double.MaxValue;
@@ -603,7 +558,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return higherthingz;
 		}
 
-		//mxd. Gets thing z next lower to target thing z
 		private static double GetNextLowerThingZ(BaseVisualMode mode, IEnumerable<Thing> things, double thingz, double thingheight)
 		{
 			double lowerthingz = double.MinValue;
@@ -621,17 +575,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ThingTypeInfo info = General.Map.Data.GetThingInfoEx(t.Type);
 			if(info != null)
 			{
-				if(info.AbsoluteZ && t.IsFlipped) return t.Position.z; // Not sure what to do here...
+				if(info.AbsoluteZ && t.IsFlipped) return t.Position.z;
 				if(info.AbsoluteZ || t.AbsoluteZ)
 				{
-					// Transform to floor-aligned position
 					SectorData nsd = mode.GetSectorData(t.Sector);
 					return t.Position.z - nsd.Floor.plane.GetZ(t.Position) + t.Height;
 				}
 
 				if(t.IsFlipped)
 				{
-					// Transform to floor-aligned position. Align top of target thing to the bottom of the hanging thing
 					SectorData nsd = mode.GetSectorData(t.Sector);
 					return (nsd.Ceiling.plane.GetZ(t.Position) - nsd.Floor.plane.GetZ(t.Position)) - t.Position.z - t.Height - targtthingheight;
 				}
@@ -642,7 +594,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private static IEnumerable<Thing> GetIntersectingThings(VisualMode mode, Thing thing)
 		{
-			// Get nearby things
 			List<Thing> neighbours = new List<Thing>();
 			RectangleF bbox = new RectangleF((float)(thing.Position.x - thing.Size), (float)(thing.Position.y - thing.Size), (float)(thing.Size * 2), (float)(thing.Size * 2));
             foreach (var block in mode.BlockMap.GetBlocks(bbox))
@@ -650,7 +601,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
                 neighbours.AddRange(block.Things);
             }
 
-			// Collect things intersecting with target thing
 			List<Thing> intersectingthings = new List<Thing>();
 			
 			foreach(Thing t in neighbours)
@@ -666,7 +616,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Sectors
 
-		// This gets sectors which surround given sectors
 		internal static IEnumerable<Sector> GetSectorsAround(BaseVisualMode mode, IEnumerable<Sector> selected)
 		{
 			HashSet<int> processedsectors = new HashSet<int>();
@@ -692,7 +641,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						result.Add(l.Front.Sector);
 						processedsectors.Add(l.Front.Sector.Index);
 
-						// Add extrafloors as well
 						SectorData sd = mode.GetSectorDataEx(l.Front.Sector);
 						if(sd != null && sd.ExtraFloors.Count > 0)
 						{
@@ -711,7 +659,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						result.Add(l.Back.Sector);
 						processedsectors.Add(l.Back.Sector.Index);
 
-						// Add extrafloors as well
 						SectorData sd = mode.GetSectorDataEx(l.Back.Sector);
 						if(sd != null && sd.ExtraFloors.Count > 0)
 						{
@@ -735,36 +682,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Texture Floodfill
 
-		// This performs texture floodfill along all walls that match with the same texture
-		// NOTE: This method uses the sidedefs marking to indicate which sides have been filled
-		// When resetsidemarks is set to true, all sidedefs will first be marked false (not aligned).
-		// Setting resetsidemarks to false is usefull to fill only within a specific selection
-		// (set the marked property to true for the sidedefs outside the selection)
 		public static void FloodfillTextures(BaseVisualMode mode, Sidedef start, HashSet<long> originaltextures, string filltexture, bool resetsidemarks)
 		{
 			Stack<Tools.SidedefFillJob> todo = new Stack<Tools.SidedefFillJob>(50);
 
-			// Mark all sidedefs false (they will be marked true when the texture is aligned)
 			if(resetsidemarks) General.Map.Map.ClearMarkedSidedefs(false);
 
-			// Begin with first sidedef
 			if(SidedefTextureMatch(mode, start, originaltextures, true))
 				todo.Push(new Tools.SidedefFillJob { sidedef = start, forward = true });
 
-			// Continue until nothing more to align
 			while(todo.Count > 0)
 			{
-				// Get the align job to do
 				Tools.SidedefFillJob j = todo.Pop();
 
-				//mxd. Get visual parts
 				if(mode.VisualSectorExists(j.sidedef.Sector))
 				{
 					BaseVisualSector visualsector = (BaseVisualSector)mode.GetVisualSector(j.sidedef.Sector);
 					visualsector.PrepareSidedefGeometry(j.sidedef);
 					VisualSidedefParts parts = visualsector.GetSidedefParts(j.sidedef);
 					
-					// Apply texturing
 					if((parts.upper != null && parts.upper.Triangles > 0) && originaltextures.Contains(j.sidedef.LongHighTexture))
 						j.sidedef.SetTextureHigh(filltexture);
 					if(((parts.middledouble != null && parts.middledouble.Triangles > 0) || (parts.middlesingle != null && parts.middlesingle.Triangles > 0)) && originaltextures.Contains(j.sidedef.LongMiddleTexture))
@@ -777,28 +713,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if(j.forward)
 				{
-					// Add sidedefs forward (connected to the right vertex)
 					Vertex v = j.sidedef.IsFront ? j.sidedef.Line.End : j.sidedef.Line.Start;
 					AddSidedefsForFloodfill(mode, todo, v, true, originaltextures);
 
-					// Add sidedefs backward (connected to the left vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.Start : j.sidedef.Line.End;
 					AddSidedefsForFloodfill(mode, todo, v, false, originaltextures);
 				}
 				else
 				{
-					// Add sidedefs backward (connected to the left vertex)
 					Vertex v = j.sidedef.IsFront ? j.sidedef.Line.Start : j.sidedef.Line.End;
 					AddSidedefsForFloodfill(mode, todo, v, false, originaltextures);
 
-					// Add sidedefs forward (connected to the right vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.End : j.sidedef.Line.Start;
 					AddSidedefsForFloodfill(mode, todo, v, true, originaltextures);
 				}
 			}
 		}
 
-		// This adds the matching, unmarked sidedefs from a vertex for texture alignment
 		private static void AddSidedefsForFloodfill(BaseVisualMode mode, Stack<Tools.SidedefFillJob> stack, Vertex v, bool forward, HashSet<long> texturelongnames)
 		{
 			foreach(Linedef ld in v.Linedefs)
@@ -806,8 +737,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Sidedef side1 = (forward ? ld.Front : ld.Back);
 				Sidedef side2 = (forward ? ld.Back : ld.Front);
 
-                // [ZZ] don't iterate the same linedef twice.
-                //      
                 if ((side1 != null && side1.Marked) ||
                     (side2 != null && side2.Marked)) continue;
 
@@ -833,7 +762,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return SidedefTextureMatch(mode, sd, texturelongnames, false);
 		}
 
-		//mxd. This checks if any of the sidedef texture match the given textures
 		public static bool SidedefTextureMatch(BaseVisualMode mode, Sidedef sd, HashSet<long> texturelongnames, bool needgeometry)
 		{
 			if(sd == null || sd.IsDisposed) return false;
@@ -842,9 +770,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			bool lowmatch = texturelongnames.Contains(sd.LongLowTexture);
 			bool middlematch = texturelongnames.Contains(sd.LongMiddleTexture);
 
-			// Connectivity and flood-fill checks only need map texture names. Avoid
-			// materializing an entire visual wall (including its 3D-floor parts) for
-			// every candidate encountered by a large-map alignment traversal.
 			if(!needgeometry) return highmatch || lowmatch || middlematch;
 			if(!mode.VisualSectorExists(sd.Sector)) return false;
 

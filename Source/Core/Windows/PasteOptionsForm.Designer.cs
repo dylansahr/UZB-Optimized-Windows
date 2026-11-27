@@ -32,9 +32,6 @@
 			this.cancel = new System.Windows.Forms.Button();
 			this.pasteoptions = new CodeImp.DoomBuilder.Controls.PasteOptionsControl();
 			this.SuspendLayout();
-			// 
-			// paste
-			// 
 			this.paste.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.paste.Location = new System.Drawing.Point(142, 152);
 			this.paste.Name = "paste";
@@ -43,9 +40,6 @@
 			this.paste.Text = "Paste";
 			this.paste.UseVisualStyleBackColor = true;
 			this.paste.Click += new System.EventHandler(this.paste_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(260, 152);
@@ -55,18 +49,12 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// pasteoptions
-			// 
 			this.pasteoptions.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.pasteoptions.Location = new System.Drawing.Point(12, 12);
 			this.pasteoptions.Name = "pasteoptions";
 			this.pasteoptions.Size = new System.Drawing.Size(360, 138);
 			this.pasteoptions.TabIndex = 5;
-			// 
-			// PasteOptionsForm
-			// 
 			this.AcceptButton = this.paste;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

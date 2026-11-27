@@ -51,18 +51,17 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Properties
 		private readonly int index;
 		private readonly string prefix;
 		private readonly string category;
 		private readonly string name;
 		private readonly string title;
-		private readonly string id; //mxd. wiki-compatible name 
+		private readonly string id;
 		private readonly ArgumentInfo[] args;
 		private readonly ArgumentInfo[] stringargs;
 		private readonly bool isgeneralized;
 		private readonly bool isknown;
-		private readonly bool requiresactivation; //mxd
+		private readonly bool requiresactivation;
 		private readonly bool linetolinetag;
 		private readonly bool linetolinesameaction;
 		private readonly ErrorCheckerExemptions errorcheckerexemptions;
@@ -77,11 +76,11 @@ namespace CodeImp.DoomBuilder.Config
 		public string Category { get { return category; } }
 		public string Name { get { return name; } }
 		public string Title { get { return title; } }
-		public string Id { get { return id; } } //mxd
+		public string Id { get { return id; } }
 		public bool IsGeneralized { get { return isgeneralized; } }
 		public bool IsKnown { get { return isknown; } }
 		public bool IsNull { get { return (index == 0); } }
-		public bool RequiresActivation { get { return requiresactivation; } } //mxd
+		public bool RequiresActivation { get { return requiresactivation; } }
 		public ArgumentInfo[] Args { get { return args; } }
 		public ArgumentInfo[] StringArgs { get { return stringargs; } }
 		public bool LineToLineTag { get { return linetolinetag; } }
@@ -93,12 +92,10 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal LinedefActionInfo(int index, Configuration cfg, string categoryname, IDictionary<string, EnumList> enums)
 		{
 			string actionsetting = "linedeftypes." + categoryname + "." + index.ToString(CultureInfo.InvariantCulture);
 			
-			// Initialize
 			this.index = index;
 			this.category = categoryname;
 			this.args = new ArgumentInfo[Linedef.NUM_ARGS];
@@ -107,19 +104,16 @@ namespace CodeImp.DoomBuilder.Config
 			this.isknown = true;
 			this.errorcheckerexemptions = new ErrorCheckerExemptions();
 			
-			// Read settings
 			this.name = cfg.ReadSetting(actionsetting + ".title", "Unnamed");
-			this.id = cfg.ReadSetting(actionsetting + ".id", string.Empty); //mxd
+			this.id = cfg.ReadSetting(actionsetting + ".id", string.Empty);
 			this.prefix = cfg.ReadSetting(actionsetting + ".prefix", "");
-			this.requiresactivation = cfg.ReadSetting(actionsetting + ".requiresactivation", true); //mxd
+			this.requiresactivation = cfg.ReadSetting(actionsetting + ".requiresactivation", true);
 			this.title = this.prefix + " " + this.name;
 			this.title = this.title.Trim();
 
-			// Read line-to-line associations
 			this.linetolinetag = cfg.ReadSetting(actionsetting + ".linetolinetag", false);
 			this.linetolinesameaction = cfg.ReadSetting(actionsetting + ".linetolinesameaction", false);
 
-			// Error checker exemptions
 			this.errorcheckerexemptions.IgnoreUpperTexture = cfg.ReadSetting(actionsetting + ".errorchecker.ignoreuppertexture", false);
 			this.errorcheckerexemptions.IgnoreMiddleTexture = cfg.ReadSetting(actionsetting + ".errorchecker.ignoremiddletexture", false);
 			this.errorcheckerexemptions.IgnoreLowerTexture = cfg.ReadSetting(actionsetting + ".errorchecker.ignorelowertexture", false);
@@ -130,23 +124,20 @@ namespace CodeImp.DoomBuilder.Config
 
 			isextrafloor = (id == "Sector_Set3dFloor" || id.StartsWith("srb2_fof"));
 
-			// Read the args
 			for (int i = 0; i < this.args.Length; i++)
 				this.args[i] = new ArgumentInfo(cfg, actionsetting, i, false, enums);
 			for (int i = 0; i < this.stringargs.Length; i++)
 				this.stringargs[i] = new ArgumentInfo(cfg, actionsetting, i, true, enums);
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 		
-		// Constructor for generalized type display
 		internal LinedefActionInfo(int index, string title, bool isknown, bool isgeneralized)
 		{
 			this.index = index;
 			this.isgeneralized = isgeneralized;
 			this.isknown = isknown;
-			this.requiresactivation = true; //mxd. Unused, set for consistency sake.
+			this.requiresactivation = true;
 			this.title = title;
 			this.args = new ArgumentInfo[Linedef.NUM_ARGS];
 			this.stringargs = new ArgumentInfo[Linedef.NUM_STRING_ARGS];
@@ -160,13 +151,11 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This presents the item as string
 		public override string ToString()
 		{
 			return index + " - " + title;
 		}
 
-		// This compares against another action info
 		public int CompareTo(LinedefActionInfo other)
 		{
 			if(this.index < other.index) return -1;

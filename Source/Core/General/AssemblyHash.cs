@@ -1,6 +1,5 @@
 ﻿using System;
 
-//mxd. Attribute to store git short hash string
 namespace CodeImp.DoomBuilder
 {
 	[AttributeUsage(AttributeTargets.Assembly, Inherited = false)]

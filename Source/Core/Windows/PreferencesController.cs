@@ -50,26 +50,16 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		internal PreferencesController(PreferencesForm form)
 		{
-			// Initialize
 			this.form = form;
 		}
 
-		// Destructor
-		/*~PreferencesController()
-		{
-			form = null;
-			OnAccept = null;
-			OnCancel = null;
-		}*/
 
 		#endregion
 
 		#region ================== Methods
 
-		// This adds a preferences tab
 		public void AddTab(TabPage tab)
 		{
 			if(!allowaddtab) throw new InvalidOperationException("Tab pages can only be added when the dialog is being initialized");
@@ -77,13 +67,11 @@ namespace CodeImp.DoomBuilder.Windows
 			form.AddTabPage(tab);
 		}
 		
-		// This raises the OnAccept event
 		public void RaiseAccept()
 		{
 			if(OnAccept != null) OnAccept(this);
 		}
 
-		// This raises the OnCancel event
 		public void RaiseCancel()
 		{
 			if(OnCancel != null) OnCancel(this);

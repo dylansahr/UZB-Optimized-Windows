@@ -47,52 +47,44 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Variables
 
-		// Map
 		private MapSet map;
 
-		// Sector
 		private Sector sector;
 
-		// List items
 		private LinkedListNode<Thing> selecteditem;
 		
-		// Properties
 		private int type;
         private GZGeneral.LightData dynamiclighttype;
 		private Vector3D pos;
-		private int angledoom;		// Angle as entered / stored in file
-		private double anglerad;		// Angle in radians
+		private int angledoom;
+		private double anglerad;
 		private Dictionary<string, bool> flags;
-		private ushort rawflags; // The actual flags bitmap that also might include unknown flags
+		private ushort rawflags;
 		private int tag;
 		private int action;
 		private int[] args;
-		private double scaleX; //mxd
-		private double scaleY; //mxd
-		private SizeF spritescale; //mxd
-		private float actionscale = 1.0f; // SRB2 spawn-state A_SetScale preview
-		private int pitch; //mxd. Used in model rendering
-		private int roll; //mxd. Used in model rendering
-		private double pitchrad; //mxd
-		private double rollrad; //mxd
-		private bool highlighted; //mxd
+		private double scaleX;
+		private double scaleY;
+		private SizeF spritescale;
+		private float actionscale = 1.0f;
+		private int pitch;
+		private int roll;
+		private double pitchrad;
+		private double rollrad;
+		private bool highlighted;
 
-		//mxd. GZDoom rendering properties
 		private ThingRenderMode rendermode;
-		private bool rollsprite; //mxd
+		private bool rollsprite;
 
-		// Configuration
 		private float size;
 		private float rendersize;
-		private float height; //mxd
+		private float height;
 		private PixelColor color;
 		private bool fixedsize;
-		private bool directional; //mxd. If true, we need to render an arrow
+		private bool directional;
 
-		// biwa. This should only ever be used for temporary player starts for the "test from current position" action
 		private bool recordundo;
 
-        // Rendering
         private int lastProcessed;
 
         #endregion
@@ -100,16 +92,16 @@ namespace CodeImp.DoomBuilder.Map
         #region ================== Properties
 
         public MapSet Map { get { return map; } }
-		public int Type { get { return type; } set { BeforePropsChange(); type = value; } } //mxd
+		public int Type { get { return type; } set { BeforePropsChange(); type = value; } }
         public GZGeneral.LightData DynamicLightType { get { return dynamiclighttype; } internal set { BeforePropsChange(); dynamiclighttype = value; } }
 		public Vector3D Position { get { return pos; } }
-		public double ScaleX { get { return scaleX; } } //mxd. This is UDMF property, not actual scale!
-		public double ScaleY { get { return scaleY; } } //mxd. This is UDMF property, not actual scale!
-		public int Pitch { get { return pitch; } } //mxd
+		public double ScaleX { get { return scaleX; } }
+		public double ScaleY { get { return scaleY; } }
+		public int Pitch { get { return pitch; } }
 		public double PitchRad { get { return pitchrad; } }
-		public int Roll { get { return roll; } } //mxd
+		public int Roll { get { return roll; } }
 		public double RollRad { get { return rollrad; } }
-		public SizeF ActorScale { get { return spritescale; } } //mxd. Actor scale set in DECORATE
+		public SizeF ActorScale { get { return spritescale; } }
 		public float ActionScale { get { return actionscale; } }
 		public double Angle { get { return anglerad; } }
 		public int AngleDoom { get { return angledoom; } }
@@ -119,14 +111,14 @@ namespace CodeImp.DoomBuilder.Map
 		public int[] Args { get { return args; } }
 		public float Size { get { return size * GetEffectiveObjectScale(); } }
 		public float RenderSize { get { return rendersize; } }
-		public float Height { get { return height * GetEffectiveObjectScale(); } } //mxd
+		public float Height { get { return height * GetEffectiveObjectScale(); } }
 		public PixelColor Color { get { return color; } }
 		public bool FixedSize { get { return fixedsize; } }
 		public int Tag { get { return tag; } set { BeforePropsChange(); tag = value; if((tag < General.Map.FormatInterface.MinTag) || (tag > General.Map.FormatInterface.MaxTag)) throw new ArgumentOutOfRangeException("Tag", "Invalid tag number"); } }
 		public Sector Sector { get { return sector; } }
-		public ThingRenderMode RenderMode { get { return rendermode; } } //mxd
-		public bool IsDirectional { get { return directional; } } //mxd
-		public bool Highlighted { get { return highlighted; } set { highlighted = value; } } //mxd
+		public ThingRenderMode RenderMode { get { return rendermode; } }
+		public bool IsDirectional { get { return directional; } }
+		public bool Highlighted { get { return highlighted; } set { highlighted = value; } }
         internal int LastProcessed { get { return lastProcessed; } set { lastProcessed = value; } }
 		public bool Flip { get { return General.Map.UDMF && IsFlagSet("flip"); } }
 		public bool AbsoluteZ { get { return General.Map.UDMF && IsFlagSet("absolutez"); } }
@@ -145,12 +137,12 @@ namespace CodeImp.DoomBuilder.Map
 				bool udmf = (General.Map != null && General.Map.UDMF);
 				switch(type)
 				{
-					case 1101: // Torch
-					case 1119: // Candle
-					case 1120: // Candle pricket
+					case 1101:
+					case 1119:
+					case 1120:
 						return udmf ? args[0] != 0 : IsFlagSet("1");
 
-					case 1121: // Flame holder: no flame also means no corona
+					case 1121:
 						return udmf ? ((args[0] & 2) != 0 && (args[0] & 1) == 0)
 							: (IsFlagSet("1") && !IsFlagSet("4"));
 
@@ -185,11 +177,9 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal Thing(MapSet map, int listindex, bool recordundo = true)
 		{
-			// Initialize
-			this.elementtype = MapElementType.THING; //mxd
+			this.elementtype = MapElementType.THING;
 			this.map = map;
 			this.listindex = listindex;
 			this.flags = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -202,27 +192,21 @@ namespace CodeImp.DoomBuilder.Map
 			if(map == General.Map.Map && recordundo)
 				General.Map.UndoRedo.RecAddThing(this);
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
 				if(map == General.Map.Map && recordundo)
 					General.Map.UndoRedo.RecRemThing(this);
 
-				// Remove from main list
 				map.RemoveThing(listindex);
 				
-				// Clean up
 				map = null;
 				sector = null;
 
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -231,14 +215,12 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Management
 		
-		// Call this before changing properties
 		protected override void BeforePropsChange()
 		{
 			if(map == General.Map.Map)
 				General.Map.UndoRedo.RecPrpThing(this);
 		}
 		
-		// Serialize / deserialize
 		new internal void ReadWrite(IReadWriteStream s)
 		{
 			if(!s.IsWriting) BeforePropsChange();
@@ -271,10 +253,10 @@ namespace CodeImp.DoomBuilder.Map
 			s.rwInt(ref type);
 			s.rwVector3D(ref pos);
 			s.rwInt(ref angledoom);
-			s.rwInt(ref pitch); //mxd
-			s.rwInt(ref roll); //mxd
-			s.rwDouble(ref scaleX); //mxd
-			s.rwDouble(ref scaleY); //mxd
+			s.rwInt(ref pitch);
+			s.rwInt(ref roll);
+			s.rwDouble(ref scaleX);
+			s.rwDouble(ref scaleY);
 			s.rwInt(ref tag);
 			s.rwInt(ref action);
 			for(int i = 0; i < args.Length; i++) s.rwInt(ref args[i]);
@@ -282,27 +264,25 @@ namespace CodeImp.DoomBuilder.Map
 			if(!s.IsWriting) 
 			{
 				anglerad = Angle2D.DoomToReal(angledoom);
-				UpdateCache(); //mxd
+				UpdateCache();
 			}
 		}
 
-		// This copies all properties to another thing
 		public void CopyPropertiesTo(Thing t)
 		{
 			t.BeforePropsChange();
 			
-			// Copy properties
 			t.type = type;
             t.dynamiclighttype = dynamiclighttype;
 			t.anglerad = anglerad;
 			t.angledoom = angledoom;
-			t.roll = roll; //mxd
-			t.pitch = pitch; //mxd
-			t.rollrad = rollrad; //mxd
-			t.pitchrad = pitchrad; //mxd
-			t.scaleX = scaleX; //mxd
-			t.scaleY = scaleY; //mxd
-			t.spritescale = spritescale; //mxd
+			t.roll = roll;
+			t.pitch = pitch;
+			t.rollrad = rollrad;
+			t.pitchrad = pitchrad;
+			t.scaleX = scaleX;
+			t.scaleY = scaleY;
+			t.spritescale = spritescale;
 			t.actionscale = actionscale;
 			t.pos = pos;
 			t.flags = new Dictionary<string,bool>(flags);
@@ -312,12 +292,12 @@ namespace CodeImp.DoomBuilder.Map
 			t.args = (int[])args.Clone();
 			t.size = size;
 			t.rendersize = rendersize;
-			t.height = height; //mxd
+			t.height = height;
 			t.color = color;
 			t.directional = directional;
 			t.fixedsize = fixedsize;
-			t.rendermode = rendermode; //mxd
-			t.rollsprite = rollsprite; //mxd
+			t.rendermode = rendermode;
+			t.rollsprite = rollsprite;
 
 			base.CopyPropertiesTo(t);
 		}
@@ -331,10 +311,8 @@ namespace CodeImp.DoomBuilder.Map
 			{
 				if (ushort.TryParse(f.Key, out ushort fnum))
 				{
-					// Set bit to 0
 					rawflags &= (ushort)~fnum;
 
-					// Set bit if necessary
 					if (f.Value)
 						rawflags |= fnum;
 				}
@@ -355,10 +333,8 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This determines which sector the thing is in and links it
 		public void DetermineSector()
 		{
-			//mxd
 			sector = map.GetSectorByCoordinates(pos);
 		}
 
@@ -385,8 +361,6 @@ namespace CodeImp.DoomBuilder.Map
 			}
 			else
 			{
-				// Having multiple intersections indicates that there are self-referencing sectors in this spot.
-				// In this case we have to check which side of the nearest linedef pos is on, and then use that sector
 				HashSet<Linedef> linedefs = new HashSet<Linedef>(sectors[0].Sidedefs.Count * sectors.Count);
 
 				foreach (Sector s in sectors)
@@ -405,46 +379,37 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This determines which sector the thing is in and links it
 		public void DetermineSector(VisualBlockMap blockmap)
 		{
              sector = blockmap.GetSectorAt(pos);
 		}
 
-		// This translates the flags into UDMF fields
 		internal void TranslateToUDMF()
 		{
-			// First make a single integer with all flags
 			int bits = 0;
 			int flagbit;
 			foreach(KeyValuePair<string, bool> f in flags)
 				if(int.TryParse(f.Key, out flagbit) && f.Value) bits |= flagbit;
 
-			// Now make the new flags
 			flags.Clear();
 			foreach(FlagTranslation f in General.Map.Config.ThingFlagsTranslation)
 			{
-				// Flag found in bits?
 				if((bits & f.Flag) == f.Flag)
 				{
-					// Add fields and remove bits
 					bits &= ~f.Flag;
 					for(int i = 0; i < f.Fields.Count; i++)
 						flags[f.Fields[i]] = f.FieldValues[i];
 				}
 				else
 				{
-					// Add fields with inverted value
 					for(int i = 0; i < f.Fields.Count; i++)
 						flags[f.Fields[i]] = !f.FieldValues[i];
 				}
 			}
 		}
 
-		// This translates UDMF fields back into the normal flags
 		internal void TranslateFromUDMF()
 		{
-			//mxd. Clear UDMF-related properties
 			this.Fields.Clear();
 			scaleX = 1.0f;
 			scaleY = 1.0f;
@@ -453,14 +418,11 @@ namespace CodeImp.DoomBuilder.Map
 			roll = 0;
 			rollrad = 0;
 			
-			// Make copy of the flags
 			Dictionary<string, bool> oldfields = new Dictionary<string, bool>(flags);
 
-			// Make the flags
 			flags.Clear();
 			foreach(KeyValuePair<string, string> f in General.Map.Config.ThingFlags)
 			{
-				// Flag must be numeric
 				int flagbit;
 				if(int.TryParse(f.Key, out flagbit))
 				{
@@ -468,7 +430,6 @@ namespace CodeImp.DoomBuilder.Map
 					{
 						if(ft.Flag == flagbit)
 						{
-							// Only set this flag when the fields match
 							bool fieldsmatch = true;
 							for(int i = 0; i < ft.Fields.Count; i++)
 							{
@@ -479,7 +440,6 @@ namespace CodeImp.DoomBuilder.Map
 								}
 							}
 
-							// Field match? Then add the flag.
 							if(fieldsmatch)
 							{
 								flags.Add(f.Key, true);
@@ -491,14 +451,12 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// Selected
 		protected override void DoSelect()
 		{
 			base.DoSelect();
 			selecteditem = map.SelectedThings.AddLast(this);
 		}
 
-		// Deselect
 		protected override void DoUnselect()
 		{
 			base.DoUnselect();
@@ -510,15 +468,12 @@ namespace CodeImp.DoomBuilder.Map
 		
 		#region ================== Changes
 
-		// This moves the thing
-		// NOTE: This does not update sector! (call DetermineSector)
 		public void Move(Vector3D newpos)
 		{
 			if (newpos != pos)
 			{
 				BeforePropsChange();
 
-				// Change position
 				this.pos = newpos;
 
 				if (type != General.Map.Config.Start3DModeThingType)
@@ -526,8 +481,6 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This moves the thing
-		// NOTE: This does not update sector! (call DetermineSector)
 		public void Move(Vector2D newpos)
 		{
 			Vector3D p = new Vector3D(newpos.x, newpos.y, pos.z);
@@ -536,7 +489,6 @@ namespace CodeImp.DoomBuilder.Map
 			{
 				BeforePropsChange();
 
-				// Change position
 				this.pos = p;
 
 				if (type != General.Map.Config.Start3DModeThingType)
@@ -544,19 +496,15 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 
-		// This moves the thing
-		// NOTE: This does not update sector! (call DetermineSector)
 		public void Move(double x, double y, double zoffset)
 		{
 			Move(new Vector3D(x, y, zoffset));
 		}
 		
-		// This rotates the thing
 		public void Rotate(double newangle)
 		{
 			BeforePropsChange();
 			
-			// Change angle
 			this.anglerad = newangle;
 			this.angledoom = Angle2D.RealToDoom(newangle);
 			
@@ -564,12 +512,10 @@ namespace CodeImp.DoomBuilder.Map
 				General.Map.IsChanged = true;
 		}
 		
-		// This rotates the thing
 		public void Rotate(int newangle)
 		{
 			BeforePropsChange();
 			
-			// Change angle
 			anglerad = Angle2D.DoomToReal(newangle);
 			angledoom = newangle;
 			
@@ -577,7 +523,6 @@ namespace CodeImp.DoomBuilder.Map
 				General.Map.IsChanged = true;
 		}
 
-		//mxd
 		public void SetPitch(int newpitch)
 		{
 			BeforePropsChange();
@@ -608,7 +553,6 @@ namespace CodeImp.DoomBuilder.Map
 				General.Map.IsChanged = true;
 		}
 
-		//mxd
 		public void SetRoll(int newroll)
 		{
 			BeforePropsChange();
@@ -621,7 +565,6 @@ namespace CodeImp.DoomBuilder.Map
 				General.Map.IsChanged = true;
 		}
 
-		//mxd
 		public void SetScale(double scalex, double scaley)
 		{
 			BeforePropsChange();
@@ -633,19 +576,16 @@ namespace CodeImp.DoomBuilder.Map
 				General.Map.IsChanged = true;
 		}
 		
-		// This updates all properties
-		// NOTE: This does not update sector! (call DetermineSector)
 		public void Update(int type, double x, double y, double zoffset, int angle, int pitch, int roll, double scaleX, double scaleY,
 						   Dictionary<string, bool> flags, ushort rawflags, int tag, int action, int[] args)
 		{
-			// Apply changes
 			this.type = type;
 			this.anglerad = Angle2D.DoomToReal(angle);
 			this.angledoom = angle;
-			this.pitch = pitch; //mxd
-			this.roll = roll; //mxd
-			this.scaleX = (scaleX == 0 ? 1.0f : scaleX); //mxd
-			this.scaleY = (scaleY == 0 ? 1.0f : scaleY); //mxd
+			this.pitch = pitch;
+			this.roll = roll;
+			this.scaleX = (scaleX == 0 ? 1.0f : scaleX);
+			this.scaleY = (scaleY == 0 ? 1.0f : scaleY);
 			this.flags = new Dictionary<string, bool>(flags);
 			this.rawflags = rawflags;
 			this.tag = tag;
@@ -654,28 +594,23 @@ namespace CodeImp.DoomBuilder.Map
 			args.CopyTo(this.args, 0);
 			this.Move(x, y, zoffset);
 
-			UpdateCache(); //mxd
+			UpdateCache();
 		}
 		
-		// This updates the settings from configuration
 		public void UpdateConfiguration()
 		{
-			// Lookup settings
 			ThingTypeInfo ti = General.Map.Data.GetThingInfo(type);
 
-            // Apply size
             dynamiclighttype = GZGeneral.GetGZLightTypeByClass(ti.Actor);
             if (dynamiclighttype == null)
                 dynamiclighttype = ti.DynamicLightType;
-            //General.ErrorLogger.Add(ErrorType.Warning, string.Format("thing dynamiclighttype is {0}; class is {1}", dynamiclighttype, ti.Actor.ClassName));
 			size = ti.Radius;
 			rendersize = ti.RenderRadius;
-			height = ti.Height; //mxd
+			height = ti.Height;
 			fixedsize = ti.FixedSize;
-			spritescale = ti.SpriteScale; //mxd
+			spritescale = ti.SpriteScale;
 			actionscale = ti.ActionScale;
 
-			//mxd. Apply radius and height overrides?
 			for(int i = 0; i < ti.Args.Length; i++)
 			{
 				if(ti.Args[i] == null) continue;
@@ -685,43 +620,37 @@ namespace CodeImp.DoomBuilder.Map
 					height = args[i];
 			}
 			
-			// Color valid?
 			if((ti.Color >= 0) && (ti.Color < ColorCollection.NUM_THING_COLORS))
 			{
-				// Apply color
 				color = General.Colors.Colors[ti.Color + ColorCollection.THING_COLORS_OFFSET];
 			}
 			else
 			{
-				// Unknown thing color
 				color = General.Colors.Colors[ColorCollection.THING_COLORS_OFFSET];
 			}
 			
-			directional = ti.Arrow; //mxd
-			rendermode = ti.RenderMode; //mxd
-			rollsprite = ti.RollSprite; //mxd
-			UpdateCache(); //mxd
+			directional = ti.Arrow;
+			rendermode = ti.RenderMode;
+			rollsprite = ti.RollSprite;
+			UpdateCache();
 		}
 
-		//mxd. This checks if the thing has model override and whether pitch/roll values should be used
 		internal void UpdateCache()
 		{
 			if(General.Map.Data == null) return;
 
-			// Check if the thing has model override
 			if(General.Map.Data.ModeldefEntries.ContainsKey(type))
 			{
 				ModelData md = General.Map.Data.ModeldefEntries[type];
 				if((md.LoadState == ModelLoadState.None && General.Map.Data.ProcessModel(type)) || md.LoadState != ModelLoadState.None)
 					rendermode = (General.Map.Data.ModeldefEntries[type].IsVoxel ? ThingRenderMode.VOXEL : ThingRenderMode.MODEL);
 			} 
-            else // reset rendermode if we SUDDENLY became a sprite out of a model. otherwise it crashes violently.
+            else
             {
                 ThingTypeInfo ti = General.Map.Data.GetThingInfo(Type);
                 rendermode = (ti != null) ? ti.RenderMode : ThingRenderMode.NORMAL;
             }
 
-			// Update radian versions of pitch and roll
 			switch(rendermode)
 			{
 				case ThingRenderMode.MODEL:
@@ -759,13 +688,11 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Methods
 		
-		// This checks and returns a flag without creating it
 		public bool IsFlagSet(string flagname)
 		{
 			return flags.ContainsKey(flagname) && flags[flagname];
 		}
 		
-		// This sets a flag
 		public void SetFlag(string flagname, bool value)
 		{
 			if(!flags.ContainsKey(flagname) || (IsFlagSet(flagname) != value))
@@ -776,13 +703,11 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 		
-		// This returns a copy of the flags dictionary
 		public Dictionary<string, bool> GetFlags()
 		{
 			return new Dictionary<string,bool>(flags);
 		}
 
-		//mxd. This returns enabled flags
 		public HashSet<string> GetEnabledFlags()
 		{
 			HashSet<string> result = new HashSet<string>();
@@ -791,7 +716,6 @@ namespace CodeImp.DoomBuilder.Map
 			return result;
 		} 
 
-		// This clears all flags
 		public void ClearFlags()
 		{
 			BeforePropsChange();
@@ -799,36 +723,29 @@ namespace CodeImp.DoomBuilder.Map
 			flags.Clear();
 		}
 		
-		// This snaps the vertex to the grid
 		public void SnapToGrid()
 		{
-			// Calculate nearest grid coordinates
 			this.Move(General.Map.Grid.SnappedToGrid(pos));
 		}
 
-		// This snaps the vertex to the map format accuracy
 		public void SnapToAccuracy()
 		{
 			SnapToAccuracy(!General.Settings.SnapToInteger);
 		}
 
-		// This snaps the vertex to the map format accuracy
 		public void SnapToAccuracy(bool usepreciseposition)
 		{
-			// Round the coordinates
 			Vector3D newpos = new Vector3D(Math.Round(pos.x, (usepreciseposition ? General.Map.FormatInterface.VertexDecimals : 0)),
 										   Math.Round(pos.y, (usepreciseposition ? General.Map.FormatInterface.VertexDecimals : 0)),
 										   Math.Round(pos.z, (usepreciseposition ? General.Map.FormatInterface.VertexDecimals : 0)));
 			this.Move(newpos);
 		}
 		
-		// This returns the distance from given coordinates
 		public double DistanceToSq(Vector2D p)
 		{
 			return Vector2D.DistanceSq(p, pos);
 		}
 
-		// This returns the distance from given coordinates
 		public double DistanceTo(Vector2D p)
 		{
 			return Vector2D.Distance(p, pos);

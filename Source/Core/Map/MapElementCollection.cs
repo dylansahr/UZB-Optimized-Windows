@@ -26,11 +26,9 @@ namespace CodeImp.DoomBuilder.Map
 {
 	public sealed class MapElementCollection<T> : ICollection<T> where T: MapElement
 	{
-		// Members
 		private int numitems;
 		private T[] array;
 		
-		// Constructor
 		public MapElementCollection(ref T[] array, int numitems)
 		{
 			this.numitems = numitems;

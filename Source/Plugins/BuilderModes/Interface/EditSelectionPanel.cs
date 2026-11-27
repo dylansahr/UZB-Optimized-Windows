@@ -32,14 +32,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Variables
 		
-		// Editing mode
 		private EditSelectionMode mode;
 		
-		// Input
 		private bool userinput;
-		private bool preventchanges; //mxd
+		private bool preventchanges;
 		
-		// Values
 		private Vector2D orgpos;
 		private Vector2D orgsize;
 		private Vector2D abspos;
@@ -52,13 +49,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor
 		
-		// Constructor
 		public EditSelectionPanel(EditSelectionMode mode)
 		{
 			InitializeComponent();
 			this.mode = mode;
 
-			//mxd
 			preventchanges = true;
 			if(General.Map.UDMF)
 			{
@@ -72,8 +67,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			preventchanges = false;
 
-			//mxd. Otherwise the focus will go to one of TextBoxes 
-			// and stay there forever preventing tab collapsing when in collapsed mode
 			label1.Focus();
 		}
 		
@@ -81,31 +74,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// This sets the original size
 		public void ShowOriginalValues(Vector2D pos, Vector2D size)
 		{
-			// Set values
 			this.orgpos = pos;
 			this.orgsize = size;
 			
-			// Set controls
 			orgposx.Text = pos.x.ToString();
 			orgposy.Text = pos.y.ToString();
 			orgsizex.Text = size.x.ToString();
 			orgsizey.Text = size.y.ToString();
 		}
 		
-		// This sets the dynamic values
 		public void ShowCurrentValues(Vector2D pos, Vector2D relpos, Vector2D size, Vector2D relsize, double rotation)
 		{
-			// Set values
 			this.abspos = pos;
 			this.relpos = relpos;
 			this.abssize = size;
 			this.relsize = relsize;
 			this.absrotate = Angle2D.RadToDeg(rotation);
 			
-			// Set controls
 			absposx.Text = pos.x.ToString("0.#");
 			absposy.Text = pos.y.ToString("0.#");
 			relposx.Text = relpos.x.ToString("0.#");
@@ -119,10 +106,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			userinput = false;
 		}
 
-		//mxd
 		internal void SetTextureTransformSettings(bool enable)
 		{
-			// Disable groups?
 			if(!enable)
 			{
 				pinfloortextures.Enabled = false;
@@ -130,7 +115,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Update checkboxes
 			preventchanges = true;
 
 			pinfloortextures.Checked = mode.PinFloorTextures;
@@ -139,7 +123,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			preventchanges = false;
 		}
 
-		//mxd
 		internal void SetHeightAdjustMode(EditSelectionMode.HeightAdjustMode adjustmode, bool enable)
 		{
 			preventchanges = true;
@@ -152,7 +135,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Events
 		
-		// User input given
 		private void WhenTextChanged(object sender, EventArgs e)
 		{
 			userinput = true;
@@ -251,7 +233,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.FocusDisplay();
 		}
 
-		//mxd
 		private void preciseposition_CheckedChanged(object sender, EventArgs e) 
 		{
 			if(preventchanges) return;
@@ -259,7 +240,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.FocusDisplay();
 		}
 
-		//mxd
 		private void heightmode_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			if(preventchanges || heightmode.SelectedIndex == -1) return;

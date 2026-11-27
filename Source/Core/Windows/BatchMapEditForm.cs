@@ -15,9 +15,11 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.IO;
 using CodeImp.DoomBuilder.Properties;
@@ -28,14 +30,18 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	/// <summary>
 	/// Safely previews and applies the same texture or Thing edit to selected maps
-	/// in one or more WADs. Source files are never edited in place: each WAD is
-	/// changed in a staging copy, verified, and then replaced atomically.
+	/// in one or more WADs or PK3s. Each source is staged, verified, and replaced atomically.
 	/// </summary>
 	internal sealed class BatchMapEditForm : DelayedForm
 	{
+		internal const string WindowTitle = "Batch Edit Maps";
+		private const string ReadyStatus = "Ready — preview is required before applying";
+		private const string ReadyLog = "Add or drop a folder, WAD or PK3. Configure the edit, then use Preview to see the exact match count for each map.";
+
 		private readonly ListView mapslist;
 		private readonly Button addfiles;
 		private readonly Button removefiles;
+		private readonly Button clearlist;
 		private readonly Button selectall;
 		private readonly Button selectnone;
 		private readonly Button preview;
@@ -77,10 +83,12 @@ namespace CodeImp.DoomBuilder.Windows
 		private string previewsignature;
 		private int previewchanges;
 		private Dictionary<string, string> previewfilehashes;
+		private bool discovering;
+		private bool IsBusy => discovering || worker.IsBusy;
 
-		internal BatchMapEditForm()
+		internal BatchMapEditForm(BatchMapDiscoveryResult initial)
 		{
-			Text = "Batch Edit Maps";
+			Text = WindowTitle;
 			Icon = Resources.UZB;
 			ClientSize = new Size(980, 760);
 			MinimumSize = new Size(780, 650);
@@ -101,7 +109,7 @@ namespace CodeImp.DoomBuilder.Windows
 			layout.ColumnCount = 1;
 			layout.RowCount = 8;
 			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
-			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+			layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 250));
 			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
@@ -115,23 +123,25 @@ namespace CodeImp.DoomBuilder.Windows
 			explanation.ForeColor = SystemColors.InfoText;
 			explanation.BorderStyle = BorderStyle.FixedSingle;
 			explanation.Padding = new Padding(8, 6, 8, 6);
-			explanation.Text = "Choose WADs and maps, configure one edit, then Preview. Apply is enabled only for that exact preview. "
-				+ "The tool supports UDMF and binary maps, protects unrelated lumps, and never overwrites a WAD that is currently open in UZB.";
+			explanation.Text = "Add a folder, WAD or PK3, choose the maps, and preview an edit. Apply uses that exact preview. "
+				+ "UZB verifies the staged files and skips any sources currently in use by the editor.";
 			layout.Controls.Add(explanation, 0, 0);
 
 			FlowLayoutPanel toolbar = new FlowLayoutPanel();
 			toolbar.Dock = DockStyle.Fill;
+			toolbar.AutoSize = true;
 			toolbar.FlowDirection = FlowDirection.LeftToRight;
-			toolbar.WrapContents = false;
 			toolbar.Padding = new Padding(0, 5, 0, 0);
 
-			addfiles = MakeButton("Add WAD files...", addfiles_Click);
+			addfiles = MakeButton("Add Sources...", async (s, e) => await ChooseSources());
 			removefiles = MakeButton("Remove selected", removefiles_Click);
+			clearlist = MakeButton("Clear List", clearlist_Click);
 			selectall = MakeButton("Check all", selectall_Click);
 			selectnone = MakeButton("Check none", selectnone_Click);
-			removefiles.Enabled = selectall.Enabled = selectnone.Enabled = false;
+			removefiles.Enabled = clearlist.Enabled = selectall.Enabled = selectnone.Enabled = false;
 			toolbar.Controls.Add(addfiles);
 			toolbar.Controls.Add(removefiles);
+			toolbar.Controls.Add(clearlist);
 			toolbar.Controls.Add(selectall);
 			toolbar.Controls.Add(selectnone);
 
@@ -152,8 +162,8 @@ namespace CodeImp.DoomBuilder.Windows
 			mapslist.ShowItemToolTips = true;
 			mapslist.Columns.Add("Map", 90);
 			mapslist.Columns.Add("Format", 90);
-			mapslist.Columns.Add("WAD", 190);
-			mapslist.Columns.Add("Folder", 360);
+			mapslist.Columns.Add("WAD / entry", 190);
+			mapslist.Columns.Add("Folder / package", 360);
 			mapslist.Columns.Add("Preview / status", 210);
 			mapslist.ItemCheck += mapslist_ItemCheck;
 			mapslist.SelectedIndexChanged += mapslist_SelectedIndexChanged;
@@ -253,7 +263,7 @@ namespace CodeImp.DoomBuilder.Windows
 			keepbackups.AutoSize = true;
 			keepbackups.Checked = true;
 			keepbackups.Location = new Point(0, 8);
-			keepbackups.Text = "Keep a timestamped backup beside each changed WAD (recommended)";
+			keepbackups.Text = "Keep a timestamped backup beside each changed file (recommended)";
 			safety.Controls.Add(keepbackups);
 			layout.Controls.Add(safety, 0, 4);
 
@@ -266,7 +276,7 @@ namespace CodeImp.DoomBuilder.Windows
 			progresslabel = new Label();
 			progresslabel.Dock = DockStyle.Fill;
 			progresslabel.TextAlign = ContentAlignment.MiddleLeft;
-			progresslabel.Text = "Ready — preview is required before applying";
+			progresslabel.Text = ReadyStatus;
 			progressbar = new ProgressBar();
 			progressbar.Dock = DockStyle.Fill;
 			progressbar.Style = ProgressBarStyle.Continuous;
@@ -280,7 +290,7 @@ namespace CodeImp.DoomBuilder.Windows
 			log.BackColor = SystemColors.Window;
 			log.DetectUrls = false;
 			log.WordWrap = true;
-			log.Text = "Add WAD files or drag them onto this window. Configure the edit, then Preview to see exact per-map match counts before anything is written.";
+			log.Text = ReadyLog;
 			layout.Controls.Add(log, 0, 6);
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel();
@@ -318,6 +328,11 @@ namespace CodeImp.DoomBuilder.Windows
 
 			DragEnter += BatchMapEditForm_DragEnter;
 			DragDrop += BatchMapEditForm_DragDrop;
+
+			discovering = true;
+			AddMaps(initial);
+			discovering = false;
+			UpdateSelectionSummary();
 		}
 
 		private static Button MakeButton(string text, EventHandler click)
@@ -405,79 +420,36 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		private void addfiles_Click(object sender, EventArgs e)
+		private async Task ChooseSources()
 		{
-			using(OpenFileDialog dialog = new OpenFileDialog())
+			if(IsBusy) return;
+			await AddMapSources(BatchMapSources.ChooseSources(this, "Add maps for batch editing"));
+		}
+
+		private async Task AddMapSources(string[] sources)
+		{
+			if(sources.Length == 0) return;
+			discovering = true;
+			SetBusy(true);
+			progresslabel.Text = "Finding maps...";
+			try
 			{
-				dialog.Title = "Add WAD files for batch editing";
-				dialog.Filter = "WAD archives (*.wad)|*.wad|All files (*.*)|*.*";
-				dialog.Multiselect = true;
-				dialog.CheckFileExists = true;
-				if(dialog.ShowDialog(this) == DialogResult.OK) AddWadFiles(dialog.FileNames);
+				AddMaps(await BatchMapSources.DiscoverMapsAsync(sources, true));
+			}
+			finally
+			{
+				discovering = false;
+				InvalidatePreview();
+				if(mapslist.Items.Count == 0) progresslabel.Text = "No maps found.";
+				SetBusy(false);
+				UpdateSelectionSummary();
 			}
 		}
 
-		private void AddWadFiles(IEnumerable<string> filenames)
+		private void AddMaps(BatchMapDiscoveryResult found)
 		{
-			foreach(string filename in filenames)
-			{
-				try
-				{
-					string fullpath = Path.GetFullPath(filename);
-					if(!File.Exists(fullpath))
-					{
-						AppendLog("Skipped missing file: " + fullpath);
-						continue;
-					}
-
-					if(General.Map != null && !string.IsNullOrEmpty(General.Map.FilePathName)
-						&& string.Equals(Path.GetFullPath(General.Map.FilePathName), fullpath, StringComparison.OrdinalIgnoreCase))
-					{
-						AppendLog("Skipped " + Path.GetFileName(fullpath) + ": it is currently open in UZB. Save and close it before batch editing.");
-						continue;
-					}
-
-					List<BatchNodebuildMap> maps = BatchNodebuildEngine.DiscoverMaps(fullpath, true);
-					if(maps.Count == 0)
-					{
-						AppendLog("No maps were found in " + fullpath);
-						continue;
-					}
-
-					ListViewGroup group = mapslist.Groups.Cast<ListViewGroup>()
-						.FirstOrDefault(g => string.Equals(g.Name, fullpath, StringComparison.OrdinalIgnoreCase));
-					if(group == null)
-					{
-						group = new ListViewGroup(fullpath, Path.GetFileName(fullpath));
-						mapslist.Groups.Add(group);
-					}
-
-					foreach(BatchNodebuildMap map in maps)
-					{
-						if(mapitems.ContainsKey(map.Key)) continue;
-						ListViewItem item = new ListViewItem(map.MapName);
-						item.SubItems.Add(map.IsUdmf ? "UDMF" : "Binary");
-						item.SubItems.Add(Path.GetFileName(map.FilePath));
-						item.SubItems.Add(Path.GetDirectoryName(map.FilePath));
-						item.SubItems.Add("Ready");
-						item.Tag = map;
-						item.ToolTipText = map.FilePath + " | " + map.MapName;
-						item.Group = group;
-						mapslist.Items.Add(item);
-						mapitems.Add(map.Key, item);
-						item.Checked = true;
-					}
-
-					AppendLog("Added " + maps.Count + " map" + (maps.Count == 1 ? "" : "s") + " from " + fullpath);
-				}
-				catch(Exception ex)
-				{
-					AppendLog("Could not add " + filename + ": " + ex.Message);
-				}
-			}
-
-			InvalidatePreview();
-			UpdateSelectionSummary();
+			foreach(string message in found.Messages) AppendLog(message);
+			BatchMapSources.AddGroupedMaps(mapslist, mapitems, found.Maps, AppendLog);
 		}
 
 		private void removefiles_Click(object sender, EventArgs e)
@@ -495,6 +467,23 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSelectionSummary();
 		}
 
+		private void clearlist_Click(object sender, EventArgs e)
+		{
+			if(IsBusy) return;
+			mapslist.BeginUpdate();
+			try
+			{
+				mapitems.Clear();
+				mapslist.Items.Clear();
+				mapslist.Groups.Clear();
+			}
+			finally { mapslist.EndUpdate(); }
+			InvalidatePreview();
+			progressbar.Value = 0;
+			log.Text = ReadyLog;
+			UpdateSelectionSummary();
+		}
+
 		private void selectall_Click(object sender, EventArgs e)
 		{
 			foreach(ListViewItem item in mapslist.Items) item.Checked = true;
@@ -509,17 +498,17 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void mapslist_ItemCheck(object sender, ItemCheckEventArgs e)
 		{
-			BeginInvoke((MethodInvoker)delegate { InvalidatePreview(); UpdateSelectionSummary(); });
+			if(!discovering) BeginInvoke((MethodInvoker)delegate { InvalidatePreview(); UpdateSelectionSummary(); });
 		}
 
 		private void mapslist_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			removefiles.Enabled = !worker.IsBusy && mapslist.SelectedItems.Count > 0;
+			removefiles.Enabled = !IsBusy && mapslist.SelectedItems.Count > 0;
 		}
 
 		private void mapslist_KeyDown(object sender, KeyEventArgs e)
 		{
-			if(!e.Control || e.KeyCode != Keys.A || worker.IsBusy) return;
+			if(!e.Control || e.KeyCode != Keys.A || IsBusy) return;
 
 			mapslist.BeginUpdate();
 			try
@@ -648,7 +637,7 @@ namespace CodeImp.DoomBuilder.Windows
 			previewchanges = 0;
 			previewfilehashes.Clear();
 			if(apply != null) apply.Enabled = false;
-			if(progresslabel != null && (worker == null || !worker.IsBusy)) progresslabel.Text = "Ready — preview is required before applying";
+			if(progresslabel != null && (worker == null || !worker.IsBusy)) progresslabel.Text = ReadyStatus;
 			if(mapslist != null)
 				foreach(ListViewItem item in mapslist.Items) item.SubItems[4].Text = "Ready";
 		}
@@ -659,12 +648,13 @@ namespace CodeImp.DoomBuilder.Windows
 			int selectedfiles = mapslist.CheckedItems.Cast<ListViewItem>()
 				.Select(i => ((BatchNodebuildMap)i.Tag).FilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 			selectionsummary.Text = (mapslist.Items.Count == 0 ? "No maps added"
-				: selectedmaps + " of " + mapslist.Items.Count + " maps checked in " + selectedfiles + " WAD" + (selectedfiles == 1 ? "" : "s"));
-			preview.Enabled = !worker.IsBusy && selectedmaps > 0;
-			selectall.Enabled = !worker.IsBusy && mapslist.Items.Count > 0;
-			selectnone.Enabled = !worker.IsBusy && mapslist.Items.Count > 0;
-			removefiles.Enabled = !worker.IsBusy && mapslist.SelectedItems.Count > 0;
-			apply.Enabled = !worker.IsBusy && previewchanges > 0 && previewsignature == ComputeSignature();
+				: selectedmaps + " of " + mapslist.Items.Count + " maps checked in " + selectedfiles + " file" + (selectedfiles == 1 ? "" : "s"));
+			preview.Enabled = !IsBusy && selectedmaps > 0;
+			selectall.Enabled = !IsBusy && mapslist.Items.Count > 0;
+			selectnone.Enabled = !IsBusy && mapslist.Items.Count > 0;
+			removefiles.Enabled = !IsBusy && mapslist.SelectedItems.Count > 0;
+			clearlist.Enabled = !IsBusy && mapslist.Items.Count > 0;
+			apply.Enabled = !IsBusy && previewchanges > 0 && previewsignature == ComputeSignature();
 		}
 
 		private void preview_Click(object sender, EventArgs e)
@@ -720,7 +710,7 @@ namespace CodeImp.DoomBuilder.Windows
 			SetBusy(true);
 			progressbar.Value = 0;
 			progresslabel.Text = "Applying verified batch edit...";
-			AppendLog("Applying the exact previewed edit. Each WAD will be staged and verified before replacement.");
+			AppendLog("Applying the previewed edit. Each file will be staged and verified before replacement.");
 			worker.RunWorkerAsync(new BatchMapEditRequest(maps, operation, false, keepbackups.Checked, signature,
 				new Dictionary<string, string>(previewfilehashes, StringComparer.OrdinalIgnoreCase)));
 		}
@@ -731,7 +721,7 @@ namespace CodeImp.DoomBuilder.Windows
 			worker.CancelAsync();
 			cancel.Enabled = false;
 			progresslabel.Text = "Cancel requested; finishing the current file safely...";
-			AppendLog("Cancel requested. No partially edited WAD will be installed.");
+			AppendLog("Cancel requested. Only fully verified files can be installed.");
 		}
 
 		private void SetBusy(bool busy)
@@ -741,10 +731,11 @@ namespace CodeImp.DoomBuilder.Windows
 			operationtabs.Enabled = !busy;
 			keepbackups.Enabled = !busy;
 			close.Enabled = !busy;
-			cancel.Enabled = busy;
+			cancel.Enabled = busy && !discovering;
 			selectall.Enabled = !busy && mapslist.Items.Count > 0;
 			selectnone.Enabled = !busy && mapslist.Items.Count > 0;
 			removefiles.Enabled = !busy && mapslist.SelectedItems.Count > 0;
+			clearlist.Enabled = !busy && mapslist.Items.Count > 0;
 			preview.Enabled = !busy && mapslist.CheckedItems.Count > 0;
 			apply.Enabled = !busy && previewchanges > 0 && previewsignature == ComputeSignature();
 		}
@@ -974,18 +965,23 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void BatchMapEditForm_DragEnter(object sender, DragEventArgs e)
 		{
-			if(!worker.IsBusy && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+			if(!IsBusy && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
 			else e.Effect = DragDropEffects.None;
 		}
 
-		private void BatchMapEditForm_DragDrop(object sender, DragEventArgs e)
+		private async void BatchMapEditForm_DragDrop(object sender, DragEventArgs e)
 		{
-			string[] files = e.Data.GetData(DataFormats.FileDrop) as string[];
-			if(files != null) AddWadFiles(files.Where(f => string.Equals(Path.GetExtension(f), ".wad", StringComparison.OrdinalIgnoreCase)));
+			if(IsBusy || !(e.Data.GetData(DataFormats.FileDrop) is string[] dropped)) return;
+			await AddMapSources(BatchMapSources.RememberDroppedSources(dropped));
 		}
 
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
+			if(discovering)
+			{
+				e.Cancel = true;
+				return;
+			}
 			if(worker != null && worker.IsBusy)
 			{
 				worker.CancelAsync();
@@ -1076,13 +1072,13 @@ namespace CodeImp.DoomBuilder.Windows
 			get
 			{
 				if(!string.IsNullOrEmpty(FatalError)) return "Batch failed: " + FatalError;
-				if(Canceled) return "Batch canceled safely; completed WADs remain updated, and no partial WAD was installed.";
+				if(Canceled) return "Batch canceled. Completed files remain updated.";
 				if(Request.PreviewOnly)
 					return "Preview finished: " + Matches + " match" + (Matches == 1 ? "" : "es") + " in " + MapsMatched
 						+ " map" + (MapsMatched == 1 ? "" : "s") + "; " + Changes + " would change"
-						+ (FilesFailed > 0 ? "; " + FilesFailed + " WAD" + (FilesFailed == 1 ? "" : "s") + " could not be scanned" : "") + ".";
+						+ (FilesFailed > 0 ? ". " + FilesFailed + " file" + (FilesFailed == 1 ? "" : "s") + " could not be scanned" : "") + ".";
 				return "Batch edit finished: " + Changes + " change" + (Changes == 1 ? "" : "s") + " across " + MapsMatched
-					+ " map" + (MapsMatched == 1 ? "" : "s") + "; " + FilesUpdated + " WAD" + (FilesUpdated == 1 ? "" : "s") + " updated"
+					+ " map" + (MapsMatched == 1 ? "" : "s") + ". " + FilesUpdated + " file" + (FilesUpdated == 1 ? "" : "s") + " updated"
 					+ (FilesUnchanged > 0 ? ", " + FilesUnchanged + " unchanged" : "")
 					+ (FilesFailed > 0 ? ", " + FilesFailed + " failed with originals untouched" : "") + ".";
 			}
@@ -1113,20 +1109,22 @@ namespace CodeImp.DoomBuilder.Windows
 					{
 						byte[] hashbefore = HashFile(filegroup.Key);
 						List<KeyValuePair<BatchNodebuildMap, BatchMapEditOutcome>> fileoutcomes = new List<KeyValuePair<BatchNodebuildMap, BatchMapEditOutcome>>();
-						using(WAD wad = new WAD(filegroup.Key, true))
+						VisitSelectedWads(filegroup.Key, maps, worker, (wadpath, selected) =>
 						{
-							List<BatchNodebuildEngine.MapRange> ranges = BatchNodebuildEngine.DiscoverMapRanges(wad);
-							foreach(BatchNodebuildMap map in maps)
+							using(WAD wad = new WAD(wadpath, true))
 							{
-								if(worker != null && worker.CancellationPending) { result.Canceled = true; break; }
-								BatchNodebuildEngine.MapRange range = FindRange(ranges, map);
-								BatchMapEditOutcome outcome = AnalyzeMap(wad, range, request.Operation, false);
-								fileoutcomes.Add(new KeyValuePair<BatchNodebuildMap, BatchMapEditOutcome>(map, outcome));
+								List<BatchNodebuildEngine.MapRange> ranges = GetEditableRanges(wad);
+								foreach(BatchNodebuildMap map in selected)
+								{
+									ThrowIfCanceled(worker);
+									BatchMapEditOutcome outcome = AnalyzeMap(wad, FindRange(ranges, map), request.Operation, false);
+									fileoutcomes.Add(new KeyValuePair<BatchNodebuildMap, BatchMapEditOutcome>(map, outcome));
+								}
 							}
-						}
-						if(result.Canceled) break;
+						});
+						ThrowIfCanceled(worker);
 						if(!HashesEqual(hashbefore, HashFile(filegroup.Key)))
-							throw new IOException("The WAD changed while it was being previewed. Run Preview again.");
+							throw new IOException("The source changed while it was being previewed. Run Preview again.");
 						result.FileHashes[filegroup.Key] = HashToString(hashbefore);
 						foreach(KeyValuePair<BatchNodebuildMap, BatchMapEditOutcome> pair in fileoutcomes)
 						{
@@ -1136,6 +1134,7 @@ namespace CodeImp.DoomBuilder.Windows
 								pair.Value.Matches + " match" + (pair.Value.Matches == 1 ? "" : "es") + ", " + pair.Value.Changes + " change" + (pair.Value.Changes == 1 ? "" : "s"), null);
 						}
 					}
+					catch(OperationCanceledException) { result.Canceled = true; break; }
 					catch(Exception ex)
 					{
 						result.FilesFailed++;
@@ -1175,7 +1174,7 @@ namespace CodeImp.DoomBuilder.Windows
 						result.FilesFailed++;
 						completed += maps.Count;
 						ReportMany(worker, completed, request.Maps.Count, maps, "Failed; original safe",
-							"Could not edit " + Path.GetFileName(filegroup.Key) + ": " + error + " The original WAD was not changed.");
+							"Could not edit " + Path.GetFileName(filegroup.Key) + ". " + error);
 					}
 				}
 			}
@@ -1199,6 +1198,54 @@ namespace CodeImp.DoomBuilder.Windows
 			return range;
 		}
 
+		private static List<BatchNodebuildEngine.MapRange> GetEditableRanges(WAD wad)
+		{
+			if(wad.IsIWAD) throw new InvalidOperationException("IWAD files are read-only game data.");
+			List<BatchNodebuildEngine.MapRange> ranges = BatchNodebuildEngine.DiscoverMapRanges(wad);
+			if(ranges.GroupBy(range => range.Name, StringComparer.OrdinalIgnoreCase).Any(group => group.Count() > 1))
+				throw new InvalidDataException("The WAD has duplicate map header names.");
+			return ranges;
+		}
+
+		private static void ThrowIfCanceled(BackgroundWorker worker)
+		{
+			if(BatchNodebuildEngine.IsCancellationPending(worker)) throw new OperationCanceledException();
+		}
+
+		private static void VisitSelectedWads(string source, List<BatchNodebuildMap> maps, BackgroundWorker worker,
+			Action<string, List<BatchNodebuildMap>> visit)
+		{
+			ThrowIfCanceled(worker);
+			if(!BatchNodebuildPackage.IsPackage(source))
+			{
+				visit(source, maps);
+				return;
+			}
+
+			string wadpath = Path.GetTempFileName();
+			try
+			{
+				using(FileStream file = File.OpenRead(source))
+				using(var package = new ZipArchive(file, ZipArchiveMode.Read))
+				{
+					foreach(var entry in maps.GroupBy(map => map.ArchiveEntry, StringComparer.Ordinal))
+					{
+						ThrowIfCanceled(worker);
+						try
+						{
+							BatchNodebuildPackage.ExtractWad(package, entry.Key, wadpath);
+							visit(wadpath, entry.ToList());
+						}
+						catch(Exception ex) when(!(ex is OperationCanceledException))
+						{
+							throw new InvalidDataException(entry.Key + " — " + ex.Message, ex);
+						}
+					}
+				}
+			}
+			finally { File.Delete(wadpath); }
+		}
+
 		private static bool ProcessFile(string filepath, List<BatchNodebuildMap> maps, BatchMapEditRequest request,
 			BackgroundWorker worker, out Dictionary<string, BatchMapEditOutcome> outcomes, out bool changed,
 			out string backuppath, out string error, out bool canceled)
@@ -1211,53 +1258,58 @@ namespace CodeImp.DoomBuilder.Windows
 			string stagingdirectory = string.Empty;
 			try
 			{
-				if(!File.Exists(filepath)) throw new FileNotFoundException("The WAD no longer exists.", filepath);
-				if((File.GetAttributes(filepath) & FileAttributes.ReadOnly) != 0) throw new InvalidOperationException("The WAD is marked read-only.");
+				ThrowIfCanceled(worker);
+				if(!File.Exists(filepath)) throw new FileNotFoundException("The source file no longer exists.", filepath);
+				if((File.GetAttributes(filepath) & FileAttributes.ReadOnly) != 0) throw new InvalidOperationException("The source file is marked read-only.");
 				byte[] originalhash = HashFile(filepath);
 				string expectedhash;
 				if(request.ExpectedFileHashes == null || !request.ExpectedFileHashes.TryGetValue(filepath, out expectedhash)
 					|| !string.Equals(expectedhash, HashToString(originalhash), StringComparison.OrdinalIgnoreCase))
-					throw new IOException("The WAD changed after Preview. Run Preview again before applying edits.");
+					throw new IOException("The source changed after Preview. Run Preview again before applying edits.");
 				string parent = Path.GetDirectoryName(filepath);
 				stagingdirectory = Path.Combine(parent, ".uzb-batch-edit-" + Guid.NewGuid().ToString("N"));
 				Directory.CreateDirectory(stagingdirectory);
 				try { File.SetAttributes(stagingdirectory, File.GetAttributes(stagingdirectory) | FileAttributes.Hidden); } catch(Exception) { }
-				string stage = Path.Combine(stagingdirectory, Path.GetFileName(filepath));
-				File.Copy(filepath, stage, true);
-
-				bool stagehaschanges;
-				using(WAD wad = new WAD(stage, false))
+				Dictionary<string, BatchMapEditOutcome> fileoutcomes = outcomes;
+				string stage;
+				if(BatchNodebuildPackage.IsPackage(filepath))
 				{
-					if(wad.IsIWAD) throw new InvalidOperationException("IWAD files are read-only game data and cannot be batch edited.");
-					List<BatchNodebuildEngine.MapRange> ranges = BatchNodebuildEngine.DiscoverMapRanges(wad);
-					foreach(BatchNodebuildMap map in maps)
+					var replacements = new Dictionary<string, string>(StringComparer.Ordinal);
+					string folder = stagingdirectory;
+					VisitSelectedWads(filepath, maps, worker, (wadpath, selected) =>
 					{
-						if(worker != null && worker.CancellationPending) { canceled = true; return false; }
-						BatchNodebuildEngine.MapRange range = FindRange(ranges, map);
-						BatchMapEditOutcome outcome = AnalyzeMap(wad, range, request.Operation, true);
-						outcomes[map.Key] = outcome;
-					}
-					stagehaschanges = outcomes.Values.Any(o => o.Changes > 0);
-					if(stagehaschanges)
-					{
-						wad.WriteHeaders();
-						wad.Flush();
-						wad.Compress();
-						wad.Flush();
-					}
+						string edited = Path.Combine(folder, "entry-" + replacements.Count + ".wad");
+						if(StageEdits(wadpath, edited, selected, request.Operation, worker, fileoutcomes))
+							replacements.Add(selected[0].ArchiveEntry, edited);
+					});
+					ThrowIfCanceled(worker);
+					if(replacements.Count == 0) return true;
+					stage = Path.Combine(stagingdirectory, "edited.pk3");
+					BatchNodebuildPackage.WriteReplacedCopy(filepath, stage, replacements);
 				}
-				if(!stagehaschanges) return true;
+				else
+				{
+					stage = Path.Combine(stagingdirectory, "edited.wad");
+					if(!StageEdits(filepath, stage, maps, request.Operation, worker, fileoutcomes)) return true;
+				}
 
-				string verification;
-				if(!OnlyExpectedMapLumpsChanged(filepath, stage, maps, request.Operation, out verification))
-					throw new InvalidDataException("Safety check rejected the staged WAD: " + verification);
-				if(!HashesEqual(originalhash, HashFile(filepath)))
-					throw new IOException("The source WAD changed while the batch was running. Preview and apply again.");
-				if(HashesEqual(originalhash, HashFile(stage))) return true;
-				if(request.KeepBackups) backuppath = CreateUniqueBackupPath(filepath);
-				File.Replace(stage, filepath, request.KeepBackups ? backuppath : null, true);
+				byte[] editedhash = HashFile(stage);
+				lock(BatchNodebuildEngine.SourceCommitLock)
+				{
+					ThrowIfCanceled(worker);
+					if(!HashesEqual(originalhash, HashFile(filepath)))
+						throw new IOException("The source changed while the batch was running. Preview and apply again.");
+					if(HashesEqual(originalhash, editedhash)) return true;
+					if(request.KeepBackups) backuppath = CreateUniqueBackupPath(filepath);
+					File.Replace(stage, filepath, request.KeepBackups ? backuppath : null, true);
+				}
 				changed = true;
 				return true;
+			}
+			catch(OperationCanceledException)
+			{
+				canceled = true;
+				return false;
 			}
 			catch(Exception ex)
 			{
@@ -1275,6 +1327,34 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
+		private static bool StageEdits(string original, string stage, List<BatchNodebuildMap> maps,
+			BatchMapEditOperation operation, BackgroundWorker worker, Dictionary<string, BatchMapEditOutcome> outcomes)
+		{
+			File.Copy(original, stage, true);
+			bool changed = false;
+			using(WAD wad = new WAD(stage, false))
+			{
+				List<BatchNodebuildEngine.MapRange> ranges = GetEditableRanges(wad);
+				foreach(BatchNodebuildMap map in maps)
+				{
+					ThrowIfCanceled(worker);
+					BatchMapEditOutcome outcome = AnalyzeMap(wad, FindRange(ranges, map), operation, true);
+					outcomes[map.Key] = outcome;
+					changed |= outcome.Changes > 0;
+				}
+				ThrowIfCanceled(worker);
+				if(!changed) return false;
+				wad.WriteHeaders();
+				wad.Flush();
+				wad.Compress();
+				wad.Flush();
+			}
+
+			if(!OnlyExpectedMapLumpsChanged(original, stage, maps, operation, out string verification))
+				throw new InvalidDataException("Safety check rejected the staged WAD. " + verification);
+			return true;
+		}
+
 		private static BatchMapEditOutcome AnalyzeMap(WAD wad, BatchNodebuildEngine.MapRange range,
 			BatchMapEditOperation operation, bool apply)
 		{
@@ -1285,7 +1365,7 @@ namespace CodeImp.DoomBuilder.Windows
 				Encoding encoding = DetectTextEncoding(original);
 				string text = encoding.GetString(RemoveBom(original, encoding));
 				string edited;
-				BatchMapEditOutcome outcome = BatchUdmfEditor.Edit(text, operation, out edited);
+				BatchMapEditOutcome outcome = BatchUdmfEditor.Edit(text, operation, apply, out edited);
 				if(apply && outcome.Changes > 0 && !string.Equals(text, edited, StringComparison.Ordinal))
 					ReplaceLump(wad, textmap, AddBomIfPresent(encoding.GetBytes(edited), original, encoding));
 				return outcome;
@@ -1547,11 +1627,21 @@ namespace CodeImp.DoomBuilder.Windows
 
 	internal static class BatchUdmfEditor
 	{
-		private sealed class Token
+		private readonly struct Token
 		{
-			internal string Text;
-			internal int Start;
-			internal int Length;
+			internal readonly int Start;
+			internal readonly int Length;
+
+			internal Token(int start, int length)
+			{
+				Start = start;
+				Length = length;
+			}
+
+			internal bool Is(string text, char symbol) => Length == 1 && text[Start] == symbol;
+			internal bool EqualsText(string text, string value) => Length == value.Length
+				&& string.Compare(text, Start, value, 0, Length, StringComparison.OrdinalIgnoreCase) == 0;
+			internal string Read(string text) => text.Substring(Start, Length);
 		}
 
 		private sealed class Block
@@ -1568,72 +1658,75 @@ namespace CodeImp.DoomBuilder.Windows
 			internal string Value;
 		}
 
-		internal static BatchMapEditOutcome Edit(string text, BatchMapEditOperation operation, out string edited)
+		internal static BatchMapEditOutcome Edit(string text, BatchMapEditOperation operation, bool apply, out string edited)
 		{
 			List<Token> tokens = Tokenize(text);
-			List<Block> blocks = FindBlocks(tokens);
-			List<TextEdit> edits = new List<TextEdit>();
+			List<TextEdit> edits = apply ? new List<TextEdit>() : null;
 			BatchMapEditOutcome outcome = new BatchMapEditOutcome();
 			if(operation.Kind == BatchMapEditKind.Textures)
 			{
-				foreach(Block block in blocks)
+				var sidedef = new List<string>();
+				if(operation.TextureTop) sidedef.Add("texturetop");
+				if(operation.TextureMiddle) sidedef.Add("texturemiddle");
+				if(operation.TextureBottom) sidedef.Add("texturebottom");
+				var sector = new List<string>();
+				if(operation.TextureFloor) sector.Add("texturefloor");
+				if(operation.TextureCeiling) sector.Add("textureceiling");
+				var properties = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
 				{
-					if(string.Equals(block.Name, "sidedef", StringComparison.OrdinalIgnoreCase))
-					{
-						if(operation.TextureTop) ReplaceTexture(block, "texturetop", operation, edits, outcome);
-						if(operation.TextureMiddle) ReplaceTexture(block, "texturemiddle", operation, edits, outcome);
-						if(operation.TextureBottom) ReplaceTexture(block, "texturebottom", operation, edits, outcome);
-					}
-					else if(string.Equals(block.Name, "sector", StringComparison.OrdinalIgnoreCase))
-					{
-						if(operation.TextureFloor) ReplaceTexture(block, "texturefloor", operation, edits, outcome);
-						if(operation.TextureCeiling) ReplaceTexture(block, "textureceiling", operation, edits, outcome);
-					}
-				}
+					{ "sidedef", sidedef }, { "sector", sector }
+				};
+				string replacement = apply ? Quote(operation.ReplaceTexture) : null;
+				foreach(Block block in FindBlocks(text, tokens, properties))
+					foreach(string property in properties[block.Name])
+						ReplaceTexture(text, block, property, operation.FindTexture, replacement, edits, outcome);
 			}
 			else
 			{
-				foreach(Block block in blocks)
+				var desired = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+				if(operation.SetThingType) desired["type"] = operation.NewThingType.ToString(CultureInfo.InvariantCulture);
+				if(operation.SetThingTag) desired["id"] = operation.NewThingTag.ToString(CultureInfo.InvariantCulture);
+				if(operation.SetThingAngle) desired["angle"] = operation.NewThingAngle.ToString(CultureInfo.InvariantCulture);
+				foreach(string flag in operation.EnableUdmfFlags) desired[flag] = "true";
+				foreach(string flag in operation.DisableUdmfFlags) desired[flag] = "false";
+				var thing = desired.Keys.ToList();
+				if(!desired.ContainsKey("type")) thing.Add("type");
+				var properties = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase) { { "thing", thing } };
+				string newline = apply && text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
+				foreach(Block block in FindBlocks(text, tokens, properties))
 				{
-					if(!string.Equals(block.Name, "thing", StringComparison.OrdinalIgnoreCase)) continue;
-					Token typetoken = GetLast(block, "type");
+					if(!block.Properties.TryGetValue("type", out List<Token> types)) continue;
 					int type;
-					if(typetoken == null || !int.TryParse(Unquote(typetoken.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out type)
+					if(!int.TryParse(Unquote(types[types.Count - 1].Read(text)), NumberStyles.Integer, CultureInfo.InvariantCulture, out type)
 						|| !operation.ThingTypes.Contains(type)) continue;
 					outcome.Matches++;
-					Dictionary<string, string> desired = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-					if(operation.SetThingType) desired["type"] = operation.NewThingType.ToString(CultureInfo.InvariantCulture);
-					if(operation.SetThingTag) desired["id"] = operation.NewThingTag.ToString(CultureInfo.InvariantCulture);
-					if(operation.SetThingAngle) desired["angle"] = operation.NewThingAngle.ToString(CultureInfo.InvariantCulture);
-					foreach(string flag in operation.EnableUdmfFlags) desired[flag] = "true";
-					foreach(string flag in operation.DisableUdmfFlags) desired[flag] = "false";
-					bool changed = ApplyDesiredProperties(text, block, desired, edits);
+					bool changed = ApplyDesiredProperties(text, newline, block, desired, edits);
 					if(changed) outcome.Changes++;
 				}
 			}
 
-			edited = ApplyEdits(text, edits);
+			edited = apply ? ApplyEdits(text, edits) : text;
 			return outcome;
 		}
 
-		private static void ReplaceTexture(Block block, string property, BatchMapEditOperation operation,
-			List<TextEdit> edits, BatchMapEditOutcome outcome)
+		private static void ReplaceTexture(string text, Block block, string property, string find,
+			string replacement, List<TextEdit> edits, BatchMapEditOutcome outcome)
 		{
 			List<Token> values;
 			if(!block.Properties.TryGetValue(property, out values)) return;
 			foreach(Token value in values)
 			{
-				if(!string.Equals(Unquote(value.Text), operation.FindTexture, StringComparison.OrdinalIgnoreCase)) continue;
+				if(!string.Equals(Unquote(value.Read(text)), find, StringComparison.OrdinalIgnoreCase)) continue;
 				outcome.Matches++;
-				edits.Add(new TextEdit { Start = value.Start, Length = value.Length, Value = Quote(operation.ReplaceTexture) });
+				edits?.Add(new TextEdit { Start = value.Start, Length = value.Length, Value = replacement });
 				outcome.Changes++;
 			}
 		}
 
-		private static bool ApplyDesiredProperties(string source, Block block, Dictionary<string, string> desired, List<TextEdit> edits)
+		private static bool ApplyDesiredProperties(string source, string newline, Block block, Dictionary<string, string> desired, List<TextEdit> edits)
 		{
 			bool changed = false;
-			List<KeyValuePair<string, string>> missing = new List<KeyValuePair<string, string>>();
+			List<KeyValuePair<string, string>> missing = null;
 			foreach(KeyValuePair<string, string> pair in desired)
 			{
 				List<Token> values;
@@ -1641,21 +1734,23 @@ namespace CodeImp.DoomBuilder.Windows
 				{
 					foreach(Token value in values)
 					{
-						if(string.Equals(value.Text, pair.Value, StringComparison.OrdinalIgnoreCase)) continue;
+						if(value.EqualsText(source, pair.Value)) continue;
+						if(edits == null) return true;
 						edits.Add(new TextEdit { Start = value.Start, Length = value.Length, Value = pair.Value });
 						changed = true;
 					}
 				}
 				else
 				{
+					if(edits == null) return true;
+					if(missing == null) missing = new List<KeyValuePair<string, string>>();
 					missing.Add(pair);
 					changed = true;
 				}
 			}
 
-			if(missing.Count > 0)
+			if(missing != null)
 			{
-				string newline = source.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
 				int linestart = block.CloseBrace;
 				while(linestart > 0 && source[linestart - 1] != '\n' && source[linestart - 1] != '\r') linestart--;
 				string beforeclose = source.Substring(linestart, block.CloseBrace - linestart);
@@ -1674,60 +1769,66 @@ namespace CodeImp.DoomBuilder.Windows
 			return changed;
 		}
 
-		private static Token GetLast(Block block, string property)
-		{
-			List<Token> values;
-			return block.Properties.TryGetValue(property, out values) && values.Count > 0 ? values[values.Count - 1] : null;
-		}
-
 		private static string ApplyEdits(string source, List<TextEdit> edits)
 		{
-			StringBuilder result = new StringBuilder(source);
-			foreach(TextEdit edit in edits.OrderByDescending(e => e.Start).ThenByDescending(e => e.Length))
+			if(edits.Count == 0) return source;
+			var result = new StringBuilder(source.Length);
+			int start = 0;
+			foreach(TextEdit edit in edits.AsEnumerable().Reverse().OrderBy(e => e.Start).ThenBy(e => e.Length))
 			{
-				result.Remove(edit.Start, edit.Length);
-				result.Insert(edit.Start, edit.Value);
+				result.Append(source, start, edit.Start - start);
+				result.Append(edit.Value);
+				start = edit.Start + edit.Length;
 			}
+			result.Append(source, start, source.Length - start);
 			return result.ToString();
 		}
 
-		private static List<Block> FindBlocks(List<Token> tokens)
+		private static IEnumerable<Block> FindBlocks(string text, List<Token> tokens, Dictionary<string, List<string>> editedproperties)
 		{
-			List<Block> result = new List<Block>();
 			for(int i = 0; i + 1 < tokens.Count; i++)
 			{
-				if(tokens[i + 1].Text != "{" || !IsIdentifier(tokens[i].Text)) continue;
+				if(!tokens[i + 1].Is(text, '{')) continue;
+				string name = tokens[i].Read(text);
+				if(!IsIdentifier(name)) continue;
 				int depth = 1;
 				int close = -1;
 				for(int p = i + 2; p < tokens.Count; p++)
 				{
-					if(tokens[p].Text == "{") depth++;
-					else if(tokens[p].Text == "}" && --depth == 0) { close = p; break; }
+					if(tokens[p].Is(text, '{')) depth++;
+					else if(tokens[p].Is(text, '}') && --depth == 0) { close = p; break; }
 				}
-				if(close < 0) throw new InvalidDataException("TEXTMAP contains an unterminated " + tokens[i].Text + " block.");
+				if(close < 0) throw new InvalidDataException("TEXTMAP contains an unterminated " + name + " block.");
+				int start = i + 2;
+				i = close;
+				if(!editedproperties.TryGetValue(name, out List<string> properties) || properties.Count == 0) continue;
 				Block block = new Block();
-				block.Name = tokens[i].Text;
+				block.Name = name;
 				block.CloseBrace = tokens[close].Start;
 				block.Properties = new Dictionary<string, List<Token>>(StringComparer.OrdinalIgnoreCase);
 				int innerdepth = 0;
-				for(int p = i + 2; p + 3 < close; p++)
+				for(int p = start; p + 3 < close; p++)
 				{
-					if(tokens[p].Text == "{") { innerdepth++; continue; }
-					if(tokens[p].Text == "}") { innerdepth--; continue; }
-					if(innerdepth != 0 || !IsIdentifier(tokens[p].Text) || tokens[p + 1].Text != "=" || tokens[p + 3].Text != ";") continue;
-					List<Token> values;
-					if(!block.Properties.TryGetValue(tokens[p].Text, out values))
+					Token key = tokens[p];
+					if(key.Is(text, '{')) { innerdepth++; continue; }
+					if(key.Is(text, '}')) { innerdepth--; continue; }
+					if(innerdepth != 0 || !tokens[p + 1].Is(text, '=') || !tokens[p + 3].Is(text, ';')
+						|| !IsIdentifier(text, key.Start, key.Length)) continue;
+					foreach(string property in properties)
 					{
-						values = new List<Token>();
-						block.Properties.Add(tokens[p].Text, values);
+						if(!key.EqualsText(text, property)) continue;
+						if(!block.Properties.TryGetValue(property, out List<Token> values))
+						{
+							values = new List<Token>();
+							block.Properties.Add(property, values);
+						}
+						values.Add(tokens[p + 2]);
+						break;
 					}
-					values.Add(tokens[p + 2]);
 					p += 3;
 				}
-				result.Add(block);
-				i = close;
+				yield return block;
 			}
-			return result;
 		}
 
 		private static List<Token> Tokenize(string text)
@@ -1771,15 +1872,20 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 				if(i == start) { i++; continue; }
-				result.Add(new Token { Text = text.Substring(start, i - start), Start = start, Length = i - start });
+				result.Add(new Token(start, i - start));
 			}
 			return result;
 		}
 
 		internal static bool IsIdentifier(string value)
 		{
-			if(string.IsNullOrEmpty(value) || !(char.IsLetter(value[0]) || value[0] == '_')) return false;
-			for(int i = 1; i < value.Length; i++) if(!(char.IsLetterOrDigit(value[i]) || value[i] == '_')) return false;
+			return !string.IsNullOrEmpty(value) && IsIdentifier(value, 0, value.Length);
+		}
+
+		private static bool IsIdentifier(string value, int start, int length)
+		{
+			if(length == 0 || !(char.IsLetter(value[start]) || value[start] == '_')) return false;
+			for(int i = start + 1; i < start + length; i++) if(!(char.IsLetterOrDigit(value[i]) || value[i] == '_')) return false;
 			return true;
 		}
 

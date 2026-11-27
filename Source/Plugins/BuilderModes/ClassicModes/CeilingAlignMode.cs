@@ -29,8 +29,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			  ButtonImage = "CeilingAlign.png",
 			  ButtonOrder = int.MinValue + 311,
 			  ButtonGroup = "000_editing",
-			  UseByDefault = true, //mxd
-			  SupportedMapFormats = new[] { "UniversalMapSetIO" }, //mxd
+			  UseByDefault = true,
+			  SupportedMapFormats = new[] { "UniversalMapSetIO" },
 			  Volatile = true)]
 
 	public class CeilingAlignMode : FlatAlignMode
@@ -48,7 +48,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// Get the texture data to align
 		protected override ImageData GetTexture(Sector editsector)
 		{
 			return General.Map.Data.GetFlatImage(editsector.LongCeilTexture);
@@ -58,7 +57,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();

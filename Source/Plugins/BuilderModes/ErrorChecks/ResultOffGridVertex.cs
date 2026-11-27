@@ -28,7 +28,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
         public ResultOffGridVertex(Vertex v)
         {
-            // Initialize
             vertex = v;
             viewobjects.Add(v);
             hidden = v.IgnoredErrorChecks.Contains(this.GetType());
@@ -39,7 +38,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
         #region ================== Methods
 
-        // This sets if this result is displayed in ErrorCheckForm (mxd)
         internal override void Hide(bool hide)
         {
             hidden = hide;
@@ -48,19 +46,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
             else if (vertex.IgnoredErrorChecks.Contains(t)) vertex.IgnoredErrorChecks.Remove(t);
         }
 
-        // This must return the string that is displayed in the listbox
         public override string ToString()
         {
             return "Vertex " + vertex.Index + " at " + vertex.Position.x + ", " + vertex.Position.y + " is not aligned with the grid.";
         }
 
-        // Rendering
         public override void RenderOverlaySelection(IRenderer2D renderer)
         {
             renderer.RenderRectangleFilled(new RectangleF((float)(vertex.Position.x - 3), (float)(vertex.Position.y - 3), 6f, 6f), General.Colors.Selection, true);
         }
 
-        // This removes the vertex
         public override bool Button1Click(bool batchMode)
         {
             if (!batchMode) General.Map.UndoRedo.CreateUndo("Align vertex");

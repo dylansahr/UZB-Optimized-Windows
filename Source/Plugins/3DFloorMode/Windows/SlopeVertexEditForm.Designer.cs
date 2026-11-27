@@ -2,15 +2,15 @@
 {
 	partial class SlopeVertexEditForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.apply = new System.Windows.Forms.Button();
@@ -55,9 +55,6 @@
 			this.groupBox3.SuspendLayout();
 			this.groupBox4.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.apply.Location = new System.Drawing.Point(260, 174);
@@ -67,9 +64,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(380, 174);
@@ -79,9 +73,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Controls.Add(this.label3);
 			this.groupBox1.Controls.Add(this.label2);
 			this.groupBox1.Controls.Add(this.label1);
@@ -94,9 +85,6 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = "Position";
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.label3.Location = new System.Drawing.Point(6, 87);
@@ -104,9 +92,6 @@
 			this.label3.Size = new System.Drawing.Size(17, 14);
 			this.label3.TabIndex = 15;
 			this.label3.Text = "Z:";
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.label2.Location = new System.Drawing.Point(6, 57);
@@ -114,9 +99,6 @@
 			this.label2.Size = new System.Drawing.Size(17, 14);
 			this.label2.TabIndex = 14;
 			this.label2.Text = "Y:";
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.label1.Location = new System.Drawing.Point(6, 25);
@@ -124,9 +106,6 @@
 			this.label1.Size = new System.Drawing.Size(17, 14);
 			this.label1.TabIndex = 13;
 			this.label1.Text = "X:";
-			// 
-			// positionz
-			// 
 			this.positionz.AllowDecimal = true;
 			this.positionz.AllowExpressions = false;
 			this.positionz.AllowNegative = true;
@@ -143,9 +122,6 @@
 			this.positionz.Size = new System.Drawing.Size(115, 24);
 			this.positionz.StepValues = null;
 			this.positionz.TabIndex = 0;
-			// 
-			// positiony
-			// 
 			this.positiony.AllowDecimal = true;
 			this.positiony.AllowExpressions = false;
 			this.positiony.AllowNegative = true;
@@ -162,9 +138,6 @@
 			this.positiony.Size = new System.Drawing.Size(115, 24);
 			this.positiony.StepValues = null;
 			this.positiony.TabIndex = 3;
-			// 
-			// positionx
-			// 
 			this.positionx.AllowDecimal = true;
 			this.positionx.AllowExpressions = false;
 			this.positionx.AllowNegative = true;
@@ -181,9 +154,6 @@
 			this.positionx.Size = new System.Drawing.Size(115, 24);
 			this.positionx.StepValues = null;
 			this.positionx.TabIndex = 2;
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.checkedListBoxSectors);
 			this.groupBox2.Location = new System.Drawing.Point(174, 13);
 			this.groupBox2.Name = "groupBox2";
@@ -191,18 +161,12 @@
 			this.groupBox2.TabIndex = 2;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = "Sectors to remove";
-			// 
-			// checkedListBoxSectors
-			// 
 			this.checkedListBoxSectors.CheckOnClick = true;
 			this.checkedListBoxSectors.FormattingEnabled = true;
 			this.checkedListBoxSectors.Location = new System.Drawing.Point(6, 19);
 			this.checkedListBoxSectors.Name = "checkedListBoxSectors";
 			this.checkedListBoxSectors.Size = new System.Drawing.Size(100, 124);
 			this.checkedListBoxSectors.TabIndex = 1;
-			// 
-			// reposition
-			// 
 			this.reposition.AutoSize = true;
 			this.reposition.Location = new System.Drawing.Point(18, 178);
 			this.reposition.Name = "reposition";
@@ -210,9 +174,6 @@
 			this.reposition.TabIndex = 5;
 			this.reposition.Text = "Reposition after dragging sectors";
 			this.reposition.UseVisualStyleBackColor = true;
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Controls.Add(this.removeselectedsectorsceiling);
 			this.groupBox3.Controls.Add(this.addselectedsectorsceiling);
 			this.groupBox3.Location = new System.Drawing.Point(297, 13);
@@ -221,9 +182,6 @@
 			this.groupBox3.TabIndex = 8;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = "Ceiling";
-			// 
-			// removeselectedsectorsceiling
-			// 
 			this.removeselectedsectorsceiling.AutoSize = true;
 			this.removeselectedsectorsceiling.Location = new System.Drawing.Point(6, 43);
 			this.removeselectedsectorsceiling.Name = "removeselectedsectorsceiling";
@@ -232,9 +190,6 @@
 			this.removeselectedsectorsceiling.Text = "Remove from selected sectors";
 			this.removeselectedsectorsceiling.UseVisualStyleBackColor = true;
 			this.removeselectedsectorsceiling.CheckedChanged += new System.EventHandler(this.removeselectedsectorsceiling_CheckedChanged);
-			// 
-			// addselectedsectorsceiling
-			// 
 			this.addselectedsectorsceiling.AutoSize = true;
 			this.addselectedsectorsceiling.Location = new System.Drawing.Point(6, 19);
 			this.addselectedsectorsceiling.Name = "addselectedsectorsceiling";
@@ -243,9 +198,6 @@
 			this.addselectedsectorsceiling.Text = "Apply to selected sectors";
 			this.addselectedsectorsceiling.UseVisualStyleBackColor = true;
 			this.addselectedsectorsceiling.CheckedChanged += new System.EventHandler(this.addselectedsectorsceiling_CheckedChanged);
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.removeselectedsectorsfloor);
 			this.groupBox4.Controls.Add(this.addselectedsectorsfloor);
 			this.groupBox4.Location = new System.Drawing.Point(297, 90);
@@ -254,9 +206,6 @@
 			this.groupBox4.TabIndex = 9;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = "Floor";
-			// 
-			// removeselectedsectorsfloor
-			// 
 			this.removeselectedsectorsfloor.AutoSize = true;
 			this.removeselectedsectorsfloor.Location = new System.Drawing.Point(6, 43);
 			this.removeselectedsectorsfloor.Name = "removeselectedsectorsfloor";
@@ -265,9 +214,6 @@
 			this.removeselectedsectorsfloor.Text = "Remove from selected sectors";
 			this.removeselectedsectorsfloor.UseVisualStyleBackColor = true;
 			this.removeselectedsectorsfloor.CheckedChanged += new System.EventHandler(this.removeselectedsectorsfloor_CheckedChanged);
-			// 
-			// addselectedsectorsfloor
-			// 
 			this.addselectedsectorsfloor.AutoSize = true;
 			this.addselectedsectorsfloor.Location = new System.Drawing.Point(6, 19);
 			this.addselectedsectorsfloor.Name = "addselectedsectorsfloor";
@@ -276,9 +222,6 @@
 			this.addselectedsectorsfloor.Text = "Apply to selected sectors";
 			this.addselectedsectorsfloor.UseVisualStyleBackColor = true;
 			this.addselectedsectorsfloor.CheckedChanged += new System.EventHandler(this.addselectedsectorsfloor_CheckedChanged);
-			// 
-			// spline
-			// 
 			this.spline.AutoSize = true;
 			this.spline.Location = new System.Drawing.Point(18, 154);
 			this.spline.Name = "spline";
@@ -287,9 +230,6 @@
 			this.spline.Text = "Spline";
 			this.spline.UseVisualStyleBackColor = true;
 			this.spline.Visible = false;
-			// 
-			// SlopeVertexEditForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 14F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

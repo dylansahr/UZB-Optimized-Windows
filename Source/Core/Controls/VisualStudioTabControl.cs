@@ -10,7 +10,6 @@ using System.Windows.Forms;
 
 #endregion
 
-// Based on http://www.codeproject.com/Articles/1106140/VisualStudio-Like-TabControl
 namespace CodeImp.DoomBuilder.Controls
 {
     public class VSTabControl : TabControl
@@ -57,7 +56,7 @@ namespace CodeImp.DoomBuilder.Controls
         private Color backTabColor = SystemColors.Control;
         private Color borderColor = SystemColors.Control;
 
-        private int closebuttonmouseoverindex = -1; //mxd
+        private int closebuttonmouseoverindex = -1;
 
         #endregion
 
@@ -87,11 +86,9 @@ namespace CodeImp.DoomBuilder.Controls
 
         protected override void OnDragOver(DragEventArgs drgevent)
         {
-            //mxd. Collect used tab page types...
 			var tabpagetypes = new HashSet<Type>();
 	        foreach(var page in TabPages) tabpagetypes.Add(page.GetType());
 
-			//mxd. Identify dragged tab type...
 	        TabPage draggedTab = null;
 	        foreach(var T in tabpagetypes)
 	        {
@@ -114,7 +111,6 @@ namespace CodeImp.DoomBuilder.Controls
         {
             predraggedTab = GetPointedTab();
 
-            //mxd. MEMO: OnMouseUp is not fired when clicking on inactive tab...
             if(ShowClosingButton)
             {
                 for(var i = 0; i < TabCount; i++)
@@ -122,7 +118,6 @@ namespace CodeImp.DoomBuilder.Controls
                     Rectangle r = GetCloseButtonRect(GetTabRect(i));
                     if(r.Contains(e.Location))
                     {
-						// Raise event...
 						if(OnCloseTabClicked != null)
 						{
 							TabControlEventArgs te = new TabControlEventArgs(TabPages[i], i, TabControlAction.Selected);
@@ -143,7 +138,6 @@ namespace CodeImp.DoomBuilder.Controls
             {
                 DoDragDrop(predraggedTab, DragDropEffects.Move);
             }
-            //mxd. Closing button highlight needs updating?
             else if(ShowClosingButton)
             {
                 int index = GetPointedTabIndex();
@@ -184,18 +178,16 @@ namespace CodeImp.DoomBuilder.Controls
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.Clear(backTabColor);
 
-            //mxd
             int highlightedtabindex = GetPointedTabIndex();
             for(var i = 0; i < TabCount; i++)
             {
-                var tabrect = GetTabRect(i); //mxd
+                var tabrect = GetTabRect(i);
                 var Header = new Rectangle(
                     new Point(tabrect.Location.X + 2, tabrect.Location.Y),
                     new Size(tabrect.Width, tabrect.Height));
                 var HeaderSize = new Rectangle(Header.Location, new Size(Header.Width, Header.Height));
                 var TextSize = new Rectangle(HeaderSize.Location.X, HeaderSize.Location.Y, HeaderSize.Width, HeaderSize.Height - 2);
 
-                //mxd
                 if(TabPages[i].ImageIndex != -1)
                 {
                     int offset = ImageList.Images[TabPages[i].ImageIndex].Width + 2;
@@ -208,20 +200,16 @@ namespace CodeImp.DoomBuilder.Controls
 
                 if(i == SelectedIndex || i == highlightedtabindex)
                 {
-                    // Draws the back of the color when it is selected
                     var tabbgrect = new Rectangle(tabrect.X, tabrect.Y - 2, tabrect.Width, tabrect.Height + 2);
                     using(var bgbrush = new SolidBrush(i == SelectedIndex ? activeColor : highlightColor))
                         g.FillRectangle(bgbrush, tabbgrect);
 
-                    // Draws the title of the page
                     using(var textbrush = new SolidBrush(selectedTextColor))
                     {
                         g.DrawString(TabPages[i].Text, Font, textbrush, TextSize, centersringformat);
 
-                        // Draws the closing button
                         if(ShowClosingButton)
                         {
-                            //mxd. Draw bg rect?
                             var bgrect = GetCloseButtonRect(tabrect);
                             if(closebuttonmouseoverindex == i)
                             {
@@ -229,7 +217,6 @@ namespace CodeImp.DoomBuilder.Controls
                                     g.FillRectangle(bgbrush, bgrect);
                             }
 
-                            //mxd. Draw X
                             using(var closepen = new Pen(selectedTextColor, 1f))
                             {
                                 const int offset = 4;
@@ -246,29 +233,24 @@ namespace CodeImp.DoomBuilder.Controls
                 }
                 else
                 {
-                    // Simply draw the header when it is not selected
                     using(var textbrush = new SolidBrush(textColor))
                     {
                         g.DrawString(TabPages[i].Text, Font, textbrush, TextSize, centersringformat);
                     }
                 }
 
-                //mxd. Draw icon?
                 if(TabPages[i].ImageIndex != -1)
                 {
                     g.DrawImage(ImageList.Images[TabPages[i].ImageIndex], Header.X + 2, 3);
                 }
             }
 
-            // Draw the background of the tab control
             using(var backtabbrush = new SolidBrush(backTabColor))
                 g.FillRectangle(backtabbrush, new Rectangle(0, ItemSize.Height, Width, Height - ItemSize.Height));
 
-            // Draw the border of the TabControl
             using(var borderpen = new Pen(borderColor, 2))
 				g.DrawRectangle(borderpen, new Rectangle(0, ItemSize.Height, Width, Height - ItemSize.Height));
 
-			// Draw the horizontal line
 			using(var linepen = new Pen(activeColor, 2))
 				g.DrawLine(linepen, new Point(0, ItemSize.Height - 1), new Point(Width, ItemSize.Height - 1));
         }
@@ -277,7 +259,6 @@ namespace CodeImp.DoomBuilder.Controls
 
         #region ======================== Methods
 
-        //mxd
         private static Rectangle GetCloseButtonRect(Rectangle tabrect)
         {
             int height = tabrect.Height - 6;
@@ -297,7 +278,6 @@ namespace CodeImp.DoomBuilder.Controls
             return null;
         }
 
-        //mxd
         private int GetPointedTabIndex()
         {
             for(var i = 0; i < TabPages.Count; i++)

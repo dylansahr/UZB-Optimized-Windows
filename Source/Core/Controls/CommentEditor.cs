@@ -1,8 +1,5 @@
 ﻿#region ================== Copyright
 
-/*
- * Made by MaxED, mkay?
- */
 
 #endregion
 
@@ -71,7 +68,6 @@ namespace CodeImp.DoomBuilder.Controls
 				commenttype = (index > 0 ? index : 0);
 				if(commenttype > 0) textbox.Text = textbox.Text.TrimStart(type.ToCharArray());
 
-				// Isn't there a better way to do this?..
 				switch(commenttype)
 				{
 					case 0: radioButton1.Checked = true; break;
@@ -129,13 +125,11 @@ namespace CodeImp.DoomBuilder.Controls
 			commenttype = (int)((Control)sender).Tag;
 		}
 
-		// We don't want to close the parent form when user presses Enter while typing the text
 		private void textbox_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
 		{
 			if(e.KeyCode == Keys.Enter) e.IsInputKey = true;
 		}
 
-		//mxd. Because anchor-based alignment fails when using high-Dpi settings...
 		private void CommentEditor_Resize(object sender, EventArgs e)
 		{
 			clear.Left = this.Width - clear.Margin.Right - clear.Width;

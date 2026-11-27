@@ -43,19 +43,17 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Original configuration
 		private Configuration cfg;
 		
-		// Cached variables
 		private bool blackbrowsers;
 		private int visualfov;
 		private float visualmousesensx;
 		private float visualmousesensy;
 		private int imagebrightness;
 		private float doublesidedalpha;
-		private float activethingsalpha; //mxd
-		private float inactivethingsalpha; //mxd
-		private float hiddenthingsalpha; //mxd
+		private float activethingsalpha;
+		private float inactivethingsalpha;
+		private float hiddenthingsalpha;
 		private byte doublesidedalphabyte;
 		private float backgroundalpha;
 		private bool qualitydisplay;
@@ -67,7 +65,7 @@ namespace CodeImp.DoomBuilder.Config
 		private int movespeed;
 		private float viewdistance;
 		private bool invertyaxis;
-		private string screenshotspath; //mxd
+		private string screenshotspath;
 		private int autoscrollspeed;
 		private int zoomfactor;
 		private bool showerrorswindow;
@@ -87,44 +85,42 @@ namespace CodeImp.DoomBuilder.Config
 		private bool toolbartesting;
 		private bool toolbarfile;
 		private float filteranisotropy;
-		private int antialiasingsamples; //mxd
+		private int antialiasingsamples;
 		private bool showtexturesizes;
-        private bool texturesizesbelow; // [ZZ]
-		private bool locatetexturegroup; //mxd
-		private bool showsubfolderentries; //sphere
-		private SplitLineBehavior splitlinebehavior; //mxd
-		private MergeGeometryMode mergegeomode; //mxd
-		private bool splitjoinedsectors; //mxd
-		private bool usehighlight; //mxd
-		private bool switchviewmodes; //mxd
+        private bool texturesizesbelow;
+		private bool locatetexturegroup;
+		private bool showsubfolderentries;
+		private SplitLineBehavior splitlinebehavior;
+		private MergeGeometryMode mergegeomode;
+		private bool splitjoinedsectors;
+		private bool usehighlight;
+		private bool switchviewmodes;
 		private bool showfps;
 		private int visualmodefpslimit;
 		private bool visualmodevsync;
 		private int[] colordialogcustomcolors;
 		private bool autolaunchontest;
+		private bool openmapsdirectly;
 		private bool parallelizedlinedefplotting;
 		private bool parallelizedvertexplotting;
 
-		//mxd. Script editor settings
 		private string scriptfontname;
 		private int scriptfontsize;
 		private bool scriptfontbold;
 		private bool scriptontop;
 		private bool scriptautoindent;
-		private bool scriptallmanstyle; //mxd
-		private bool scriptusetabs; //mxd
+		private bool scriptallmanstyle;
+		private bool scriptusetabs;
 		private int scripttabwidth;
-		private bool scriptautoclosebrackets; //mxd
-		private bool scriptshowlinenumbers; //mxd
-		private bool scriptshowfolding; //mxd
-		private bool scriptautoshowautocompletion; //mxd
+		private bool scriptautoclosebrackets;
+		private bool scriptshowlinenumbers;
+		private bool scriptshowfolding;
+		private bool scriptautoshowautocompletion;
 
-		//mxd. Text labels settings
 		private string textlabelfontname;
 		private int textlabelfontsize;
 		private bool textlabelfontbold;
 
-		//mxd
 		private ModelRenderMode gzDrawModelsMode;
 		private LightRenderMode gzDrawLightsMode;
 		private bool gzDrawFog;
@@ -141,31 +137,27 @@ namespace CodeImp.DoomBuilder.Config
 		private string lastUsedConfigName;
 		private string lastUsedMapFolder;
 		private bool gzMarkExtraFloors;
-		private bool enhancedrenderingeffects = true; //mxd
-		private bool srb2renderingeffects = true; //sphere
+		private bool enhancedrenderingeffects = true;
 		private int srb2invisiblefofalpha = 64;
 		private int maxRecentFiles;
 		private bool autoClearSideTextures;
 		private bool storeSelectedEditTab;
 		private bool checkforupdates;
-		private bool rendercomments; //mxd
-		private bool fixedthingsscale; //mxd
+		private bool installupdatesautomatically;
+		private bool rendercomments;
+		private bool fixedthingsscale;
 		private bool rendergrid;
 		private bool dynamicgridsize;
-		private int ignoredremoterevision;
 		
-		//volte
 		private bool classicRendering;
 		private bool flatShadeVertices;
 		private bool alwaysShowVertices;
 
-		// SRB2
 		private bool srb2rendernights;
 		private bool srb2renderzoomtubes;
 		private bool srb2renderpolyobjects;
 		private bool snaptointeger;
 
-		// These are not stored in the configuration, only used at runtime
 		private int defaultbrightness;
 		private int defaultfloorheight;
 		private int defaultceilheight;
@@ -173,7 +165,6 @@ namespace CodeImp.DoomBuilder.Config
 		private double defaultthingangle;
 		private List<string> defaultthingflags;
 
-		// Autosave
 		private bool autosave;
 		private int autosavecount;
 		private int autosaveinterval;
@@ -188,9 +179,9 @@ namespace CodeImp.DoomBuilder.Config
 		public int ImageBrightness { get { return imagebrightness; } internal set { imagebrightness = value; } }
 		public float DoubleSidedAlpha { get { return doublesidedalpha; } internal set { doublesidedalpha = value; doublesidedalphabyte = (byte)(doublesidedalpha * 255f); } }
 		public byte DoubleSidedAlphaByte { get { return doublesidedalphabyte; } }
-		public float ActiveThingsAlpha { get { return activethingsalpha; } internal set { activethingsalpha = value; } } //mxd
-		public float InactiveThingsAlpha { get { return inactivethingsalpha; } internal set { inactivethingsalpha = value; } } //mxd
-		public float HiddenThingsAlpha { get { return hiddenthingsalpha; } internal set { hiddenthingsalpha = value; } } //mxd
+		public float ActiveThingsAlpha { get { return activethingsalpha; } internal set { activethingsalpha = value; } }
+		public float InactiveThingsAlpha { get { return inactivethingsalpha; } internal set { inactivethingsalpha = value; } }
+		public float HiddenThingsAlpha { get { return hiddenthingsalpha; } internal set { hiddenthingsalpha = value; } }
 		public float BackgroundAlpha { get { return backgroundalpha; } internal set { backgroundalpha = value; } }
 		public float VisualMouseSensX { get { return visualmousesensx; } internal set { visualmousesensx = value; } }
 		public float VisualMouseSensY { get { return visualmousesensy; } internal set { visualmousesensy = value; } }
@@ -207,7 +198,7 @@ namespace CodeImp.DoomBuilder.Config
 		public int ZoomFactor { get { return zoomfactor; } internal set { zoomfactor = value; } }
 		public bool ShowErrorsWindow { get { return showerrorswindow; } internal set { showerrorswindow = value; } }
 		public bool AnimateVisualSelection { get { return animatevisualselection; } internal set { animatevisualselection = value; } }
-		internal string ScreenshotsPath { get { return screenshotspath; } set { screenshotspath = value; } } //mxd
+		internal string ScreenshotsPath { get { return screenshotspath; } set { screenshotspath = value; } }
 		internal int PreviousVersion { get { return previousversion; } }
 		internal PasteOptions PasteOptions { get { return pasteoptions; } set { pasteoptions = value; } }
 		public int DockersPosition { get { return dockersposition; } internal set { dockersposition = value; } }
@@ -223,23 +214,23 @@ namespace CodeImp.DoomBuilder.Config
 		public bool ToolbarTesting { get { return toolbartesting; } internal set { toolbartesting = value; } }
 		public bool ToolbarFile { get { return toolbarfile; } internal set { toolbarfile = value; } }
 		public float FilterAnisotropy { get { return filteranisotropy; } internal set { filteranisotropy = value; } }
-		public int AntiAliasingSamples { get { return antialiasingsamples; } internal set { antialiasingsamples = value; } } //mxd
+		public int AntiAliasingSamples { get { return antialiasingsamples; } internal set { antialiasingsamples = value; } }
 		public bool ShowTextureSizes { get { return showtexturesizes; } internal set { showtexturesizes = value; } }
         public bool TextureSizesBelow { get { return texturesizesbelow; } internal set { texturesizesbelow = value; } }
-		public bool LocateTextureGroup { get { return locatetexturegroup; } internal set { locatetexturegroup = value; } } //mxd
-		public bool ShowSubfolderEntries { get { return showsubfolderentries; } internal set { showsubfolderentries = value; } } //mxd
-		public SplitLineBehavior SplitLineBehavior { get { return splitlinebehavior; } set { splitlinebehavior = value; } } //mxd
-		public MergeGeometryMode MergeGeometryMode { get { return mergegeomode; } internal set { mergegeomode = value; } } //mxd
-		public bool SplitJoinedSectors { get { return splitjoinedsectors; } internal set { splitjoinedsectors = value; } } //mxd
+		public bool LocateTextureGroup { get { return locatetexturegroup; } internal set { locatetexturegroup = value; } }
+		public bool ShowSubfolderEntries { get { return showsubfolderentries; } internal set { showsubfolderentries = value; } }
+		public SplitLineBehavior SplitLineBehavior { get { return splitlinebehavior; } set { splitlinebehavior = value; } }
+		public MergeGeometryMode MergeGeometryMode { get { return mergegeomode; } internal set { mergegeomode = value; } }
+		public bool SplitJoinedSectors { get { return splitjoinedsectors; } internal set { splitjoinedsectors = value; } }
 		public bool ShowFPS { get { return showfps; } internal set { showfps = value; } }
 		public int VisualModeFPSLimit { get { return visualmodefpslimit; } internal set { visualmodefpslimit = General.Clamp(value, 0, 1000); } }
 		public bool VisualModeVSync { get { return visualmodevsync; } internal set { visualmodevsync = value; } }
 		public int[] ColorDialogCustomColors { get { return colordialogcustomcolors; } internal set { colordialogcustomcolors = value; } }
 		public bool AutoLaunchOnTest { get { return autolaunchontest; } internal set { autolaunchontest = value; } }
+		internal bool OpenMapsDirectly { get { return openmapsdirectly; } set { openmapsdirectly = value; } }
 		public bool ParallelizedLinedefPlotting { get { return parallelizedlinedefplotting; } internal set { parallelizedlinedefplotting = value; } }
 		public bool ParallelizedVertexPlotting { get { return parallelizedvertexplotting; } internal set { parallelizedvertexplotting = value; } }
 
-		//mxd. Highlight mode
 		public bool UseHighlight
 		{ 
 			get { return usehighlight; } 
@@ -251,28 +242,25 @@ namespace CodeImp.DoomBuilder.Config
 			} 
 		}
 
-		public bool SwitchViewModes { get { return switchviewmodes; } set { switchviewmodes = value; } } //mxd
+		public bool SwitchViewModes { get { return switchviewmodes; } set { switchviewmodes = value; } }
 
-		//mxd. Script editor settings
 		public string ScriptFontName { get { return scriptfontname; } internal set { scriptfontname = value; } }
 		public int ScriptFontSize { get { return scriptfontsize; } internal set { scriptfontsize = value; } }
 		public bool ScriptFontBold { get { return scriptfontbold; } internal set { scriptfontbold = value; } }
 		public bool ScriptOnTop { get { return scriptontop; } internal set { scriptontop = value; } }
 		public bool ScriptAutoIndent { get { return scriptautoindent; } internal set { scriptautoindent = value; } }
-		public bool ScriptAllmanStyle { get { return scriptallmanstyle; } internal set { scriptallmanstyle = value; } } //mxd
-		public bool ScriptUseTabs { get { return scriptusetabs; } internal set { scriptusetabs = value; } } //mxd
+		public bool ScriptAllmanStyle { get { return scriptallmanstyle; } internal set { scriptallmanstyle = value; } }
+		public bool ScriptUseTabs { get { return scriptusetabs; } internal set { scriptusetabs = value; } }
 		public int ScriptTabWidth { get { return scripttabwidth; } internal set { scripttabwidth = value; } }
-		public bool ScriptAutoCloseBrackets { get { return scriptautoclosebrackets; } internal set { scriptautoclosebrackets = value; } } //mxd
-		public bool ScriptShowLineNumbers { get { return scriptshowlinenumbers; } internal set { scriptshowlinenumbers = value; } } //mxd
-		public bool ScriptShowFolding { get { return scriptshowfolding; } internal set { scriptshowfolding = value; } } //mxd
-		public bool ScriptAutoShowAutocompletion { get { return scriptautoshowautocompletion; } internal set { scriptautoshowautocompletion = value; } } //mxd
+		public bool ScriptAutoCloseBrackets { get { return scriptautoclosebrackets; } internal set { scriptautoclosebrackets = value; } }
+		public bool ScriptShowLineNumbers { get { return scriptshowlinenumbers; } internal set { scriptshowlinenumbers = value; } }
+		public bool ScriptShowFolding { get { return scriptshowfolding; } internal set { scriptshowfolding = value; } }
+		public bool ScriptAutoShowAutocompletion { get { return scriptautoshowautocompletion; } internal set { scriptautoshowautocompletion = value; } }
 
-		//mxd. Text labels settings
 		public string TextLabelFontName { get { return textlabelfontname; } internal set { textlabelfontname = value; } }
 		public int TextLabelFontSize { get { return textlabelfontsize; } internal set { textlabelfontsize = value; } }
 		public bool TextLabelFontBold { get { return textlabelfontbold; } internal set { textlabelfontbold = value; } }
 
-		//mxd 
 		public ModelRenderMode GZDrawModelsMode { get { return gzDrawModelsMode; } internal set { gzDrawModelsMode = value; } }
 		public LightRenderMode GZDrawLightsMode { get { return gzDrawLightsMode; } internal set { gzDrawLightsMode = value; } }
 		public bool GZDrawFog { get { return gzDrawFog; } internal set { gzDrawFog = value; } }
@@ -289,33 +277,29 @@ namespace CodeImp.DoomBuilder.Config
 		public string LastUsedConfigName { get { return lastUsedConfigName; } internal set { lastUsedConfigName = value; } }
 		public string LastUsedMapFolder { get { return lastUsedMapFolder; } internal set { lastUsedMapFolder = value; } }
 		public bool GZMarkExtraFloors { get { return gzMarkExtraFloors; } internal set { gzMarkExtraFloors = value; } }
-		public bool EnhancedRenderingEffects { get { return enhancedrenderingeffects; } set { enhancedrenderingeffects = value; } } //mxd
-		public bool SRB2RenderingEffects { get { return srb2renderingeffects; } set { srb2renderingeffects = value; } } //sphere
-		public int SRB2InvisibleFOFAlpha { get { return srb2invisiblefofalpha; } set { srb2invisiblefofalpha = General.Clamp(value, 1, 255); } }
+		public bool EnhancedRenderingEffects { get { return enhancedrenderingeffects; } set { enhancedrenderingeffects = value; } }
+		public int SRB2InvisibleFOFAlpha { get { return srb2invisiblefofalpha; } set { srb2invisiblefofalpha = General.Clamp(value, 0, 255); } }
 		public int MaxRecentFiles { get { return maxRecentFiles; } internal set { maxRecentFiles = General.Clamp(value, 8, 25); } }
 		public bool AutoClearSidedefTextures { get { return autoClearSideTextures; } internal set { autoClearSideTextures = value; } }
 		public bool StoreSelectedEditTab { get { return storeSelectedEditTab; } internal set { storeSelectedEditTab = value; } }
-		internal bool CheckForUpdates { get { return checkforupdates; } set { checkforupdates = value; } } //mxd
-		public bool RenderComments { get { return rendercomments; } internal set { rendercomments = value; } } //mxd
-		public bool FixedThingsScale { get { return fixedthingsscale; } internal set { fixedthingsscale = value; } } //mxd
-		public bool RenderGrid { get { return rendergrid; } internal set { rendergrid = value; } } //mxd
-		public bool DynamicGridSize { get { return dynamicgridsize; } internal set { dynamicgridsize = value; } } //mxd
-		internal int IgnoredRemoteRevision { get { return ignoredremoterevision; } set { ignoredremoterevision = value; } } //mxd
+		internal bool CheckForUpdates { get { return checkforupdates; } set { checkforupdates = value; } }
+		internal bool InstallUpdatesAutomatically { get { return installupdatesautomatically; } set { installupdatesautomatically = value; } }
+		public bool RenderComments { get { return rendercomments; } internal set { rendercomments = value; } }
+		public bool FixedThingsScale { get { return fixedthingsscale; } internal set { fixedthingsscale = value; } }
+		public bool RenderGrid { get { return rendergrid; } internal set { rendergrid = value; } }
+		public bool DynamicGridSize { get { return dynamicgridsize; } internal set { dynamicgridsize = value; } }
 		
-		//volte
 		public bool ClassicRendering { get { return classicRendering; } internal set { classicRendering = value; } }
 
 		public bool FlatShadeVertices {  get { return flatShadeVertices; } internal set { flatShadeVertices = value;  } }
 
 		public bool AlwaysShowVertices {  get { return alwaysShowVertices; } internal set { alwaysShowVertices = value; } }
 
-		//SRB2
 		public bool SRB2RenderNiGHTS { get { return srb2rendernights; } internal set { srb2rendernights = value; } }
 		public bool SRB2RenderZoomTubes { get { return srb2renderzoomtubes; } internal set { srb2renderzoomtubes = value; } }
 		public bool SRB2RenderPolyobjects { get { return srb2renderpolyobjects; } internal set { srb2renderpolyobjects = value; } }
 		public bool SnapToInteger { get { return snaptointeger; } internal set { snaptointeger = value; } }
 
-		//mxd. Left here for compatibility reasons...
 		public string DefaultTexture { get { return General.Map != null ? General.Map.Options.DefaultWallTexture : "-"; } set { if(General.Map != null) General.Map.Options.DefaultWallTexture = value; } }
 		public string DefaultFloorTexture { get { return General.Map != null ? General.Map.Options.DefaultFloorTexture : "-"; } set { if(General.Map != null) General.Map.Options.DefaultFloorTexture = value; } }
 		public string DefaultCeilingTexture { get { return General.Map != null ? General.Map.Options.DefaultCeilingTexture : "-"; } set { if(General.Map != null) General.Map.Options.DefaultCeilingTexture = value; } }
@@ -326,7 +310,6 @@ namespace CodeImp.DoomBuilder.Config
 		public int DefaultThingType { get { return defaultthingtype; } set { defaultthingtype = value; } }
 		public double DefaultThingAngle { get { return defaultthingangle; } set { defaultthingangle = value; } }
 
-		// Autosave
 		public bool Autosave { get { return autosave; } internal set { autosave = value; } }
 		public int AutosaveCount { get { return autosavecount; } internal set { autosavecount = value; } }
 		public int AutosaveInterval { get { return autosaveinterval; } internal set { autosaveinterval = value; } }
@@ -335,10 +318,8 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal ProgramConfiguration()
 		{
-			// We have no destructor
 			GC.SuppressFinalize(this);
 			defaultthingflags = new List<string>();
 			pasteoptions = new PasteOptions();
@@ -348,13 +329,10 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Loading / Saving
 
-		// This loads the program configuration
 		internal bool Load(string cfgfilepathname, string defaultfilepathname, string legacyfilepathname)
 		{
-			// First parse it
 			if(Read(cfgfilepathname, defaultfilepathname, legacyfilepathname))
 			{
-				// Read the cache variables
 				blackbrowsers = cfg.ReadSetting("blackbrowsers", true);
 				visualfov = cfg.ReadSetting("visualfov", 90);
 				visualmousesensx = cfg.ReadSetting("visualmousesensx", 40f);
@@ -362,9 +340,9 @@ namespace CodeImp.DoomBuilder.Config
 				imagebrightness = cfg.ReadSetting("imagebrightness", 0);
 				doublesidedalpha = cfg.ReadSetting("doublesidedalpha", 0.4f);
 				doublesidedalphabyte = (byte)(doublesidedalpha * 255f);
-				activethingsalpha = cfg.ReadSetting("activethingsalpha", Presentation.THINGS_ALPHA); //mxd
-				inactivethingsalpha = cfg.ReadSetting("inactivethingsalpha", Presentation.THINGS_BACK_ALPHA); //mxd
-				hiddenthingsalpha = cfg.ReadSetting("hiddenthingsalpha", Presentation.THINGS_HIDDEN_ALPHA); //mxd
+				activethingsalpha = cfg.ReadSetting("activethingsalpha", Presentation.THINGS_ALPHA);
+				inactivethingsalpha = cfg.ReadSetting("inactivethingsalpha", Presentation.THINGS_BACK_ALPHA);
+				hiddenthingsalpha = cfg.ReadSetting("hiddenthingsalpha", Presentation.THINGS_HIDDEN_ALPHA);
 				backgroundalpha = cfg.ReadSetting("backgroundalpha", 1.0f);
 				qualitydisplay = cfg.ReadSetting("qualitydisplay", true);
 				testmonsters = cfg.ReadSetting("testmonsters", true);
@@ -375,7 +353,7 @@ namespace CodeImp.DoomBuilder.Config
 				movespeed = cfg.ReadSetting("movespeed", 100);
 				viewdistance = cfg.ReadSetting("viewdistance", 3000.0f);
 				invertyaxis = cfg.ReadSetting("invertyaxis", false);
-				screenshotspath = cfg.ReadSetting("screenshotspath", General.DefaultScreenshotsPath); //mxd
+				screenshotspath = cfg.ReadSetting("screenshotspath", General.DefaultScreenshotsPath);
 				autoscrollspeed = cfg.ReadSetting("autoscrollspeed", 0);
 				zoomfactor = cfg.ReadSetting("zoomfactor", 3);
 				showerrorswindow = cfg.ReadSetting("showerrorswindow", true);
@@ -395,24 +373,24 @@ namespace CodeImp.DoomBuilder.Config
 				toolbartesting = cfg.ReadSetting("toolbartesting", true);
 				toolbarfile = cfg.ReadSetting("toolbarfile", true);
 				filteranisotropy = General.Clamp(cfg.ReadSetting("filteranisotropy", 16.0f), 1.0f, 16.0f);
-				antialiasingsamples = General.Clamp(cfg.ReadSetting("antialiasingsamples", 4), 0, 8) / 2 * 2; //mxd
+				antialiasingsamples = General.Clamp(cfg.ReadSetting("antialiasingsamples", 4), 0, 8) / 2 * 2;
 				showtexturesizes = cfg.ReadSetting("showtexturesizes", true);
-                texturesizesbelow = cfg.ReadSetting("texturesizesbelow", false); // [ZZ]
-                locatetexturegroup = cfg.ReadSetting("locatetexturegroup", true); //mxd
-				showsubfolderentries = cfg.ReadSetting("showsubfolderentries", true); //sphere
-				splitlinebehavior = (SplitLineBehavior)General.Clamp(cfg.ReadSetting("splitlinebehavior", 0), 0, Enum.GetValues(typeof(SplitLineBehavior)).Length - 1); //mxd
-				mergegeomode = (MergeGeometryMode)General.Clamp(cfg.ReadSetting("mergegeometrymode", (int)MergeGeometryMode.REPLACE), 0, Enum.GetValues(typeof(MergeGeometryMode)).Length - 1); //mxd
-				splitjoinedsectors = cfg.ReadSetting("splitjoinedsectors", true); //mxd
-				usehighlight = cfg.ReadSetting("usehighlight", true); //mxd
-				switchviewmodes = cfg.ReadSetting("switchviewmodes", false); //mxd
+                texturesizesbelow = cfg.ReadSetting("texturesizesbelow", false);
+                locatetexturegroup = cfg.ReadSetting("locatetexturegroup", true);
+				showsubfolderentries = cfg.ReadSetting("showsubfolderentries", true);
+				splitlinebehavior = (SplitLineBehavior)General.Clamp(cfg.ReadSetting("splitlinebehavior", 0), 0, Enum.GetValues(typeof(SplitLineBehavior)).Length - 1);
+				mergegeomode = (MergeGeometryMode)General.Clamp(cfg.ReadSetting("mergegeometrymode", (int)MergeGeometryMode.REPLACE), 0, Enum.GetValues(typeof(MergeGeometryMode)).Length - 1);
+				splitjoinedsectors = cfg.ReadSetting("splitjoinedsectors", true);
+				usehighlight = cfg.ReadSetting("usehighlight", true);
+				switchviewmodes = cfg.ReadSetting("switchviewmodes", false);
 				showfps = cfg.ReadSetting("showfps", false);
 				visualmodefpslimit = General.Clamp(cfg.ReadSetting("visualmodefpslimit", 165), 0, 1000);
 				visualmodevsync = cfg.ReadSetting("visualmodevsync", false);
 				autolaunchontest = cfg.ReadSetting("autolaunchontest", false);
+				openmapsdirectly = cfg.ReadSetting("openmapsdirectly", false);
 				parallelizedlinedefplotting = cfg.ReadSetting("parallelizedlinedefplotting", true);
 				parallelizedvertexplotting = cfg.ReadSetting("parallelizedvertexplotting", false);
 
-				//mxd. Script editor
 				scriptfontname = cfg.ReadSetting("scriptfontname", "Courier New");
 				scriptfontsize = cfg.ReadSetting("scriptfontsize", 10);
 				scriptfontbold = cfg.ReadSetting("scriptfontbold", false);
@@ -426,12 +404,10 @@ namespace CodeImp.DoomBuilder.Config
 				scriptshowfolding = cfg.ReadSetting("scriptshowfolding", true);
 				scriptautoshowautocompletion = cfg.ReadSetting("scriptautoshowautocompletion", true);
 
-				//mxd. Text labels
 				textlabelfontname = cfg.ReadSetting("textlabelfontname", "Microsoft Sans Serif");
 				textlabelfontsize = cfg.ReadSetting("textlabelfontsize", 10);
 				textlabelfontbold = cfg.ReadSetting("textlabelfontbold", false);
 
-				//mxd 
 				gzDrawModelsMode = (ModelRenderMode)cfg.ReadSetting("gzdrawmodels", (int)ModelRenderMode.ALL);
 				gzDrawLightsMode = (LightRenderMode)cfg.ReadSetting("gzdrawlights", (int)LightRenderMode.ALL);
 				gzDrawFog = cfg.ReadSetting("gzdrawfog", false);
@@ -451,34 +427,28 @@ namespace CodeImp.DoomBuilder.Config
 				maxRecentFiles = cfg.ReadSetting("maxrecentfiles", 8);
 				autoClearSideTextures = cfg.ReadSetting("autoclearsidetextures", true);
 				storeSelectedEditTab = cfg.ReadSetting("storeselectededittab", true);
-				//checkforupdates = cfg.ReadSetting("checkforupdates", true); //mxd
-				checkforupdates = false;
-				rendercomments = cfg.ReadSetting("rendercomments", true); //mxd
-				fixedthingsscale = cfg.ReadSetting("fixedthingsscale", false); //mxd
-				rendergrid = cfg.ReadSetting("rendergrid", true); //mxd
-				dynamicgridsize = cfg.ReadSetting("dynamicgridsize", true); //mxd
-				ignoredremoterevision = cfg.ReadSetting("ignoredremoterevision", 0); //mxd
+				checkforupdates = cfg.ReadSetting("checkforcustomupdates", true);
+				installupdatesautomatically = cfg.ReadSetting("installupdatesautomatically", false);
+				rendercomments = cfg.ReadSetting("rendercomments", true);
+				fixedthingsscale = cfg.ReadSetting("fixedthingsscale", false);
+				rendergrid = cfg.ReadSetting("rendergrid", true);
+				dynamicgridsize = cfg.ReadSetting("dynamicgridsize", true);
 
-				// volte
 				classicRendering = cfg.ReadSetting("classicrendering", false);
 				alwaysShowVertices = cfg.ReadSetting("alwaysshowvertices", true);
 				flatShadeVertices = cfg.ReadSetting("flatshadevertices", false);
 
-				// SRB2
-				srb2renderingeffects = cfg.ReadSetting("srb2renderingeffects", true);
-				srb2invisiblefofalpha = General.Clamp(cfg.ReadSetting("srb2invisiblefofalpha", 64), 1, 255);
+				srb2invisiblefofalpha = General.Clamp(cfg.ReadSetting("srb2invisiblefofalpha", 64), 0, 255);
 				srb2rendernights = cfg.ReadSetting("srb2rendernights", true);
 				srb2renderpolyobjects = cfg.ReadSetting("srb2renderpolyobjects", true);
 				srb2renderzoomtubes = cfg.ReadSetting("srb2renderzoomtubes", true);
 				snaptointeger = cfg.ReadSetting("snaptointeger", true);
 
-				//mxd. Sector defaults
 				defaultceilheight = cfg.ReadSetting("defaultceilheight", 128);
 				defaultfloorheight = cfg.ReadSetting("defaultfloorheight", 0);
 				defaultbrightness = cfg.ReadSetting("defaultbrightness", 192);
 
-				// Color dialog custom colors
-				colordialogcustomcolors = new int[16] { 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215 }; // White
+				colordialogcustomcolors = new int[16] { 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215, 16777215 };
 				IDictionary colordict = cfg.ReadSetting("colordialogcustomcolors", new Hashtable());
 				foreach (DictionaryEntry de in colordict)
 				{
@@ -496,28 +466,22 @@ namespace CodeImp.DoomBuilder.Config
 					}
 					catch (FormatException)
 					{
-						// Do nothing
 					}
 				}
 
-				// Autosave
 				autosave = cfg.ReadSetting("autosave", true);
 				autosavecount = cfg.ReadSetting("autosavecount", 5);
 				autosaveinterval = cfg.ReadSetting("autosaveinterval", 5);
 
-				// Success
 				return true;
 			}
-			// Failed
 			return false;
 		}
 
-		// This saves the program configuration
 		internal void Save(string filepathname)
 		{
 			Version v = General.ThisAssembly.GetName().Version;
 			
-			// Write the cache variables
 			cfg.WriteSetting("blackbrowsers", blackbrowsers);
 			cfg.WriteSetting("visualfov", visualfov);
 			cfg.WriteSetting("visualmousesensx", visualmousesensx);
@@ -526,9 +490,9 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("qualitydisplay", qualitydisplay);
 			cfg.WriteSetting("testmonsters", testmonsters);
 			cfg.WriteSetting("doublesidedalpha", doublesidedalpha);
-			cfg.WriteSetting("activethingsalpha", activethingsalpha); //mxd
-			cfg.WriteSetting("inactivethingsalpha", inactivethingsalpha); //mxd
-			cfg.WriteSetting("hiddenthingsalpha", hiddenthingsalpha); //mxd
+			cfg.WriteSetting("activethingsalpha", activethingsalpha);
+			cfg.WriteSetting("inactivethingsalpha", inactivethingsalpha);
+			cfg.WriteSetting("hiddenthingsalpha", hiddenthingsalpha);
 			cfg.WriteSetting("backgroundalpha", backgroundalpha);
 			cfg.WriteSetting("defaultviewmode", defaultviewmode);
 			cfg.WriteSetting("classicbilinear", classicbilinear);
@@ -537,7 +501,7 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("movespeed", movespeed);
 			cfg.WriteSetting("viewdistance", viewdistance);
 			cfg.WriteSetting("invertyaxis", invertyaxis);
-			cfg.WriteSetting("screenshotspath", screenshotspath); //mxd
+			cfg.WriteSetting("screenshotspath", screenshotspath);
 			cfg.WriteSetting("autoscrollspeed", autoscrollspeed);
 			cfg.WriteSetting("zoomfactor", zoomfactor);
 			cfg.WriteSetting("showerrorswindow", showerrorswindow);
@@ -557,22 +521,22 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("toolbartesting", toolbartesting);
 			cfg.WriteSetting("toolbarfile", toolbarfile);
 			cfg.WriteSetting("filteranisotropy", filteranisotropy);
-			cfg.WriteSetting("antialiasingsamples", antialiasingsamples); //mxd
+			cfg.WriteSetting("antialiasingsamples", antialiasingsamples);
 			cfg.WriteSetting("showtexturesizes", showtexturesizes);
-            cfg.WriteSetting("texturesizesbelow", texturesizesbelow); // [ZZ]
-            cfg.WriteSetting("locatetexturegroup", locatetexturegroup); //mxd
-			cfg.WriteSetting("showsubfolderentries", showsubfolderentries); //mxd
-			cfg.WriteSetting("splitlinebehavior", (int)splitlinebehavior); //mxd
-			cfg.WriteSetting("mergegeometrymode", (int)mergegeomode); //mxd
-			cfg.WriteSetting("splitjoinedsectors", splitjoinedsectors); //mxd
-			cfg.WriteSetting("usehighlight", usehighlight); //mxd
-			cfg.WriteSetting("switchviewmodes", switchviewmodes); //mxd
+            cfg.WriteSetting("texturesizesbelow", texturesizesbelow);
+            cfg.WriteSetting("locatetexturegroup", locatetexturegroup);
+			cfg.WriteSetting("showsubfolderentries", showsubfolderentries);
+			cfg.WriteSetting("splitlinebehavior", (int)splitlinebehavior);
+			cfg.WriteSetting("mergegeometrymode", (int)mergegeomode);
+			cfg.WriteSetting("splitjoinedsectors", splitjoinedsectors);
+			cfg.WriteSetting("usehighlight", usehighlight);
+			cfg.WriteSetting("switchviewmodes", switchviewmodes);
 			cfg.WriteSetting("showfps", showfps);
 			cfg.WriteSetting("visualmodefpslimit", visualmodefpslimit);
 			cfg.WriteSetting("visualmodevsync", visualmodevsync);
 			cfg.WriteSetting("autolaunchontest", autolaunchontest);
+			cfg.WriteSetting("openmapsdirectly", openmapsdirectly);
 
-			//mxd. Script editor
 			cfg.WriteSetting("scriptfontname", scriptfontname);
 			cfg.WriteSetting("scriptfontsize", scriptfontsize);
 			cfg.WriteSetting("scriptfontbold", scriptfontbold);
@@ -586,12 +550,10 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("scriptshowfolding", scriptshowfolding);
 			cfg.WriteSetting("scriptautoshowautocompletion", scriptautoshowautocompletion);
 
-			//mxd. Text labels
 			cfg.WriteSetting("textlabelfontname", textlabelfontname);
 			cfg.WriteSetting("textlabelfontsize", textlabelfontsize);
 			cfg.WriteSetting("textlabelfontbold", textlabelfontbold);
 
-			//mxd
 			cfg.WriteSetting("gzdrawmodels", (int)gzDrawModelsMode);
 			cfg.WriteSetting("gzdrawlights", (int)gzDrawLightsMode);
 			cfg.WriteSetting("gzdrawfog", gzDrawFog);
@@ -613,55 +575,44 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("maxrecentfiles", maxRecentFiles);
 			cfg.WriteSetting("autoclearsidetextures", autoClearSideTextures);
 			cfg.WriteSetting("storeselectededittab", storeSelectedEditTab);
-			cfg.WriteSetting("checkforupdates", checkforupdates); //mxd
-			cfg.WriteSetting("rendercomments", rendercomments); //mxd
-			cfg.WriteSetting("fixedthingsscale", fixedthingsscale); //mxd
-			cfg.WriteSetting("rendergrid", rendergrid); //mxd
-			cfg.WriteSetting("dynamicgridsize", dynamicgridsize); //mxd
-			cfg.WriteSetting("ignoredremoterevision", ignoredremoterevision); //mxd
+			cfg.WriteSetting("checkforcustomupdates", checkforupdates);
+			cfg.WriteSetting("installupdatesautomatically", installupdatesautomatically);
+			cfg.WriteSetting("rendercomments", rendercomments);
+			cfg.WriteSetting("fixedthingsscale", fixedthingsscale);
+			cfg.WriteSetting("rendergrid", rendergrid);
+			cfg.WriteSetting("dynamicgridsize", dynamicgridsize);
 
-			//volte
 			cfg.WriteSetting("classicrendering", classicRendering);
 			cfg.WriteSetting("alwaysshowvertices", alwaysShowVertices);
 			cfg.WriteSetting("flatshadevertices", flatShadeVertices);
 
-			//SRB2
-			cfg.WriteSetting("srb2renderingeffects", srb2renderingeffects);
 			cfg.WriteSetting("srb2invisiblefofalpha", srb2invisiblefofalpha);
 			cfg.WriteSetting("srb2rendernights", srb2rendernights);
 			cfg.WriteSetting("srb2renderzoomtubes", srb2renderzoomtubes);
 			cfg.WriteSetting("srb2renderpolyobjects", srb2renderpolyobjects);
 			cfg.WriteSetting("snaptointeger", snaptointeger);
 
-			// Toasts
 			General.ToastManager.WriteSettings(cfg);
 			
-			//mxd. Sector defaults
 			cfg.WriteSetting("defaultceilheight", defaultceilheight);
 			cfg.WriteSetting("defaultfloorheight", defaultfloorheight);
 			cfg.WriteSetting("defaultbrightness", defaultbrightness);
 
-			// Color dialog custom colors
 			for (int i = 0; i < 16; i++)
 				cfg.WriteSetting("colordialogcustomcolors.color" + i, colordialogcustomcolors[i]);
 
-			// Autosave
 			cfg.WriteSetting("autosave", autosave);
 			cfg.WriteSetting("autosavecount", autosavecount);
 			cfg.WriteSetting("autosaveinterval", autosaveinterval);
 
-			// Save settings configuration
 			General.WriteLogLine("Saving program configuration to \"" + filepathname + "\"...");
 			cfg.SaveConfiguration(filepathname);
 		}
 		
-		// This reads the configuration
 		private bool Read(string cfgfilepathname, string defaultfilepathname, string legacyfilepathname)
 		{
-			// Check if no config for this user exists yet
 			if(!File.Exists(cfgfilepathname))
 			{
-				// Does an legacy configuration exist?
 				if (File.Exists(legacyfilepathname))
 				{
 					General.WriteLogLine("Local user program configuration is missing!");
@@ -670,33 +621,26 @@ namespace CodeImp.DoomBuilder.Config
 				}
 				else
 				{
-					// Copy new configuration
 					General.WriteLogLine("Local user program configuration is missing!");
 					File.Copy(defaultfilepathname, cfgfilepathname);
 					General.WriteLogLine("New program configuration copied for local user");
 				}
 			}
 
-			// Load it
 			cfg = new Configuration(cfgfilepathname, true);
 			if(cfg.ErrorResult)
 			{
-				// Error in configuration
-				// Ask user for a new copy
 				DialogResult result = General.ShowErrorMessage("Error in program configuration near line " + cfg.ErrorLine + ": " + cfg.ErrorDescription + "\n\nWould you like to overwrite your settings with a new configuration to restore the default settings?", MessageBoxButtons.YesNoCancel);
 				if(result == DialogResult.Yes)
 				{
-					// Remove old configuration and make a new copy
 					General.WriteLogLine("User requested a new copy of the program configuration");
 					File.Delete(cfgfilepathname);
 					File.Copy(defaultfilepathname, cfgfilepathname);
 					General.WriteLogLine("New program configuration copied for local user");
 
-					// Load it
 					cfg = new Configuration(cfgfilepathname, true);
 					if(cfg.ErrorResult)
 					{
-						// Error in configuration
 						General.WriteLogLine("Error in program configuration near line " + cfg.ErrorLine + ": " + cfg.ErrorDescription);
 						General.ShowErrorMessage("Default program configuration is corrupted. Please re-install Doom Builder.", MessageBoxButtons.OK);
 						return false;
@@ -704,33 +648,27 @@ namespace CodeImp.DoomBuilder.Config
 				}
 				else if(result == DialogResult.Cancel)
 				{
-					// User requested to cancel startup
 					General.WriteLogLine("User cancelled startup");
 					return false;
 				}
 			}
 			
-			// Check if a version number is missing
 			previousversion = cfg.ReadSetting("currentversion", -1);
-			if(!General.NoSettings && (previousversion == -1))
+			if(!General.NoSettings && !General.IsBatchMapCheck && (previousversion == -1))
 			{
-				// Remove old configuration and make a new copy
 				General.WriteLogLine("Program configuration is outdated, new configuration will be copied for local user");
 				File.Delete(cfgfilepathname);
 				File.Copy(defaultfilepathname, cfgfilepathname);
 				
-				// Load it
 				cfg = new Configuration(cfgfilepathname, true);
 				if(cfg.ErrorResult)
 				{
-					// Error in configuration
 					General.WriteLogLine("Error in program configuration near line " + cfg.ErrorLine + ": " + cfg.ErrorDescription);
 					General.ShowErrorMessage("Default program configuration is corrupted. Please re-install Doom Builder.", MessageBoxButtons.OK);
 					return false;
 				}
 			}
 			
-			// Success
 			return true;
 		}
 		
@@ -738,20 +676,17 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// This makes the path prefix for the given assembly
 		private static string GetPluginPathPrefix(Assembly asm)
 		{
 			Plugin p = General.Plugins.FindPluginByAssembly(asm);
 			return GetPluginPathPrefix(p.Name);
 		}
 
-		// This makes the path prefix for the given assembly
 		private static string GetPluginPathPrefix(string assemblyname)
 		{
 			return "plugins." + assemblyname.ToLowerInvariant() + ".";
 		}
 
-		// ReadPluginSetting
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public string ReadPluginSetting(string setting, string defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting, defaultsetting); }
 		[MethodImpl(MethodImplOptions.NoInlining)]
@@ -769,7 +704,6 @@ namespace CodeImp.DoomBuilder.Config
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public IDictionary ReadPluginSetting(string setting, IDictionary defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting, defaultsetting); }
 
-		// ReadPluginSetting with specific plugin
 		public string ReadPluginSetting(string pluginname, string setting, string defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(pluginname) + setting, defaultsetting); }
 		public int ReadPluginSetting(string pluginname, string setting, int defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(pluginname) + setting, defaultsetting); }
 		public float ReadPluginSetting(string pluginname, string setting, float defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(pluginname) + setting, defaultsetting); }
@@ -779,15 +713,12 @@ namespace CodeImp.DoomBuilder.Config
 		public byte ReadPluginSetting(string pluginname, string setting, byte defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(pluginname) + setting, defaultsetting); }
 		public IDictionary ReadPluginSetting(string pluginname, string setting, IDictionary defaultsetting) { return cfg.ReadSetting(GetPluginPathPrefix(pluginname) + setting, defaultsetting); }
 		
-		// WritePluginSetting
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public bool WritePluginSetting(string setting, object settingvalue) { return cfg.WriteSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting, settingvalue); }
 
-		// DeletePluginSetting
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public bool DeletePluginSetting(string setting) { return cfg.DeleteSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting); }
 
-		// ReadSetting
 		internal string ReadSetting(string setting, string defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		internal int ReadSetting(string setting, int defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		internal float ReadSetting(string setting, float defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
@@ -797,11 +728,9 @@ namespace CodeImp.DoomBuilder.Config
 		internal byte ReadSetting(string setting, byte defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		internal IDictionary ReadSetting(string setting, IDictionary defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 
-		// WriteSetting
 		internal bool WriteSetting(string setting, object settingvalue) { return cfg.WriteSetting(setting, settingvalue); }
 		internal bool WriteSetting(string setting, object settingvalue, string pathseperator) { return cfg.WriteSetting(setting, settingvalue, pathseperator); }
 
-		// DeleteSetting
 		internal bool DeleteSetting(string setting) { return cfg.DeleteSetting(setting); }
 		internal bool DeleteSetting(string setting, string pathseperator) { return cfg.DeleteSetting(setting, pathseperator); }
 
@@ -809,30 +738,30 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Default Settings
 
-		// This sets the default thing flags
 		public void SetDefaultThingFlags(ICollection<string> setflags)
 		{
 			defaultthingflags = new List<string>(setflags);
 		}
 
 		/// <summary>
-		/// This applies the settings of the last edited thing to the given thing.
+		/// Applies the defaults for a newly placed thing.
 		/// </summary>
 		/// <param name="t">Thing to apply the settings to</param>
 		public void ApplyDefaultThingSettings(Thing t)
 		{
 			t.Type = defaultthingtype;
-			t.Rotate(defaultthingangle);
+			if(string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase))
+				t.Rotate(0);
+			else
+				t.Rotate(defaultthingangle);
 			foreach(string f in defaultthingflags) t.SetFlag(f, true);
 
-			//mxd. Set default arguments
 			ThingTypeInfo tti = General.Map.Data.GetThingInfoEx(t.Type);
 			if(tti != null) 
 			{
 				for (int i = 0; i < t.Args.Length; i++)
 					t.Args[i] = (int)tti.Args[i].DefaultValue;
 
-				// Add user vars
 				if (tti.Actor != null)
 				{
 					Dictionary<string, UniversalType> uservars = tti.Actor.GetAllUserVars();
@@ -859,22 +788,18 @@ namespace CodeImp.DoomBuilder.Config
 			if (type > 0)
 				t.Type = type;
 
-			// Remove all current flags
 			foreach (string flag in t.GetFlags().Keys)
 				t.SetFlag(flag, false);
 
-			// Add default flags
 			foreach(string flag in General.Map.Config.DefaultThingFlags)
 				t.SetFlag(flag, true);
 
-			// Set default arguments
 			ThingTypeInfo tti = General.Map.Data.GetThingInfoEx(t.Type);
 			if (tti != null)
 			{
 				for (int i = 0; i < t.Args.Length; i++)
 					t.Args[i] = (int)tti.Args[i].DefaultValue;
 
-				// Add user vars
 				if (tti.Actor != null)
 				{
 					Dictionary<string, UniversalType> uservars = tti.Actor.GetAllUserVars();
@@ -891,18 +816,14 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// This attempts to find the default drawing settings
 		public void FindDefaultDrawSettings()
 		{
 			bool foundone;
 			
-			// Only possible when a map is loaded
 			if(General.Map == null || General.Map.Options == null) return;
 			
-			// Default texture missing?
-			if(!General.Map.Options.OverrideMiddleTexture || string.IsNullOrEmpty(General.Map.Options.DefaultWallTexture)) //mxd
+			if(!General.Map.Options.OverrideMiddleTexture || string.IsNullOrEmpty(General.Map.Options.DefaultWallTexture))
 			{
-				// Find default texture from map
 				foundone = false;
 				foreach(Sidedef sd in General.Map.Map.Sidedefs)
 				{
@@ -914,18 +835,14 @@ namespace CodeImp.DoomBuilder.Config
 					}
 				}
 				
-				// Not found yet?
 				if(!foundone)
 				{
-					//mxd. Use the wall texture from the game configuration?
 					if(!string.IsNullOrEmpty(General.Map.Config.DefaultWallTexture) && General.Map.Data.GetTextureExists(General.Map.Config.DefaultWallTexture))
 					{
 						General.Map.Options.DefaultWallTexture = General.Map.Config.DefaultWallTexture;
 						foundone = true;
 					}
 					
-					// Pick the first STARTAN from the list.
-					// I love the STARTAN texture as default for some reason.
 					if(!foundone)
 					{
 						foreach(string s in General.Map.Data.TextureNames)
@@ -939,7 +856,6 @@ namespace CodeImp.DoomBuilder.Config
 						}
 					}
 					
-					// Otherwise just pick the first
 					if(!foundone)
 					{
 						if(General.Map.Data.TextureNames.Count > 1)
@@ -948,14 +864,11 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Default floor missing?
 			if(!General.Map.Options.OverrideFloorTexture || string.IsNullOrEmpty(General.Map.Options.DefaultFloorTexture))
 			{
-				// Find default texture from map
 				foundone = false;
 				if(General.Map.Map.Sectors.Count > 0)
 				{
-					// Find one that is known
 					foreach(Sector s in General.Map.Map.Sectors)
 					{
 						if(General.Map.Data.GetFlatExists(s.FloorTexture))
@@ -967,14 +880,12 @@ namespace CodeImp.DoomBuilder.Config
 					}
 				}
 
-				//mxd. Use the floor flat from the game configuration?
 				if(!foundone && !string.IsNullOrEmpty(General.Map.Config.DefaultFloorTexture) && General.Map.Data.GetFlatExists(General.Map.Config.DefaultFloorTexture))
 				{
 					General.Map.Options.DefaultFloorTexture = General.Map.Config.DefaultFloorTexture;
 					foundone = true;
 				}
 				
-				// Pick the first FLOOR from the list.
 				if(!foundone)
 				{
 					foreach(string s in General.Map.Data.FlatNames)
@@ -988,7 +899,6 @@ namespace CodeImp.DoomBuilder.Config
 					}
 				}
 				
-				// Otherwise just pick the first
 				if(!foundone)
 				{
 					if(General.Map.Data.FlatNames.Count > 1)
@@ -996,14 +906,11 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 			
-			// Default ceiling missing?
 			if(!General.Map.Options.OverrideCeilingTexture || string.IsNullOrEmpty(General.Map.Options.DefaultCeilingTexture))
 			{
-				// Find default texture from map
 				foundone = false;
 				if(General.Map.Map.Sectors.Count > 0)
 				{
-					// Find one that is known
 					foreach(Sector s in General.Map.Map.Sectors)
 					{
 						if(General.Map.Data.GetFlatExists(s.CeilTexture))
@@ -1015,14 +922,12 @@ namespace CodeImp.DoomBuilder.Config
 					}
 				}
 
-				//mxd. Use the floor flat from the game configuration?
 				if(!foundone && !string.IsNullOrEmpty(General.Map.Config.DefaultCeilingTexture) && General.Map.Data.GetFlatExists(General.Map.Config.DefaultCeilingTexture))
 				{
 					General.Map.Options.DefaultCeilingTexture = General.Map.Config.DefaultCeilingTexture;
 					foundone = true;
 				}
 				
-				// Pick the first CEIL from the list.
 				if(!foundone)
 				{
 					foreach(string s in General.Map.Data.FlatNames)
@@ -1036,7 +941,6 @@ namespace CodeImp.DoomBuilder.Config
 					}
 				}
 				
-				// Otherwise just pick the first
 				if(!foundone)
 				{
 					if(General.Map.Data.FlatNames.Count > 1)
@@ -1044,10 +948,9 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Texture names may not be null
 			if(string.IsNullOrEmpty(General.Map.Options.DefaultWallTexture)) General.Map.Options.DefaultWallTexture = "-";
-			if(string.IsNullOrEmpty(General.Map.Options.DefaultTopTexture) || !General.Map.Options.OverrideTopTexture) General.Map.Options.DefaultTopTexture = General.Map.Options.DefaultWallTexture; //mxd
-			if(string.IsNullOrEmpty(General.Map.Options.DefaultBottomTexture) || !General.Map.Options.OverrideBottomTexture) General.Map.Options.DefaultBottomTexture = General.Map.Options.DefaultWallTexture; //mxd
+			if(string.IsNullOrEmpty(General.Map.Options.DefaultTopTexture) || !General.Map.Options.OverrideTopTexture) General.Map.Options.DefaultTopTexture = General.Map.Options.DefaultWallTexture;
+			if(string.IsNullOrEmpty(General.Map.Options.DefaultBottomTexture) || !General.Map.Options.OverrideBottomTexture) General.Map.Options.DefaultBottomTexture = General.Map.Options.DefaultWallTexture;
 			if(string.IsNullOrEmpty(General.Map.Options.DefaultFloorTexture)) General.Map.Options.DefaultFloorTexture = "-";
 			if(string.IsNullOrEmpty(General.Map.Options.DefaultCeilingTexture)) General.Map.Options.DefaultCeilingTexture = "-";
 		}

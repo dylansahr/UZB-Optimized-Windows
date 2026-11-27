@@ -1,6 +1,4 @@
-/// <reference path="../../../udbscript.d.ts" />
 
-// Inspired by ribbiks's DBX Lua script: https://github.com/ribbiks/doom_lua/
 
 `#version 4`;
 
@@ -25,7 +23,6 @@ if(lines.length < 2)
 
 let vertices = new Set();
 
-// Collect all vertices that has exactly 2 linedefs and both of those are selected
 lines.forEach(ld => [ ld.start, ld.end ].forEach(v => {
         let vertexlines = v.getLinedefs();
 
@@ -34,9 +31,7 @@ lines.forEach(ld => [ ld.start, ld.end ].forEach(v => {
     })
 );
 
-// Go through all collected vertices
 vertices.forEach(v => {
-    // Split all lines at the given size from the vertex away
     v.getLinedefs().forEach(ld => {
         if(ld.start == v)
             ld.split(ld.line.getCoordinatesAt(1.0 / ld.length * UDB.ScriptOptions.size));
@@ -44,10 +39,8 @@ vertices.forEach(v => {
             ld.split(ld.line.getCoordinatesAt(1.0 - (1.0 / ld.length * UDB.ScriptOptions.size)));
     });
 
-    // Get one of the connected linedef...
     let ld = v.getLinedefs()[0];
 
-    // ... and join the current vertex into the linedef's closer vertex
     if(ld.start == v)
         v.join(ld.end);
     else

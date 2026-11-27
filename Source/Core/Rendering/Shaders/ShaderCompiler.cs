@@ -32,19 +32,13 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
         internal string ParentName;
         public int CodeLine;
         public string Name;
-        // data input for vertex shader
         public List<ShaderField> In;
-        // data between vertex and fragment shader
         public List<ShaderField> V2F;
-        // data output for fragment shader
         public List<ShaderField> Out;
-        // source for main() of vertex shader
         public int SourceVertexLine;
         public List<ZScriptToken> SourceVertex;
-        // source for main() of fragment shader
         public int SourceFragmentLine;
         public List<ZScriptToken> SourceFragment;
-        // functions local to the shader/parents
         public List<ShaderFunction> Functions = new List<ShaderFunction>();
 
         private const string GLSLInternalSeparator = "_";
@@ -62,7 +56,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
             return null;
         }
 
-        // dumps all uniforms into a string
         private string GetTokenListSource(List<ZScriptToken> tokens)
         {
             string ss = "";
@@ -198,11 +191,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                 if (functions.Contains(token.Value))
                     continue;
 
-                // check token to the left - needs to not be identifier.
-                // check token to the right - needs to be open parenthesis
-                // ---
-                // the idea is that we can differentiate pixel = desaturate(...) from vec4 desaturate(1,1,1,1)
-                //
                 ZScriptTokenType leftToken = ZScriptTokenType.Invalid;
                 ZScriptTokenType rightToken = ZScriptTokenType.Invalid;
 
@@ -229,9 +217,7 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                 if (leftToken != ZScriptTokenType.Identifier && rightToken == ZScriptTokenType.OpenParen)
                 {
 
-                    // find function
                     functions.Add(token.Value);
-                    // if function was found, recurse and find functions it may depend on.
                     ShaderFunction func = GetFunction(token.Value);
                     if (func == null) func = Group.GetFunction(token.Value);
                     if (func != null) GetReferencedFunctions(func.Code, functions);
@@ -287,8 +273,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
 
             List<ZScriptToken> output = new List<ZScriptToken>(tokens);
 
-            // we replace all <structPrefix>.<field> with GetDataBlockInternalName(<structPrefix>, <field>)
-            // thus, "in" and "out" are reserved keywords and may not be found out of such context
             for (int i = 0; i < output.Count; i++)
             {
 
@@ -303,7 +287,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                 int startIndex = i;
 
                 i++;
-                // skip whitespace...
                 for (; i < output.Count; i++)
                     if (!IsWhitespace(output[i].Type)) break;
 
@@ -311,24 +294,20 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     continue;
 
                 i++;
-                // skip whitespace again...
                 for (; i < output.Count; i++)
                     if (!IsWhitespace(output[i].Type)) break;
 
                 if (i >= output.Count || output[i].Type != ZScriptTokenType.Identifier)
                     continue;
 
-                //
                 string fieldName = output[i].Value;
                 string realName = GetDataIOInternalName(structPrefix, fieldName);
-                // now, remove all tokens between prefix and current
                 output.RemoveRange(startIndex + 1, i - startIndex);
                 ZScriptToken realToken = new ZScriptToken(output[startIndex]);
                 realToken.Value = realName;
                 output[startIndex] = realToken;
                 i = startIndex - 1;
 
-                // check if this field exists, just in case. and produce an error
                 List<ShaderField> searchIn = null;
                 switch (structPrefix)
                 {
@@ -422,8 +401,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
 
     class ShaderCompiler
     {
-        // this is to implement partial parsing. it counts {}, (), and []. it stops parsing at the specified type, if outside of nesting.
-        // also if last block token equals to the type, it will stop at the outer level. (i.e. last })
         private static List<ZScriptToken> ReadEverythingUntil(ZScriptTokenizer t, ZScriptTokenType type, bool eofIsOk, bool skipWhitespace)
         {
             List<ZScriptToken> tokens = new List<ZScriptToken>();
@@ -447,10 +424,8 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     break;
                 }
 
-                // if this is the end token, don't check anything -- just return
                 if (levelCurly == 0 && levelSquare == 0 && levelParen == 0 && token.Type == type)
                 {
-                    // rewind and return token list
                     t.Reader.BaseStream.Position = cpos;
                     break;
                 }
@@ -488,7 +463,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
         {
 
             ZScriptToken token;
-            // read name and array dimensions
             while (true)
             {
                 t.SkipWhitespace();
@@ -496,14 +470,12 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                 if (!(token?.IsValid ?? true))
                     throw new ShaderCompileException("Expected array dimensions or field name, got {0}", token?.ToString() ?? "<EOF>");
 
-                // array finished
                 if (token.Type == ZScriptTokenType.Identifier)
                 {
                     field.Name = token.Value;
                     break;
                 }
 
-                // read array
                 List<ZScriptToken> arrayDimTokens = ReadEverythingUntil(t, ZScriptTokenType.CloseSquare, false, false);
                 if (field.ArrayDimensions == null)
                     field.ArrayDimensions = new List<List<ZScriptToken>>();
@@ -514,7 +486,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     throw new ShaderCompileException("Expected closing square brace, got {0}", token?.ToString() ?? "<EOF>");
             }
 
-            // read additional array dimensions if present, and initializer. or end parsing
             while (true)
             {
                 t.SkipWhitespace();
@@ -522,11 +493,9 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                 if (!(token?.IsValid ?? true))
                     throw new ShaderCompileException("Expected array dimensions, initializer or semicolon, got {0}", token?.ToString() ?? "<EOF>");
 
-                // field is done
                 if (token.Type == ZScriptTokenType.Semicolon)
                     break;
 
-                // has initializer
                 if (token.Type == ZScriptTokenType.OpAssign)
                 {
                     field.Initializer = ReadEverythingUntil(t, ZScriptTokenType.Semicolon, false, false);
@@ -536,7 +505,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     break;
                 }
 
-                // read array
                 List<ZScriptToken> arrayDimTokens = ReadEverythingUntil(t, ZScriptTokenType.CloseSquare, false, false);
                 if (field.ArrayDimensions == null)
                     field.ArrayDimensions = new List<List<ZScriptToken>>();
@@ -552,8 +520,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
         private static void CompileUniforms(ShaderGroup output, ZScriptTokenizer t)
         {
 
-            // so a type of a variable is normally identifier+array dimensions
-            // array dimensions may also exist on the variable itself (oh god this shitty C syntax)
             t.SkipWhitespace();
             ZScriptToken token;
 
@@ -570,16 +536,14 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     throw new ShaderCompileException("Expected uniform or end of block, got {0}", token?.ToString() ?? "<EOF>");
 
                 if (token.Type == ZScriptTokenType.CloseCurly)
-                    break; // done reading uniforms
+                    break;
 
-                // first goes the name, then array dimensions, then the variable name, then array dimensions, then initializer
                 ShaderField field = new ShaderField();
                 field.Line = t.PositionToLine(token.Position);
                 field.TypeName = token.Value;
 
                 CompileShaderField(field, t);
 
-                // done reading field, add it
                 output.Uniforms.Add(field);
 
             }
@@ -641,7 +605,7 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     throw new ShaderCompileException("Expected function or end of block, got {0}", token?.ToString() ?? "<EOF>");
 
                 if (token.Type == ZScriptTokenType.CloseCurly)
-                    break; // done reading functions
+                    break;
 
                 bool isoverride = false;
                 if (token.Value == "override")
@@ -654,7 +618,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                         throw new ShaderCompileException("Expected function return type, got {0}", token?.ToString() ?? "<EOF>");
                 }
 
-                // <return value> <name> (<arguments>) { <code> }
                 ShaderFunction func = new ShaderFunction();
                 func.Line = t.PositionToLine(token.Position);
                 func.ReturnValue = token.Value;
@@ -662,9 +625,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
 
                 CompileShaderFunction(func, t);
 
-                // check if function with such name already exists in the shader
-                // delete it.
-                // overloading is not supported for now
                 for (int i = 0; i < output.Functions.Count; i++)
                 {
                     if (output.Functions[i].Name == func.Name)
@@ -702,7 +662,7 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     throw new ShaderCompileException("Expected function or end of block, got {0}", token?.ToString() ?? "<EOF>");
 
                 if (token.Type == ZScriptTokenType.CloseCurly)
-                    break; // done reading functions
+                    break;
 
                 bool isoverride = false;
                 if (token.Value == "override")
@@ -715,7 +675,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                         throw new ShaderCompileException("Expected function return type, got {0}", token?.ToString() ?? "<EOF>");
                 }
 
-                // <return value> <name> (<arguments>) { <code> }
                 ShaderFunction func = new ShaderFunction();
                 func.Line = t.PositionToLine(token.Position);
                 func.ReturnValue = token.Value;
@@ -723,9 +682,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
 
                 CompileShaderFunction(func, t);
 
-                // check if function with such name already exists in the shader
-                // delete it.
-                // overloading is not supported for now
                 if (!isoverride)
                 {
                     ShaderFunction existingFunc = output.Group.GetFunction(func.Name);
@@ -788,10 +744,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
         private static List<ZScriptToken> CompileShaderSource(ZScriptTokenizer t)
         {
 
-            // syntax: 
-            //  fragment { ... code ... }
-            // or
-            //  vertex { ... code ... }
 
             t.SkipWhitespace();
             ZScriptToken token = t.ExpectToken(ZScriptTokenType.OpenCurly);
@@ -827,7 +779,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
             if (!(token?.IsValid ?? true))
                 throw new ShaderCompileException("Expected parent identifier or shader block, got {0}", token?.ToString() ?? "<EOF>");
 
-            // has parent shader id
             if (token.Type == ZScriptTokenType.Identifier)
             {
 
@@ -903,12 +854,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
             {
                 ZScriptTokenizer t = new ZScriptTokenizer(br);
 
-                // main cycle
-                // in the root scope, we allow three blocks:
-                //  - uniforms{}
-                //  - functions{}
-                //  - shader <name> {}
-                // everything else is a syntax error.
                 while (true)
                 {
                     t.SkipWhitespace();
@@ -935,7 +880,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                     }
                 }
 
-                // done parsing, postprocess - apply parents
                 foreach (Shader s in output.Shaders)
                 {
                     List<string> parents = new List<string>();
@@ -965,7 +909,6 @@ namespace CodeImp.DoomBuilder.Rendering.Shaders
                             s.SourceVertexLine = p.SourceVertexLine;
                         }
 
-                        // add functions from parent
                         foreach (ShaderFunction func in p.Functions)
                         {
                             if (s.GetFunction(func.Name) == null)

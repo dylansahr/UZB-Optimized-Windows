@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 4`;
 
@@ -65,13 +64,11 @@ lower_y
 }
 `;
 
-// Gets a random number
 function getRandomOffset(max)
 {
     return Math.floor(Math.random() * max);
 }
 
-// Checks if the given name is a proper texture name and if the texture exists
 function isValidTexture(texture)
 {
     return texture != '-' && UDB.Data.textureExists(texture);
@@ -79,7 +76,6 @@ function isValidTexture(texture)
 
 function randomizeSidedefOffsets(sd)
 {
-    // Global X texture offset
     if(UDB.ScriptOptions.global_x && (isValidTexture(sd.upperTexture) || isValidTexture(sd.middleTexture) || isValidTexture(sd.lowerTexture)))
     {
         let widths = [];
@@ -97,7 +93,6 @@ function randomizeSidedefOffsets(sd)
             sd.offsetX = getRandomOffset(Math.max(widths));
     }
 
-    // Global Y texture offset
     if(UDB.ScriptOptions.global_y && (isValidTexture(sd.upperTexture) || isValidTexture(sd.middleTexture) || isValidTexture(sd.lowerTexture)))
     {
         let heights = [];
@@ -115,7 +110,6 @@ function randomizeSidedefOffsets(sd)
             sd.offsetY = getRandomOffset(Math.max(heights));
     }    
 
-    // Local X texture offsets
     if(UDB.GameConfiguration.hasLocalSidedefTextureOffsets)
     {
         if(UDB.ScriptOptions.upper_x && isValidTexture(sd.upperTexture))
@@ -128,7 +122,6 @@ function randomizeSidedefOffsets(sd)
             sd.fields.offsetx_bottom = getRandomOffset(UDB.Data.getTextureInfo(sd.lowerTexture).height);
     }
 
-    // Local Y texture offsets
     if(UDB.GameConfiguration.hasLocalSidedefTextureOffsets)
     {
         if(UDB.ScriptOptions.upper_y && isValidTexture(sd.upperTexture))
@@ -142,7 +135,6 @@ function randomizeSidedefOffsets(sd)
     }    
 }
 
-// Randomize offset of front and back sidedefs of all selected linedefs
 UDB.Map.getSelectedLinedefs().forEach(ld => {
     if(ld.front != null)
         randomizeSidedefOffsets(ld.front);

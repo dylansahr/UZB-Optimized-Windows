@@ -62,20 +62,16 @@ namespace CodeImp.DoomBuilder.Types
 		
 		public override void SetValue(object value)
 		{
-			// Null?
 			if(value == null)
 			{
 				this.value = 0.0f;
 			}
-			// Compatible type?
 			else if((value is int) || (value is float) || (value is bool))
 			{
-				// Set directly
 				this.value = Convert.ToSingle(value);
 			}
 			else
 			{
-				// Try parsing as string
 				float result;
 				if(float.TryParse(value.ToString(), NumberStyles.Float, CultureInfo.CurrentCulture, out result))
 				{

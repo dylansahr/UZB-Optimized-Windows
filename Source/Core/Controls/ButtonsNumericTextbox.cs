@@ -43,11 +43,11 @@ namespace CodeImp.DoomBuilder.Controls
 		private bool ignorebuttonchange;
 		private StepsList steps;
 		private int stepsize = 1;
-		private float stepsizeFloat = 1.0f; //mxd
-		private float stepsizeBig = 10.0f; //mxd
-		private float stepsizeSmall = 0.1f; //mxd
-		private bool wrapsteps; //mxd
-		private bool usemodifierkeys; //mxd
+		private float stepsizeFloat = 1.0f;
+		private float stepsizeBig = 10.0f;
+		private float stepsizeSmall = 0.1f;
+		private bool wrapsteps;
+		private bool usemodifierkeys;
 		
 		#endregion
 
@@ -56,11 +56,11 @@ namespace CodeImp.DoomBuilder.Controls
 		public bool AllowDecimal { get { return textbox.AllowDecimal; } set { textbox.AllowDecimal = value; UpdateButtonsTooltip(); } }
 		public bool AllowNegative { get { return textbox.AllowNegative; } set { textbox.AllowNegative = value; } }
 		public bool AllowRelative { get { return textbox.AllowRelative; } set { textbox.AllowRelative = value; } }
-		public bool AllowExpressions { get { return textbox.AllowExpressions; } set { textbox.AllowExpressions = value; } } //mxd/mgr_inz_rafal
+		public bool AllowExpressions { get { return textbox.AllowExpressions; } set { textbox.AllowExpressions = value; } }
 		public int ButtonStep { get { return stepsize; } set { stepsize = value; } }
-		public float ButtonStepFloat { get { return stepsizeFloat; } set { stepsizeFloat = value; } } //mxd. This is used when AllowDecimal is true
-		public float ButtonStepBig { get { return stepsizeBig; } set { stepsizeBig = value; } } //mxd
-		public float ButtonStepSmall { get { return stepsizeSmall; } set { stepsizeSmall = value; } } //mxd
+		public float ButtonStepFloat { get { return stepsizeFloat; } set { stepsizeFloat = value; } }
+		public float ButtonStepBig { get { return stepsizeBig; } set { stepsizeBig = value; } }
+		public float ButtonStepSmall { get { return stepsizeSmall; } set { stepsizeSmall = value; } }
 		override public string Text { get { return textbox.Text; } set { textbox.Text = value; } }
 		internal NumericTextbox Textbox { get { return textbox; } }
 		public StepsList StepValues { get { return steps; } set { steps = value; UpdateButtonsTooltip(); } }
@@ -71,33 +71,29 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public ButtonsNumericTextbox()
 		{
 			InitializeComponent();
 			buttons.Value = 0;
 			textbox.MouseWheel += textbox_MouseWheel;
-			UpdateButtonsTooltip(); //mxd
+			UpdateButtonsTooltip();
 		}
 
 		#endregion
 
 		#region ================== Interface
 
-		// Client size changes
 		protected override void OnClientSizeChanged(EventArgs e)
 		{
 			base.OnClientSizeChanged(e);
 			ClickableNumericTextbox_Resize(this, e);
 		}
 		
-		// Layout changes
 		private void ClickableNumericTextbox_Layout(object sender, LayoutEventArgs e)
 		{
 			ClickableNumericTextbox_Resize(sender, e);
 		}
 
-		// Control resizes
 		private void ClickableNumericTextbox_Resize(object sender, EventArgs e)
 		{
 			buttons.Height = textbox.Height + 4;
@@ -106,14 +102,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.Height = buttons.Height;
 		}
 		
-		// Text in textbox changes
 		private void textbox_TextChanged(object sender, EventArgs e)
 		{
 			if(WhenTextChanged != null) WhenTextChanged(sender, e);
 			buttons.Enabled = !textbox.CheckIsRelative();
 		}
 		
-		// Buttons changed
 		private void buttons_ValueChanged(object sender, EventArgs e)
 		{
 			if(!ignorebuttonchange)
@@ -121,19 +115,19 @@ namespace CodeImp.DoomBuilder.Controls
 				ignorebuttonchange = true;
 				if(!textbox.CheckIsRelative())
 				{
-					bool ctrl = ((ModifierKeys & Keys.Control) == Keys.Control); //mxd
-					bool shift = ((ModifierKeys & Keys.Shift) == Keys.Shift); //mxd
+					bool ctrl = ((ModifierKeys & Keys.Control) == Keys.Control);
+					bool shift = ((ModifierKeys & Keys.Shift) == Keys.Shift);
 
 					if(steps != null && (!usemodifierkeys || (!ctrl && !shift)))
 					{
 						if(buttons.Value < 0)
-							textbox.Text = steps.GetNextHigherWrap(textbox.GetResult(0), wrapsteps).ToString(); //mxd
+							textbox.Text = steps.GetNextHigherWrap(textbox.GetResult(0), wrapsteps).ToString();
 						else if(buttons.Value > 0)
-							textbox.Text = steps.GetNextLowerWrap(textbox.GetResult(0), wrapsteps).ToString(); //mxd
+							textbox.Text = steps.GetNextLowerWrap(textbox.GetResult(0), wrapsteps).ToString();
 					}
 					else if(textbox.AllowDecimal)
 					{
-						double stepsizemod; //mxd
+						double stepsizemod;
 						if(usemodifierkeys)
 							stepsizemod = (ctrl ? stepsizeSmall : (shift ? stepsizeBig : stepsizeFloat));
 						else
@@ -145,7 +139,7 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 					else
 					{
-						int stepsizemod; //mxd
+						int stepsizemod;
 						if(usemodifierkeys) 
 							stepsizemod = (ctrl ? (int)stepsizeSmall : (shift ? (int)stepsizeBig : stepsize));
 						else
@@ -166,7 +160,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// Mouse wheel used
 		private void textbox_MouseWheel(object sender, MouseEventArgs e)
 		{
 			if(steps != null && (!usemodifierkeys || ((ModifierKeys & Keys.Control) != Keys.Control && (ModifierKeys & Keys.Shift) != Keys.Shift)))
@@ -182,10 +175,8 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// Key pressed in textbox
 		private void textbox_KeyDown(object sender, KeyEventArgs e)
 		{
-			// Enter key?
 			if((e.KeyData == Keys.Enter) && (WhenEnterPressed != null))
 				WhenEnterPressed(this, EventArgs.Empty);
 		}
@@ -194,37 +185,31 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 		
-		// This checks if the number is relative
 		public bool CheckIsRelative()
 		{
 			return textbox.CheckIsRelative();
 		}
 		
-		// This determines the result value
 		public int GetResult(int original)
 		{
 			return textbox.GetResult(original);
 		}
 
-		//mxd. This determines the result value at given inremental step
 		public int GetResult(int original, int step)
 		{
 			return textbox.GetResult(original, step);
 		}
 		
-		// This determines the result value
 		public double GetResultFloat(double original)
 		{
 			return textbox.GetResultFloat(original);
 		}
 
-		//mxd. This determines the result value at given inremental step
 		public double GetResultFloat(double original, int step)
 		{
 			return textbox.GetResultFloat(original, step);
 		}
 
-		//mxd
 		public void UpdateButtonsTooltip()
 		{
 			if(usemodifierkeys)
@@ -241,7 +226,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// biwa
 		public void ResetIncrementStep()
 		{
 			textbox.ResetIncrementStep();

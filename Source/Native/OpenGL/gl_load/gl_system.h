@@ -23,7 +23,6 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 
-//GL headers
 #include "OpenGL/gl_load/gl_load.h"
 
 #if defined(__APPLE__)
@@ -33,12 +32,12 @@
 
 
 #ifdef _MSC_VER
-#pragma warning(disable : 4244)     // MIPS
-#pragma warning(disable : 4136)     // X86
-#pragma warning(disable : 4051)     // ALPHA
+#pragma warning(disable : 4244)
+#pragma warning(disable : 4136)
+#pragma warning(disable : 4051)
 
-#pragma warning(disable : 4018)     // signed/unsigned mismatch
-#pragma warning(disable : 4305)     // truncate from double to float
+#pragma warning(disable : 4018)
+#pragma warning(disable : 4305)
 #endif
 
-#endif //__GL_PCH_H
+#endif

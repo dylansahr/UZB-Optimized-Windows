@@ -51,9 +51,6 @@ namespace CodeImp.DoomBuilder.Controls
             this.column = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.copypastemenu.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // editresource
-            // 
             this.editresource.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.editresource.Enabled = false;
             this.editresource.Location = new System.Drawing.Point(122, 140);
@@ -63,9 +60,6 @@ namespace CodeImp.DoomBuilder.Controls
             this.editresource.Text = "Resource options...";
             this.editresource.UseVisualStyleBackColor = true;
             this.editresource.Click += new System.EventHandler(this.editresource_Click);
-            // 
-            // deleteresources
-            // 
             this.deleteresources.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.deleteresources.Enabled = false;
             this.deleteresources.Location = new System.Drawing.Point(259, 140);
@@ -75,9 +69,6 @@ namespace CodeImp.DoomBuilder.Controls
             this.deleteresources.Text = "Remove";
             this.deleteresources.UseVisualStyleBackColor = true;
             this.deleteresources.Click += new System.EventHandler(this.deleteresources_Click);
-            // 
-            // addresource
-            // 
             this.addresource.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.addresource.Location = new System.Drawing.Point(3, 140);
             this.addresource.Name = "addresource";
@@ -86,9 +77,6 @@ namespace CodeImp.DoomBuilder.Controls
             this.addresource.Text = "Add resource...";
             this.addresource.UseVisualStyleBackColor = true;
             this.addresource.Click += new System.EventHandler(this.addresource_Click);
-            // 
-            // copypastemenu
-            // 
             this.copypastemenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.copyresources,
             this.cutresources,
@@ -100,59 +88,35 @@ namespace CodeImp.DoomBuilder.Controls
             this.copypastemenu.Name = "copypastemenu";
             this.copypastemenu.Size = new System.Drawing.Size(118, 126);
             this.copypastemenu.Opening += new System.ComponentModel.CancelEventHandler(this.copypastemenu_Opening);
-            // 
-            // copyresources
-            // 
             this.copyresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.Copy;
             this.copyresources.Name = "copyresources";
             this.copyresources.Size = new System.Drawing.Size(117, 22);
             this.copyresources.Text = "Copy";
             this.copyresources.Click += new System.EventHandler(this.copyresources_Click);
-            // 
-            // cutresources
-            // 
             this.cutresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.Cut;
             this.cutresources.Name = "cutresources";
             this.cutresources.Size = new System.Drawing.Size(117, 22);
             this.cutresources.Text = "Cut";
             this.cutresources.Click += new System.EventHandler(this.cutresources_Click);
-            // 
-            // toolStripSeparator1
-            // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.toolStripSeparator1.Size = new System.Drawing.Size(114, 6);
-            // 
-            // pasteresources
-            // 
             this.pasteresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.Paste;
             this.pasteresources.Name = "pasteresources";
             this.pasteresources.Size = new System.Drawing.Size(117, 22);
             this.pasteresources.Text = "Paste";
             this.pasteresources.Click += new System.EventHandler(this.pasteresources_Click);
-            // 
-            // replaceresources
-            // 
             this.replaceresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.Replace;
             this.replaceresources.Name = "replaceresources";
             this.replaceresources.Size = new System.Drawing.Size(117, 22);
             this.replaceresources.Text = "Replace";
             this.replaceresources.Click += new System.EventHandler(this.replaceresources_Click);
-            // 
-            // toolStripSeparator2
-            // 
             this.toolStripSeparator2.Name = "toolStripSeparator2";
             this.toolStripSeparator2.Size = new System.Drawing.Size(114, 6);
-            // 
-            // removeresources
-            // 
             this.removeresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
             this.removeresources.Name = "removeresources";
             this.removeresources.Size = new System.Drawing.Size(117, 22);
             this.removeresources.Text = "Remove";
             this.removeresources.Click += new System.EventHandler(this.removeresources_Click);
-            // 
-            // images
-            // 
             this.images.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("images.ImageStream")));
             this.images.TransparentColor = System.Drawing.Color.Transparent;
             this.images.Images.SetKeyName(0, "Folder.ico");
@@ -162,9 +126,6 @@ namespace CodeImp.DoomBuilder.Controls
             this.images.Images.SetKeyName(4, "FileLocked.ico");
             this.images.Images.SetKeyName(5, "PK3Locked.ico");
             this.images.Images.SetKeyName(6, "Loader.gif");
-            // 
-            // resourceitems
-            // 
             this.resourceitems.AllowDrop = true;
             this.resourceitems.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.resourceitems.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
@@ -193,14 +154,8 @@ namespace CodeImp.DoomBuilder.Controls
             this.resourceitems.DragOver += new System.Windows.Forms.DragEventHandler(this.resourceitems_DragOver);
             this.resourceitems.DoubleClick += new System.EventHandler(this.resourceitems_DoubleClick);
             this.resourceitems.KeyUp += new System.Windows.Forms.KeyEventHandler(this.resourceitems_KeyUp);
-            // 
-            // column
-            // 
             this.column.Text = "Resource location";
             this.column.Width = 200;
-            // 
-            // ResourceListEditor
-            // 
             this.AllowDrop = true;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

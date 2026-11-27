@@ -40,9 +40,9 @@ using CodeImp.DoomBuilder.BuilderModes.ClassicModes;
 namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Sectors Mode",
-			  SwitchAction = "sectorsmode",		// Action name used to switch to this mode
-			  ButtonImage = "SectorsMode.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 200,	// Position of the button (lower is more to the left)
+			  SwitchAction = "sectorsmode",
+			  ButtonImage = "SectorsMode.png",
+			  ButtonOrder = int.MinValue + 200,
 			  ButtonGroup = "000_editing",
 			  UseByDefault = true,
 			  SafeStartMode = true)]
@@ -51,44 +51,35 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		#region ================== Constants
 
-		private const int MAX_SECTOR_LABELS = 256; //mxd
+		private const int MAX_SECTOR_LABELS = 256;
 
 		#endregion
 
 		#region ================== Variables
 
-		// Highlighted item
 		private Sector highlighted;
 		private readonly Association highlightasso;
 
-		// Interface
 		new private bool editpressed;
 
-		// Labels
 		private Dictionary<Sector, TextLabel[]> labels;
 		private List<ITextLabel> torenderlabels;
 
-		//mxd. Effects
 		private readonly Dictionary<int, string[]> effects;
 		
-		//mxd. Cached overlays stuff
 		private FlatVertex[] overlayGeometry;
 		private Dictionary<Sector, string[]> selectedEffectLabels;
 		private Dictionary<Sector, string[]> unselectedEffectLabels;
 
-		// The blockmap makes synchronized editing faster
 		BlockMap<BlockEntry> blockmap;
 		bool addedlinedefstoblockmap;
 
-		// Stores sizes of the text for text labels so that they only have to be computed once
 		private Dictionary<string, float> textlabelsizecache;
 
 		private ConcurrentDictionary<Thing, bool> determinedsectorthings;
 
-		// Sectors that will be edited
 		private ICollection<Sector> editsectors;
 
-		// Autosave
 		private bool allowautosave;
 
 		#endregion
@@ -101,14 +92,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public SectorsMode()
 		{
 			highlightasso = new Association(renderer);
 
 			textlabelsizecache = new Dictionary<string, float>();
 
-			//mxd
 			effects = new Dictionary<int, string[]>();
 			foreach(SectorEffectInfo info in General.Map.Config.SortedSectorEffects) 
 			{
@@ -117,17 +106,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose old labels
 				foreach(TextLabel[] lbl in labels.Values)
 					foreach(TextLabel l in lbl) l.Dispose();
 
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -136,20 +121,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This makes a CRC for the selection
-		/*public int CreateSelectionCRC()
-		{
-			CRC crc = new CRC();
-			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
-			crc.Add(orderedselection.Count);
-			foreach(Sector s in orderedselection)
-			{
-				crc.Add(s.FixedIndex);
-			}
-			return (int)(crc.Value & 0xFFFFFFFF);
-		}*/
 
-		//mxd. This makes a CRC for given selection
 		private static int CreateSelectionCRC(ICollection<Sector> selection) 
 		{
 			CRC crc = new CRC();
@@ -158,22 +130,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return (int)(crc.Value & 0xFFFFFFFF);
 		}
 
-		// This sets up new labels
 		private void SetupLabels()
 		{
 			if(labels != null)
 			{
-				// Dispose old labels
 				foreach(TextLabel[] lbl in labels.Values)
 					foreach(TextLabel l in lbl) l.Dispose();
 			}
 
-			// Make text labels for sectors
-			PixelColor c = (General.Settings.UseHighlight ? General.Colors.Highlight : General.Colors.Selection); //mxd
+			PixelColor c = (General.Settings.UseHighlight ? General.Colors.Highlight : General.Colors.Selection);
 			labels = new Dictionary<Sector, TextLabel[]>(General.Map.Map.Sectors.Count);
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
-				// Setup labels
 				TextLabel[] labelarray = new TextLabel[s.Labels.Count];
 				for(int i = 0; i < s.Labels.Count; i++)
 				{
@@ -189,47 +157,38 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This updates the overlay
 		private void UpdateOverlay()
 		{
 			if(General.Map.Map.IsSafeToAccess && renderer.StartOverlay(true))
 			{
-				// Go for all selected sectors
 				ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 				
-				//mxd. Render selected sectors
 				if(General.Settings.UseHighlight) 
 				{
 					renderer.RenderHighlight(overlayGeometry, General.Colors.Selection.WithAlpha(64).ToInt());
 				}
 
-				//mxd. Render highlighted sector
 				if(General.Settings.UseHighlight && highlighted != null) 
 				{
 					renderer.RenderHighlight(highlighted.FlatVertices, General.Colors.Highlight.WithAlpha(64).ToInt());
 				}
 
-				//mxd. Render comments
 				if(General.Map.UDMF && General.Settings.RenderComments)
 				{
 					foreach(Sector s in General.Map.Map.Sectors) RenderComment(s);
 				}
 
-				// TODO: put this in UpdateToRenderLabels, too?
 				if(BuilderPlug.Me.ViewSelectionNumbers && orderedselection.Count < MAX_SECTOR_LABELS) 
 				{
 					List<ITextLabel> torender = new List<ITextLabel>(orderedselection.Count);
 					foreach(Sector s in orderedselection) 
 					{
-						//mxd. Self-referencing (and probably some other) sectors don't have labels...
 						if(labels[s].Length == 0) continue;
 						
-						// Render labels
 						TextLabel[] labelarray = labels[s];
 						float requiredsize = (labelarray[0].TextSize.Height / 2) / renderer.Scale;
 						for(int i = 0; i < s.Labels.Count; i++) 
 						{
-							// Render only when enough space for the label to see
 							if(!string.IsNullOrEmpty(labelarray[i].Text) && requiredsize < s.Labels[i].radius)
 								torender.Add(labelarray[i]);
 						}
@@ -237,14 +196,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.RenderText(torender);
 				}
 
-				// Render effect and tag labels
 				renderer.RenderText(torenderlabels);
 				
 				renderer.Finish();
 			}
 		}
 
-		//mxd
 		private string[] GetEffectText(Sector s) 
 		{
 			string tagstr = string.Empty;
@@ -252,7 +209,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			string effectstr = string.Empty;
 			string effectstrshort = string.Empty;
 
-			// Make effect text
 			if(s.Effect != 0)
 			{
 				if(effects.ContainsKey(s.Effect))
@@ -262,7 +218,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				effectstrshort = "E" + s.Effect;
 			}
 
-			// Make tag text
 			if(s.Tag != 0)
 			{
 				if(s.Tags.Count > 1)
@@ -279,7 +234,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Combine them
 			string[] result = new[] { string.Empty, string.Empty };
 			if(s.Effect != 0 && s.Tag != 0)
 			{
@@ -300,24 +254,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return result;
 		}
 
-		//mxd
 		private void UpdateOverlaySurfaces() 
 		{
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			List<FlatVertex> vertsList = new List<FlatVertex>();
 			
-			// Go for all selected sectors
 			foreach(Sector s in orderedselection) vertsList.AddRange(s.FlatVertices);
 			overlayGeometry = vertsList.ToArray();
 		}
 
-		//mxd
 		private void UpdateEffectLabels()
 		{
 			selectedEffectLabels = new Dictionary<Sector, string[]>();
 			unselectedEffectLabels = new Dictionary<Sector, string[]>();
 
-			//update effect labels for selected sectors
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			foreach(Sector s in orderedselection) 
 			{
@@ -326,7 +276,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					selectedEffectLabels.Add(s, labelText);
 			}
 
-			//update effect labels for unselected sectors
 			orderedselection = General.Map.Map.GetSelectedSectors(false);
 			foreach(Sector s in orderedselection) 
 			{
@@ -338,9 +287,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			UpdateToRenderLabels();
 		}
 
-		// Refresh label text only for sectors changed by the properties dialog.
-		// Rebuilding both selected and unselected label dictionaries scanned every
-		// sector after even a brightness-only edit and was noticeable on MAPZ5.
 		private void UpdateEffectLabels(IEnumerable<Sector> changedsectors)
 		{
 			foreach(Sector sector in changedsectors)
@@ -376,14 +322,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				foreach (KeyValuePair<Sector, string[]> group in labelsGroup)
 				{
-					// Pick which text variant to use
 					TextLabel[] labelarray = labels[group.Key];
 					for (int i = 0; i < group.Key.Labels.Count; i++)
 					{
 						TextLabel l = labelarray[i];
 						l.Color = General.Colors.InfoLine;
 
-						// Render only when enough space for the label to see
 						if (!textlabelsizecache.ContainsKey(group.Value[0]))
 							textlabelsizecache[group.Value[0]] = General.Interface.MeasureString(group.Value[0], l.Font).Width;
 
@@ -418,63 +362,46 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Support function for joining and merging sectors
 		private void JoinMergeSectors(bool removelines)
 		{
-			// Remove lines in betwen joining sectors?
 			if(removelines)
 			{
-				// Go for all selected linedefs
 				List<Linedef> selectedlines = new List<Linedef>(General.Map.Map.GetSelectedLinedefs(true));
 				foreach(Linedef ld in selectedlines)
 				{
-					// Front and back side?
 					if((ld.Front != null) && (ld.Back != null))
 					{
-						// Both a selected sector, but not the same?
 						if(ld.Front.Sector.Selected && ld.Back.Sector.Selected &&
 						   (ld.Front.Sector != ld.Back.Sector))
 						{
-							// Remove this line
 							ld.Dispose();
 						}
 					}
 				}
 			}
 
-			// Find the first sector that is not disposed
 			List<Sector> orderedselection = new List<Sector>(General.Map.Map.GetSelectedSectors(true));
 			Sector first = null;
 			foreach(Sector s in orderedselection)
 				if(!s.IsDisposed) { first = s; break; }
 			
-			// Join all selected sectors with the first
 			for(int i = 0; i < orderedselection.Count; i++)
 				if((orderedselection[i] != first) && !orderedselection[i].IsDisposed)
 					orderedselection[i].Join(first);
 
-			// Clear selection
 			General.Map.Map.ClearAllSelected();
 			
-			// Update
 			General.Map.Map.Update();
 			
-			// Make text labels for sectors
 			SetupLabels();
 			UpdateSelectedLabels();
 		}
 
-		// This highlights a new item
 		private void Highlight(Sector s)
 		{
-			// Often we can get away by simply undrawing the previous
-			// highlight and drawing the new highlight. But if associations
-			// are or were drawn we need to redraw the entire display.
 
-			// Previous association highlights something?
 			bool completeredraw = (highlighted != null) && (highlighted.Tag != 0 || Association.SectorHasUDMFFieldAssociations(highlighted));
 
-			// Set highlight association
 			if(s != null && (s.Tag != 0 || Association.SectorHasUDMFFieldAssociations(s)))
 			{
 				highlightasso.Set(s);
@@ -484,10 +411,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				highlightasso.Clear();
 			}
 
-			// New association highlights something?
 			if((s != null) && (s.Tag != 0 || Association.SectorHasUDMFFieldAssociations(s))) completeredraw = true;
 
-			// Change label color
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
 				TextLabel[] labelarray = labels[highlighted];
@@ -495,7 +420,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				foreach(TextLabel l in labelarray) l.Color = c;
 			}
 			
-			// Change label color
 			if((s != null) && !s.IsDisposed)
 			{
 				TextLabel[] labelarray = labels[s];
@@ -505,31 +429,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			UpdateToRenderLabels();
 
-			// If we're changing associations, then we
-			// need to redraw the entire display
 			if (completeredraw)
 			{
-				// Set new highlight and redraw completely
 				highlighted = s;
 				General.Interface.RedrawDisplay();
 			}
 			else
 			{
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Undraw previous highlight
 					if((highlighted != null) && !highlighted.IsDisposed)
 						renderer.PlotSector(highlighted);
 
-					// Set new highlight
 					highlighted = s;
 
-					// Render highlighted item
 					if((highlighted != null) && !highlighted.IsDisposed)
 						renderer.PlotSector(highlighted, General.Colors.Highlight);
 	
-					// Done
 					renderer.Finish();
 				}
 				
@@ -537,35 +453,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Present();
 			}
 
-			// Show highlight info
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
 				General.Interface.ShowSectorInfo(highlighted);
 			}
 			else
 			{
-				General.Interface.Display.HideToolTip(); //mxd
+				General.Interface.Display.HideToolTip();
 				General.Interface.HideInfo();
 			}
 		}
 
-		// This selectes or deselects a sector
 		private void SelectSector(Sector s, bool selectstate, bool update)
 		{
 			bool selectionchanged = false;
 
 			if(!s.IsDisposed)
 			{
-				// Select the sector?
 				if(selectstate && !s.Selected)
 				{
 					s.Selected = true;
 					selectionchanged = true;
 					
-					// Setup labels
 					if(update) 
 					{ 
-						//mxd
 						string selectedCount = General.Map.Map.SelectedSectorsCount.ToString();
 						PixelColor c = (General.Settings.UseHighlight ? General.Colors.Highlight : General.Colors.Selection);
 						TextLabel[] labelarray = labels[s];
@@ -578,13 +489,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						UpdateEffectLabels();
 					}
 				}
-				// Deselect the sector?
 				else if(!selectstate && s.Selected)
 				{
 					s.Selected = false;
 					selectionchanged = true;
 
-					// Clear labels
 					if(update) 
 					{
 						TextLabel[] labelarray = labels[s];
@@ -595,15 +504,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							l.Color = General.Colors.InfoLine;
 						}
 
-						// Update all other labels
 						UpdateSelectedLabels();
 					}
 				}
 
-				// Selection changed?
 				if(selectionchanged)
 				{
-					// Make update lines selection
 					foreach(Sidedef sd in s.Sidedefs)
 					{
 						bool front, back;
@@ -612,19 +518,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						sd.Line.Selected = front | back;
 					}
 
-					//mxd. Also (de)select things?
 					if(General.Interface.AltState ^ BuilderPlug.Me.SyncronizeThingEdit)
 					{
 						List<BlockEntry> belist = blockmap.GetSquareRange(s.BBox);
-						HashSet<Thing> detthings = new HashSet<Thing>(); // Things that still need their sector to be determined
-						ConcurrentBag<Thing> selthings = new ConcurrentBag<Thing>(); // Things that have to have their selection status changed
+						HashSet<Thing> detthings = new HashSet<Thing>();
+						ConcurrentBag<Thing> selthings = new ConcurrentBag<Thing>();
 
 						foreach (BlockEntry be in belist)
 						{
 							foreach(Thing t in be.Things)
 							{
-								// If the thing isn't cached we need to add it to the list of things that need their sector to be determined,
-								// otherwise (if they are cached) add them to the list of things that have to have their selection status changed
 								if (!determinedsectorthings.ContainsKey(t))
 									detthings.Add(t);
 								else if (t.Sector == s && t.Selected != s.Selected)
@@ -632,15 +535,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							}
 						}
 
-						// Determine sectors of things in parallel. If there's a match add the thing to the list of things that have to have their selection status changed
 						Parallel.ForEach(detthings, t => {
 							t.DetermineSector(blockmap);
-							determinedsectorthings[t] = true; // Add to cache
+							determinedsectorthings[t] = true;
 							if (t.Sector == s && t.Selected != s.Selected) selthings.Add(t);
 						});
 
-						// Finally change the selection status. This has be done here (and not in parallel), since changing the Selected property
-						// runs some methods that are not threadsafe
 						foreach (Thing t in selthings)
 							t.Selected = s.Selected;
 					}
@@ -654,19 +554,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This updates labels from the selected sectors
 		private void UpdateSelectedLabels()
 		{
-			// Go for all labels in all selected sectors
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
-			PixelColor c = (General.Settings.UseHighlight ? General.Colors.Highlight : General.Colors.Selection); //mxd
+			PixelColor c = (General.Settings.UseHighlight ? General.Colors.Highlight : General.Colors.Selection);
 			int index = 0;
 			foreach(Sector s in orderedselection)
 			{
 				TextLabel[] labelarray = labels[s];
 				foreach(TextLabel l in labelarray)
 				{
-					// Make sure the text and color are right
 					int labelnum = index + 1;
 					l.Text = labelnum.ToString();
 					l.Color = c;
@@ -674,18 +571,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				index++;
 			}
 
-			//mxd
 			UpdateEffectLabels();
 		}
 
-		//mxd
 		private bool IsInSelectionRect(Sector s, List<Line2D> selectionOutline) 
 		{
 			if(selectionrect.Contains(s.BBox)) return true;
 
 			if(BuilderPlug.Me.MarqueSelectTouching && s.BBox.IntersectsWith(selectionrect)) 
 			{
-				//check endpoints
 				foreach(Sidedef side in s.Sidedefs) 
 				{
 					if((selectionrect.Contains((float)side.Line.Start.Position.x, (float)side.Line.Start.Position.y)
@@ -693,7 +587,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						return true;
 				}
 
-				//check line intersections
 				foreach(Sidedef side in s.Sidedefs) 
 				{
 					foreach(Line2D line in selectionOutline) 
@@ -706,10 +599,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return false;
 		}
 
-		//mxd. Gets map elements inside of selectionoutline and sorts them by distance to targetpoint
 		private List<Sector> GetOrderedSelection(Vector2D targetpoint, List<Line2D> selectionoutline)
 		{
-			// Gather affected sectors
 			List<Sector> result = new List<Sector>();
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
@@ -718,12 +609,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(result.Count == 0) return result;
 
-			// Sort by distance to targetpoint
 			result.Sort(delegate(Sector s1, Sector s2)
 			{
 				if(s1 == s2) return 0;
 
-				// Get closest distance from s1 to selectstart
 				double closest1 = double.MaxValue;
 				foreach(Sidedef side in s1.Sidedefs)
 				{
@@ -732,7 +621,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(curdistance < closest1) closest1 = curdistance;
 				}
 
-				// Get closest distance from s2 to selectstart
 				double closest2 = double.MaxValue;
 				foreach(Sidedef side in s2.Sidedefs)
 				{
@@ -741,18 +629,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(curdistance < closest2) closest2 = curdistance;
 				}
 
-				// Return closer one
-				// biwa: the difference between closest1 and closest2 can exceed the capacity of int, and that
-				// sometimes seem to cause problems, resulting in the sorting to throw an ArgumentException
-				// because of inconsistent results. Making sure to only return -1, 0, or 1 seems to fix the issue
-				// See https://github.com/UltimateDoomBuilder/UltimateDoomBuilder/issues/1053
 				return (closest1 - closest2) < 0 ? -1 : ((closest1 - closest2) > 0 ? 1 : 0);
 			});
 
 			return result;
 		}
 
-		//mxd
 		public override void SelectMapElement(SelectableElement element)
 		{
 			Sector sector = element as Sector;
@@ -760,16 +642,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				SelectSector(sector, true, true);
 
-				// Update overlay
 				UpdateOverlaySurfaces();
 				UpdateSelectionInfo();
 			}
 		}
 
-		/// <summary>
-		/// Update the labels to render with the new scale before actually doing the rendering because zooming
-		/// will redraw the display, and the labels to render must be updated by then
-		/// </summary>
+		
+
+
+
 		public override void ZoomIn()
 		{
 			float z = renderer.Scale * (1.0f + General.Settings.ZoomFactor * 0.1f);
@@ -779,10 +660,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.ZoomIn();
 		}
 
-		/// <summary>
-		/// Update the labels to render with the new scale before actually doing the rendering because zooming
-		/// will redraw the display, and the labels to render must be updated by then
-		/// </summary>
+		
+
+
+
 		public override void ZoomOut()
 		{
 			float z = renderer.Scale * (1.0f / (1.0f + General.Settings.ZoomFactor * 0.1f));
@@ -792,10 +673,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.ZoomOut();
 		}
 
-		/// <summary>
-		/// Create a blockmap containing sectors and things. This is used to speed determining which sector a
-		/// thing is in when synchronized thing editing is enabled
-		/// </summary>
+		
+
+
+
 		private void CreateBlockmap()
 		{
 			RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
@@ -804,8 +685,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			blockmap.AddSectorsSet(General.Map.Map.Sectors);
 			blockmap.AddThingsSet(General.Map.Map.Things);
 
-			// Don't add linedefs here. They are only needed for paint select, so let's save some
-			// time (and add them when paint select is used t he first time)
 			addedlinedefstoblockmap = false;
 		}
 
@@ -818,58 +697,50 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.ShowHelp("e_sectors.html");
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 
-			// Return to this mode
 			General.Editing.ChangeMode(new SectorsMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 			renderer.SetPresentation(Presentation.Standard);
 
-			// Add toolbar buttons
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.CopyProperties);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.PasteProperties);
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions); //mxd
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorCopyPaste);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.ViewSelectionNumbers);
-			BuilderPlug.Me.MenusForm.ViewSelectionEffects.Text = "View Tags and Effects"; //mxd
+			BuilderPlug.Me.MenusForm.ViewSelectionEffects.Text = "View Tags and Effects";
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.ViewSelectionEffects);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors1);
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MakeDoor); //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors2); //mxd
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MakeDoor);
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors2);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MakeGradientBrightness);
-			if(General.Map.UDMF) General.Interface.AddButton(BuilderPlug.Me.MenusForm.GradientModeMenu); //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.GradientInterpolationMenu); //mxd
+			if(General.Map.UDMF) General.Interface.AddButton(BuilderPlug.Me.MenusForm.GradientModeMenu);
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.GradientInterpolationMenu);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MakeGradientFloors);
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MakeGradientCeilings);
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors3); //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching); //mxd
-			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton); //mxd
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SeparatorSectors3);
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching);
+			General.Interface.AddButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton);
 			if (General.Map.UDMF)
 			{
-				General.Interface.AddButton(BuilderPlug.Me.MenusForm.TextureOffsetLock, ToolbarSection.Geometry); //mxd
+				General.Interface.AddButton(BuilderPlug.Me.MenusForm.TextureOffsetLock, ToolbarSection.Geometry);
 				General.Interface.AddButton(BuilderPlug.Me.MenusForm.TextureOffset3DFloorLock, ToolbarSection.Geometry);
 			}
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 			
-			// Convert geometry selection to sectors only
 			General.Map.Map.ConvertSelection(SelectionType.Sectors);
 
-			//mxd. Update the tooltip
 			BuilderPlug.Me.MenusForm.SyncronizeThingEditButton.ToolTipText = "Synchronized Things Editing" + Environment.NewLine + BuilderPlug.Me.MenusForm.SyncronizeThingEditSectorsItem.ToolTipText;
 
-			// Create the blockmap
 			CreateBlockmap();
 
-			// Select things in the selected sectors if synchronized thing editing is enabled
 			if(BuilderPlug.Me.SyncronizeThingEdit)
 			{
 				ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
@@ -882,7 +753,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						foreach (Thing t in be.Things)
 						{
-							// Always determine the thing's current sector because it might have change since the last determination
 							t.DetermineSector(blockmap);
 
 							if (t.Sector == s && t.Selected != s.Selected) t.Selected = s.Selected;
@@ -893,78 +763,65 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 
-			// Make text labels for sectors
 			SetupLabels();
 			
-			// Update
 			UpdateSelectedLabels();
-			UpdateOverlaySurfaces();//mxd
-			UpdateSelectionInfo(); //mxd
+			UpdateOverlaySurfaces();
+			UpdateSelectionInfo();
 
-			// By default we allow autosave
 			allowautosave = true;
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
-			// Remove toolbar buttons
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.CopyProperties);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.PasteProperties);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.PastePropertiesOptions);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorCopyPaste);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ViewSelectionNumbers);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ViewSelectionEffects);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors1);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MakeDoor); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors2); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MakeDoor);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors2);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MakeGradientBrightness);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.GradientModeMenu); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.GradientInterpolationMenu); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.GradientModeMenu);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.GradientInterpolationMenu);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MakeGradientFloors);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MakeGradientCeilings);
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors3); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton); //mxd
-			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.TextureOffsetLock); //mxd
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SeparatorSectors3);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.MarqueSelectTouching);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.SyncronizeThingEditButton);
+			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.TextureOffsetLock);
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.TextureOffset3DFloorLock);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 			
-			// Keep only sectors selected
 			General.Map.Map.ClearSelectedLinedefs();
 			
-			// Going to EditSelectionMode?
 			EditSelectionMode mode = General.Editing.NewMode as EditSelectionMode;
 			if(mode != null)
 			{
-				// Not pasting anything?
 				if(!mode.Pasting)
 				{
-					// No selection made? But we have a highlight!
 					if((General.Map.Map.GetSelectedSectors(true).Count == 0) && (highlighted != null))
 					{
-						// Make the highlight the selection
 						SelectSector(highlighted, true, false);
-						UpdateSelectedLabels(); //mxd
+						UpdateSelectedLabels();
 					}
 				}
 			}
 			
-			// Hide highlight info and tooltip
 			General.Interface.HideInfo();
-			General.Interface.Display.HideToolTip(); //mxd
+			General.Interface.Display.HideToolTip();
 		}
 		
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
-			List<Line3D> eventlines = new List<Line3D>(); //mxd
+			List<Line3D> eventlines = new List<Line3D>();
 			
-			// Render lines and vertices
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -977,7 +834,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha);
@@ -986,10 +842,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render overlay
 			UpdateOverlay();
 
-			// Render selection
 			if(renderer.StartOverlay(false)) 
 			{
 				if (highlighted != null && !highlighted.IsDisposed) highlightasso.Render();
@@ -1001,16 +855,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.Present();
 		}
 
-		// Selection
 		protected override void OnSelectBegin()
 		{
-			// Item highlighted?
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Redraw highlight to show selection
 					renderer.PlotSector(highlighted);
 					renderer.Finish();
 					renderer.Present();
@@ -1020,28 +870,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnSelectBegin();
 		}
 
-		// End selection
 		protected override void OnSelectEnd()
 		{
-			// Not stopping from multiselection?
 			if(!selecting)
 			{
-				// Item highlighted?
 				if((highlighted != null) && !highlighted.IsDisposed)
 				{
-					//mxd. Flip selection
 					SelectSector(highlighted, !highlighted.Selected, true);
 					
-					// Update display
 					if(renderer.StartPlotter(false))
 					{
-						// Render highlighted item
 						renderer.PlotSector(highlighted, General.Colors.Highlight);
 						renderer.Finish();
 						renderer.Present();
 					}
 
-					// Update overlay
 					TextLabel[] labelarray = labels[highlighted];
 					PixelColor c;
 					
@@ -1051,23 +894,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						c = General.Colors.InfoLine;
 
 					foreach (TextLabel l in labelarray) l.Color = c;
-					UpdateOverlaySurfaces(); //mxd
+					UpdateOverlaySurfaces();
 					UpdateOverlay();
 					renderer.Present();
 
-					//mxd. Thing selection state may've changed
 					if(General.Interface.AltState ^ BuilderPlug.Me.SyncronizeThingEdit) General.Interface.RedrawDisplay();
 				}
-				else if(BuilderPlug.Me.AutoClearSelection) //mxd
+				else if(BuilderPlug.Me.AutoClearSelection)
 				{
 					if(General.Map.Map.SelectedSectorsCount > 0)
 					{
 						General.Map.Map.ClearSelectedLinedefs();
 						General.Map.Map.ClearSelectedSectors();
-						UpdateOverlaySurfaces(); //mxd
+						UpdateOverlaySurfaces();
 					}
 
-					//mxd
 					if(BuilderPlug.Me.SyncronizeThingEdit && General.Map.Map.SelectedThingsCount > 0)
 					{
 						General.Map.Map.ClearSelectedThings();
@@ -1076,13 +917,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					General.Interface.RedrawDisplay();
 				}
 
-				UpdateSelectionInfo(); //mxd
+				UpdateSelectionInfo();
 			}
 
 			base.OnSelectEnd();
 		}
 
-		// Start editing
 		protected override void OnEditBegin()
 		{
 			if(General.Map.Map.GetSelectedSectors(true).Count != 0)
@@ -1090,43 +930,36 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				editpressed = true;
 				editsectors = General.Map.Map.GetSelectedSectors(true);
 			}
-			// Item highlighted?
 			else if((highlighted != null) && !highlighted.IsDisposed)
 			{
-				// Edit pressed in this mode
 				editpressed = true;
 
-				// Highlighted item not selected?
 				if (!highlighted.Selected)
 				{
-					// Make this the only selection
 					General.Map.Map.ClearSelectedSectors();
 					General.Map.Map.ClearSelectedLinedefs();
 
 					editsectors = new List<Sector> { highlighted };
 
-					UpdateSelectedLabels(); //mxd
-					UpdateOverlaySurfaces(); //mxd
-					UpdateSelectionInfo(); //mxd
+					UpdateSelectedLabels();
+					UpdateOverlaySurfaces();
+					UpdateSelectionInfo();
 					General.Interface.RedrawDisplay();
 				}
-				else // Highlight is selected, so take all selected sectors
+				else
 				{
 					editsectors = General.Map.Map.GetSelectedSectors(true);
 				}
 
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Redraw highlight to show selection
 					renderer.PlotSector(highlighted, General.Colors.Highlight);
 					renderer.Finish();
 					renderer.Present();
 				}
 			}
-			else if(!selecting && BuilderPlug.Me.AutoDrawOnEdit) //mxd. We don't want to draw while multiselecting
+			else if(!selecting && BuilderPlug.Me.AutoDrawOnEdit)
 			{
-				// Start drawing mode
 				DrawGeometryMode drawmode = new DrawGeometryMode();
 				bool snaptogrid = General.Interface.ShiftState ^ General.Interface.SnapToGrid;
 				bool snaptonearest = General.Interface.CtrlState ^ General.Interface.AutoMerge;
@@ -1141,18 +974,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			base.OnEditBegin();
 		}
 
-		// Done editing
 		protected override void OnEditEnd()
 		{
-			// Edit pressed in this mode?
-			if(editpressed)
+			if(editpressed && !EditReleaseInterrupted)
 			{
 				if(editsectors?.Count > 0)
 				{
 					if(General.Interface.IsActiveWindow)
 					{
-						// Prevent autosave while the editing dialog is shown. Only changes to
-						// sector tags can affect the renderer's 3D-floor line markers.
 						allowautosave = false;
 						int oldtagsignature = GetSectorTagSignature(editsectors);
 
@@ -1168,28 +997,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 
 						if(oldtagsignature != GetSectorTagSignature(editsectors))
-							General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+							General.Map.Renderer2D.UpdateExtraFloorFlag();
 
 						UpdateEffectLabels(editsectors);
 
-						UpdateOverlaySurfaces(); //mxd
+						UpdateOverlaySurfaces();
 						General.Interface.RedrawDisplay();
 					}
 				}
 
-				UpdateSelectionInfo(); //mxd
+				UpdateSelectionInfo();
 			}
 
 			editpressed = false;
 			base.OnEditEnd();
 		}
 
-		//mxd
 		private void sectorEditForm_OnValuesChanged(object sender, EventArgs e)
 		{
-			// The dialog already marks only the sectors it changed. Updating every
-			// sector retriangulates the whole map and causes multi-second stalls on
-			// large maps, even for a simple brightness change.
 			if(editsectors != null)
 			{
 				foreach(Sector sector in editsectors)
@@ -1213,49 +1038,40 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
-			if(panning) return; //mxd. Skip all this jazz while panning
+			if(panning) return;
 
-			//mxd
 			if(selectpressed && !editpressed && !selecting) 
 			{
-				// Check if moved enough pixels for multiselect
 				Vector2D delta = mousedownpos - mousepos;
 				if((Math.Abs(delta.x) > BuilderPlug.Me.MouseSelectionThreshold) ||
 				   (Math.Abs(delta.y) > BuilderPlug.Me.MouseSelectionThreshold)) 
 				{
-					// Start multiselecting
 					StartMultiSelection();
 				}
 			}
-			else if(paintselectpressed && !editpressed && !selecting) //mxd. Drag-select
+			else if(paintselectpressed && !editpressed && !selecting)
 			{
-				// If linedefs were not added to the blockmap yet add them here
 				if (!addedlinedefstoblockmap)
 				{
 					blockmap.AddLinedefsSet(General.Map.Map.Linedefs);
 					addedlinedefstoblockmap = true;
 				}
 
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedefRange(mousemappos, BuilderPlug.Me.HighlightRange / renderer.Scale);
 				Sector s = null;
 
 				if(l != null) 
 				{
-					// Check on which side of the linedef the mouse is
 					double side = l.SideOfLine(mousemappos);
 					if(side > 0) 
 					{
-						// Is there a sidedef here?
 						if(l.Back != null) s = l.Back.Sector;
 					} 
 					else 
 					{
-						// Is there a sidedef here?
 						if(l.Front != null) s = l.Front.Sector;
 					}
 
@@ -1263,7 +1079,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						if(s != highlighted) 
 						{
-							//toggle selected state
 							highlighted = s;
 							if(General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
 								SelectSector(highlighted, true, true);
@@ -1272,8 +1087,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							else
 								SelectSector(highlighted, !highlighted.Selected, true);
 
-							// Update entire display
-							UpdateOverlaySurfaces();//mxd
+							UpdateOverlaySurfaces();
 							General.Interface.RedrawDisplay();
 						}
 					} 
@@ -1281,57 +1095,46 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						Highlight(null);
 
-						// Update entire display
 						General.Interface.RedrawDisplay();
 					}
 
-					UpdateSelectionInfo(); //mxd
+					UpdateSelectionInfo();
 				}
 			} 
-			else if(e.Button == MouseButtons.None) // Not holding any buttons?
+			else if(e.Button == MouseButtons.None)
 			{
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedef(mousemappos);
 				if(l != null)
 				{
-					// Check on which side of the linedef the mouse is
 					double side = l.SideOfLine(mousemappos);
 					if(side > 0)
 					{
-						// Is there a sidedef here?
 						if(l.Back != null)
 						{
-							// Highlight if not the same
 							if(l.Back.Sector != highlighted) Highlight(l.Back.Sector);
 						}
 						else
 						{
-							// Highlight nothing
 							if(highlighted != null) Highlight(null);
 						}
 					}
 					else
 					{
-						// Is there a sidedef here?
 						if(l.Front != null)
 						{
-							// Highlight if not the same
 							if(l.Front.Sector != highlighted) Highlight(l.Front.Sector);
 						}
 						else
 						{
-							// Highlight nothing
 							if(highlighted != null) Highlight(null);
 						}
 					}
 				}
 				else
 				{
-					// Highlight nothing
 					if(highlighted != null) Highlight(null);
 				}
 
-				//mxd. Show tooltip?
 				if(General.Map.UDMF && General.Settings.RenderComments && mouselastpos != mousepos && highlighted != null && !highlighted.IsDisposed && highlighted.Fields.ContainsKey("comment"))
 				{
 					string comment = highlighted.Fields.GetValue("comment", string.Empty);
@@ -1346,16 +1149,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			} 
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(null);
 		}
 
-		//mxd
 		protected override void OnPaintSelectBegin() 
 		{
 			if(highlighted != null) 
@@ -1367,32 +1167,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				else
 					SelectSector(highlighted, !highlighted.Selected, true);
 
-				// Update entire display
-				UpdateOverlaySurfaces();//mxd
+				UpdateOverlaySurfaces();
 				General.Interface.RedrawDisplay();
 			}
 
 			base.OnPaintSelectBegin();
 		}
 
-		// Mouse wants to drag
 		protected override void OnDragStart(MouseEventArgs e)
 		{
 			base.OnDragStart(e);
 
-			// Edit button used?
 			if(editpressed || General.Actions.CheckActionActive(null, "classicedit"))
 			{
-				// Anything highlighted?
 				if((highlighted != null) && !highlighted.IsDisposed)
 				{
 					ICollection<Sector> dragsectors;
 					ICollection<Thing> dragthings = null;
 
-					// Highlighted item not selected?
 					if (!highlighted.Selected)
 					{
-						// Select only this sector for dragging
 						General.Map.Map.ClearSelectedSectors();
 						dragsectors = new List<Sector> { highlighted };
 
@@ -1400,28 +1194,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						if (BuilderPlug.Me.SyncronizeThingEdit)
 							dragthings = General.Map.Map.Things.Where(t => t.Sector == highlighted).ToList();
 
-						UpdateOverlaySurfaces(); //mxd
+						UpdateOverlaySurfaces();
 					}
 					else
 					{
 						dragsectors = General.Map.Map.GetSelectedSectors(true);
 					}
 
-					// Start dragging the selection
-					if(!BuilderPlug.Me.DontMoveGeometryOutsideMapBoundary || CanDrag(dragsectors)) //mxd
+					if(!BuilderPlug.Me.DontMoveGeometryOutsideMapBoundary || CanDrag(dragsectors))
 						General.Editing.ChangeMode(new DragSectorsMode(mousedownmappos, dragsectors, dragthings));
 				}
 			}
 		}
 
-		//mxd. Check if any selected sector is outside of map boundary
 		private bool CanDrag(ICollection<Sector> dragsectors) 
 		{
 			int unaffectedCount = 0;
 
 			foreach(Sector s in dragsectors) 
 			{
-				// Make sure the sector is inside the map boundary
 				foreach(Sidedef sd in s.Sidedefs) 
 				{
 					if(sd.Line.Start.Position.x < General.Map.Config.LeftBoundary || sd.Line.Start.Position.x > General.Map.Config.RightBoundary
@@ -1451,7 +1242,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		//mxd. This is called wheh selection ends
 		protected override void OnEndMultiSelection()
 		{
 			bool selectionvolume = ((Math.Abs(base.selectionrect.Width) > 0.1f) && (Math.Abs(base.selectionrect.Height) > 0.1f));
@@ -1466,33 +1256,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					new Line2D(selectionrect.Left, selectionrect.Bottom, selectionrect.Left, selectionrect.Top)
 				};
 				
-				// (De)select sectors
 				switch(marqueSelectionMode) 
 				{
 					case MarqueSelectionMode.SELECT:
-						// Get ordered selection
 						List<Sector> selectresult = GetOrderedSelection(base.selectstart, selectionoutline);
 
-						// First deselect everything...
 						foreach(Sector s in General.Map.Map.Sectors) SelectSector(s, false, false);
 						
-						// Then select sectors in correct order
 						foreach(Sector s in selectresult) SelectSector(s, true, false);
 						break;
 
 					case MarqueSelectionMode.ADD:
-						// Get ordered selection
 						List<Sector> addresult = GetOrderedSelection(selectstart, selectionoutline);
 
-						// First deselect everything inside of selection...
 						foreach(Sector s in addresult) SelectSector(s, false, false);
 
-						// Then reselect in correct order
 						foreach(Sector s in addresult) SelectSector(s, true, false);
 						break;
 
 					case MarqueSelectionMode.SUBTRACT:
-						// Selection order doesn't matter here
 						foreach(Sector s in General.Map.Map.Sectors) 
 						{
 							if(!s.Selected) continue;
@@ -1501,9 +1283,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						break;
 
-					// Should be Intersect selection mode
 					default: 
-						// Selection order doesn't matter here
 						foreach(Sector s in General.Map.Map.Sectors) 
 						{
 							if(!s.Selected) continue;
@@ -1513,11 +1293,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 				}
 
-				// Make sure all linedefs reflect selected sectors
 				foreach(Sidedef sd in General.Map.Map.Sidedefs)
 					sd.Line.Selected = sd.Sector.Selected || (sd.Other != null && sd.Other.Sector.Selected);
 
-				//mxd. Clear labels for unselected sectors
 				if(marqueSelectionMode != MarqueSelectionMode.ADD) 
 				{
 					ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(false);
@@ -1528,9 +1306,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				UpdateSelectedLabels(); //mxd
-				UpdateSelectionInfo(); //mxd
-				UpdateOverlaySurfaces(); //mxd
+				UpdateSelectedLabels();
+				UpdateSelectionInfo();
+				UpdateOverlaySurfaces();
 			}
 			
 			base.OnEndMultiSelection();
@@ -1538,12 +1316,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		// This is called when the selection is updated
 		protected override void OnUpdateMultiSelection()
 		{
 			base.OnUpdateMultiSelection();
 
-			// Render selection
 			if(renderer.StartOverlay(true))
 			{
 				RenderMultiSelection();
@@ -1552,16 +1328,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// When copying
 		public override bool OnCopyBegin()
 		{
-			// No selection made? But we have a highlight!
 			if((General.Map.Map.GetSelectedSectors(true).Count == 0) && (highlighted != null))
 			{
-				// Make the highlight the selection
 				SelectSector(highlighted, true, false);
 
-				//mxd. Actually, we want it marked, not selected
 				bool result = base.OnCopyBegin();
 				SelectSector(highlighted, false, false);
 				return result;
@@ -1570,86 +1342,68 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return base.OnCopyBegin();
 		}
 
-		// When undo is used
 		public override bool OnUndoBegin()
 		{
-			// Clear ordered selection
 			General.Map.Map.ClearAllSelected();
 
 			return base.OnUndoBegin();
 		}
 
-		// When undo is performed
 		public override void OnUndoEnd()
 		{
-			// Recreate the blockmap to not include the potentially un-done sectors and things anymore
 			CreateBlockmap();
 
-			// Select changed map elements
 			if (BuilderPlug.Me.SelectChangedafterUndoRedo)
 			{
 				General.Map.Map.SelectMarkedGeometry(true, true);
 				General.Map.Map.ConvertSelection(SelectionType.Sectors);
 			}
 
-			// Clear the cache of things that already got their sector determined
 			determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 
-			// If something is highlighted make sure to update the association so that it contains valid data
 			if (highlighted != null && !highlighted.IsDisposed)
 				highlightasso.Set(highlighted);
 
-			// Clear labels
 			SetupLabels();
-			UpdateEffectLabels(); //mxd
-			UpdateOverlaySurfaces(); //mxd
-			base.OnUndoEnd(); //mxd
+			UpdateEffectLabels();
+			UpdateOverlaySurfaces();
+			base.OnUndoEnd();
 		}
 		
-		// When redo is used
 		public override bool OnRedoBegin()
 		{
-			// Clear ordered selection
 			General.Map.Map.ClearAllSelected();
 
 			return base.OnRedoBegin();
 		}
 
-		// When redo is performed
 		public override void OnRedoEnd()
 		{
-			// Recreate the blockmap to include the potentially re-done sectors and things again
 			CreateBlockmap();
 
-			// Select changed map elements
 			if (BuilderPlug.Me.SelectChangedafterUndoRedo)
 			{
 				General.Map.Map.SelectMarkedGeometry(true, true);
 				General.Map.Map.ConvertSelection(SelectionType.Sectors);
 			}
 
-			// Clear the cache of things that already got their sector determined
 			determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 
-			// If something is highlighted make sure to update the association so that it contains valid data
 			if (highlighted != null && !highlighted.IsDisposed)
 				highlightasso.Set(highlighted);
 
-			// Clear labels
 			SetupLabels();
-			UpdateEffectLabels(); //mxd
-			UpdateOverlaySurfaces(); //mxd
-			base.OnRedoEnd(); //mxd
+			UpdateEffectLabels();
+			UpdateOverlaySurfaces();
+			base.OnRedoEnd();
 		}
 
-		// After a script is run
 		public override void OnScriptRunEnd()
 		{
 			base.OnScriptRunEnd();
 
 			CreateBlockmap();
 
-			// Redo labels
 			SetupLabels();
 			UpdateEffectLabels();
 			UpdateSelectedLabels();
@@ -1659,30 +1413,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		/// <summary>
-		/// If map elements have changed the blockmap needs to be recreated.
-		/// </summary>
+		
+
+
 		public override void OnMapElementsChanged()
 		{
 			if(highlighted != null && highlighted.IsDisposed) highlighted = null;
 			base.OnMapElementsChanged();
 		}
 
-		//mxd
 		public override void OnViewSelectionNumbersChanged(bool enabled)
 		{
 			UpdateSelectedLabels();
 		}
 
-		//mxd
 		protected override void ToggleHighlight()
 		{
-			// Update label colors
 			PixelColor c = (General.Settings.UseHighlight ? General.Colors.Selection : General.Colors.Highlight);
 			foreach(TextLabel[] labelarray in labels.Values)
 				foreach(TextLabel l in labelarray) l.Color = c;
 
-			// Update highlighted label color
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
 				TextLabel[] labelarray = labels[highlighted];
@@ -1690,7 +1440,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				foreach(TextLabel l in labelarray) l.Color = c;
 			}
 			
-			// Pass to base
 			base.ToggleHighlight();
 		}
 
@@ -1699,7 +1448,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return allowautosave;
 		}
 
-		//mxd
 		private void RenderComment(Sector s)
 		{
 			if(s.Selected || !s.Fields.ContainsKey("comment")) return;
@@ -1719,7 +1467,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				RenderComment(s, new Vector2D(s.BBox.Left + s.BBox.Width / 2, s.BBox.Top + s.BBox.Height / 2), iconindex);
 		}
 
-		//mxd
 		private void RenderComment(Sector s, Vector2D center, int iconindex)
 		{
 			RectangleF rect = new RectangleF((float)(center.x - 8 / renderer.Scale), (float)(center.y + 8 / renderer.Scale), 16 / renderer.Scale, -16 / renderer.Scale);
@@ -1731,43 +1478,36 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Actions
 
-		// This copies the properties
 		[BeginAction("classiccopyproperties")]
 		public void CopyProperties()
 		{
-			// Determine source sectors
 			ICollection<Sector> sel = null;
 			if(General.Map.Map.SelectedSectorsCount > 0) sel = General.Map.Map.GetSelectedSectors(true);
 			else if(highlighted != null) sel = new List<Sector> { highlighted };
 			
 			if(sel != null)
 			{
-				// Copy properties from the first source sector
 				BuilderPlug.Me.CopiedSectorProps = new SectorProperties(General.GetByIndex(sel, 0));
 				General.Interface.DisplayStatus(StatusType.Action, "Copied sector properties.");
 			}
 			else
 			{
-				//mxd
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires highlight or selection!");
 			}
 		}
 
-		// This pastes the properties
 		[BeginAction("classicpasteproperties")]
 		public void PasteProperties()
 		{
 			if(BuilderPlug.Me.CopiedSectorProps != null)
 			{
-				// Determine target sectors
 				ICollection<Sector> sel = null;
 				if(General.Map.Map.SelectedSectorsCount > 0) sel = General.Map.Map.GetSelectedSectors(true);
 				else if(highlighted != null) sel = new List<Sector> { highlighted };
 				
 				if(sel != null)
 				{
-					// Apply properties to selection
-					string rest = (sel.Count == 1 ? "a single sector" : sel.Count + " sectors"); //mxd
+					string rest = (sel.Count == 1 ? "a single sector" : sel.Count + " sectors");
 					General.Map.UndoRedo.CreateUndo("Paste properties to " + rest);
 					BuilderPlug.Me.CopiedSectorProps.Apply(sel, false);
 					foreach(Sector s in sel)
@@ -1777,33 +1517,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					General.Interface.DisplayStatus(StatusType.Action, "Pasted properties to " + rest + ".");
 					
-					// Update and redraw
 					General.Map.IsChanged = true;
 					General.Interface.RefreshInfo();
-					General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
-					UpdateEffectLabels(); //mxd
+					General.Map.Renderer2D.UpdateExtraFloorFlag();
+					UpdateEffectLabels();
 					General.Interface.RedrawDisplay();
 				}
 				else
 				{
-					//mxd
 					General.Interface.DisplayStatus(StatusType.Warning, "This action requires highlight or selection!");
 				}
 			}
 			else
 			{
-				//mxd
 				General.Interface.DisplayStatus(StatusType.Warning, "Copy sector properties first!");
 			}
 		}
 
-		//mxd. This pastes the properties with options
 		[BeginAction("classicpastepropertieswithoptions")]
 		public void PastePropertiesWithOptions()
 		{
 			if(BuilderPlug.Me.CopiedSectorProps != null)
 			{
-				// Determine target sectors
 				ICollection<Sector> sel = null;
 				if(General.Map.Map.SelectedSectorsCount > 0) sel = General.Map.Map.GetSelectedSectors(true);
 				else if(highlighted != null) sel = new List<Sector> { highlighted };
@@ -1813,7 +1548,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					PastePropertiesOptionsForm form = new PastePropertiesOptionsForm();
 					if(form.Setup(MapElementType.SECTOR) && form.ShowDialog(General.Interface) == DialogResult.OK)
 					{
-						// Apply properties to selection
 						string rest = (sel.Count == 1 ? "a single sector" : sel.Count + " sectors");
 						General.Map.UndoRedo.CreateUndo("Paste properties with options to " + rest);
 						BuilderPlug.Me.CopiedSectorProps.Apply(sel, true);
@@ -1824,11 +1558,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						General.Interface.DisplayStatus(StatusType.Action, "Pasted properties with options to " + rest + ".");
 
-						// Update and redraw
 						General.Map.IsChanged = true;
 						General.Interface.RefreshInfo();
-						General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
-						UpdateEffectLabels(); //mxd
+						General.Map.Renderer2D.UpdateExtraFloorFlag();
+						UpdateEffectLabels();
 						General.Interface.RedrawDisplay();
 					}
 				}
@@ -1843,11 +1576,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This creates a new vertex at the mouse position
 		[BeginAction("insertitem", BaseAction = true)]
 		public void InsertVertexAction()
 		{
-			// Start drawing mode
 			DrawGeometryMode drawmode = new DrawGeometryMode();
 			if(mouseinside)
 			{
@@ -1862,10 +1593,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("makedoor")]
 		public void MakeDoor()
 		{
-			// Anything selected?
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			
-			//mxd. Should we use highlighted item?
 			if(orderedselection.Count == 0 && highlighted != null)
 			{
 				orderedselection.Add(highlighted);
@@ -1881,13 +1610,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				bool applyactionspecials = BuilderPlug.Me.MakeDoor.ApplyActionSpecials;
 				bool applytag = BuilderPlug.Me.MakeDoor.ApplyTag;
 
-				// Find floor texture
 				foreach (Sector s in orderedselection)
 				{
 					if(floortex == null) floortex = s.FloorTexture; else if(floortex != s.FloorTexture) floortex = "";
 				}
 				
-				// Show the dialog
 				MakeDoorForm form = new MakeDoorForm();
 				if(form.Show(General.Interface, doortex, tracktex, ceiltex, floortex, resetoffsets, applyactionspecials, applytag) == DialogResult.OK)
 				{
@@ -1899,73 +1626,54 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					applyactionspecials = form.ApplyActionSpecials;
 					applytag = form.ApplyTag;
 
-					//mxd. Store new settings
 					BuilderPlug.Me.MakeDoor = new BuilderPlug.MakeDoorSettings(doortex, tracktex, ceiltex, resetoffsets, applyactionspecials, applytag);
 					
-					// Create undo
 					General.Map.UndoRedo.CreateUndo("Make door (" + doortex + ")");
 					General.Interface.DisplayStatus(StatusType.Action, "Created a " + doortex + " door.");
 					
-					// Go for all selected sectors
 					foreach(Sector s in orderedselection)
 					{
-						// Lower the ceiling down to the floor
 						s.CeilHeight = s.FloorHeight;
 
-						// Make a unique tag (not sure if we need it yet, depends on the args)
 						int tag = General.Map.Map.GetNewTag();
 
-						// Go for all its sidedefs
 						foreach(Sidedef sd in s.Sidedefs)
 						{
-							// Singlesided?
 							if(sd.Other == null)
 							{
-								// Make this a doortrak
 								sd.SetTextureHigh("-");
 								if(!string.IsNullOrEmpty(tracktex)) sd.SetTextureMid(tracktex);
 								sd.SetTextureLow("-");
 
-								// Set upper/lower unpegged flags
 								sd.Line.SetFlag(General.Map.Config.UpperUnpeggedFlag, false);
 								sd.Line.SetFlag(General.Map.Config.LowerUnpeggedFlag, true);
 							}
 							else
 							{
-								// Set textures
 								if(!string.IsNullOrEmpty(floortex)) s.SetFloorTexture(floortex);
 								if(!string.IsNullOrEmpty(ceiltex)) s.SetCeilTexture(ceiltex);
 								if(!string.IsNullOrEmpty(doortex)) sd.Other.SetTextureHigh(doortex);
 
-								// Set upper/lower unpegged flags
 								sd.Line.SetFlag(General.Map.Config.UpperUnpeggedFlag, false);
 								sd.Line.SetFlag(General.Map.Config.LowerUnpeggedFlag, false);
 
 								if (applyactionspecials)
 								{
-									// Get door linedef type from config
 									sd.Line.Action = General.Map.Config.MakeDoorAction;
 
-									// Set activation type
 									sd.Line.Activate = General.Map.Config.MakeDoorActivate;
 
-									// Set the flags for player repeatable activation
 									foreach (var flagpair in General.Map.Config.MakeDoorFlags)
 										sd.Line.SetFlag(flagpair.Key, flagpair.Value);
 								}
 
 								if (applytag)
 								{
-									//If tag checkbox is checked, apply our new tag no matter what happens next
 									s.Tag = tag;
 								}
 
-								// Set the linedef args
 								for(int i = 0; i < General.Map.Config.MakeDoorArgs.Length; i++)
 								{
-									// A -1 arg indicates that the arg must be set to the new sector tag
-									// and only in this case we set the tag on the sector, because only
-									// then we know for sure that we need a tag.
 									if(General.Map.Config.MakeDoorArgs[i] == -1)
 									{
 										sd.Line.Args[i] = tag;
@@ -1977,7 +1685,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									}
 								}
 
-								// Make sure the line is facing outwards
 								if(sd.IsFront)
 								{
 									sd.Line.FlipVertices();
@@ -1985,7 +1692,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								}
 							}
 
-							// Reset the texture offsets if required
 							if(resetoffsets)
 							{
 								sd.OffsetX = 0;
@@ -2000,17 +1706,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 					}
 					
-					// When a single sector was selected, deselect it now
-					if(orderedselection.Count == 1) ClearSelection(); //mxd
+					if(orderedselection.Count == 1) ClearSelection();
 
-					General.Map.Data.UpdateUsedTextures(); //mxd
+					General.Map.Data.UpdateUsedTextures();
 				}
 				
-				// Done
 				form.Dispose();
 				General.Interface.RedrawDisplay();
 			}
-			else //mxd
+			else
 			{
 				General.ToastManager.ShowToast("makedoor", ToastType.WARNING, "Couldn't create door", "You need to highlight or select at least one sector to create a door.");
 			}
@@ -2019,16 +1723,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("deleteitem", BaseAction = true)]
 		public void DeleteItem()
 		{
-			//mxd. Make list of selected things
 			List<Thing> selectedthings = (BuilderPlug.Me.SyncronizeThingEdit ? new List<Thing>(General.Map.Map.GetSelectedThings(true)) : new List<Thing>());
 			
-			// Make list of selected sectors
 			List<Sector> selectedsectors = new List<Sector>(General.Map.Map.GetSelectedSectors(true));
 			if((selectedsectors.Count == 0) && (highlighted != null) && !highlighted.IsDisposed)
 			{
 				selectedsectors.Add(highlighted);
 
-				//mxd. Add things?
 				if(BuilderPlug.Me.SyncronizeThingEdit)
 				{
 					foreach(Thing t in General.Map.Map.Things)
@@ -2038,69 +1739,55 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 			}
-			if(selectedsectors.Count == 0 && selectedthings.Count == 0) return; //mxd
+			if(selectedsectors.Count == 0 && selectedthings.Count == 0) return;
 
-			//mxd. Create undo info text
 			List<string> info = new List<string>();
 
-			//mxd. Create sectors info text
 			if(selectedsectors.Count > 1)
 				info.Add(selectedsectors.Count + " sectors");
 			else
 				info.Add("a sector");
 
-			//mxd. Create things info text
 			if(selectedthings.Count > 1)
 				info.Add(selectedthings.Count + " things");
 			else if(selectedthings.Count == 1)
 				info.Add("a thing");
 
-			//mxd. Make undo
 			string rest = string.Join(" and ", info.ToArray());
 			General.Map.UndoRedo.CreateUndo("Delete " + rest);
 			General.Interface.DisplayStatus(StatusType.Action, "Deleted " + rest + ".");
 
-			//mxd. Delete things
 			if(selectedthings.Count > 0)
 			{
 				DeleteThings(selectedthings);
 				General.Map.ThingsFilter.Update();
 			}
 
-			// Anything to do?
 			if(selectedsectors.Count > 0)
 			{
-				General.Map.Map.BeginAddRemove(); //mxd
+				General.Map.Map.BeginAddRemove();
 
-				// Dispose selected sectors
 				foreach(Sector s in selectedsectors)
 				{
-					//mxd. Get all the linedefs
 					List<Linedef> lines = new List<Linedef>(s.Sidedefs.Count);
 					foreach(Sidedef side in s.Sidedefs) lines.Add(side.Line);
 					
-					// Dispose the sector
 					s.Dispose();
 
-					// Check all the lines
 					for(int i = lines.Count - 1; i >= 0; i--)
 					{
-						// If the line has become orphaned, remove it
 						if((lines[i].Front == null) && (lines[i].Back == null))
 						{
-							// Remove line
 							lines[i].Dispose();
 						}
 						else
 						{
-							// If the line only has a back side left, flip the line and sides
 							if((lines[i].Front == null) && (lines[i].Back != null))
 							{
 								lines[i].FlipVertices();
 								lines[i].FlipSidedefs();
 							}
 
-							//mxd. Check textures.
 							if(lines[i].Front.MiddleRequired() && lines[i].Front.LongMiddleTexture == MapSet.EmptyLongName) 
 							{
 								if(lines[i].Front.LongHighTexture != MapSet.EmptyLongName) 
@@ -2113,159 +1800,122 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								}
 							}
 
-							//mxd. Do we still need high/low textures?
 							lines[i].Front.RemoveUnneededTextures(false);
 							
-							// Update sided flags
 							lines[i].ApplySidedFlags();
 						}
 					}
 				}
 
-				General.Map.Map.EndAddRemove(); //mxd
+				General.Map.Map.EndAddRemove();
 
-				// Recreate the blockmap since it shouldn't include the deleted sectors anymore
 				CreateBlockmap();
 
-				// Clear the cache of things that already got their sector determined
 				determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 			}
 
 			if(selectedthings.Count > 0 || selectedsectors.Count > 0)
 			{
-				// Update cache values
 				General.Map.IsChanged = true;
 				General.Map.Map.Update();
-				UpdateOverlaySurfaces(); //mxd
+				UpdateOverlaySurfaces();
 				
-				// Make text labels for sectors
 				SetupLabels();
 				UpdateSelectedLabels();
 				
-				// Redraw screen
-				UpdateSelectionInfo(); //mxd
-				General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+				UpdateSelectionInfo();
+				General.Map.Renderer2D.UpdateExtraFloorFlag();
 				General.Interface.RedrawDisplay();
 			}
 		}
 
-		[BeginAction("dissolveitem", BaseAction = true)] //mxd
+		[BeginAction("dissolveitem", BaseAction = true)]
 		public void DissolveItem() 
 		{
-			//TODO handle this differently?..
 			DeleteItem();
 		}
 		
-		// This joins sectors together and keeps all lines
 		[BeginAction("joinsectors")]
 		public void JoinSectors()
 		{
-			// Worth our money?
-			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true); //mxd
+			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if(selected.Count > 1)
 			{
-				// Make undo
 				General.Map.UndoRedo.CreateUndo("Join " + selected.Count + " sectors");
 				General.Interface.DisplayStatus(StatusType.Action, "Joined " + selected.Count + " sectors.");
 
-				//mxd. Things may require updating
 				List<Thing> affectedthings = new List<Thing>();
 				foreach(Thing t in General.Map.Map.Things)
 					if(t.Sector != null && selected.Contains(t.Sector)) affectedthings.Add(t);
 					
-				// Merge
 				JoinMergeSectors(false);
 
-				//mxd. Things may require updating
 				foreach(Thing t in affectedthings) t.DetermineSector();
 
-				// Map was changed
 				General.Map.IsChanged = true;
 
-				//mxd. Clear selection info
 				General.Interface.DisplayStatus(StatusType.Selection, string.Empty);
 
-				// Recreate the blockmap
 				CreateBlockmap();
 
-				// Clear the cache of things that already got their sector determined
 				determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 
-				//mxd. Update
 				UpdateOverlaySurfaces();
 				UpdateEffectLabels();
 				General.Map.Renderer2D.UpdateExtraFloorFlag();
 
-				// Redraw display
 				General.Interface.RedrawDisplay();
 			}
 		}
 
-		// This joins sectors together and removes the lines in between
 		[BeginAction("mergesectors")]
 		public void MergeSectors()
 		{
-			// Worth our money?
-			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true); //mxd
+			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if(selected.Count > 1)
 			{
-				// Make undo
 				General.Map.UndoRedo.CreateUndo("Merge " + selected.Count + " sectors");
 				General.Interface.DisplayStatus(StatusType.Action, "Merged " + selected.Count + " sectors.");
 
-				//mxd. Things may require updating
 				List<Thing> affectedthings = new List<Thing>();
 				foreach(Thing t in General.Map.Map.Things)
 					if(t.Sector != null && selected.Contains(t.Sector)) affectedthings.Add(t);
 
-				// Merge
 				JoinMergeSectors(true);
 
-				//mxd. Things may require updating
 				foreach(Thing t in affectedthings) t.DetermineSector();
 
-				// Map was changed
 				General.Map.IsChanged = true;
 
-				//mxd. Clear selection info
 				General.Interface.DisplayStatus(StatusType.Selection, string.Empty);
 
 				if (highlighted != null && !highlighted.IsDisposed)
 					highlightasso.Set(highlighted);
 
-				// Recreate the blockmap
 				CreateBlockmap();
 
-				// Clear the cache of things that already got their sector determined
 				determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 
-				//mxd. Update
 				UpdateOverlaySurfaces();
 				UpdateEffectLabels();
 				General.Map.Renderer2D.UpdateExtraFloorFlag();
 
-				// Redraw display
 				General.Interface.RedrawDisplay();
 			}
 		}
 
-		// Make gradient brightness
 		[BeginAction("gradientbrightness")]
 		public void MakeGradientBrightness()
 		{
-			// Need at least 3 selected sectors
-			// The first and last are not modified
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			if(orderedselection.Count > 2) 
 			{
 				General.Interface.DisplayStatus(StatusType.Action, "Created gradient brightness over selected sectors.");
 				General.Map.UndoRedo.CreateUndo("Gradient brightness");
 
-				//mxd
 				Sector start = General.GetByIndex(orderedselection, 0);
 				Sector end = General.GetByIndex(orderedselection, orderedselection.Count - 1);
 
-				//mxd. Use UDMF light?
 				string mode = (string)BuilderPlug.Me.MenusForm.GradientModeMenu.SelectedItem;
 				InterpolationTools.Mode interpolationmode = (InterpolationTools.Mode) BuilderPlug.Me.MenusForm.GradientInterpolationMenu.SelectedIndex;
 				if(General.Map.UDMF && mode != MenusForm.BrightnessGradientModes.Sectors) 
@@ -2281,25 +1931,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							lightKey = "lightceiling";
 							lightAbsKey = "lightceilingabsolute";
 						}
-						else //should be floors...
+						else
 						{
 							lightKey = "lightfloor";
 							lightAbsKey = "lightfloorabsolute";
 						}
 
-						//get total brightness of start sector
 						if(start.Fields.GetValue(lightAbsKey, false))
 							startbrightness = start.Fields.GetValue(lightKey, 0);
 						else
 							startbrightness = Math.Min(255, Math.Max(0, start.Brightness + start.Fields.GetValue(lightKey, 0)));
 
-						//get total brightness of end sector
 						if(end.Fields.GetValue(lightAbsKey, false))
 							endbrightness = end.Fields.GetValue(lightKey, 0);
 						else
 							endbrightness = Math.Min(255, Math.Max(0, end.Brightness + end.Fields.GetValue(lightKey, 0)));
 
-						// Go for all sectors in between first and last
 						int index = 0;
 						foreach(Sector s in orderedselection) 
 						{
@@ -2307,7 +1954,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							double u = index / (double)(orderedselection.Count - 1);
 							double b = Math.Round(InterpolationTools.Interpolate(startbrightness, endbrightness, u, interpolationmode));
 
-							//absolute flag set?
 							if(s.Fields.GetValue(lightAbsKey, false)) 
 							{
 								if(s.Fields.ContainsKey(lightKey))
@@ -2340,17 +1986,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else 
 				{
-					// Go for all sectors in between first and last
 					int index = 0;
 					foreach(Sector s in orderedselection) 
 					{
 						double u = index / (double)(orderedselection.Count - 1);
-						s.Brightness = (int)Math.Round(InterpolationTools.Interpolate(start.Brightness, end.Brightness, u, interpolationmode)); //mxd
+						s.Brightness = (int)Math.Round(InterpolationTools.Interpolate(start.Brightness, end.Brightness, u, interpolationmode));
 						index++;
 					}
 				}
 
-				// Update
 				General.Map.Map.Update();
 				General.Interface.RedrawDisplay();
 				General.Interface.RefreshInfo();
@@ -2362,7 +2006,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private static void ApplyColorGradient(ICollection<Sector> orderedselection, Sector start, Sector end, InterpolationTools.Mode interpolationmode, string key, int defaultvalue) 
 		{
 			if(!start.Fields.ContainsKey(key) && !end.Fields.ContainsKey(key)) 
@@ -2383,7 +2026,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					endcolor = PixelColor.FromInt(end.Fields.GetValue(key, defaultvalue));
 				}
 
-				// Go for all sectors in between first and last
 				int index = 0;
 				foreach(Sector s in orderedselection) 
 				{
@@ -2391,7 +2033,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						s.Fields.BeforeFieldsChange();
 						float u = index / (orderedselection.Count - 1.0f);
-						int c = InterpolationTools.InterpolateColor(startcolor, endcolor, u, interpolationmode).WithAlpha(0).ToInt(); // No alpha here!
+						int c = InterpolationTools.InterpolateColor(startcolor, endcolor, u, interpolationmode).WithAlpha(0).ToInt();
 
 						UniFields.SetInteger(s.Fields, key, c, defaultvalue);
 						s.UpdateNeeded = true;
@@ -2401,12 +2043,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Make gradient floors
 		[BeginAction("gradientfloors")]
 		public void MakeGradientFloors()
 		{
-			// Need at least 3 selected sectors
-			// The first and last are not modified
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			if(orderedselection.Count > 2) 
 			{
@@ -2415,18 +2054,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				int startlevel = General.GetByIndex(orderedselection, 0).FloorHeight;
 				int endlevel = General.GetByIndex(orderedselection, orderedselection.Count - 1).FloorHeight;
-				InterpolationTools.Mode interpolationmode = (InterpolationTools.Mode)BuilderPlug.Me.MenusForm.GradientInterpolationMenu.SelectedIndex; //mxd
+				InterpolationTools.Mode interpolationmode = (InterpolationTools.Mode)BuilderPlug.Me.MenusForm.GradientInterpolationMenu.SelectedIndex;
 
-				// Go for all sectors in between first and last
 				int index = 0;
 				foreach(Sector s in orderedselection) 
 				{
 					float u = index / (float)(orderedselection.Count - 1);
-					s.FloorHeight = (int)Math.Round(InterpolationTools.Interpolate(startlevel, endlevel, u, interpolationmode)); //mxd
+					s.FloorHeight = (int)Math.Round(InterpolationTools.Interpolate(startlevel, endlevel, u, interpolationmode));
 					index++;
 				}
 
-				// Update
 				General.Interface.RefreshInfo();
 				General.Map.IsChanged = true;
 			} 
@@ -2436,12 +2073,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Make gradient ceilings
 		[BeginAction("gradientceilings")]
 		public void MakeGradientCeilings()
 		{
-			// Need at least 3 selected sectors
-			// The first and last are not modified
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			if(orderedselection.Count > 2) 
 			{
@@ -2450,9 +2084,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				int startlevel = General.GetByIndex(orderedselection, 0).CeilHeight;
 				int endlevel = General.GetByIndex(orderedselection, orderedselection.Count - 1).CeilHeight;
-				InterpolationTools.Mode interpolationmode = (InterpolationTools.Mode)BuilderPlug.Me.MenusForm.GradientInterpolationMenu.SelectedIndex; //mxd
+				InterpolationTools.Mode interpolationmode = (InterpolationTools.Mode)BuilderPlug.Me.MenusForm.GradientInterpolationMenu.SelectedIndex;
 
-				// Go for all sectors in between first and last
 				int index = 0;
 				foreach(Sector s in orderedselection) 
 				{
@@ -2461,7 +2094,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					index++;
 				}
 
-				// Update
 				General.Interface.RefreshInfo();
 				General.Map.IsChanged = true;
 			} 
@@ -2471,11 +2103,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Change heights
 		[BeginAction("lowerfloor8")]
 		public void LowerFloors8() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if(selected.Count == 0 && highlighted != null && !highlighted.IsDisposed)
 				selected.Add(highlighted);
@@ -2486,23 +2116,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
 			General.Interface.DisplayStatus(StatusType.Action, "Lowered floor heights by 8mp.");
 			General.Map.UndoRedo.CreateUndo("Floor heights change", this, UndoGroup.FloorHeightChange, CreateSelectionCRC(selected));
 
-			// Change heights
 			foreach(Sector s in selected) s.FloorHeight -= 8;
 
-			// Update
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 		}
 
-		// Change heights
 		[BeginAction("raisefloor8")]
 		public void RaiseFloors8() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if(selected.Count == 0 && highlighted != null && !highlighted.IsDisposed)
 				selected.Add(highlighted);
@@ -2513,23 +2138,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
 			General.Interface.DisplayStatus(StatusType.Action, "Raised floor heights by 8mp.");
 			General.Map.UndoRedo.CreateUndo("Floor heights change", this, UndoGroup.FloorHeightChange, CreateSelectionCRC(selected));
 
-			// Change heights
 			foreach(Sector s in selected) s.FloorHeight += 8;
 
-			// Update
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 		}
 
-		// Change heights
 		[BeginAction("lowerceiling8")]
 		public void LowerCeilings8() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed)
 				selected.Add(highlighted);
@@ -2540,23 +2160,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
 			General.Interface.DisplayStatus(StatusType.Action, "Lowered ceiling heights by 8mp.");
 			General.Map.UndoRedo.CreateUndo("Ceiling heights change", this, UndoGroup.CeilingHeightChange, CreateSelectionCRC(selected));
 
-			// Change heights
 			foreach(Sector s in selected) s.CeilHeight -= 8;
 
-			// Update
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 		}
 
-		// Change heights
 		[BeginAction("raiseceiling8")]
 		public void RaiseCeilings8() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if(selected.Count == 0 && highlighted != null && !highlighted.IsDisposed)
 				selected.Add(highlighted);
@@ -2567,23 +2182,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
 			General.Interface.DisplayStatus(StatusType.Action, "Raised ceiling heights by 8mp.");
 			General.Map.UndoRedo.CreateUndo("Ceiling heights change", this, UndoGroup.CeilingHeightChange, CreateSelectionCRC(selected));
 
-			// Change heights
 			foreach(Sector s in selected) s.CeilHeight += 8;
 
-			// Update
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 		}
 
-		//mxd. Raise brightness
 		[BeginAction("raisebrightness8")]
 		public void RaiseBrightness8() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed) 
 				selected.Add(highlighted);
@@ -2594,13 +2204,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
-			Sector first = General.GetByIndex(selected, 0); //mxd
-			int diff = General.Map.Config.BrightnessLevels.GetNextHigher(first.Brightness) - first.Brightness; //mxd
+			Sector first = General.GetByIndex(selected, 0);
+			int diff = General.Map.Config.BrightnessLevels.GetNextHigher(first.Brightness) - first.Brightness;
 			General.Interface.DisplayStatus(StatusType.Action, "Raised sector brightness by " + diff + ".");
 			General.Map.UndoRedo.CreateUndo("Sector brightness change", this, UndoGroup.SectorBrightnessChange, CreateSelectionCRC(selected));
 
-			// Change heights
 			foreach(Sector s in selected) 
 			{
 				s.Brightness = General.Map.Config.BrightnessLevels.GetNextHigher(s.Brightness);
@@ -2608,19 +2216,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				s.UpdateCache();
 			}
 
-			// Update
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd. Lower brightness
 		[BeginAction("lowerbrightness8")]
 		public void LowerBrightness8() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 			if(selected.Count == 0 && highlighted != null && !highlighted.IsDisposed)
 				selected.Add(highlighted);
@@ -2631,13 +2235,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
-			Sector first = General.GetByIndex(selected, 0); //mxd
-			int diff = first.Brightness - General.Map.Config.BrightnessLevels.GetNextLower(first.Brightness); //mxd
+			Sector first = General.GetByIndex(selected, 0);
+			int diff = first.Brightness - General.Map.Config.BrightnessLevels.GetNextLower(first.Brightness);
 			General.Interface.DisplayStatus(StatusType.Action, "Lowered sector brightness by " + diff + ".");
 			General.Map.UndoRedo.CreateUndo("Sector brightness change", this, UndoGroup.SectorBrightnessChange, CreateSelectionCRC(selected));
 
-			// Change heights
 			foreach(Sector s in selected) 
 			{
 				s.Brightness = General.Map.Config.BrightnessLevels.GetNextLower(s.Brightness);
@@ -2645,38 +2247,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				s.UpdateCache();
 			}
 
-			// Update
 			General.Interface.RefreshInfo();
 			General.Map.IsChanged = true;
 
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 
-		// This clears the selection
 		[BeginAction("clearselection", BaseAction = true)]
 		public void ClearSelection()
 		{
-			// Clear selection
 			General.Map.Map.ClearAllSelected();
 
-			//mxd. Clear selection info
 			General.Interface.DisplayStatus(StatusType.Selection, string.Empty); 
 
-			// Clear labels
 			foreach(TextLabel[] labelarray in labels.Values)
 				foreach(TextLabel l in labelarray) l.Text = "";
-			UpdateOverlaySurfaces(); //mxd
-			UpdateEffectLabels(); //mxd
+			UpdateOverlaySurfaces();
+			UpdateEffectLabels();
 			
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 
-		[BeginAction("placethings")] //mxd
+		[BeginAction("placethings")]
 		public void PlaceThings() 
 		{
-			// Make list of selected sectors
 			ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
 			List<Vector2D> positions = new List<Vector2D>();
 			
@@ -2693,7 +2287,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Make list of suitable positions
 			foreach(Sector s in sectors) 
 			{
 				Vector2D pos = (s.Labels.Count > 0 ? s.Labels[0].position : new Vector2D(s.BBox.X + s.BBox.Width / 2, s.BBox.Y + s.BBox.Height / 2));
@@ -2709,21 +2302,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PlaceThingsAtPositions(positions);
 		}
 
-		//mxd. rotate clockwise
 		[BeginAction("rotateclockwise")]
 		public void RotateCW() 
 		{
 			RotateTextures(5);
 		}
 
-		//mxd. rotate counterclockwise
 		[BeginAction("rotatecounterclockwise")]
 		public void RotateCCW() 
 		{
 			RotateTextures(-5);
 		}
 
-		//mxd
 		private void RotateTextures(float increment) 
 		{
 			if(!General.Map.UDMF) 
@@ -2732,7 +2322,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make list of selected sectors
 			ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
 
 			if(sectors.Count == 0 && highlighted != null && !highlighted.IsDisposed)
@@ -2764,7 +2353,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					break;
 			}
 
-			// Make undo
 			if(sectors.Count > 1) 
 			{
 				General.Map.UndoRedo.CreateUndo("Rotate " + sectors.Count + targets, this, UndoGroup.TextureRotationChange, CreateSelectionCRC(sectors));
@@ -2776,19 +2364,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Rotated" + target + ".");
 			}
 
-			//rotate stuff
 			foreach(Sector s in sectors) 
 			{
 				s.Fields.BeforeFieldsChange();
 
-				//floor
 				if(General.Map.Renderer2D.ViewMode != ViewMode.CeilingTextures)
 				{
 					UniFields.SetFloat(s.Fields, "rotationfloor", General.ClampAngle(UniFields.GetFloat(s.Fields, "rotationfloor") + increment));
 					s.UpdateNeeded = true;
 				}
 
-				//ceiling
 				if(General.Map.Renderer2D.ViewMode != ViewMode.FloorTextures) 
 				{
 					UniFields.SetFloat(s.Fields, "rotationceiling", General.ClampAngle(UniFields.GetFloat(s.Fields, "rotationceiling") + increment));
@@ -2796,13 +2381,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Redraw screen
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 			General.Interface.RefreshInfo();
 		}
 
-		//mxd
 		[BeginAction("selectsimilar")]
 		public void SelectSimilar() 
 		{
@@ -2818,11 +2401,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(form.Setup(this)) form.ShowDialog(General.Interface);
 		}
 		
-		//mxd
 		[BeginAction("fliplinedefs")]
 		public void FlipLinedefs() 
 		{
-			// Get selection
 			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 
 			if(selected.Count == 0 && highlighted != null && !highlighted.IsDisposed)
@@ -2834,7 +2415,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
 			if(selected.Count > 1)
 			{
 				General.Map.UndoRedo.CreateUndo("Flip linedefs of " + selected.Count + " sectors");
@@ -2851,31 +2431,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				foreach(Sidedef side in s.Sidedefs)
 				{
-					// Skip single-sided lines with only front side
 					if(!selectedlines.Contains(side.Line) && (side.Line.Back != null || side.Line.Front == null))
 						selectedlines.Add(side.Line);
 				}
 			}
 
-			// Flip all selected linedefs
 			foreach(Linedef l in selectedlines)
 			{
 				l.FlipVertices();
 				l.FlipSidedefs();
 			}
 
-			// Redraw
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 			General.Interface.RefreshInfo();
 			General.Interface.RedrawDisplay();
 		}
 		
-		//mxd
 		[BeginAction("alignlinedefs")]
 		public void AlignLinedefs() 
 		{
-			// Get selection
 			ICollection<Sector> selection = General.Map.Map.GetSelectedSectors(true);
 
 			if(selection.Count == 0 && highlighted != null && !highlighted.IsDisposed)
@@ -2887,7 +2462,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Make undo
 			if(selection.Count > 1) 
 			{
 				General.Map.UndoRedo.CreateUndo("Align linedefs of " + selection.Count + " sectors");
@@ -2899,10 +2473,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Aligned sector linedefs.");
 			}
 
-			// Flip lines
 			Tools.FlipSectorLinedefs(selection, false);
 			
-			// Redraw
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 			General.Interface.RefreshInfo();
@@ -2912,13 +2484,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("triangulatesectors")]
 		public void TriangulateSectors()
 		{
-			// Get selection
 			ICollection<Sector> selection = General.Map.Map.GetSelectedSectors(true);
 
 			if(selection.Count == 0 && highlighted != null && !highlighted.IsDisposed)
 				selection.Add(highlighted);
 
-			// this operation may affect thing positions
 			List<Thing> affectedthings = new List<Thing>();
 			foreach (Thing t in General.Map.Map.Things)
 				if (t.Sector != null && selection.Contains(t.Sector)) affectedthings.Add(t);
@@ -2933,7 +2503,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Map.UndoRedo.CreateUndo("Triangulate " + selection.Count + " " + humanized);
 			General.Interface.DisplayStatus(StatusType.Action, "Triangulated " + selection.Count + " " + humanized);
 
-			// triangulate each sector
 			Triangulation triangulator = new Triangulation();
 			foreach (Sector sector in selection)
 			{
@@ -2947,51 +2516,40 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					})
 					.ToList();
 
-				// with our sector, apply our triangulation
 				int index = 0;
 				foreach (int vertexCount in triangulator.IslandVertices)
 				{
-					// iterate over all triangleSides on an island
 					int nextEndIndex = index + vertexCount;
 					while (index < nextEndIndex)
 					{
 						Tools.DrawLines(vertices.GetRange(index, 3).Append(vertices[index]).ToList(), false, BuilderPlug.Me.AutoAlignTextureOffsetsOnCreate);
 
-						// move to next triangle
 						index += 3;
 					}
 				}
 			}
 
-			// things may require updating
 			foreach (Thing t in affectedthings) t.DetermineSector();
 
-			// Map was changed
 			General.Map.IsChanged = true;
 			General.Map.Map.Update();
 
-			// Clear selection
 			General.Map.Map.ClearAllSelected();
 
 			if (highlighted != null && !highlighted.IsDisposed)
 				highlightasso.Set(highlighted);
 
-			// Recreate the blockmap
 			CreateBlockmap();
 
-			// Clear the cache of things that already got their sector determined
 			determinedsectorthings = new ConcurrentDictionary<Thing, bool>();
 
-			// remake labels, since our changes changed the amount of sectors in our map
 			SetupLabels();
 			UpdateSelectedLabels();
 
-			//mxd. Update
 			UpdateOverlaySurfaces();
 			UpdateEffectLabels();
 			General.Map.Renderer2D.UpdateExtraFloorFlag();
 
-			// Redraw display
 			General.Interface.RefreshInfo();
 			General.Interface.RedrawDisplay();
 		}
@@ -3008,7 +2566,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("changemapelementindex")]
 		private void ChangeMapElementIndex()
 		{
-			// Make list of selected linedefs
 			List<Sector> selected = General.Map.Map.GetSelectedSectors(true).ToList();
 			if ((selected.Count == 0) && (highlighted != null) && !highlighted.IsDisposed) selected.Add(highlighted);
 			if (selected.Count != 1)

@@ -41,10 +41,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public FindReplaceAttribute(string displayname)
 		{
-			// Initialize
 			this.displayname = displayname;
 		}
 
@@ -52,7 +50,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// String representation
 		public override string ToString()
 		{
 			return displayname;

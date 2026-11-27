@@ -53,9 +53,6 @@
 			this.groupBox3.SuspendLayout();
 			this.groupBox4.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// btnOK
-			// 
 			this.btnOK.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.btnOK.Location = new System.Drawing.Point(524, 678);
 			this.btnOK.Name = "btnOK";
@@ -64,9 +61,6 @@
 			this.btnOK.Text = "OK";
 			this.btnOK.UseVisualStyleBackColor = true;
 			this.btnOK.Click += new System.EventHandler(this.btnOK_Click);
-			// 
-			// btnCancel
-			// 
 			this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.btnCancel.Location = new System.Drawing.Point(605, 678);
@@ -76,9 +70,6 @@
 			this.btnCancel.Text = "Cancel";
 			this.btnCancel.UseVisualStyleBackColor = true;
 			this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
-			// 
-			// tabControl1
-			// 
 			this.tabControl1.Controls.Add(this.tabPage1);
 			this.tabControl1.Controls.Add(this.tabPage2);
 			this.tabControl1.Location = new System.Drawing.Point(12, 12);
@@ -86,9 +77,6 @@
 			this.tabControl1.SelectedIndex = 0;
 			this.tabControl1.Size = new System.Drawing.Size(670, 657);
 			this.tabControl1.TabIndex = 4;
-			// 
-			// tabPage1
-			// 
 			this.tabPage1.Controls.Add(this.label2);
 			this.tabPage1.Controls.Add(this.groupBox2);
 			this.tabPage1.Controls.Add(this.groupBox1);
@@ -99,9 +87,6 @@
 			this.tabPage1.TabIndex = 0;
 			this.tabPage1.Text = "Reload resources commands";
 			this.tabPage1.UseVisualStyleBackColor = true;
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(6, 15);
 			this.label2.Name = "label2";
@@ -109,9 +94,6 @@
 			this.label2.TabIndex = 8;
 			this.label2.Text = "The commands will be automatically stored in a temporary CMD file and executed as" +
     " such.";
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.reloadpost);
 			this.groupBox2.Location = new System.Drawing.Point(6, 336);
 			this.groupBox2.Name = "groupBox2";
@@ -119,16 +101,10 @@
 			this.groupBox2.TabIndex = 4;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = "Post commands";
-			// 
-			// reloadpost
-			// 
 			this.reloadpost.Location = new System.Drawing.Point(6, 19);
 			this.reloadpost.Name = "reloadpost";
 			this.reloadpost.Size = new System.Drawing.Size(633, 268);
 			this.reloadpost.TabIndex = 1;
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Controls.Add(this.reloadpre);
 			this.groupBox1.Location = new System.Drawing.Point(6, 41);
 			this.groupBox1.Name = "groupBox1";
@@ -136,16 +112,10 @@
 			this.groupBox1.TabIndex = 3;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = "Pre commands";
-			// 
-			// reloadpre
-			// 
 			this.reloadpre.Location = new System.Drawing.Point(7, 19);
 			this.reloadpre.Name = "reloadpre";
 			this.reloadpre.Size = new System.Drawing.Size(633, 268);
 			this.reloadpre.TabIndex = 1;
-			// 
-			// tabPage2
-			// 
 			this.tabPage2.Controls.Add(this.label1);
 			this.tabPage2.Controls.Add(this.groupBox3);
 			this.tabPage2.Controls.Add(this.groupBox4);
@@ -156,9 +126,6 @@
 			this.tabPage2.TabIndex = 1;
 			this.tabPage2.Text = "Test map commands";
 			this.tabPage2.UseVisualStyleBackColor = true;
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(6, 15);
 			this.label1.Name = "label1";
@@ -166,9 +133,6 @@
 			this.label1.TabIndex = 7;
 			this.label1.Text = "The commands will be automatically stored in a temporary CMD file and executed as" +
     " such. %1 is the full path to the temporary map file.";
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Controls.Add(this.testpost);
 			this.groupBox3.Enabled = false;
 			this.groupBox3.Location = new System.Drawing.Point(6, 336);
@@ -177,16 +141,10 @@
 			this.groupBox3.TabIndex = 6;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = "Post commands";
-			// 
-			// testpost
-			// 
 			this.testpost.Location = new System.Drawing.Point(6, 19);
 			this.testpost.Name = "testpost";
 			this.testpost.Size = new System.Drawing.Size(633, 268);
 			this.testpost.TabIndex = 1;
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.testpre);
 			this.groupBox4.Location = new System.Drawing.Point(6, 41);
 			this.groupBox4.Name = "groupBox4";
@@ -194,16 +152,10 @@
 			this.groupBox4.TabIndex = 5;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = "Pre commands";
-			// 
-			// testpre
-			// 
 			this.testpre.Location = new System.Drawing.Point(7, 19);
 			this.testpre.Name = "testpre";
 			this.testpre.Size = new System.Drawing.Size(633, 268);
 			this.testpre.TabIndex = 1;
-			// 
-			// PreAndPostCommandsForm
-			// 
 			this.AcceptButton = this.btnOK;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

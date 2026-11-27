@@ -46,16 +46,12 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public Playpal()
 		{
-			// Create array
 			colors = new PixelColor[256];
 
-			// Set all palette entries
 			for(int i = 0; i < 256; i++)
 			{
-				// Set colors to gray
 				colors[i].r = 127;
 				colors[i].g = 127;
 				colors[i].b = 127;
@@ -63,19 +59,15 @@ namespace CodeImp.DoomBuilder.Data
 			}
 		}
 
-		// Constructor
 		public Playpal(Stream stream)
 		{
 			BinaryReader reader = new BinaryReader(stream);
 			
-			// Create array
 			colors = new PixelColor[256];
 
-			// Read all palette entries
 			stream.Seek(0, SeekOrigin.Begin);
 			for(int i = 0; i < 256; i++)
 			{
-				// Read colors
 				colors[i].r = reader.ReadByte();
 				colors[i].g = reader.ReadByte();
 				colors[i].b = reader.ReadByte();

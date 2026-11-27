@@ -30,9 +30,6 @@
 		{
 			this.scriptedit = new ScintillaNET.Scintilla();
 			this.SuspendLayout();
-			// 
-			// scriptedit
-			// 
 			this.scriptedit.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
 			this.scriptedit.CaretWidth = 2;
 			this.scriptedit.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -49,9 +46,6 @@
 			this.scriptedit.ViewWhitespace = ScintillaNET.WhitespaceMode.VisibleAlways;
 			this.scriptedit.WhitespaceSize = 2;
 			this.scriptedit.UpdateUI += new System.EventHandler<ScintillaNET.UpdateUIEventArgs>(this.scriptedit_UpdateUI);
-			// 
-			// ScriptEditorPreviewControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.scriptedit);

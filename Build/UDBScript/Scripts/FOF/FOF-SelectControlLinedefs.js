@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -8,9 +7,6 @@
 
 const selectLine = (line) => {
     if (SRB2ControlSector.isFofLine(line) && line.front) {
-        // In Visual Mode select the actual control wall surface. Selecting the
-        // map linedef itself does not populate the Visual Mode selection and
-        // makes commands that operate on selected surfaces appear to do nothing.
         line.front.middleSelected = true;
     }
 };
@@ -21,9 +17,6 @@ if (!elements)
 
 UDB.Map.clearAllSelected();
 
-// Gather all selected sector tags first, then scan the map's linedefs once.
-// The old per-tag filter rescanned every linedef for every selected sector and
-// became noticeably slow on large SRB2 maps.
 const selectedSectorTags = {};
 elements.forEach(element => {
     if (['floor', 'ceiling'].includes(element.type)) {

@@ -43,18 +43,14 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Variables
 		
-		// Behaviour
 		private bool rightalign;
 		private bool iscollapsed;
 		
-		// Collapsing
-		private int expandedwidth;		// width when expanded
-		private int expandedtab;		// selected tab index when expanded
+		private int expandedwidth;
+		private int expandedtab;
 		
-		// Splitting
 		private int splitstartoffset;
 		
-		// Selection
 		private string currentselected;
 		private string previousselected;
 		private bool controlledselection;
@@ -64,17 +60,14 @@ namespace CodeImp.DoomBuilder.Controls
 		#region ================== Properties
 		
 		public bool IsCollpased { get { return iscollapsed; } }
-		public string SelectedTabName { get { return (tabs.SelectedTab == null ? "None" : tabs.SelectedTab.Text); } } //mxd
+		public string SelectedTabName { get { return (tabs.SelectedTab == null ? "None" : tabs.SelectedTab.Text); } }
 
-		// This returns true when the focus is here, but not in some special cases
 		public bool IsFocused
 		{
 			get
 			{
 				Control ac = FindActiveControl();
 				
-				// We have focus when we need the keyboard for input
-				// Otherwise we don't want the focus and the docker may collapse
 				return (ac is TextBox) || (ac is RichTextBox) || (ac is NumericUpDown) || (ac is ComboBox);
 			}
 		}
@@ -83,7 +76,6 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Constructor
 
-		// Constructor
 		public DockersControl()
 		{
 			InitializeComponent();
@@ -94,7 +86,6 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 		
-		// This returns the active child control
 		private Control FindActiveControl()
 		{
 			Control c = this.ActiveControl;
@@ -109,10 +100,9 @@ namespace CodeImp.DoomBuilder.Controls
 			return c;
 		}
 		
-		// This sets up the controls for left or right alignment
 		public void Setup(bool right)
 		{
-			int voffset = pinbutton.Bottom + pinbutton.Margin.Bottom; //mxd
+			int voffset = pinbutton.Bottom + pinbutton.Margin.Bottom;
 			rightalign = right;
 			if(rightalign)
 			{
@@ -129,10 +119,9 @@ namespace CodeImp.DoomBuilder.Controls
 
 			tabs.Size = new Size(this.ClientRectangle.Width + 2, this.ClientRectangle.Height - voffset);
 			tabs.SendToBack();
-			UpdatePinIcon(); //mxd
+			UpdatePinIcon();
 		}
 		
-		// This collapses the docker
 		public void Collapse()
 		{
 			if(iscollapsed) return;
@@ -156,7 +145,6 @@ namespace CodeImp.DoomBuilder.Controls
 			if(Collapsed != null) Collapsed(this, EventArgs.Empty);
 		}
 		
-		// This expands the docker
 		public void Expand()
 		{
 			if(!iscollapsed) return;
@@ -178,7 +166,6 @@ namespace CodeImp.DoomBuilder.Controls
 			if(Expanded != null) Expanded(this, EventArgs.Empty);
 		}
 		
-		// This calculates the collapsed width
 		public int GetCollapsedWidth()
 		{
 			Rectangle r;
@@ -189,10 +176,8 @@ namespace CodeImp.DoomBuilder.Controls
 			return r.Width + (int)(1.0f * (this.CurrentAutoScaleDimensions.Width / this.AutoScaleDimensions.Width));
 		}
 		
-		// This adds a docker
 		public void Add(Docker d, bool notify)
 		{
-			// Set up page
 			TabPage page = new TabPage(d.Title);
 			page.SuspendLayout();
 			page.Font = this.Font;
@@ -205,10 +190,9 @@ namespace CodeImp.DoomBuilder.Controls
 			if(iscollapsed)
 			{
 				tabs.SelectedIndex = -1;
-				if(notify) tabs.PlayNotifyAnimation(tabs.TabPages.Count - 1); //mxd
+				if(notify) tabs.PlayNotifyAnimation(tabs.TabPages.Count - 1);
 			}
 			
-			// Go for all controls to add events
 			Queue<Control> todo = new Queue<Control>();
 			todo.Enqueue(d.Control);
 			while(todo.Count > 0)
@@ -221,14 +205,12 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// This removes a docker
 		public bool Remove(Docker d)
 		{
 			foreach(TabPage page in tabs.TabPages)
 			{
 				if((page.Tag as Docker) == d)
 				{
-					// Go for all controls to remove events
 					Queue<Control> todo = new Queue<Control>();
 					todo.Enqueue(d.Control);
 					while(todo.Count > 0)
@@ -240,7 +222,6 @@ namespace CodeImp.DoomBuilder.Controls
 							todo.Enqueue(cc);
 					}
 					
-					// Take down that page
 					if(page == tabs.SelectedTab || tabs.SelectedTab == null) SelectPrevious();
 					page.Controls.Clear();
 					tabs.TabPages.Remove(page);
@@ -251,7 +232,6 @@ namespace CodeImp.DoomBuilder.Controls
 			return false;
 		}
 
-		//mxd. This checks if given docker exists in this control
 		public bool Contains(Docker d) 
 		{
 			foreach(TabPage page in tabs.TabPages) 
@@ -259,7 +239,6 @@ namespace CodeImp.DoomBuilder.Controls
 			return false;
 		}
 		
-		// This selects a docker
 		public bool SelectDocker(Docker d)
 		{
 			int index = 0;
@@ -269,8 +248,8 @@ namespace CodeImp.DoomBuilder.Controls
 				{
 					if(iscollapsed)
 					{
-						if(!string.IsNullOrEmpty(currentselected)) previousselected = currentselected; //mxd
-						currentselected = d.FullName; //mxd
+						if(!string.IsNullOrEmpty(currentselected)) previousselected = currentselected;
+						currentselected = d.FullName;
 						expandedtab = index;
 					}
 					else
@@ -285,10 +264,8 @@ namespace CodeImp.DoomBuilder.Controls
 			return false;
 		}
 		
-		// This selectes the previous docker
 		public void SelectPrevious()
 		{
-			//mxd. First one is better than nothing
 			if(string.IsNullOrEmpty(previousselected) && tabs.TabPages.Count > 0)
 			{
 				previousselected = (tabs.TabPages[0].Tag as Docker).FullName;
@@ -317,14 +294,12 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// This sorts tabs by their full name
 		public void SortTabs(IEnumerable<string> fullnames)
 		{
 			Dictionary<string, TabPage> pages = new Dictionary<string, TabPage>(tabs.TabPages.Count, StringComparer.Ordinal);
 			foreach(TabPage p in tabs.TabPages) pages.Add((p.Tag as Docker).FullName, p);
 			tabs.TabPages.Clear();
 			
-			// Add tabs in order as in fullnames
 			foreach(string name in fullnames)
 			{
 				if(pages.ContainsKey(name))
@@ -334,12 +309,10 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 			
-			// Add remaining tabs
 			foreach(KeyValuePair<string, TabPage> p in pages)
 				tabs.TabPages.Add(p.Value);
 		}
 
-		//mxd
 		private void UpdatePinIcon() 
 		{
 			if(tabs.Alignment == TabAlignment.Left)
@@ -352,31 +325,26 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Events
 		
-		// This raises the MouseContainerEnter event
 		private void RaiseMouseContainerEnter(object sender, EventArgs e)
 		{
 			if(MouseContainerEnter != null)
 				MouseContainerEnter(sender, e);
 		}
 
-		// This raises the MouseContainerLeave event
 		private void RaiseMouseContainerLeave(object sender, EventArgs e)
 		{
 			if(MouseContainerLeave != null)
 				MouseContainerLeave(sender, e);
 		}
 		
-		// We don't want the focus
 		private void tabs_Enter(object sender, EventArgs e) { General.MainWindow.FocusDisplay(); }
 		private void tabs_MouseUp(object sender, MouseEventArgs e) { General.MainWindow.FocusDisplay(); }
 		private void tabs_Selected(object sender, TabControlEventArgs e) { General.MainWindow.FocusDisplay(); }
 		
-		// Tab selected
 		private void tabs_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			if(!controlledselection)
 			{
-				// Keep track of previous selected tab
 				if(!string.IsNullOrEmpty(currentselected)) previousselected = currentselected;
 
 				if(tabs.SelectedTab != null)
@@ -393,7 +361,6 @@ namespace CodeImp.DoomBuilder.Controls
 			General.MainWindow.FocusDisplay();
 		}
 		
-		// Splitting begins
 		private void splitter_MouseDown(object sender, MouseEventArgs e)
 		{
 			if(e.Button == MouseButtons.Left)
@@ -403,7 +370,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// Splitting ends
 		private void splitter_MouseUp(object sender, MouseEventArgs e)
 		{
 			splitter.BackColor = Color.Transparent;
@@ -413,14 +379,12 @@ namespace CodeImp.DoomBuilder.Controls
 			General.MainWindow.Update();
 		}
 		
-		// Splitting dragged
 		private void splitter_MouseMove(object sender, MouseEventArgs e)
 		{
 			if(e.Button == MouseButtons.Left)
 			{
 				General.MainWindow.LockUpdate();
 				
-				// Resize the control
 				int delta = e.X - splitstartoffset;
 				int collapsedwidth = GetCollapsedWidth();
 				if(rightalign)
@@ -451,12 +415,10 @@ namespace CodeImp.DoomBuilder.Controls
 				General.MainWindow.RedrawDisplay();
 				General.MainWindow.Update();
 				
-				// Raise event
 				if(UserResize != null) UserResize(this, EventArgs.Empty);
 			}
 		}
 
-		//mxd
 		private void pinbutton_Click(object sender, EventArgs e)
 		{
 			General.Settings.CollapseDockers = !General.Settings.CollapseDockers;
@@ -464,7 +426,6 @@ namespace CodeImp.DoomBuilder.Controls
 			UpdatePinIcon();
 		}
 
-		//mxd
 		private void DockersControl_Resize(object sender, EventArgs e)
 		{
 			pinbutton.Width = this.Width - pinbutton.Margin.Left - pinbutton.Margin.Right;

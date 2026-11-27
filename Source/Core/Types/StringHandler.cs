@@ -55,7 +55,7 @@ namespace CodeImp.DoomBuilder.Types
 		public override void SetValue(object value)
 		{
 			if(value != null)
-				this.value = value.ToString().Replace("\"", ""); //mxd
+				this.value = value.ToString().Replace("\"", "");
 			else
 				this.value = "";
 		}

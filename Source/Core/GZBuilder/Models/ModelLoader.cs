@@ -24,16 +24,13 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             string unused = string.Empty;
             foreach (string name in mde.ModelNames)
             {
-                //find the model
                 foreach (DataReader dr in containers)
                 {
                     Stream ms = dr.GetVoxelData(name, ref unused);
                     if (ms == null) continue;
 
-                    //load kvx
                     KVXModelLoader.Load(mde, ms);
 
-                    //done
                     ms.Close();
                     break;
                 }
@@ -45,7 +42,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 			}
 			else
 			{
-				//clear unneeded data
 				mde.SkinNames = null;
 				mde.ModelNames = null;
 			}
@@ -57,18 +53,14 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             BoundingBoxSizes bbs = new BoundingBoxSizes();
             ModelLoadResult result = new ModelLoadResult();
 
-            //load models and textures
             for (int i = 0; i < mde.ModelNames.Count; i++)
             {
-                // Use model skins?
-                // INFO: Skin MODELDEF property overrides both embedded surface names and ones set using SurfaceSkin MODELDEF property
                 Dictionary<int, string> skins = null;
                 if (string.IsNullOrEmpty(mde.SkinNames[i]))
                 {
                     skins = (mde.SurfaceSkinNames[i].Count > 0 ? mde.SurfaceSkinNames[i] : new Dictionary<int, string>());
                 }
 
-                // Load mesh
                 MemoryStream ms = LoadFile(containers, mde.ModelNames[i], true);
                 if (ms == null)
                 {
@@ -94,7 +86,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                         result = UnrealModelLoader.Load(ref bbs, skins, ms, mde.FrameIndices[i], mde.ModelNames[i], containers);
                         break;
                     case ".obj":
-                        // OBJ doesn't support frames, so print out an error
                         if (mde.FrameIndices[i] > 0)
                         {
                             General.ErrorLogger.Add(ErrorType.Error, "Trying to load frame " + mde.FrameIndices[i] + " of model \"" + mde.ModelNames[i] + "\", but OBJ doesn't support frames!");
@@ -119,26 +110,20 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 if (result == null)
                     continue;
 
-                //got errors?
                 if (!String.IsNullOrEmpty(result.Errors))
                 {
                     General.ErrorLogger.Add(ErrorType.Error, "Error while loading \"" + mde.ModelNames[i] + "\": " + result.Errors);
                 }
                 else
                 {
-                    //add loaded data to ModeldefEntry
                     mde.Model.Meshes.AddRange(result.Meshes);
 
-                    //load texture
                     List<string> errors = new List<string>();
 
-                    // Texture not defined in MODELDEF?
                     if (skins != null)
                     {
-                        //try to use model's own skins
                         for (int m = 0; m < result.Meshes.Count; m++)
                         {
-                            // biwa. Makes sure to add a dummy texture if the MODELDEF skin definition is erroneous
                             if (m >= result.Skins.Count)
                             {
                                 errors.Add("no skin defined for mesh " + m + ".");
@@ -166,7 +151,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                                 continue;
                             }
 
-                            // That didn't work, let's try to load the texture without the additional path
                             path = result.Skins[m].Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
                             t = GetTexture(containers, path);
 
@@ -180,7 +164,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                             mde.Model.Textures.Add(t);
                         }
                     }
-                    //Try to use texture loaded from MODELDEFS
                     else
                     {
                         Texture t = GetTexture(containers, mde.SkinNames[i]);
@@ -196,7 +179,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                         }
                     }
 
-                    //report errors
                     if (errors.Count > 0)
                     {
                         foreach (string e in errors)
@@ -205,7 +187,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
             }
 
-            //clear unneeded data
             mde.SkinNames = null;
             mde.ModelNames = null;
 
@@ -215,7 +196,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 return;
             }
 
-            //scale bbs
             bbs.MaxX = (int)(bbs.MaxX * mde.Scale.X);
             bbs.MinX = (int)(bbs.MinX * mde.Scale.X);
             bbs.MaxY = (int)(bbs.MaxY * mde.Scale.Y);
@@ -223,7 +203,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             bbs.MaxZ = (int)(bbs.MaxZ * mde.Scale.Z);
             bbs.MinZ = (int)(bbs.MinZ * mde.Scale.Z);
 
-            //calculate model radius
             mde.Model.Radius = Math.Max(Math.Max(Math.Abs(bbs.MinY), Math.Abs(bbs.MaxY)), Math.Max(Math.Abs(bbs.MinX), Math.Abs(bbs.MaxX)));
             mde.Model.BBox = bbs;
         }
@@ -236,7 +215,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             Array.Copy(ModelData.SUPPORTED_TEXTURE_EXTENSIONS, 0, extensions, 1, ModelData.SUPPORTED_TEXTURE_EXTENSIONS.Length);
             extensions[0] = "";
 
-            // Try to load the texture as defined by its path. GZDoom doesn't care about extensions
             if (t == null)
             {
                 foreach (string extension in extensions)
@@ -251,7 +229,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
             }
 
-            // Try to use an already defined texture. Again, just try out all extensions
             foreach (string extension in extensions)
             {
                 string name = Path.ChangeExtension(texturename, null) + extension;
@@ -267,8 +244,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
             }
 
-            // GZDoom can also ignore the path completely (because why not), so let's see if there's a texture with
-            // just the skin name
             if (t == null)
             {
                 string name = Path.ChangeExtension(Path.GetFileName(texturename), null);
@@ -282,7 +257,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
             }
 
-            // Or maybe it's a sprite
             if (t == null)
             {
                 string name = Path.ChangeExtension(texturename, null);
@@ -307,9 +281,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
         {
             foreach (DataReader dr in containers)
             {
-                if (isModel && dr is WADReader) continue;  //models cannot be stored in WADs
+                if (isModel && dr is WADReader) continue;
 
-                //load file
                 if (dr.FileExists(path)) return dr.LoadFile(path);
             }
             return null;
@@ -324,7 +297,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
             Texture texture = null;
 
-            //create texture
             Bitmap bitmap = ImageDataFormat.TryLoadImage(ms);
             if (bitmap != null)
             {
@@ -336,10 +308,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
         protected static void CreateMesh(ref ModelLoadResult result, List<WorldVertex> verts, List<int> indices)
         {
-            //create mesh
             Mesh mesh = new Mesh(General.Map.Graphics, verts.ToArray(), indices.ToArray());
 
-            //store in result
             result.Meshes.Add(mesh);
         }
 

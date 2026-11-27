@@ -186,7 +186,7 @@ internal static class FOFAlignmentAudit
         data[target] = RenderData(target, fixture.Mode);
         object effect = Get(fixture.Walls[0], "extrafloor");
         Set(effect, "floor", Level(fixture.Controls[0].Sector, false, 128));
-        Set(effect, "ceiling", Level(fixture.Controls[0].Sector, true, 64)); Set(effect, "alpha", 255);
+        Set(effect, "ceiling", Level(fixture.Controls[0].Sector, true, 64)); Set(effect, "alpha", 255); Set(effect, "rendersides", true);
         ((IList)Get(data[target], "extrafloors")).Add(effect);
         Set(fixture.Controls[0].Sector, "floorheight", 64); Set(fixture.Controls[0].Sector, "ceilheight", 128);
         MethodInfo setup = Type("VisualMiddle3D").GetMethod("Setup", new[] { Type("Effect3DFloor") });
@@ -304,6 +304,26 @@ internal static class FOFAlignmentAudit
         double aligned = X(shared.Controls[0]);
         HashSet<Sidedef> repeated = shared.Align();
         Check(X(shared.Controls[0]) == aligned && repeated.Count == 0, "Repeated A against a shared-control FOF is stable and reports no phantom changes");
+        Fixture straight = Create(true);
+        object straightManager = Field(typeof(General), "map").GetValue(null);
+        Set(Get(straightManager, "config"), "enginename", "srb2");
+        foreach(Sidedef side in straight.Sides)
+        {
+            Set(side, "longtexnamemid", MapSet.EmptyLongName);
+            Set(side, "texnamemid", "-");
+        }
+        Check(straight.Align().SetEquals(new[] { straight.Sides[1], straight.Sides[2] })
+            && X(straight.Sides[1]) == 100 && X(straight.Sides[2]) == 180 && X(straight.Controls[0]) == 0,
+            "A straight SRB2 FOF run uses local wall offsets when the reference control is shared");
+        Check(straight.Align().Count == 0, "A locally aligned FOF run does not change again");
+        Set(straight.Sides[1], "longtexnamemid", 123L);
+        UniFields.SetFloat(straight.Sides[1].Fields, "offsetx_mid", 0.0);
+        UniFields.SetFloat(straight.Controls[0].Fields, "scalex_mid", 0.5);
+        UniFields.SetFloat(straight.Sides[2].Fields, "offsetx_mid", 0.0);
+        Check(straight.Align().SetEquals(new[] { straight.Sides[2] })
+            && X(straight.Sides[1]) == 0 && X(straight.Sides[2]) == 90 && X(straight.Controls[0]) == 0,
+            "A scaled single-layer FOF aligns locally without changing its control or a normal middle texture");
+
         Fixture separate = Create(false);
         separate.Align();
         Check(FX(separate,0) == 0 && FX(separate,1) == 100 && FX(separate,2) == 52,

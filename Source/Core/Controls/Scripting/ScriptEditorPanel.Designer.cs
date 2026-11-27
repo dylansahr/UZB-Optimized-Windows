@@ -123,9 +123,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.infotabs.SuspendLayout();
 			this.taberrors.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// toolbar
-			// 
 			this.toolbar.AllowMerge = false;
 			this.toolbar.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
 			this.toolbar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -160,9 +157,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.toolbar.Name = "toolbar";
 			this.toolbar.Size = new System.Drawing.Size(928, 25);
 			this.toolbar.TabIndex = 1;
-			// 
-			// buttonsave
-			// 
 			this.buttonsave.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonsave.Enabled = false;
 			this.buttonsave.Image = global::CodeImp.DoomBuilder.Properties.Resources.SaveMap;
@@ -171,9 +165,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonsave.Size = new System.Drawing.Size(23, 22);
 			this.buttonsave.Text = "Save File";
 			this.buttonsave.Click += new System.EventHandler(this.buttonsave_Click);
-			// 
-			// buttonsaveall
-			// 
 			this.buttonsaveall.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonsaveall.Enabled = false;
 			this.buttonsaveall.Image = global::CodeImp.DoomBuilder.Properties.Resources.SaveAll;
@@ -182,15 +173,9 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonsaveall.Size = new System.Drawing.Size(23, 22);
 			this.buttonsaveall.Text = "Save All Files";
 			this.buttonsaveall.Click += new System.EventHandler(this.buttonsaveall_Click);
-			// 
-			// toolStripSeparator1
-			// 
 			this.toolStripSeparator1.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.toolStripSeparator1.Name = "toolStripSeparator1";
 			this.toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonundo
-			// 
 			this.buttonundo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonundo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Undo;
 			this.buttonundo.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -198,9 +183,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonundo.Size = new System.Drawing.Size(23, 22);
 			this.buttonundo.Text = "Undo";
 			this.buttonundo.Click += new System.EventHandler(this.buttonundo_Click);
-			// 
-			// buttonredo
-			// 
 			this.buttonredo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonredo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Redo;
 			this.buttonredo.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -208,15 +190,9 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonredo.Size = new System.Drawing.Size(23, 22);
 			this.buttonredo.Text = "Redo";
 			this.buttonredo.Click += new System.EventHandler(this.buttonredo_Click);
-			// 
-			// toolStripSeparator2
-			// 
 			this.toolStripSeparator2.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.toolStripSeparator2.Name = "toolStripSeparator2";
 			this.toolStripSeparator2.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttoncut
-			// 
 			this.buttoncut.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoncut.Image = global::CodeImp.DoomBuilder.Properties.Resources.Cut;
 			this.buttoncut.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -224,9 +200,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttoncut.Size = new System.Drawing.Size(23, 22);
 			this.buttoncut.Text = "Cut Selection";
 			this.buttoncut.Click += new System.EventHandler(this.buttoncut_Click);
-			// 
-			// buttoncopy
-			// 
 			this.buttoncopy.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoncopy.Image = global::CodeImp.DoomBuilder.Properties.Resources.Copy;
 			this.buttoncopy.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -234,9 +207,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttoncopy.Size = new System.Drawing.Size(23, 22);
 			this.buttoncopy.Text = "Copy Selection";
 			this.buttoncopy.Click += new System.EventHandler(this.buttoncopy_Click);
-			// 
-			// buttonpaste
-			// 
 			this.buttonpaste.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonpaste.Image = global::CodeImp.DoomBuilder.Properties.Resources.Paste;
 			this.buttonpaste.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -244,15 +214,9 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonpaste.Size = new System.Drawing.Size(23, 22);
 			this.buttonpaste.Text = "Paste";
 			this.buttonpaste.Click += new System.EventHandler(this.buttonpaste_Click);
-			// 
-			// toolStripSeparator3
-			// 
 			this.toolStripSeparator3.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.toolStripSeparator3.Name = "toolStripSeparator3";
 			this.toolStripSeparator3.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonunindent
-			// 
 			this.buttonunindent.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonunindent.Image = global::CodeImp.DoomBuilder.Properties.Resources.TextUnindent;
 			this.buttonunindent.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -260,9 +224,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonunindent.Size = new System.Drawing.Size(23, 22);
 			this.buttonunindent.Text = "Unindent selection";
 			this.buttonunindent.Click += new System.EventHandler(this.buttonunindent_Click);
-			// 
-			// buttonindent
-			// 
 			this.buttonindent.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonindent.Image = global::CodeImp.DoomBuilder.Properties.Resources.TextIndent;
 			this.buttonindent.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -270,9 +231,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonindent.Size = new System.Drawing.Size(23, 22);
 			this.buttonindent.Text = "Indent selection";
 			this.buttonindent.Click += new System.EventHandler(this.buttonindent_Click);
-			// 
-			// buttonwhitespace
-			// 
 			this.buttonwhitespace.CheckOnClick = true;
 			this.buttonwhitespace.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonwhitespace.Image = global::CodeImp.DoomBuilder.Properties.Resources.TextWhitespace;
@@ -281,9 +239,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonwhitespace.Size = new System.Drawing.Size(23, 22);
 			this.buttonwhitespace.Text = "Show whitespace";
 			this.buttonwhitespace.Click += new System.EventHandler(this.buttonwhitespace_Click);
-			// 
-			// buttonwordwrap
-			// 
 			this.buttonwordwrap.CheckOnClick = true;
 			this.buttonwordwrap.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonwordwrap.Image = global::CodeImp.DoomBuilder.Properties.Resources.WordWrap;
@@ -292,15 +247,9 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonwordwrap.Size = new System.Drawing.Size(23, 22);
 			this.buttonwordwrap.Text = "Wrap long lines";
 			this.buttonwordwrap.Click += new System.EventHandler(this.buttonwordwrap_Click);
-			// 
-			// toolStripSeparator6
-			// 
 			this.toolStripSeparator6.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.toolStripSeparator6.Name = "toolStripSeparator6";
 			this.toolStripSeparator6.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonsnippets
-			// 
 			this.buttonsnippets.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonsnippets.Enabled = false;
 			this.buttonsnippets.Image = global::CodeImp.DoomBuilder.Properties.Resources.PuzzlePiece;
@@ -308,15 +257,9 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonsnippets.Name = "buttonsnippets";
 			this.buttonsnippets.Size = new System.Drawing.Size(29, 22);
 			this.buttonsnippets.Text = "Insert a Code Snippet";
-			// 
-			// toolStripSeparator4
-			// 
 			this.toolStripSeparator4.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.toolStripSeparator4.Name = "toolStripSeparator4";
 			this.toolStripSeparator4.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonscriptconfig
-			// 
 			this.buttonscriptconfig.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonscriptconfig.Enabled = false;
 			this.buttonscriptconfig.Image = global::CodeImp.DoomBuilder.Properties.Resources.ScriptPalette;
@@ -324,9 +267,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonscriptconfig.Name = "buttonscriptconfig";
 			this.buttonscriptconfig.Size = new System.Drawing.Size(29, 22);
 			this.buttonscriptconfig.Text = "Change Script Type";
-			// 
-			// buttoncompile
-			// 
 			this.buttoncompile.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoncompile.Image = global::CodeImp.DoomBuilder.Properties.Resources.ScriptCompile;
 			this.buttoncompile.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -334,9 +274,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttoncompile.Size = new System.Drawing.Size(23, 22);
 			this.buttoncompile.Text = "Compile Script";
 			this.buttoncompile.Click += new System.EventHandler(this.buttoncompile_Click);
-			// 
-			// buttonkeywordhelp
-			// 
 			this.buttonkeywordhelp.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
 			this.buttonkeywordhelp.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonkeywordhelp.Image = global::CodeImp.DoomBuilder.Properties.Resources.ScriptHelp;
@@ -345,9 +282,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonkeywordhelp.Size = new System.Drawing.Size(23, 22);
 			this.buttonkeywordhelp.Text = "Keyword Help";
 			this.buttonkeywordhelp.Click += new System.EventHandler(this.buttonkeywordhelp_Click);
-			// 
-			// buttonsearch
-			// 
 			this.buttonsearch.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
 			this.buttonsearch.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonsearch.Image = global::CodeImp.DoomBuilder.Properties.Resources.Search;
@@ -356,23 +290,14 @@ namespace CodeImp.DoomBuilder.Controls
 			this.buttonsearch.Size = new System.Drawing.Size(23, 22);
 			this.buttonsearch.Text = "Open Find and Replace Window";
 			this.buttonsearch.Click += new System.EventHandler(this.buttonsearch_Click);
-			// 
-			// toolStripSeparator5
-			// 
 			this.toolStripSeparator5.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.toolStripSeparator5.Name = "toolStripSeparator5";
 			this.toolStripSeparator5.Size = new System.Drawing.Size(6, 25);
-			// 
-			// searchbox
-			// 
 			this.searchbox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
 			this.searchbox.Name = "searchbox";
 			this.searchbox.Size = new System.Drawing.Size(100, 25);
 			this.searchbox.ToolTipText = "Quick search";
 			this.searchbox.TextChanged += new System.EventHandler(this.searchbox_TextChanged);
-			// 
-			// searchprev
-			// 
 			this.searchprev.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.searchprev.Enabled = false;
 			this.searchprev.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchPrev;
@@ -381,9 +306,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.searchprev.Size = new System.Drawing.Size(23, 22);
 			this.searchprev.ToolTipText = "Previous Match";
 			this.searchprev.Click += new System.EventHandler(this.searchprev_Click);
-			// 
-			// searchnext
-			// 
 			this.searchnext.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.searchnext.Enabled = false;
 			this.searchnext.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchNext;
@@ -392,9 +314,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.searchnext.Size = new System.Drawing.Size(23, 22);
 			this.searchnext.ToolTipText = "Next Match";
 			this.searchnext.Click += new System.EventHandler(this.searchnext_Click);
-			// 
-			// searchmatchcase
-			// 
 			this.searchmatchcase.CheckOnClick = true;
 			this.searchmatchcase.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.searchmatchcase.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchMatchCase;
@@ -403,9 +322,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.searchmatchcase.Size = new System.Drawing.Size(23, 22);
 			this.searchmatchcase.ToolTipText = "Match Case";
 			this.searchmatchcase.Click += new System.EventHandler(this.searchbox_TextChanged);
-			// 
-			// searchwholeword
-			// 
 			this.searchwholeword.CheckOnClick = true;
 			this.searchwholeword.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.searchwholeword.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchMatch;
@@ -414,24 +330,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.searchwholeword.Size = new System.Drawing.Size(23, 22);
 			this.searchwholeword.ToolTipText = "Match Whole Word";
 			this.searchwholeword.Click += new System.EventHandler(this.searchbox_TextChanged);
-			// 
-			// openfile
-			// 
 			this.openfile.Multiselect = true;
 			this.openfile.Title = "Open Script";
-			// 
-			// savefile
-			// 
 			this.savefile.Title = "Save Script As";
-			// 
-			// errorimages
-			// 
 			this.errorimages.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("errorimages.ImageStream")));
 			this.errorimages.TransparentColor = System.Drawing.Color.Transparent;
 			this.errorimages.Images.SetKeyName(0, "ScriptError3.png");
-			// 
-			// statusbar
-			// 
 			this.statusbar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.statuslabel,
             this.positionlabel,
@@ -441,42 +345,24 @@ namespace CodeImp.DoomBuilder.Controls
 			this.statusbar.Size = new System.Drawing.Size(928, 22);
 			this.statusbar.TabIndex = 3;
 			this.statusbar.Text = "statusStrip1";
-			// 
-			// statuslabel
-			// 
 			this.statuslabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 			this.statuslabel.Image = global::CodeImp.DoomBuilder.Properties.Resources.Status0;
 			this.statuslabel.Margin = new System.Windows.Forms.Padding(3, 3, 0, 2);
 			this.statuslabel.Name = "statuslabel";
 			this.statuslabel.Size = new System.Drawing.Size(59, 17);
 			this.statuslabel.Text = "Ready.";
-			// 
-			// positionlabel
-			// 
 			this.positionlabel.Name = "positionlabel";
 			this.positionlabel.Size = new System.Drawing.Size(764, 17);
 			this.positionlabel.Spring = true;
 			this.positionlabel.Text = "100 : 12 (120)";
 			this.positionlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// scripttype
-			// 
 			this.scripttype.Margin = new System.Windows.Forms.Padding(30, 3, 0, 2);
 			this.scripttype.Name = "scripttype";
 			this.scripttype.Size = new System.Drawing.Size(57, 17);
 			this.scripttype.Text = "Plain Text";
 			this.scripttype.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// statusflasher
-			// 
 			this.statusflasher.Tick += new System.EventHandler(this.statusflasher_Tick);
-			// 
-			// statusresetter
-			// 
 			this.statusresetter.Tick += new System.EventHandler(this.statusresetter_Tick);
-			// 
-			// menustrip
-			// 
 			this.menustrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.filemenuitem,
             this.editmenuitem,
@@ -488,9 +374,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.menustrip.Size = new System.Drawing.Size(928, 24);
 			this.menustrip.TabIndex = 4;
 			this.menustrip.Text = "menuStrip1";
-			// 
-			// filemenuitem
-			// 
 			this.filemenuitem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menusave,
             this.menusaveall});
@@ -498,18 +381,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.filemenuitem.Size = new System.Drawing.Size(37, 20);
 			this.filemenuitem.Text = "File";
 			this.filemenuitem.DropDownOpening += new System.EventHandler(this.filemenuitem_DropDownOpening);
-			// 
-			// menusave
-			// 
 			this.menusave.Image = global::CodeImp.DoomBuilder.Properties.Resources.SaveMap;
 			this.menusave.Name = "menusave";
 			this.menusave.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
 			this.menusave.Size = new System.Drawing.Size(185, 22);
 			this.menusave.Text = "Save";
 			this.menusave.Click += new System.EventHandler(this.buttonsave_Click);
-			// 
-			// menusaveall
-			// 
 			this.menusaveall.Image = global::CodeImp.DoomBuilder.Properties.Resources.SaveAll;
 			this.menusaveall.Name = "menusaveall";
 			this.menusaveall.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
@@ -517,9 +394,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.menusaveall.Size = new System.Drawing.Size(185, 22);
 			this.menusaveall.Text = "Save all";
 			this.menusaveall.Click += new System.EventHandler(this.buttonsaveall_Click);
-			// 
-			// editmenuitem
-			// 
 			this.editmenuitem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuundo,
             this.menuredo,
@@ -539,113 +413,68 @@ namespace CodeImp.DoomBuilder.Controls
 			this.editmenuitem.Size = new System.Drawing.Size(39, 20);
 			this.editmenuitem.Text = "Edit";
 			this.editmenuitem.DropDownOpening += new System.EventHandler(this.editmenuitem_DropDownOpening);
-			// 
-			// menuundo
-			// 
 			this.menuundo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Undo;
 			this.menuundo.Name = "menuundo";
 			this.menuundo.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z)));
 			this.menuundo.Size = new System.Drawing.Size(188, 22);
 			this.menuundo.Text = "Undo";
 			this.menuundo.Click += new System.EventHandler(this.buttonundo_Click);
-			// 
-			// menuredo
-			// 
 			this.menuredo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Redo;
 			this.menuredo.Name = "menuredo";
 			this.menuredo.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y)));
 			this.menuredo.Size = new System.Drawing.Size(188, 22);
 			this.menuredo.Text = "Redo";
 			this.menuredo.Click += new System.EventHandler(this.buttonredo_Click);
-			// 
-			// toolStripSeparator10
-			// 
 			this.toolStripSeparator10.Name = "toolStripSeparator10";
 			this.toolStripSeparator10.Size = new System.Drawing.Size(185, 6);
-			// 
-			// menucut
-			// 
 			this.menucut.Image = global::CodeImp.DoomBuilder.Properties.Resources.Cut;
 			this.menucut.Name = "menucut";
 			this.menucut.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.X)));
 			this.menucut.Size = new System.Drawing.Size(188, 22);
 			this.menucut.Text = "Cut";
 			this.menucut.Click += new System.EventHandler(this.buttoncut_Click);
-			// 
-			// menucopy
-			// 
 			this.menucopy.Image = global::CodeImp.DoomBuilder.Properties.Resources.Copy;
 			this.menucopy.Name = "menucopy";
 			this.menucopy.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C)));
 			this.menucopy.Size = new System.Drawing.Size(188, 22);
 			this.menucopy.Text = "Copy";
 			this.menucopy.Click += new System.EventHandler(this.buttoncopy_Click);
-			// 
-			// menupaste
-			// 
 			this.menupaste.Image = global::CodeImp.DoomBuilder.Properties.Resources.Paste;
 			this.menupaste.Name = "menupaste";
 			this.menupaste.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.V)));
 			this.menupaste.Size = new System.Drawing.Size(188, 22);
 			this.menupaste.Text = "Paste";
 			this.menupaste.Click += new System.EventHandler(this.buttonpaste_Click);
-			// 
-			// toolStripSeparator9
-			// 
 			this.toolStripSeparator9.Name = "toolStripSeparator9";
 			this.toolStripSeparator9.Size = new System.Drawing.Size(185, 6);
-			// 
-			// menusnippets
-			// 
 			this.menusnippets.Image = global::CodeImp.DoomBuilder.Properties.Resources.PuzzlePiece;
 			this.menusnippets.Name = "menusnippets";
 			this.menusnippets.Size = new System.Drawing.Size(188, 22);
 			this.menusnippets.Text = "Insert snippet";
-			// 
-			// toolStripSeparator12
-			// 
 			this.toolStripSeparator12.Name = "toolStripSeparator12";
 			this.toolStripSeparator12.Size = new System.Drawing.Size(185, 6);
-			// 
-			// menuindent
-			// 
 			this.menuindent.Image = global::CodeImp.DoomBuilder.Properties.Resources.TextIndent;
 			this.menuindent.Name = "menuindent";
 			this.menuindent.Size = new System.Drawing.Size(188, 22);
 			this.menuindent.Text = "Increase indentation";
 			this.menuindent.Click += new System.EventHandler(this.buttonindent_Click);
-			// 
-			// menuunindent
-			// 
 			this.menuunindent.Image = global::CodeImp.DoomBuilder.Properties.Resources.TextUnindent;
 			this.menuunindent.Name = "menuunindent";
 			this.menuunindent.Size = new System.Drawing.Size(188, 22);
 			this.menuunindent.Text = "Decrease indentation";
 			this.menuunindent.Click += new System.EventHandler(this.buttonunindent_Click);
-			// 
-			// toolStripSeparator14
-			// 
 			this.toolStripSeparator14.Name = "toolStripSeparator14";
 			this.toolStripSeparator14.Size = new System.Drawing.Size(185, 6);
-			// 
-			// menugotoline
-			// 
 			this.menugotoline.Name = "menugotoline";
 			this.menugotoline.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.G)));
 			this.menugotoline.Size = new System.Drawing.Size(188, 22);
 			this.menugotoline.Text = "Go to line...";
 			this.menugotoline.Click += new System.EventHandler(this.menugotoline_Click);
-			// 
-			// menuduplicateline
-			// 
 			this.menuduplicateline.Name = "menuduplicateline";
 			this.menuduplicateline.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D)));
 			this.menuduplicateline.Size = new System.Drawing.Size(188, 22);
 			this.menuduplicateline.Text = "Duplicate line";
 			this.menuduplicateline.Click += new System.EventHandler(this.menuduplicateline_Click);
-			// 
-			// viewmenuitem
-			// 
 			this.viewmenuitem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuwhitespace,
             this.menuwordwrap,
@@ -654,41 +483,26 @@ namespace CodeImp.DoomBuilder.Controls
 			this.viewmenuitem.Name = "viewmenuitem";
 			this.viewmenuitem.Size = new System.Drawing.Size(44, 20);
 			this.viewmenuitem.Text = "View";
-			// 
-			// menuwhitespace
-			// 
 			this.menuwhitespace.CheckOnClick = true;
 			this.menuwhitespace.Image = global::CodeImp.DoomBuilder.Properties.Resources.TextWhitespace;
 			this.menuwhitespace.Name = "menuwhitespace";
 			this.menuwhitespace.Size = new System.Drawing.Size(165, 22);
 			this.menuwhitespace.Text = "Show whitespace";
 			this.menuwhitespace.Click += new System.EventHandler(this.buttonwhitespace_Click);
-			// 
-			// menuwordwrap
-			// 
 			this.menuwordwrap.CheckOnClick = true;
 			this.menuwordwrap.Image = global::CodeImp.DoomBuilder.Properties.Resources.WordWrap;
 			this.menuwordwrap.Name = "menuwordwrap";
 			this.menuwordwrap.Size = new System.Drawing.Size(165, 22);
 			this.menuwordwrap.Text = "Show word wrap";
 			this.menuwordwrap.Click += new System.EventHandler(this.buttonwordwrap_Click);
-			// 
-			// toolStripSeparator11
-			// 
 			this.toolStripSeparator11.Name = "toolStripSeparator11";
 			this.toolStripSeparator11.Size = new System.Drawing.Size(162, 6);
-			// 
-			// menustayontop
-			// 
 			this.menustayontop.CheckOnClick = true;
 			this.menustayontop.Image = global::CodeImp.DoomBuilder.Properties.Resources.Pin;
 			this.menustayontop.Name = "menustayontop";
 			this.menustayontop.Size = new System.Drawing.Size(165, 22);
 			this.menustayontop.Text = "Always on top";
 			this.menustayontop.Click += new System.EventHandler(this.menustayontop_Click);
-			// 
-			// searchmenuitem
-			// 
 			this.searchmenuitem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menufind,
             this.menufindnext,
@@ -697,54 +511,36 @@ namespace CodeImp.DoomBuilder.Controls
 			this.searchmenuitem.Size = new System.Drawing.Size(54, 20);
 			this.searchmenuitem.Text = "Search";
 			this.searchmenuitem.DropDownOpening += new System.EventHandler(this.searchmenuitem_DropDownOpening);
-			// 
-			// menufind
-			// 
 			this.menufind.Image = global::CodeImp.DoomBuilder.Properties.Resources.Search;
 			this.menufind.Name = "menufind";
 			this.menufind.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.F)));
 			this.menufind.Size = new System.Drawing.Size(164, 22);
 			this.menufind.Text = "Find...";
 			this.menufind.Click += new System.EventHandler(this.buttonsearch_Click);
-			// 
-			// menufindnext
-			// 
 			this.menufindnext.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchNext;
 			this.menufindnext.Name = "menufindnext";
 			this.menufindnext.ShortcutKeys = System.Windows.Forms.Keys.F3;
 			this.menufindnext.Size = new System.Drawing.Size(164, 22);
 			this.menufindnext.Text = "Find next";
 			this.menufindnext.Click += new System.EventHandler(this.searchnext_Click);
-			// 
-			// menufindprevious
-			// 
 			this.menufindprevious.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchPrev;
 			this.menufindprevious.Name = "menufindprevious";
 			this.menufindprevious.ShortcutKeys = System.Windows.Forms.Keys.F2;
 			this.menufindprevious.Size = new System.Drawing.Size(164, 22);
 			this.menufindprevious.Text = "Find previous";
 			this.menufindprevious.Click += new System.EventHandler(this.searchprev_Click);
-			// 
-			// toolsmenu
-			// 
 			this.toolsmenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menucompile});
 			this.toolsmenu.Name = "toolsmenu";
 			this.toolsmenu.Size = new System.Drawing.Size(46, 20);
 			this.toolsmenu.Text = "Tools";
 			this.toolsmenu.DropDownOpening += new System.EventHandler(this.toolsmenu_DropDownOpening);
-			// 
-			// menucompile
-			// 
 			this.menucompile.Image = global::CodeImp.DoomBuilder.Properties.Resources.ScriptCompile;
 			this.menucompile.Name = "menucompile";
 			this.menucompile.ShortcutKeys = System.Windows.Forms.Keys.F5;
 			this.menucompile.Size = new System.Drawing.Size(138, 22);
 			this.menucompile.Text = "Compile";
 			this.menucompile.Click += new System.EventHandler(this.buttoncompile_Click);
-			// 
-			// scripticons
-			// 
 			this.scripticons.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("scripticons.ImageStream")));
 			this.scripticons.TransparentColor = System.Drawing.Color.Transparent;
 			this.scripticons.Images.SetKeyName(0, "File.ico");
@@ -823,44 +619,26 @@ namespace CodeImp.DoomBuilder.Controls
 			this.scripticons.Images.SetKeyName(73, "OpenGroupFONTDEFS.png");
 			this.scripticons.Images.SetKeyName(74, "OpenGroupZSCRIPT.png");
 			this.scripticons.Images.SetKeyName(75, "OpenGroupDECALDEF.png");
-			// 
-			// projecticons
-			// 
 			this.projecticons.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("projecticons.ImageStream")));
 			this.projecticons.TransparentColor = System.Drawing.Color.Transparent;
 			this.projecticons.Images.SetKeyName(0, "Resources.png");
-			// 
-			// infoicons
-			// 
 			this.infoicons.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("infoicons.ImageStream")));
 			this.infoicons.TransparentColor = System.Drawing.Color.Transparent;
 			this.infoicons.Images.SetKeyName(0, "ScriptError.png");
 			this.infoicons.Images.SetKeyName(1, "Search.png");
-			// 
-			// scriptsplitter
-			// 
 			this.scriptsplitter.Cursor = System.Windows.Forms.Cursors.Default;
 			this.scriptsplitter.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.scriptsplitter.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
 			this.scriptsplitter.Location = new System.Drawing.Point(0, 49);
 			this.scriptsplitter.Name = "scriptsplitter";
 			this.scriptsplitter.Orientation = System.Windows.Forms.Orientation.Horizontal;
-			// 
-			// scriptsplitter.Panel1
-			// 
 			this.scriptsplitter.Panel1.Controls.Add(this.tabs);
-			// 
-			// scriptsplitter.Panel2
-			// 
 			this.scriptsplitter.Panel2.Controls.Add(this.infotabs);
 			this.scriptsplitter.Panel2MinSize = 100;
 			this.scriptsplitter.Size = new System.Drawing.Size(928, 449);
 			this.scriptsplitter.SplitterDistance = 254;
 			this.scriptsplitter.SplitterWidth = 8;
 			this.scriptsplitter.TabIndex = 5;
-			// 
-			// tabs
-			// 
 			this.tabs.ActiveColor = System.Drawing.SystemColors.HotTrack;
 			this.tabs.AllowDrop = true;
 			this.tabs.BackTabColor = System.Drawing.SystemColors.Control;
@@ -880,9 +658,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.tabs.TabStop = false;
 			this.tabs.TextColor = System.Drawing.SystemColors.WindowText;
 			this.tabs.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.tabs_Selecting);
-			// 
-			// infotabs
-			// 
 #if !MONO_WINFORMS
 			this.infotabs.Alignment = System.Windows.Forms.TabAlignment.Bottom;
 			this.infotabs.Appearance = Dotnetrix.Controls.TabAppearanceEX.FlatTab;
@@ -912,9 +687,6 @@ namespace CodeImp.DoomBuilder.Controls
             this.infotabs.Size = new System.Drawing.Size(928, 187);
             this.infotabs.TabIndex = 0;
 #endif
-			// 
-			// taberrors
-			// 
 			this.taberrors.Controls.Add(this.errorlist);
 			this.taberrors.ImageIndex = 0;
 			this.taberrors.Location = new System.Drawing.Point(4, 4);
@@ -924,9 +696,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.taberrors.TabIndex = 0;
 			this.taberrors.Text = "Errors";
 			this.taberrors.UseVisualStyleBackColor = true;
-			// 
-			// errorlist
-			// 
 			this.errorlist.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.colIndex,
             this.colDescription,
@@ -947,24 +716,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.errorlist.TabStop = false;
 			this.errorlist.UseCompatibleStateImageBehavior = false;
 			this.errorlist.View = System.Windows.Forms.View.Details;
-			// 
-			// colIndex
-			// 
 			this.colIndex.Text = "";
 			this.colIndex.Width = 45;
-			// 
-			// colDescription
-			// 
 			this.colDescription.Text = "Description";
 			this.colDescription.Width = 500;
-			// 
-			// colFile
-			// 
 			this.colFile.Text = "File";
 			this.colFile.Width = 150;
-			// 
-			// tabsearchresults
-			// 
 			this.tabsearchresults.ImageIndex = 1;
 			this.tabsearchresults.Location = new System.Drawing.Point(4, 4);
 			this.tabsearchresults.Name = "tabsearchresults";
@@ -973,9 +730,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.tabsearchresults.TabIndex = 1;
 			this.tabsearchresults.Text = "Find results";
 			this.tabsearchresults.UseVisualStyleBackColor = true;
-			// 
-			// ScriptEditorPanel
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackColor = System.Drawing.SystemColors.Control;

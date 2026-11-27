@@ -8,8 +8,6 @@ using CodeImp.DoomBuilder.GZBuilder.Data;
 
 #endregion
 
-//mxd. Modeldef parser used to create ScriptItems for use in script editor's navigator
-//Should be parse model definitions even from invalid MODELDEF and should never fail parsing
 namespace CodeImp.DoomBuilder.ZDoom.Scripting
 {
 	internal sealed class ModeldefParserSE : ZDTextParser 
@@ -26,17 +24,14 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
 		public override bool Parse(TextResourceData data, bool clearerrors) 
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true)) 
 			{
 				string token = ReadToken();
@@ -47,7 +42,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 				string modelname = ReadToken();
 
 				SkipWhitespace(true);
-				token = ReadToken(); //this should be "{"
+				token = ReadToken();
 
 				if(token == "{") 
 				{
@@ -62,7 +57,6 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 				}
 			}
 
-			// Sort nodes
 			models.Sort(ScriptItem.SortByName);
 			return true;
 		}

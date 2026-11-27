@@ -36,7 +36,6 @@ namespace CodeImp.DoomBuilder
 		private const int MAX_MESSAGES = 1024;
 		private static readonly List<KeyValuePair<DebugMessageType, string>> messages = new List<KeyValuePair<DebugMessageType, string>>(MAX_MESSAGES);
 
-		//Colors
 		private readonly Dictionary<DebugMessageType, Color> textcolors;
 		private readonly Dictionary<DebugMessageType, string> textheaders;
 
@@ -63,13 +62,11 @@ namespace CodeImp.DoomBuilder
 			InitializeComponent();
 			me = this;
 
-			// Setup filters
 			foreach(ToolStripMenuItem item in filterselector.DropDownItems)
 			{
 				UpdateFilters(item);
 			}
 
-			// Setup colors
 			textcolors = new Dictionary<DebugMessageType, Color> {
 				             { DebugMessageType.LOG, SystemColors.WindowText }, 
 							 { DebugMessageType.INFO, Color.DarkGreen }, 
@@ -78,7 +75,6 @@ namespace CodeImp.DoomBuilder
 							 { DebugMessageType.SPECIAL, Color.DarkMagenta }
 			             };
 
-			// Setup headers
 			textheaders = new Dictionary<DebugMessageType, string> {
 				              { DebugMessageType.LOG, string.Empty}, 
 							  { DebugMessageType.INFO, string.Empty}, 
@@ -87,10 +83,8 @@ namespace CodeImp.DoomBuilder
 							  { DebugMessageType.SPECIAL, string.Empty}
 			              };
 
-			// Word wrap?
 			wordwrap.Checked = console.WordWrap;
 
-			// Pending messages?
 			if(messages.Count > 0) UpdateMessages();
 		}
 
@@ -105,7 +99,7 @@ namespace CodeImp.DoomBuilder
 		public static void SetStoredText() { Write(DebugMessageType.INFO, storedtext, false); storedtext = string.Empty; }
 
 		[Conditional("DEBUG")]
-		public static void SetText(string text) { Write(DebugMessageType.INFO, text, false); } // Useful to display frequently updated text without flickering
+		public static void SetText(string text) { Write(DebugMessageType.INFO, text, false); }
 
 		[Conditional("DEBUG")]
 		public static void WriteLine(string text) { Write(DebugMessageType.INFO, text + Environment.NewLine, true); }
@@ -308,7 +302,6 @@ namespace CodeImp.DoomBuilder
 			console.ScrollToCaret();
 		}
 
-		// Should we display this message?
 		private static bool CheckTextFilter(string text, string filter) 
 		{
 			if(string.IsNullOrEmpty(filter) || filter.Length < 3) return true;

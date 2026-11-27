@@ -35,7 +35,6 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	internal partial class ConfigForm : DelayedForm
 	{
-		// Variables
 		private GameConfiguration gameconfig;
 		private ConfigurationInfo configinfo;
 		private List<DefinedTextureSet> copiedsets;
@@ -43,47 +42,35 @@ namespace CodeImp.DoomBuilder.Windows
 		private bool reloadresources;
 		private readonly int initialformheight;
 
-		//mxd. "Copy/Paste" stuff
 		private ConfigurationInfo configinfocopy;
 
-		// Properties
 		public bool ReloadResources { get { return reloadresources; } }
 
-		// Constructor
 		public ConfigForm()
 		{
 			ListViewItem lvi;
 			
-			// Initialize
 			InitializeComponent();
 			this.initialformheight = Height;
 			General.ApplyMonoListViewFix(listtextures);
 
 			#if NO_WIN32
-			// Linux doesn't require .exe or .bat file extensions
 			testprogramdialog.Filter = "All files|*";
 			#endif
 
-			// Make list column header full width
 			columnname.Width = listconfigs.ClientRectangle.Width - SystemInformation.VerticalScrollBarWidth - 2;
 			
-			// Fill list of configurations
 			foreach(ConfigurationInfo ci in General.Configs)
 			{
-				// Add a copy
 				lvi = listconfigs.Items.Add(ci.Name);
 				lvi.Tag = ci.Clone();
-				lvi.Checked = ci.Enabled; //mxd
-				lvi.ForeColor = (ci.Enabled ? SystemColors.WindowText : SystemColors.InactiveCaptionText); //mxd
+				lvi.Checked = ci.Enabled;
+				lvi.ForeColor = (ci.Enabled ? SystemColors.WindowText : SystemColors.InactiveCaptionText);
 
-				// This is the current configuration?
 				if((General.Map != null) && (General.Map.ConfigSettings.Filename == ci.Filename))
 					lvi.Selected = true;
 			}
 			
-			// This SRB2-focused build only exposes the maintained Windows ZDBSP choices.
-			// Legacy executables remain installed for compatibility with old settings,
-			// but no longer clutter the map configuration interface.
 			foreach(NodebuilderInfo nodebuilder in General.Nodebuilders)
 			{
 				if(!IsRecommendedSrb2Nodebuilder(nodebuilder.Name)) continue;
@@ -91,81 +78,61 @@ namespace CodeImp.DoomBuilder.Windows
 				nodebuildertest.Items.Add(nodebuilder);
 			}
 			
-			//mxd
 			listconfigs.ItemChecked += listconfigs_ItemChecked;
 			listconfigs.SelectedIndexChanged += listconfigs_SelectedIndexChanged;
 
-			//mxd. Trigger change to update the right panel...
 			listconfigs_MouseUp(this, new MouseEventArgs(MouseButtons.None, 0, 0, 0, 0));
 		}
 		
-		// This shows a specific page
 		public void ShowTab(int index)
 		{
 			tabs.SelectedIndex = index;
 		}
 
-		// Configuration item selected
 		private void listconfigs_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Item selected?
 			if(listconfigs.SelectedItems.Count > 0)
 			{
-				// Enable panels
 				tabs.Enabled = true;
 
 				preventchanges = true;
 
-				//mxd. Store current engine name
 				if(configinfo != null && !String.IsNullOrEmpty(cbEngineSelector.Text))
 					configinfo.TestProgramName = cbEngineSelector.Text;
 				
-				// Get config info of selected item
 				configinfo = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 				
-				//mxd. Load the game configuration
 				gameconfig = new GameConfiguration(configinfo.Configuration);
 
-				// Set defaults
 				configinfo.ApplyDefaults(gameconfig);
 
-				// Fill resources list
 				configdata.GameConfiguration = gameconfig;
 				configdata.EditResourceLocationList(configinfo.Resources);
 				
-				// Go for all nodebuilder save items
 				nodebuildersave.SelectedIndex = -1;
 				for(int i = 0; i < nodebuildersave.Items.Count; i++)
 				{
-					// Get item
 					NodebuilderInfo ni = nodebuildersave.Items[i] as NodebuilderInfo;
 					
-					// Item matches configuration setting?
 					if(String.CompareOrdinal(ni.Name, configinfo.NodebuilderSave) == 0)
 					{
-						// Select this item
 						nodebuildersave.SelectedIndex = i;
 						break;
 					}
 				}
 				
-				// Go for all nodebuilder test items
 				nodebuildertest.SelectedIndex = -1;
 				for(int i = 0; i < nodebuildertest.Items.Count; i++)
 				{
-					// Get item
 					NodebuilderInfo ni = nodebuildertest.Items[i] as NodebuilderInfo;
 					
-					// Item matches configuration setting?
 					if(String.CompareOrdinal(ni.Name, configinfo.NodebuilderTest) == 0)
 					{
-						// Select this item
 						nodebuildertest.SelectedIndex = i;
 						break;
 					}
 				}
 				
-				//mxd. Fill engines list
 				cbEngineSelector.Items.Clear();
 				foreach(EngineInfo info in configinfo.TestEngines)
 					cbEngineSelector.Items.Add(info.TestProgramName);
@@ -173,7 +140,6 @@ namespace CodeImp.DoomBuilder.Windows
 				cbEngineSelector.SelectedIndex = configinfo.CurrentEngineIndex;
 				btnRemoveEngine.Enabled = configinfo.TestEngines.Count > 1;
 				
-				// Fill texture sets list
 				listtextures.Items.Clear();
 				foreach(DefinedTextureSet ts in configinfo.TextureSets)
 				{
@@ -183,26 +149,18 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 				listtextures.Sort();
 				
-				// Only show maintained modes which can actually run in this game
-				// configuration. Deprecated and unsupported plugin entries remain loaded
-				// for compatibility with old settings, but no longer clutter this list.
 				RefillEditingModes();
 				
-				// Fill start modes
 				RefillStartModes();
 
-				// Done
 				preventchanges = false;
 			}
 		}
 		
-		// Key released
 		private void listconfigs_KeyUp(object sender, KeyEventArgs e)
 		{
-			// Nothing selected?
 			if(listconfigs.SelectedItems.Count == 0)
 			{
-				// Disable panels
 				gameconfig = null;
 				configinfo = null;
 				configdata.FixedResourceLocationList(new DataLocationList());
@@ -219,54 +177,43 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// Mouse released
 		private void listconfigs_MouseUp(object sender, MouseEventArgs e)
 		{
 			listconfigs_KeyUp(sender, new KeyEventArgs(Keys.None));
 		}
 
-		//mxd
 		private void listconfigs_ItemChecked(object sender, ItemCheckedEventArgs e) 
 		{
 			e.Item.ForeColor = (e.Item.Checked ? SystemColors.WindowText : SystemColors.InactiveCaptionText);
 		}
 		
-		// Resource locations changed
 		private void resourcelocations_OnContentChanged()
 		{
-			// Leave when no configuration selected
 			if(configinfo == null) return;
 			
-			// Apply to selected configuration
 			configinfo.Resources.Clear();
 			configinfo.Resources.AddRange(configdata.GetResources());
 			if(!preventchanges) reloadresources = true;
 		}
 
-		// Nodebuilder selection changed
 		private void nodebuildersave_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			UpdateNodebuilderDescription(nodebuildersave, nodebuildersavedescription);
 
-			// Leave during setup or when no configuration selected
 			if(preventchanges || configinfo == null || nodebuildersave.SelectedItem == null) return;
 			
-			// Apply to selected configuration
 			configinfo.NodebuilderSave = (nodebuildersave.SelectedItem as NodebuilderInfo).Name;
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 		}
 
-		// Nodebuilder selection changed
 		private void nodebuildertest_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			UpdateNodebuilderDescription(nodebuildertest, nodebuildertestdescription);
 
-			// Leave during setup or when no configuration selected
 			if(preventchanges || configinfo == null || nodebuildertest.SelectedItem == null) return;
 
-			// Apply to selected configuration
 			configinfo.NodebuilderTest = (nodebuildertest.SelectedItem as NodebuilderInfo).Name;
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 		}
 
 		private static bool IsRecommendedSrb2Nodebuilder(string name)
@@ -317,31 +264,24 @@ namespace CodeImp.DoomBuilder.Windows
 			listmodes.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent);
 		}
 		
-		// Test application changed
 		private void testapplication_TextChanged(object sender, EventArgs e)
 		{
-			// Leave during setup or when no configuration is selected
 			if(preventchanges || configinfo == null) return;
 
-			// Apply to selected configuration
 			configinfo.TestProgram = testapplication.Text;
 			
-			//mxd. User entered engine name before picking the engine?
 			if(cbEngineSelector.SelectedIndex == -1 || string.IsNullOrEmpty(configinfo.TestProgram))
 			{
 				ApplyTestEngineNameChange();
 			}
-			// Update engine name
 			else
 			{
-				// Use engine directory name?
 				string enginename = Path.GetDirectoryName(configinfo.TestProgram);
 				if(!string.IsNullOrEmpty(enginename))
 				{
 					int pos = enginename.LastIndexOf(Path.DirectorySeparatorChar);
 					if(pos != -1) enginename = enginename.Substring(pos + 1);
 				}
-				// Use engine filename
 				else
 				{
 					enginename = Path.GetFileNameWithoutExtension(configinfo.TestProgram);
@@ -351,37 +291,29 @@ namespace CodeImp.DoomBuilder.Windows
 				cbEngineSelector.Items[cbEngineSelector.SelectedIndex] = enginename;
 			}
 
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 		}
 
-		// Test parameters changed
 		private void testparameters_TextChanged(object sender, EventArgs e)
 		{
-			// Leave when no configuration selected
 			if(preventchanges || configinfo == null) return;
 
-			// Apply to selected configuration
 			configinfo = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			configinfo.TestParameters = testparameters.Text;
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 
-			// Show example result
 			CreateParametersExample();
 		}
 		
-		// This creates a new parameters example
 		private void CreateParametersExample()
 		{
-			// Map loaded?
 			if(General.Map != null)
 			{
-				// Make converted parameters
 				int testskill = (configinfo != null ? configinfo.TestSkill : 0);
 				testresult.Text = General.Map.Launcher.ConvertParameters(testparameters.Text, testskill, shortpaths.Checked, linuxpaths.Checked);
 			}
 		}
 
-		//mxd
 		private void ApplyTestEngineNameChange() 
 		{
 			int index = (int)cbEngineSelector.Tag;
@@ -389,19 +321,16 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				cbEngineSelector.Items[index] = cbEngineSelector.Text;
 				configinfo.TestProgramName = cbEngineSelector.Text;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 		}
 		
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
 			ConfigurationInfo ci;
 
-			//mxd. Check resources
 			for(int i = 0; i < listconfigs.Items.Count; i++)
 			{
-				// Get configuration item
 				ci = listconfigs.Items[i].Tag as ConfigurationInfo;
 				if(listconfigs.Items[i].Checked && !ci.Resources.IsValid())
 				{
@@ -413,119 +342,94 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//mxd. Apply changes of current test engine name, if there are any
-			//TODO: move engine selector stuff into separate component!
 			if(configinfo != null) ApplyTestEngineNameChange();
 
-			//mxd. Apply configuration items. They should be in the same order, riiiight?
 			for(int i = 0; i < listconfigs.Items.Count; i++) 
 			{
-				// Get configuration item
 				ci = listconfigs.Items[i].Tag as ConfigurationInfo;
 				ci.Enabled = listconfigs.Items[i].Checked;
 
-				// Apply settings
 				General.Configs[i].Enabled = ci.Enabled;
 				if(ci.Changed) General.Configs[i].Apply(ci);
 			}
 
 			General.SaveGameSettings();
 			
-			// Close
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Close
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// Browse test program
 		private void browsetestprogram_Click(object sender, EventArgs e)
 		{
-			// Set initial directory
 			if(testapplication.Text.Length > 0)
 			{
 				try { testprogramdialog.InitialDirectory = Path.GetDirectoryName(testapplication.Text); }
 				catch(Exception) { }
 			}
 			
-			// Browse for test program
 			if(testprogramdialog.ShowDialog() == DialogResult.OK)
 			{
-				// Apply
 				testapplication.Text = testprogramdialog.FileName;
 			}
 		}
 
-		// Customize parameters (un)checked
 		private void customparameters_CheckedChanged(object sender, EventArgs e)
 		{
-			// Leave when no configuration selected
 			if(configinfo == null) return;
 
-			// Apply to selected configuration
 			configinfo.CustomParameters = customparameters.Checked;
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 
-			// Update interface
 			labelparameters.Visible = customparameters.Checked;
 			testparameters.Visible = customparameters.Checked;
 			shortpaths.Visible = customparameters.Checked;
 			linuxpaths.Visible = customparameters.Checked;
 
-			// Check if a map is loaded
 			if(General.Map != null)
 			{
-				// Show parameters example result
 				labelresult.Visible = customparameters.Checked;
 				testresult.Visible = customparameters.Checked;
 				noresultlabel.Visible = false;
 			}
 			else
 			{
-				// Cannot show parameters example result
 				labelresult.Visible = false;
 				testresult.Visible = false;
 				noresultlabel.Visible = customparameters.Checked;
 			}
 		}
 		
-		// Use short paths changed
 		private void shortpaths_CheckedChanged(object sender, EventArgs e)
 		{
-			// Leave when no configuration selected
 			if(configinfo == null) return;
 			if (linuxpaths.Checked && shortpaths.Checked)
 			{
 				linuxpaths.Checked = false;
 			}
-			// Apply to selected configuration
 			configinfo.TestShortPaths = shortpaths.Checked;
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 			
 			CreateParametersExample();
 		}
         private void Linuxpaths_CheckedChanged(object sender, EventArgs e)
         {
-            // Leave when no configuration selected
             if (configinfo == null) return;
 			if (linuxpaths.Checked && shortpaths.Checked)
 			{
 				shortpaths.Checked = false;
 			}
-            // Apply to selected configuration
             configinfo.TestLinuxPaths = linuxpaths.Checked;
-            configinfo.Changed = true; //mxd
+            configinfo.Changed = true;
 
             CreateParametersExample();
 
         }
-		// Make new texture set
 		private void addtextureset_Click(object sender, EventArgs e)
 		{
 			DefinedTextureSet s = new DefinedTextureSet("New Texture Set");
@@ -533,9 +437,8 @@ namespace CodeImp.DoomBuilder.Windows
 			form.Setup(s);
 			if(form.ShowDialog(this) == DialogResult.OK)
 			{
-				// Add to texture sets
 				configinfo.TextureSets.Add(s);
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 				ListViewItem item = listtextures.Items.Add(s.Name);
 				item.Tag = s;
 				item.ImageIndex = 0;
@@ -544,10 +447,8 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Edit texture set
 		private void edittextureset_Click(object sender, EventArgs e)
 		{
-			// Texture Set selected?
 			if(listtextures.SelectedItems.Count > 0)
 			{
 				DefinedTextureSet s = (listtextures.SelectedItems[0].Tag as DefinedTextureSet);
@@ -560,22 +461,18 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// Remove texture set
 		private void removetextureset_Click(object sender, EventArgs e)
 		{
-			// Texture Set selected?
 			while(listtextures.SelectedItems.Count > 0)
 			{
-				// Remove from config info and list
 				DefinedTextureSet s = (listtextures.SelectedItems[0].Tag as DefinedTextureSet);
 				configinfo.TextureSets.Remove(s);
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 				listtextures.SelectedItems[0].Remove();
 				reloadresources = true;
 			}
 		}
 		
-		// Texture Set selected/deselected
 		private void listtextures_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			edittextureset.Enabled = listtextures.SelectedItems.Count > 0;
@@ -584,16 +481,13 @@ namespace CodeImp.DoomBuilder.Windows
 			exporttexturesets.Enabled = listtextures.SelectedItems.Count > 0;
 		}
 		
-		// Doubleclicking a texture set
 		private void listtextures_DoubleClick(object sender, EventArgs e)
 		{
 			edittextureset_Click(sender, e);
 		}
 		
-		// Copy selected texture sets
 		private void copytexturesets_Click(object sender, EventArgs e)
 		{
-			// Make copies
 			copiedsets = new List<DefinedTextureSet>();
 			foreach(ListViewItem item in listtextures.SelectedItems)
 			{
@@ -601,16 +495,13 @@ namespace CodeImp.DoomBuilder.Windows
 				copiedsets.Add(s.Copy());
 			}
 			
-			// Enable button
 			pastetexturesets.Enabled = true;
 		}
 		
-		// Paste copied texture sets
 		private void pastetexturesets_Click(object sender, EventArgs e)
 		{
 			if(copiedsets != null)
 			{
-				// Add copies
 				foreach(DefinedTextureSet ts in copiedsets)
 				{
 					DefinedTextureSet s = ts.Copy();
@@ -621,18 +512,15 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 				listtextures.Sort();
 				reloadresources = true;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 		}
 		
-		// This will add the default sets from game configuration
 		private void restoretexturesets_Click(object sender, EventArgs e)
 		{
-			// Ask nicely first
 			if(MessageBox.Show(this, "This will add the default Texture Sets from the Game Configuration. Do you want to continue?",
 				"Add Default Sets", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
 			{
-				// Add copies
 				foreach(DefinedTextureSet ts in gameconfig.TextureSets)
 				{
 					DefinedTextureSet s = ts.Copy();
@@ -643,35 +531,29 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 				listtextures.Sort();
 				reloadresources = true;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 		}
 		
-		// This is called when an editing mode item is checked or unchecked
 		private void listmodes_ItemChecked(object sender, ItemCheckedEventArgs e)
 		{
-			if(preventchanges) return; //mxd
+			if(preventchanges) return;
 
-			// Leave when no configuration selected
 			if(configinfo == null) return;
 
-			// mxd. Not the best way to detect a disabled item, but we will go with that...
 			if(e.Item.ForeColor == SystemColors.GrayText) e.Item.Checked = false;
 			
-			// Apply changes
 			EditModeInfo emi = (e.Item.Tag as EditModeInfo);
 			bool currentstate = (configinfo.EditModes.ContainsKey(emi.Type.FullName) && configinfo.EditModes[emi.Type.FullName]);
 			if(e.Item.Checked && !currentstate)
 			{
-				// Add
 				configinfo.EditModes[emi.Type.FullName] = true;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 			else if(!e.Item.Checked && currentstate)
 			{
-				// Remove
 				configinfo.EditModes[emi.Type.FullName] = false;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 			
 			preventchanges = true;
@@ -679,17 +561,14 @@ namespace CodeImp.DoomBuilder.Windows
 			preventchanges = false;
 		}
 
-		// Help requested
 		private void ConfigForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_gameconfigurations.html");
 			hlpevent.Handled = true;
 		}
 		
-		// This refills the start mode cobobox
 		private void RefillStartModes()
 		{
-			// Refill the startmode combobox
 			startmode.Items.Clear();
 			foreach(ListViewItem item in listmodes.Items)
 			{
@@ -704,55 +583,46 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 			
-			// Select the first in the combobox if none are selected
 			if((startmode.SelectedItem == null) && (startmode.Items.Count > 0))
 			{
 				startmode.SelectedIndex = 0;
 				EditModeInfo emi = (startmode.SelectedItem as EditModeInfo);
 				configinfo.StartMode = emi.Type.Name;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 		}
 		
-		// Start mode combobox changed
 		private void startmode_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			if(preventchanges || (configinfo == null)) return;
 			
-			// Apply start mode
 			if(startmode.SelectedItem != null)
 			{
 				EditModeInfo emi = (startmode.SelectedItem as EditModeInfo);
 				configinfo.StartMode = emi.Type.Name;
-				configinfo.Changed = true; //mxd
+				configinfo.Changed = true;
 			}
 		}
 
-		//mxd
 		private void btnNewEngine_Click(object sender, EventArgs e) 
 		{
-			// Set initial directory?
 			if(testapplication.Text.Length > 0)
 			{
 				try { testprogramdialog.InitialDirectory = Path.GetDirectoryName(testapplication.Text); }
 				catch(Exception) { }
 			}
 
-			// Browse for test program
 			if(testprogramdialog.ShowDialog() == DialogResult.OK)
 			{
 				preventchanges = true;
 
-				// Remove EngineInfos without program path
 				configinfo.TestEngines.RemoveAll(info => string.IsNullOrEmpty(info.TestProgram));
 
-				// Add new EngineInfo
 				EngineInfo newInfo = new EngineInfo();
-				newInfo.TestSkill = (int)Math.Ceiling(gameconfig.Skills.Count / 2f); // Set Medium skill level
+				newInfo.TestSkill = (int)Math.Ceiling(gameconfig.Skills.Count / 2f);
 				configinfo.TestEngines.Add(newInfo);
 				configinfo.Changed = true;
 
-				// Refresh engines list
 				cbEngineSelector.Items.Clear();
 				foreach(EngineInfo info in configinfo.TestEngines)
 					cbEngineSelector.Items.Add(info.TestProgramName);
@@ -762,23 +632,19 @@ namespace CodeImp.DoomBuilder.Windows
 
 				preventchanges = false;
 
-				// Set engine path (will also update current engine name)
 				testapplication.Text = testprogramdialog.FileName;
 			}
 		}
 
-		//mxd
 		private void btnRemoveEngine_Click(object sender, EventArgs e) 
 		{
 			preventchanges = true;
 			
-			//remove params
 			int index = cbEngineSelector.SelectedIndex;
 			cbEngineSelector.SelectedIndex = -1;
 			configinfo.TestEngines.RemoveAt(index);
-			configinfo.Changed = true; //mxd
+			configinfo.Changed = true;
 			
-			//refresh engines list
 			cbEngineSelector.Items.Clear();
 			foreach(EngineInfo info in configinfo.TestEngines)
 				cbEngineSelector.Items.Add(info.TestProgramName);
@@ -794,17 +660,14 @@ namespace CodeImp.DoomBuilder.Windows
 			preventchanges = false;
 		}
 
-		//mxd
 		private void cbEngineSelector_SelectedIndexChanged(object sender, EventArgs e) 
 		{
 			if(cbEngineSelector.SelectedIndex == -1) return;
 			
-			//set new values
 			configinfo.CurrentEngineIndex = cbEngineSelector.SelectedIndex;
-			configinfo.Changed = true; //mxd
-			cbEngineSelector.Tag = cbEngineSelector.SelectedIndex; //store for later use
+			configinfo.Changed = true;
+			cbEngineSelector.Tag = cbEngineSelector.SelectedIndex;
 
-			// Set test application and parameters
 			if(!configinfo.CustomParameters)
 			{
 				configinfo.TestParameters = gameconfig.TestParameters;
@@ -821,13 +684,11 @@ namespace CodeImp.DoomBuilder.Windows
 			customparameters.Checked = configinfo.CustomParameters;
 		}
 
-		//mxd
 		private void cbEngineSelector_DropDown(object sender, EventArgs e) 
 		{
 			ApplyTestEngineNameChange();
 		}
 
-		//mxd
 		private void ConfigForm_Shown(object sender, EventArgs e) 
 		{
 			if(listconfigs.SelectedItems.Count > 0) listconfigs.SelectedItems[0].EnsureVisible();
@@ -866,19 +727,13 @@ namespace CodeImp.DoomBuilder.Windows
 				return;
 			}
 
-				// Create a map for texture set names, so that we can easily add new filters to them
 				Dictionary<string, DefinedTextureSet> texturesetmap = new Dictionary<string, DefinedTextureSet>();
 			foreach (DefinedTextureSet dts in configinfo.TextureSets)
 			{
-				// In theory there could be multiple texture sets with the same name, just take the first one
 				if (!texturesetmap.ContainsKey(dts.Name))
 					texturesetmap[dts.Name] = dts;
 			}
 
-			// We're crawling through the configuration ourself instead of using the constructor of the
-			// DefinedTextureSet since we can't know if the configuration contains anything valid. Also
-			// we want to make sure that we don't add the same texture sets (and filters) multiple times
-			// when importing the same config file over and over again
 			foreach (DictionaryEntry rootde in cfg.Root)
 			{
 				string rootkey = rootde.Key.ToString();
@@ -917,13 +772,11 @@ namespace CodeImp.DoomBuilder.Windows
 
 				foundsets = true;
 
-				// Either update an existing texture set...
 				if (texturesetmap.ContainsKey(setname))
 				{
 					bool updatedfilters = false;
 					foreach (string filter in setfilters)
 					{
-						// Only add the new filter if it does not yet exist in the texture set
 						if (!texturesetmap[setname].Filters.Contains(filter))
 						{
 							texturesetmap[setname].Filters.Add(filter);
@@ -935,7 +788,7 @@ namespace CodeImp.DoomBuilder.Windows
 					if (updatedfilters)
 						numupdatedsets++;
 				}
-				else // ... or create a new one
+				else
 				{
 					DefinedTextureSet s = new DefinedTextureSet(setname);
 					s.Filters.AddRange(setfilters);
@@ -964,11 +817,11 @@ namespace CodeImp.DoomBuilder.Windows
 
 				MessageBox.Show(string.Join(Environment.NewLine, messages), "Import successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			}
-			else if (foundsets) // Nothing was added, but the config file did contain texture sets
+			else if (foundsets)
 			{
 				MessageBox.Show("No new set, or sets to update found in the configuration file.", "Nothing to import", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			}
-			else // Nothing that could potentially be imported found in the config file
+			else
 			{
 				MessageBox.Show($"No texture sets to import found in the configuration file.", "Import unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
@@ -1043,7 +896,6 @@ namespace CodeImp.DoomBuilder.Windows
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			configinfocopy = current.Clone();
 
-			//display info
 			General.Interface.DisplayStatus(StatusType.Info, "Copied \"" + configinfocopy.Name + "\" game configuration");
 		}
 
@@ -1051,15 +903,12 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(listconfigs.SelectedIndices.Count < 1) return;
 
-			// Get current configinfo
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			current.PasteFrom(configinfocopy);
 
-			// Update display
-			cbEngineSelector.Text = string.Empty; // Otherwise current text from cbEngineSelector will override the pasted one
+			cbEngineSelector.Text = string.Empty;
 			listconfigs_SelectedIndexChanged(listconfigs, EventArgs.Empty);
 			
-			// Resources need reloading?
 			if(General.Map != null && General.Map.ConfigSettings.Name == current.Name)
 				reloadresources = true;
 			
@@ -1070,14 +919,11 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(listconfigs.SelectedIndices.Count < 1) return;
 
-			// Get current configinfo
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			current.PasteResourcesFrom(configinfocopy);
 
-			// Update display
 			listconfigs_SelectedIndexChanged(listconfigs, EventArgs.Empty);
 
-			// Resources need reloading?
 			if(General.Map != null && General.Map.ConfigSettings.Name == current.Name)
 				reloadresources = true;
 			
@@ -1088,12 +934,10 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(listconfigs.SelectedIndices.Count < 1) return;
 
-			// Get current configinfo
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			current.PasteTestEnginesFrom(configinfocopy);
 
-			// Update display
-			cbEngineSelector.Text = string.Empty; // Otherwise current text from cbEngineSelector will override the pasted one
+			cbEngineSelector.Text = string.Empty;
 			listconfigs_SelectedIndexChanged(listconfigs, EventArgs.Empty);
 			General.Interface.DisplayStatus(StatusType.Info, "Pasted engines list from \"" + configinfocopy.Name + "\"");
 		}
@@ -1102,11 +946,9 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(listconfigs.SelectedIndices.Count < 1) return;
 
-			// Get current configinfo
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			current.PasteColorPresetsFrom(configinfocopy);
 
-			// Update display
 			listconfigs_SelectedIndexChanged(listconfigs, EventArgs.Empty);
 			General.Interface.DisplayStatus(StatusType.Info, "Pasted color presets from \"" + configinfocopy.Name + "\"");
 		}

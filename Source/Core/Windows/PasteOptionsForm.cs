@@ -40,12 +40,10 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Constructor
 		
-		// Constructor
 		public PasteOptionsForm()
 		{
 			InitializeComponent();
 			
-			// Get defaults
 			options = General.Settings.PasteOptions.Copy();
 			pasteoptions.Setup(options);
 		}
@@ -54,7 +52,6 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Events
 		
-		// Paste clicked
 		private void paste_Click(object sender, EventArgs e)
 		{
 			options = pasteoptions.GetOptions();
@@ -62,7 +59,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.Close();
 		}
 		
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
 			this.DialogResult = DialogResult.Cancel;

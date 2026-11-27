@@ -27,13 +27,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public const int CeilingHeightChange = 2;
 		public const int SectorBrightnessChange = 3;
 		public const int TextureOffsetChange = 4;
-		public const int TextureRotationChange = 5; //mxd
-		public const int TextureScaleChange = 6; //mxd
-		public const int SurfaceBrightnessChange = 7; //mxd
+		public const int TextureRotationChange = 5;
+		public const int TextureScaleChange = 6;
+		public const int SurfaceBrightnessChange = 7;
 		public const int SectorHeightChange = 8;
-		public const int ThingMove = 9; //mxd
-		public const int ThingAngleChange = 10; //mxd
-		public const int ThingPitchChange = 11; //mxd
-		public const int ThingRollChange = 12; //mxd
+		public const int ThingMove = 9;
+		public const int ThingAngleChange = 10;
+		public const int ThingPitchChange = 11;
+		public const int ThingRollChange = 12;
 	}
 }

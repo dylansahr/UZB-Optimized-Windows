@@ -1,6 +1,6 @@
 param(
     [ValidateRange(1, 9999)]
-    [int]$PreviewNumber = 140,
+    [int]$PreviewNumber = 176,
 
     [string]$OutputDirectory
 )
@@ -26,12 +26,24 @@ if (Test-Path -LiteralPath $OutputDirectory) {
 
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 
-& robocopy $buildDirectory $OutputDirectory /E /XD ResourceIndexCache Restore /XF '*.pdb' UZBuilder.log UZBuilder.cfg UZBCrash.txt Updater.exe Updater.ini /NFL /NDL /NJH /NJS /NP
+$excludedFiles = @(
+    '*.pdb', 'UZBuilder.log', 'UZBuilder.cfg', 'UZBCrash.txt', 'Updater.exe', 'Updater.ini',
+    '.gitignore', 'BuilderNative.exp', 'BuilderNative.lib', 'ScintillaNET.xml'
+)
+& robocopy $buildDirectory $OutputDirectory /E /XD ResourceIndexCache Restore /XF @excludedFiles /NFL /NDL /NJH /NJS /NP
 if ($LASTEXITCODE -gt 7) {
     throw "Portable package copy failed with robocopy exit code $LASTEXITCODE."
 }
 
-$requiredFiles = @('Builder.exe', 'Builder.exe.config', 'BuilderNative.dll', 'LICENSE.txt', 'UZB.ico', 'UZBuilder.default.cfg')
+$helpDirectory = Join-Path $repositoryDirectory 'Help'
+$packagedHelp = Join-Path $OutputDirectory 'Help'
+& robocopy $helpDirectory $packagedHelp '*.html' '*.css' '*.js' '*.gif' '*.jpg' '*.png' /S /XD Excluded /XF a_template.html template.html /NFL /NDL /NJH /NJS /NP
+if ($LASTEXITCODE -gt 7) {
+    throw "Reference manual copy failed with robocopy exit code $LASTEXITCODE."
+}
+
+$requiredFiles = @('Builder.exe', 'Builder.exe.config', 'BuilderNative.dll', 'LICENSE.txt',
+    'UZB.ico', 'UZBuilder.default.cfg', 'Help\index.html', 'Help\introduction.html')
 foreach ($requiredFile in $requiredFiles) {
     if (-not (Test-Path -LiteralPath (Join-Path $OutputDirectory $requiredFile) -PathType Leaf)) {
         throw "Portable package is incomplete. Missing: $requiredFile"

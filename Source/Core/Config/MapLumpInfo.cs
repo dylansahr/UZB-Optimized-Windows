@@ -24,31 +24,27 @@ namespace CodeImp.DoomBuilder.Config
 {
 	public struct MapLumpInfo
 	{
-		// Members
 		public readonly string Name;
 		public readonly bool Required;
 		public readonly bool BlindCopy;
 		public readonly bool NodeBuild;
 		public readonly bool AllowEmpty;
-		public readonly bool ScriptBuild; //mxd
-        public readonly bool Forbidden; // [ZZ]
+		public readonly bool ScriptBuild;
+        public readonly bool Forbidden;
 		internal readonly ScriptConfiguration Script;
 		
-		// Construct from IDictionary
 		internal MapLumpInfo(string name, Configuration cfg)
 		{
-			// Apply settings
 			this.Name = name;
 			this.Script = null;
 			this.Required = cfg.ReadSetting("maplumpnames." + name + ".required", false);
 			this.BlindCopy = cfg.ReadSetting("maplumpnames." + name + ".blindcopy", false);
 			this.NodeBuild = cfg.ReadSetting("maplumpnames." + name + ".nodebuild", false);
 			this.AllowEmpty = cfg.ReadSetting("maplumpnames." + name + ".allowempty", false);
-			this.ScriptBuild = cfg.ReadSetting("maplumpnames." + name + ".scriptbuild", false); //mxd
-            this.Forbidden = cfg.ReadSetting("maplumpnames." + name + ".forbidden", false); //mxd
-            string scriptconfig = (this.ScriptBuild ? string.Empty : cfg.ReadSetting("maplumpnames." + name + ".script", "")); //mxd. Setting Script when "scriptbuild" is true can result in unexpected behaviour...
+			this.ScriptBuild = cfg.ReadSetting("maplumpnames." + name + ".scriptbuild", false);
+            this.Forbidden = cfg.ReadSetting("maplumpnames." + name + ".forbidden", false);
+            string scriptconfig = (this.ScriptBuild ? string.Empty : cfg.ReadSetting("maplumpnames." + name + ".script", ""));
 			
-			// Find script configuration
 			if(scriptconfig.Length > 0)
 			{
 				if(General.ScriptConfigs.ContainsKey(scriptconfig.ToLowerInvariant()))

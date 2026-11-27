@@ -31,7 +31,6 @@ namespace CodeImp.DoomBuilder.Editing
 	{
 		#region ================== Variables
 		
-		// Properties
 		private string switchaction;
 		private string buttonimage;
 		private int buttonorder;
@@ -42,7 +41,7 @@ namespace CodeImp.DoomBuilder.Editing
 		private bool allowcopypaste = true;
 		private bool usebydefault;
 		private bool safestartmode;
-		private string[] supportedmapformats; //mxd
+		private string[] supportedmapformats;
 		private string[] requiredmapfeatures;
 		private bool isdeprecated = false;
 		private string deprecationmessage = string.Empty;
@@ -143,7 +142,6 @@ namespace CodeImp.DoomBuilder.Editing
 		/// </summary>
 		public EditModeAttribute()
 		{
-			// Initialize
 		}
 
 		#endregion

@@ -93,7 +93,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				AddManagedFields(o);
 
-				// Create event that gets called when a property is changed. This sets the flag
 				((INotifyPropertyChanged)eo).PropertyChanged += new PropertyChangedEventHandler((sender, ea) =>	{
 					PropertyChangedEventArgs pcea = ea as PropertyChangedEventArgs;
 					IDictionary<string, object> so = sender as IDictionary<string, object>;
@@ -101,14 +100,12 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 					string pname = pcea.PropertyName;
 					object newvalue = null;
 
-					// If this property was changed, but doesn't exist, then it was deleted and we should not do anything
 					if (!so.ContainsKey(pname))
 						return;
 
 					if (pname != pname.ToLowerInvariant())
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("UDMF field names must be lowercase");
 
-					// Make sure the given field is not a flag (at least for now)
 					if((element is Linedef && General.Map.Config.LinedefFlags.Keys.Contains(pname)) ||
 						(element is Sidedef && General.Map.Config.SidedefFlags.Keys.Contains(pname)) ||
 						(element is Sector && General.Map.Config.SectorFlags.Keys.Contains(pname)) ||
@@ -118,7 +115,7 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("You are trying to modify a flag through the UDMF fields. Please use the 'flags' property instead.");
 					}
 
-					if (element.Fields.ContainsKey(pname)) // Field already exists
+					if (element.Fields.ContainsKey(pname))
 					{
 						if (so[pname] != null)
 						{
@@ -129,7 +126,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 								proposedvalue = BuilderPlug.Me.GetConvertedUniValue((UniValue)so[pname]);
 							else if(so[pname] is BigInteger pv)
 							{
-								// Manually check the range, so that we can show a more useful error
 								if (pv > int.MaxValue)
 									throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException($"Value {pv} for UDMF field \"{pname}\" is too big. Maximum value is {int.MaxValue}");
 
@@ -167,11 +163,10 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 								throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("UDMF field '" + pname + "' is of incompatible type for value " + so[pname]);
 						}
 					}
-					else // Property name doesn't exist yet
+					else
 					{
 						List<UniversalFieldInfo> ufis = null;
 
-						// Get known UDMF fields for the element type
 						if (element is Sector)
 							ufis = General.Map.Config.SectorFields;
 						else if (element is Thing)
@@ -185,12 +180,11 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 						else
 							throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("element is of unsupported type");
 
-						// Check if there's a known field with the name
 						UniversalFieldInfo ufi = ufis.Where(e => e.Name == pname).FirstOrDefault();
 
-						if (ufi == null) // Not a known UniversalField, so no further checks needed
+						if (ufi == null)
 						{
-							if (so[pname] is UniValue) // Special handling when a UniValue is given. This is important when the user wants to supply an int, since they don't exist in JS
+							if (so[pname] is UniValue)
 								newvalue = BuilderPlug.Me.GetConvertedUniValue((UniValue)so[pname]);
 							else
 								newvalue = so[pname];
@@ -216,12 +210,12 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 					if (ProcessManagedField(element.Fields, pname, newvalue))
 					{
-						if (newvalue == null) // Remove the field when null was passed
+						if (newvalue == null)
 							so.Remove(pname);
 					}
 					else
 					{
-						if (newvalue == null) // Remove the field when null was passed
+						if (newvalue == null)
 						{
 							element.Fields.Remove(pname);
 							so.Remove(pname);
@@ -236,7 +230,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 							element.Fields[pname] = new UniValue(UniversalType.Boolean, (bool)newvalue);
 						else if (newvalue is BigInteger nv)
 						{
-							// Manually check the range, so that we can show a more useful error
 							if(nv > int.MaxValue)
 								throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException($"Value {nv} for UDMF field \"{pname}\" is too big. Maximum value is {int.MaxValue}");
 

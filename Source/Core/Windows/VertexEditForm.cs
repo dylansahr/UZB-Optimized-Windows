@@ -30,25 +30,25 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		#region ================== Constants
 
-		private const string CLEAR_VALUE = "Unused"; //mxd
+		private const string CLEAR_VALUE = "Unused";
 
 		#endregion
 
 		#region ================== Events
 
-		public event EventHandler OnValuesChanged; //mxd
+		public event EventHandler OnValuesChanged;
 
 		#endregion
 		
 		#region ================== Variables
 
 		private ICollection<Vertex> vertices;
-		private bool preventchanges; //mxd
-		private bool undocreated; //mxd
-		private List<VertexProperties> vertexprops; //mxd
+		private bool preventchanges;
+		private bool undocreated;
+		private List<VertexProperties> vertexprops;
 		private bool oldmapischanged;
 
-		private struct VertexProperties //mxd
+		private struct VertexProperties
 		{
 			public readonly double X;
 			public readonly double Y;
@@ -68,24 +68,20 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		// Constructor
 		public VertexEditForm()
 		{
 			InitializeComponent();
 
-			//mxd. Load settings
 			if(General.Settings.StoreSelectedEditTab)
 			{
 				int activetab = General.Settings.ReadSetting("windows." + configname + ".activetab", 0);
 				tabs.SelectTab(activetab);
 			}
 
-			if(General.Map.FormatInterface.HasCustomFields) //mxd
+			if(General.Map.FormatInterface.HasCustomFields)
 			{ 
-				// Initialize custom fields editor
 				fieldslist.Setup("vertex");
 
-				// Fill universal fields list
 				fieldslist.ListFixedFields(General.Map.Config.VertexFields);
 			} 
 			else 
@@ -97,7 +93,6 @@ namespace CodeImp.DoomBuilder.Windows
 			if (!General.Map.Config.VertexHeightSupport)
 				panelHeightControls.Enabled = false;
 			
-			// Decimals allowed?
 			if(General.Map.FormatInterface.VertexDecimals > 0)
 			{
 				positionx.AllowDecimal = true;
@@ -107,7 +102,6 @@ namespace CodeImp.DoomBuilder.Windows
 				positionx.UpdateButtonsTooltip();
 				positiony.UpdateButtonsTooltip();
 
-				//mxd
 				zceiling.AllowDecimal = true;
 				zfloor.AllowDecimal = true;
 			}
@@ -117,58 +111,41 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Methods
 
-		// This sets up the form to edit the given vertices
 		public void Setup(ICollection<Vertex> vertices, bool allowPositionChange)
 		{
-			preventchanges = true; //mxd
+			preventchanges = true;
 			oldmapischanged = General.Map.IsChanged;
 			
-			// Keep this list
 			this.vertices = vertices;
 			if(vertices.Count > 1) this.Text = "Edit Vertices (" + vertices.Count + ")";
-			vertexprops = new List<VertexProperties>(); //mxd
+			vertexprops = new List<VertexProperties>();
 
-			////////////////////////////////////////////////////////////////////////
-			// Set all options to the first vertex properties
-			////////////////////////////////////////////////////////////////////////
 
-			// Get first vertex
 			Vertex vc = General.GetByIndex(vertices, 0);
 
-			// Position
 			positionx.Text = vc.Position.x.ToString();
 			positiony.Text = vc.Position.y.ToString();
 
-			//mxd
 			positionx.Enabled = allowPositionChange;
 			positiony.Enabled = allowPositionChange;
 			
-			// Custom fields
-			if(General.Map.FormatInterface.HasCustomFields) //mxd
+			if(General.Map.FormatInterface.HasCustomFields)
 				fieldslist.SetValues(vc.Fields, true);
 			
-			////////////////////////////////////////////////////////////////////////
-			// Now go for all sectors and change the options when a setting is different
-			////////////////////////////////////////////////////////////////////////
 
-			// Go for all vertices
 			foreach(Vertex v in vertices)
 			{
-				// Position
 				if(positionx.Text != v.Position.x.ToString()) positionx.Text = "";
 				if(positiony.Text != v.Position.y.ToString()) positiony.Text = "";
 
-				// Custom fields
 				if(General.Map.FormatInterface.HasCustomFields) 
 				{
 					fieldslist.SetValues(v.Fields, false);
 				}
 
-				//mxd. Store initial properties
 				vertexprops.Add(new VertexProperties(v));
 			}
 
-			//mxd. Height offsets
 			if(General.Map.UDMF) 
 			{
 				zceiling.Text = (double.IsNaN(vc.ZCeiling) ? CLEAR_VALUE : vc.ZCeiling.ToString());
@@ -184,16 +161,14 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			preventchanges = false; //mxd
+			preventchanges = false;
 		}
 
-		//mxd
 		private void MakeUndo()
 		{
 			if(undocreated) return;
 			undocreated = true;
 
-			//mxd. Make undo
 			General.Map.UndoRedo.CreateUndo("Edit " + (vertices.Count > 1 ? vertices.Count + " vertices" : "vertex"));
 
 			if(General.Map.FormatInterface.HasCustomFields)
@@ -211,23 +186,18 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(positionx.Text)) 
 			{
-				// Apply position
 				int i = 0;
 				foreach(Vertex v in vertices) v.Move(new Vector2D(vertexprops[i++].X, v.Position.y));
 			}
-			// Update values
 			else 
 			{ 
 				int i = 0;
 				foreach(Vertex v in vertices)
 				{
-					// Verify the coordinates
 					double px = positionx.GetResultFloat(vertexprops[i++].X);
 
-					// Apply new position
 					v.Move(new Vector2D(Math.Max(General.Map.FormatInterface.MinCoordinate, Math.Min(General.Map.FormatInterface.MaxCoordinate, px)), v.Position.y));
 				}
 			}
@@ -241,23 +211,18 @@ namespace CodeImp.DoomBuilder.Windows
 			if(preventchanges) return;
 			MakeUndo();
 
-			// Restore values
 			if(string.IsNullOrEmpty(positiony.Text)) 
 			{
-				// Apply position
 				int i = 0;
 				foreach(Vertex v in vertices) v.Move(new Vector2D(v.Position.x, vertexprops[i++].Y));
 			}
-			// Update values
 			else 
 			{ 
 				int i = 0;
 				foreach(Vertex v in vertices)
 				{
-					// Verify the coordinates
 					double py = positiony.GetResultFloat(vertexprops[i++].Y);
 
-					// Apply new position
 					v.Move(new Vector2D(v.Position.x, Math.Max(General.Map.FormatInterface.MinCoordinate, Math.Min(General.Map.FormatInterface.MaxCoordinate, py))));
 				}
 			}
@@ -272,18 +237,17 @@ namespace CodeImp.DoomBuilder.Windows
 			MakeUndo();
 			int i = 0;
 
-			//restore values
 			if(string.IsNullOrEmpty(zceiling.Text)) 
 			{
 				foreach(Vertex v in vertices) v.ZCeiling = vertexprops[i++].ZCeiling;
 
 			} 
-			else if(zceiling.Text == CLEAR_VALUE) //clear values
+			else if(zceiling.Text == CLEAR_VALUE)
 			{ 
 				foreach(Vertex v in vertices) v.ZCeiling = float.NaN;
 
 			} 
-			else //update values
+			else
 			{ 
 				foreach(Vertex v in vertices)
 					v.ZCeiling = zceiling.GetResultFloat(vertexprops[i++].ZCeiling);
@@ -299,18 +263,17 @@ namespace CodeImp.DoomBuilder.Windows
 			MakeUndo();
 			int i = 0;
 
-			//restore values
 			if(string.IsNullOrEmpty(zfloor.Text)) 
 			{
 				foreach(Vertex v in vertices)
 					v.ZFloor = vertexprops[i++].ZFloor;
 			
 			} 
-			else if(zfloor.Text == CLEAR_VALUE) //clear values
+			else if(zfloor.Text == CLEAR_VALUE)
 			{
 				foreach(Vertex v in vertices) v.ZFloor = float.NaN;
 			} 
-			else //update values
+			else
 			{ 
 				foreach(Vertex v in vertices)
 					v.ZFloor = zfloor.GetResultFloat(vertexprops[i++].ZFloor);
@@ -320,13 +283,11 @@ namespace CodeImp.DoomBuilder.Windows
 			if(OnValuesChanged != null) OnValuesChanged(this, EventArgs.Empty);
 		}
 
-		//mxd
 		private void clearZFloor_Click(object sender, EventArgs e) 
 		{
 			zfloor.Text = CLEAR_VALUE;
 		}
 
-		//mxd
 		private void clearZCeiling_Click(object sender, EventArgs e) 
 		{
 			zceiling.Text = CLEAR_VALUE;
@@ -336,60 +297,46 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Events
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			//mxd. Make undo if required
 			MakeUndo();
 			
-			// Apply custom fields
 			if(General.Map.FormatInterface.HasCustomFields) 
 			{
-				foreach(Vertex v in vertices) fieldslist.Apply(v.Fields); //mxd
+				foreach(Vertex v in vertices) fieldslist.Apply(v.Fields);
 			}
 			
 			General.Map.IsChanged = true;
 			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			
-			// Done
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			//mxd. Perform undo if required
 			if (undocreated)
 			{
 				General.Map.UndoRedo.WithdrawUndo();
 
-				// Changing certain properties of the vertex, like the position, will set General.Map.IsChanged to true.
-				// But if cancel is pressed and the changes are discarded, and the map was not changed before, we have to force
-				// General.Map.IsChanged back to false
 				if (General.Map.IsChanged && oldmapischanged == false)
 					General.Map.ForceMapIsChangedFalse();
 			}
 			
-			// And close
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		//mxd
 		private void tabcustom_MouseEnter(object sender, EventArgs e) 
 		{
 			fieldslist.Focus();
 		}
 
-		//mxd
 		private void VertexEditForm_FormClosing(object sender, FormClosingEventArgs e) 
 		{
-			// Save settings
 			General.Settings.WriteSetting("windows." + configname + ".activetab", tabs.SelectedIndex);
 		}
 
-		// Help requested
 		private void VertexEditForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_vertexedit.html");

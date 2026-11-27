@@ -84,13 +84,11 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			string actionName = string.Empty;
 
-			// The shotcut key can change at runtime, so we need to remember the original tooltip without the shotcut key
 			if (string.IsNullOrWhiteSpace(baseToolTipText))
 			{
 #if !MONO_WINFORMS
 				baseToolTipText = ToolTipText;
 #else
-				// Mono fix. ToolTipText is empty when AutoToolTip is set to true.
 				if (string.IsNullOrWhiteSpace(ToolTipText))
 					baseToolTipText = Text;
 				else
@@ -98,14 +96,10 @@ namespace CodeImp.DoomBuilder.Controls
 #endif
 			}
 
-			// Try to figure out what's the real action name is. The action name can either be directly stored in the Tag, or
-			// (in case it's a button for edit modes) can be extracted from the EditModeInfo, which is also stored in the Tag.
 			if (Tag is string)
 			{
 				actionName = (string)Tag;
 
-				// If it's not a known action we might be missing the plugin name as a prefix, so try to add it. This only works
-				// if this method is called directly from the plugin!
 				if (!General.Actions.Exists(actionName))
 				{
 					Plugin plugin = General.Plugins.FindPluginByAssembly(parentAssembly);
@@ -114,16 +108,14 @@ namespace CodeImp.DoomBuilder.Controls
 						actionName = plugin.Name.ToLowerInvariant() + "_" + actionName;
 				}
 			}
-			else if (Tag is EditModeInfo modeInfo) // It's a mode button
+			else if (Tag is EditModeInfo modeInfo)
 			{
 				actionName = modeInfo.SwitchAction.ActionName;
 
-				// If it's not a known action we might be missing the plugin name as a prefix, so add it from the mode's plugin
 				if (!General.Actions.Exists(actionName))
 					actionName = General.Plugins.FindPluginByAssembly(modeInfo.Plugin.Assembly).Name.ToLowerInvariant() + "_" + actionName;
 			}
 
-			// Only try to add the shortcut key if the action is valid
 			if (!string.IsNullOrWhiteSpace(actionName) && General.Actions.Exists(actionName))
 			{
 				Actions.Action action = General.Actions.GetActionByName(actionName);

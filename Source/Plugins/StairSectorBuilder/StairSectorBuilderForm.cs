@@ -40,14 +40,12 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 		public uint NumberOfSectors
 		{
-			// get { return (uint)System.Convert.ToUInt32(numberofsectors.Text); }
 			get { return (uint)numberofsectors.GetResult(1); }
 			set { numberofsectors.Text = value.ToString(); }
 		}
 
 		public uint SectorDepth
 		{
-			// get { return (uint)System.Convert.ToUInt32(sectordepth.Text); }
 			get { return (uint)sectordepth.GetResult(32); }
 			set { sectordepth.Text = value.ToString(); }
 		}
@@ -256,10 +254,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
             }
 		}
 
-        // This shows the window
         public void Show(Form owner)
         {
-			// Set the default name for the prefab
 			for(int i = 1; i < int.MaxValue; i++)
 			{
 				string defname = "Prefab #" + i;
@@ -281,7 +277,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				}
 			}
 
-			// Show window
 			base.Show(owner);
         }
 
@@ -312,8 +307,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			}
 		}
 
-		// Wrap redrawing display so that it will not get called multiple
-		// times while loading a prefab
 		private void DoRedrawDisplay()
 		{
 			if(loadingprefab == false) General.Interface.RedrawDisplay();
@@ -323,7 +316,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 		{
 			int position = 0;
 
-			// We always want to have the "[Default]" prefab on top, so look for it and add "[Previous]" after that
 			for (int i = 0; i < BuilderPlug.Me.Prefabs.Count; i++)
 			{
 				BuilderPlug.Prefab p = BuilderPlug.Me.Prefabs[i];
@@ -390,10 +382,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			ComputeHeights();
 		}
 
-		/*private void tbAutoNumSectors_TextChanged(object sender, EventArgs e)
-		{
-			DoRedrawDisplay();
-		}*/
 
 		private void numberofsectors_WhenTextChanged(object sender, EventArgs e)
 		{
@@ -425,7 +413,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			autocurveflipping.SelectedIndex = 0;
 			MiddleTextureTexture = "-";
 
-			// Check if there's a "[Default]" prefab and load it if so
 			foreach (BuilderPlug.Prefab p in BuilderPlug.Me.Prefabs)
 			{
 				if (p.name == "[Default]")
@@ -618,10 +605,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 		private void StairSectorBuilderForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			// User closing the window?
 			if(e.CloseReason == CloseReason.UserClosing)
 			{
-				// Just cancel
 				General.Editing.CancelMode();
 				e.Cancel = true;
 			}
@@ -681,14 +666,12 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 		{
             int overwrite = -1;
 
-            // Prefab name may not be empty
             if(name == "")
             {
                 MessageBox.Show(this.Owner, "Please enter a name for the prefab", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Check if there's already a prefab with the given name
 			for(int i = 0; i < BuilderPlug.Me.Prefabs.Count; i++)
 			{
 				BuilderPlug.Prefab p = BuilderPlug.Me.Prefabs[i];
@@ -720,7 +703,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
             pf.stairtype = tabcontrol.SelectedIndex;
 
-            // Straight stairs
             pf.sectordepth = (int)SectorDepth;
             pf.spacing = Spacing;
             pf.frontside = SideFront;
@@ -729,21 +711,15 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
             pf.singledirection = SingleDirection.Checked;
 			pf.distinctbaseheights = DistinctBaseHeights.Checked;
 
-            // Auto curve
 			pf.flipping = Flipping;
 
-            // Catmull Rom spline
             pf.numberofcontrolpoints = NumControlPoints - 2;
 
-            // Height info
             pf.applyfloormod = FloorHeight;
             pf.floormod = FloorHeightModification;
-			//pf.floorbase = FloorBase;
             pf.applyceilingmod = CeilingHeight;
             pf.ceilingmod = CeilingHeightModification;
-			//pf.ceilingbase = CeilingBase;
 
-            // Textures
             pf.applyfloortexture = FloorFlat;
             pf.floortexture = FloorFlatTexture;
 
@@ -801,7 +777,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			tabcontrol.SelectedIndex = p.stairtype;
 
-			// Straight stairs
 			SectorDepth = (uint)p.sectordepth;
 			Spacing = p.spacing;
 			SideFront = p.frontside;
@@ -813,21 +788,15 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			if (!SideFront)
 				SideBack = true;
 
-			// Auto curve TODO
 			Flipping = p.flipping;
 
-			// Catmull Rom spline
 			NumControlPoints = p.numberofcontrolpoints;
 
-			// Height info
 			FloorHeight = p.applyfloormod;
 			FloorHeightModification = p.floormod;
-			//FloorBase = p.floorbase;
 			CeilingHeight = p.applyceilingmod;
 			CeilingHeightModification = p.ceilingmod;
-			//CeilingBase = p.ceilingbase;
 
-			// Textures
 			FloorFlat = p.applyfloortexture;
 			FloorFlatTexture = p.floortexture;
 			CeilingFlat = p.applyceilingtexture;

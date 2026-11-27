@@ -56,10 +56,8 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 
 		#region ================== Variables
 		
-		// Tools
 		protected WAuthorTools tools;
 		
-		// Highlighted item
 		protected object highlighted;
 
 		#endregion
@@ -70,26 +68,19 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public WadAuthorMode()
 		{
-			// Initialize
 			tools = new WAuthorTools();
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				tools.Dispose();
 				
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -98,44 +89,35 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 
 		#region ================== Methods
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 
-			// Return to this mode
 			General.Editing.ChangeMode(new WadAuthorMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 
 			renderer.SetPresentation(Presentation.Things);
 			
-			// Convert geometry selection to linedefs selection
 			General.Map.Map.ConvertSelection(SelectionType.Sectors, SelectionType.Linedefs);
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
-			// Clear selected vertices
 			General.Map.Map.ClearAllSelected();
 
-			// Hide highlight info
 			General.Interface.HideInfo();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
 			
-			// Render lines and vertices
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -144,7 +126,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 				renderer.Finish();
 			}
 			
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.Map.Things, 1.0f);
@@ -155,19 +136,15 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 			renderer.Present();
 		}
 
-		// This draws the highlighted item
 		protected void DrawHighlight(bool highlightcolor)
 		{
-			// With highlight color
 			if(highlightcolor)
 			{
-				// Vertex
 				if(highlighted is Vertex)
 				{
 					if((highlighted as Vertex).IsDisposed) return;
 					renderer.PlotVertex(highlighted as Vertex, ColorCollection.HIGHLIGHT);
 				}
-				// Linedef
 				else if(highlighted is Linedef)
 				{
 					if((highlighted as Linedef).IsDisposed) return;
@@ -175,29 +152,24 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 					renderer.PlotVertex((highlighted as Linedef).Start, renderer.DetermineVertexColor((highlighted as Linedef).Start));
 					renderer.PlotVertex((highlighted as Linedef).End, renderer.DetermineVertexColor((highlighted as Linedef).End));
 				}
-				// Sector
 				else if(highlighted is Sector)
 				{
 					if((highlighted as Sector).IsDisposed) return;
 					renderer.PlotSector((highlighted as Sector), General.Colors.Highlight);
 				}
-				// Thing
 				else if(highlighted is Thing)
 				{
 					if((highlighted as Thing).IsDisposed) return;
 					renderer.RenderThing((highlighted as Thing), General.Colors.Highlight, 1.0f);
 				}
 			}
-			// With original color
 			else
 			{
-				// Vertex
 				if(highlighted is Vertex)
 				{
 					if((highlighted as Vertex).IsDisposed) return;
 					renderer.PlotVertex(highlighted as Vertex, renderer.DetermineVertexColor(highlighted as Vertex));
 				}
-				// Linedef
 				else if(highlighted is Linedef)
 				{
 					if((highlighted as Linedef).IsDisposed) return;
@@ -205,13 +177,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 					renderer.PlotVertex((highlighted as Linedef).Start, renderer.DetermineVertexColor((highlighted as Linedef).Start));
 					renderer.PlotVertex((highlighted as Linedef).End, renderer.DetermineVertexColor((highlighted as Linedef).End));
 				}
-				// Sector
 				else if(highlighted is Sector)
 				{
 					if((highlighted as Sector).IsDisposed) return;
 					renderer.PlotSector((highlighted as Sector));
 				}
-				// Thing
 				else if(highlighted is Thing)
 				{
 					if((highlighted as Thing).IsDisposed) return;
@@ -220,23 +190,19 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 			}
 		}
 		
-		// This highlights a new item
 		protected void Highlight(object h)
 		{
 			bool renderresult;
 			
-			// Changes?
 			if(highlighted != h)
 			{
 				if(highlighted != null)
 				{
-					// Start update
 					if(highlighted is Thing)
 						renderresult = renderer.StartThings(false);
 					else
 						renderresult = renderer.StartPlotter(false);
 						
-					// Undraw previous highlight
 					if(renderresult)
 					{
 						DrawHighlight(false);
@@ -244,18 +210,15 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 					}
 				}
 				
-				// Set new highlight
 				highlighted = h;
 
 				if(highlighted != null)
 				{
-					// Start update
 					if(highlighted is Thing)
 						renderresult = renderer.StartThings(false);
 					else
 						renderresult = renderer.StartPlotter(false);
 
-					// Undraw previous highlight
 					if(renderresult)
 					{
 						DrawHighlight(true);
@@ -263,13 +226,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 					}
 				}
 
-				// Hide info
 				General.Interface.HideInfo();
 				
-				// Anything highlighted?
 				if(highlighted != null)
 				{
-					// Show highlight info
 					if(highlighted is Vertex)
 						General.Interface.ShowVertexInfo(highlighted as Vertex);
 					else if(highlighted is Linedef)
@@ -284,100 +244,78 @@ namespace CodeImp.DoomBuilder.BuilderModes.Editing
 			}
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
-			// Not holding any buttons?
 			if(e.Button == MouseButtons.None)
 			{
-				// Find the nearest items within highlight range
 				Vertex v = General.Map.Map.NearestVertexSquareRange(mousemappos, VERTEX_HIGHLIGHT_RANGE / renderer.Scale);
 				Thing t = General.Map.Map.NearestThingSquareRange(mousemappos, THING_HIGHLIGHT_RANGE / renderer.Scale);
 				Linedef l = General.Map.Map.NearestLinedef(mousemappos);
 				Sector s;
 				
-				// Check on which side of the linedef the mouse is
 				float side = l.SideOfLine(mousemappos);
 				if(side > 0)
 				{
-					// Is there a sidedef here?
 					if(l.Back != null) s = l.Back.Sector;
 					else s = null;
 				}
 				else
 				{
-					// Is there a sidedef here?
 					if(l.Front != null) s = l.Front.Sector;
 					else s = null;
 				}
 
-				// Both a vertex and thing in range?
 				if((v != null) && (t != null))
 				{
-					// Highlight closest
 					float vd = v.DistanceToSq(mousemappos);
 					float td = t.DistanceToSq(mousemappos);
 					if(vd < td) Highlight(v); else Highlight(t);
 				}
-				// Vertex in range?
 				else if(v != null)
 				{
-					// Highlight vertex
 					Highlight(v);
 				}
-				// Thing in range?
 				else if(t != null)
 				{
-					// Highlight thing
 					Highlight(t);
 				}
 				else
 				{
-					// Linedef within in range?
 					float ld = l.DistanceTo(mousemappos, true);
 					if(ld < (LINEDEF_HIGHLIGHT_RANGE / renderer.Scale))
 					{
-						// Highlight line
 						Highlight(l);
 					}
-					// Mouse inside a sector?
 					else if(s != null)
 					{
-						// Highlight sector
 						Highlight(s);
 					}
 					else
 					{
-						// Highlight nothing
 						Highlight(null);
 					}
 				}
 			}
 		}
 		
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(null);
 		}
 
-		// Mouse wants to drag
 		protected override void OnDragStart(MouseEventArgs e)
 		{
 			base.OnDragStart(e);
 		}
 
-		// Edit action ends
 		protected override void OnEditEnd()
 		{
 			base.OnEditEnd();
 			
-			// This shows a popup menu
 			tools.LinedefPopup.Show(Cursor.Position);
 		}
 		

@@ -60,23 +60,21 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Variables
 
-		// Original configuration
 		private readonly Configuration cfg;
 		
-		// General settings
 		private readonly string configname;
 		private readonly string enginename;
 		private readonly float defaulttexturescale;
 		private readonly float defaultflatscale;
-		private readonly string defaultwalltexture; //mxd
-		private readonly string defaultfloortexture; //mxd
-		private readonly string defaultceilingtexture; //mxd
+		private readonly string defaultwalltexture;
+		private readonly string defaultfloortexture;
+		private readonly string defaultceilingtexture;
 		private readonly bool scaledtextureoffsets;
-		private readonly bool scaledflatoffsets; //sphere
+		private readonly bool scaledflatoffsets;
 		private readonly string defaultsavecompiler;
 		private readonly string defaulttestcompiler;
 		private readonly string formatinterface;
-		private readonly string defaultlinedefactivation; //mxd
+		private readonly string defaultlinedefactivation;
 		private readonly string singlesidedflag;
 		private readonly string doublesidedflag;
 		private readonly string impassableflag;
@@ -94,8 +92,8 @@ namespace CodeImp.DoomBuilder.Config
 		private readonly bool testshortpaths;
 		private readonly bool testlinuxpaths;
 		private readonly string makedoortrack;
-		private readonly string makedoordoor; //mxd
-		private readonly string makedoorceil; //mxd
+		private readonly string makedoordoor;
+		private readonly string makedoorceil;
 		private readonly int makedooraction;
 		private readonly int makedooractivate;
 		private readonly int[] makedoorargs;
@@ -103,20 +101,20 @@ namespace CodeImp.DoomBuilder.Config
 		private readonly bool linetagindicatesectors;
 		private readonly string decorategames;
 		private string skyflatname;
-		private readonly Dictionary<string, string> defaultskytextures; //mxd <map name, sky texture name>
+		private readonly Dictionary<string, string> defaultskytextures;
 		private readonly int maxtexturenamelength;
-		private readonly bool longtexturenames; //mxd
+		private readonly bool longtexturenames;
 		private readonly int leftboundary;
 		private readonly int rightboundary;
 		private readonly int topboundary;
 		private readonly int bottomboundary;
-		private readonly int safeboundary; //mxd
+		private readonly int safeboundary;
 		private readonly bool doomlightlevels;
-		private readonly bool doomthingrotationangles; //mxd
-		private readonly string actionspecialhelp; //mxd
-		private readonly string thingclasshelp; //mxd
-		private readonly bool sidedefcompressionignoresaction; //mxd
-		private readonly bool localsidedeftextureoffsets; //MaxW
+		private readonly bool doomthingrotationangles;
+		private readonly string actionspecialhelp;
+		private readonly string thingclasshelp;
+		private readonly bool sidedefcompressionignoresaction;
+		private readonly bool localsidedeftextureoffsets;
 		private readonly bool effect3dfloorsupport;
 		private readonly bool planeequationsupport;
 		private readonly bool vertexheightsupport;
@@ -132,43 +130,35 @@ namespace CodeImp.DoomBuilder.Config
 		private readonly bool dynamiclightsupport;
 		private readonly bool modelrendersupport;
 
-		// Skills
 		private readonly List<SkillInfo> skills;
 
-		// Map lumps
 		private readonly Dictionary<string, MapLumpInfo> maplumps;
 
-		//mxd. Map format
 		private readonly bool doommapformat;
 		private readonly bool hexenmapformat;
 		private readonly bool universalmapformat;
 
-		// Static limits for the base game and map format.
 		private readonly StaticLimits staticlimits;
 
-		// Visplane Explorer plugin settings.
 		private readonly int visplaneviewheightdefault;
 		private readonly Dictionary<string, string> visplaneviewheights;
 
-		// Texture/flat/voxel sources
 		private readonly IDictionary textureranges;
-		private readonly IDictionary hiresranges; //mxd
+		private readonly IDictionary hiresranges;
 		private readonly IDictionary flatranges;
 		private readonly IDictionary patchranges;
 		private readonly IDictionary spriteranges;
 		private readonly IDictionary colormapranges;
-		private readonly IDictionary voxelranges; //mxd
+		private readonly IDictionary voxelranges;
 		
-		// Things
 		private readonly List<string> defaultthingflags;
 		private readonly Dictionary<string, string> thingflags;
 		private readonly List<ThingCategory> thingcategories;
 		private readonly Dictionary<int, ThingTypeInfo> things;
 		private readonly List<FlagTranslation> thingflagstranslation;
-		private readonly Dictionary<string, ThingFlagsCompareGroup> thingflagscompare; //mxd 
-		private readonly Dictionary<string, string> thingrenderstyles; //mxd
+		private readonly Dictionary<string, ThingFlagsCompareGroup> thingflagscompare;
+		private readonly Dictionary<string, string> thingrenderstyles;
 		
-		// Linedefs
 		private readonly Dictionary<string, string> linedefflags;
 		private readonly List<string> sortedlinedefflags;
 		private readonly Dictionary<int, LinedefActionInfo> linedefactions;
@@ -177,86 +167,70 @@ namespace CodeImp.DoomBuilder.Config
 		private readonly List<LinedefActivateInfo> linedefactivates;
 		private readonly List<GeneralizedCategory> genactioncategories;
 		private readonly List<FlagTranslation> linedefflagstranslation;
-		private readonly Dictionary<string, string> linedefrenderstyles; //mxd
+		private readonly Dictionary<string, string> linedefrenderstyles;
 
-		//mxd. Sidedefs
-		private readonly Dictionary<string, string> sidedefflags; //mxd
+		private readonly Dictionary<string, string> sidedefflags;
 		
-		// Sectors
-		private readonly Dictionary<string, string> sectorflags; //mxd
+		private readonly Dictionary<string, string> sectorflags;
 		private readonly Dictionary<string, string> sectorflagscategories;
-		private readonly Dictionary<string, string> ceilportalflags; //mxd
-		private readonly Dictionary<string, string> floorportalflags; //mxd
+		private readonly Dictionary<string, string> ceilportalflags;
+		private readonly Dictionary<string, string> floorportalflags;
 		private readonly Dictionary<int, SectorEffectInfo> sectoreffects;
 		private readonly List<SectorEffectInfo> sortedsectoreffects;
 		private readonly List<GeneralizedOption> geneffectoptions;
 		private readonly StepsList brightnesslevels;
-		private readonly Dictionary<string, string> sectorrenderstyles; //mxd
-		private readonly Dictionary<string, string> sectorportalrenderstyles; //mxd
+		private readonly Dictionary<string, string> sectorrenderstyles;
+		private readonly Dictionary<string, string> sectorportalrenderstyles;
 
-		// Universal fields
 		private readonly List<UniversalFieldInfo> linedeffields;
 		private readonly List<UniversalFieldInfo> sectorfields;
 		private readonly List<UniversalFieldInfo> sidedeffields;
 		private readonly List<UniversalFieldInfo> thingfields;
 		private readonly List<UniversalFieldInfo> vertexfields;
 		
-		// Enums
 		private readonly Dictionary<string, EnumList> enums;
 
-		//mxd. DamageTypes
 		private HashSet<string> damagetypes;
 
-		//mxd. Internal sounds. These logical sound names won't trigger a warning when they are not bound to actual sounds in SOUNDINFO.
 		private HashSet<string> internalsoundnames;
 
-		//Triggerer types
 		private HashSet<string> triggerertypes;
 
-		//mxd. Stuff to ignore
 		private HashSet<string> ignoreddirectories;
 		private HashSet<string> ignoredextensions;
 
-		// [ZZ] This implements error message if GZDoom.pk3 is required but not loaded
 		private List<RequiredArchive> requiredarchives;
 		
-		// Defaults
 		private readonly List<DefinedTextureSet> texturesets;
 		private readonly List<ThingsFilter> thingfilters;
 
-		//mxd. Holds base game type (doom, heretic, hexen or strife)
 		private readonly string basegame;
 
-        // [ZZ] compat
         private readonly bool buggymodeldefpitch;
 
-		// Compatibility options
 		CompatibilityOptions compatibility;
 
-		// Dehacked
 		private DehackedData dehackeddata;
 
-		// Skew style
 		private SkewStyle skewstyle;
 
         #endregion
 
         #region ================== Properties
 
-        // General settings
         public string Name { get { return configname; } }
 		public string EngineName { get { return enginename; } }
 		public string DefaultSaveCompiler { get { return defaultsavecompiler; } }
 		public string DefaultTestCompiler { get { return defaulttestcompiler; } }
 		public float DefaultTextureScale { get { return defaulttexturescale; } }
 		public float DefaultFlatScale { get { return defaultflatscale; } }
-		public string DefaultWallTexture { get { return defaultwalltexture; } } //mxd
-		public string DefaultFloorTexture { get { return defaultfloortexture; } } //mxd
-		public string DefaultCeilingTexture { get { return defaultceilingtexture; } } //mxd
+		public string DefaultWallTexture { get { return defaultwalltexture; } }
+		public string DefaultFloorTexture { get { return defaultfloortexture; } }
+		public string DefaultCeilingTexture { get { return defaultceilingtexture; } }
 		public bool ScaledTextureOffsets { get { return scaledtextureoffsets; } }
-		public bool ScaledFlatOffsets { get { return scaledflatoffsets; } } // sphere
+		public bool ScaledFlatOffsets { get { return scaledflatoffsets; } }
 		public string FormatInterface { get { return formatinterface; } }
-		public string DefaultLinedefActivationFlag { get { return defaultlinedefactivation; } } //mxd
+		public string DefaultLinedefActivationFlag { get { return defaultlinedefactivation; } }
 		public string SingleSidedFlag { get { return singlesidedflag; } }
 		public string DoubleSidedFlag { get { return doublesidedflag; } }
 		public string ImpassableFlag { get { return impassableflag; } }
@@ -274,47 +248,43 @@ namespace CodeImp.DoomBuilder.Config
 		public bool TestShortPaths { get { return testshortpaths; } }
 		public bool TestLinuxPaths { get; internal set; }
 		public string MakeDoorTrack { get { return makedoortrack; } }
-		public string MakeDoorDoor { get { return makedoordoor; } } //mxd
-		public string MakeDoorCeiling { get { return makedoorceil; } } //mxd
+		public string MakeDoorDoor { get { return makedoordoor; } }
+		public string MakeDoorCeiling { get { return makedoorceil; } }
 		public int MakeDoorAction { get { return makedooraction; } }
 		public int MakeDoorActivate { get { return makedooractivate; } }
 		public Dictionary<string, bool> MakeDoorFlags { get { return makedoorflags; } }
 		public int[] MakeDoorArgs { get { return makedoorargs; } }
 		public bool LineTagIndicatesSectors { get { return linetagindicatesectors ; } }
 		public string DecorateGames { get { return decorategames; } }
-		public string SkyFlatName { get { return skyflatname; } internal set { skyflatname = value; } } //mxd. Added setter
-		public Dictionary<string, string> DefaultSkyTextures { get { return defaultskytextures; } } //mxd
+		public string SkyFlatName { get { return skyflatname; } internal set { skyflatname = value; } }
+		public Dictionary<string, string> DefaultSkyTextures { get { return defaultskytextures; } }
 		public int MaxTextureNameLength { get { return maxtexturenamelength; } }
-		public bool UseLongTextureNames { get { return longtexturenames; } } //mxd
+		public bool UseLongTextureNames { get { return longtexturenames; } }
 		public int LeftBoundary { get { return leftboundary; } }
 		public int RightBoundary { get { return rightboundary; } }
 		public int TopBoundary { get { return topboundary; } }
 		public int BottomBoundary { get { return bottomboundary; } }
-		public int SafeBoundary { get { return safeboundary; } } //mxd
+		public int SafeBoundary { get { return safeboundary; } }
 		public bool DoomLightLevels { get { return doomlightlevels; } }
-		public bool DoomThingRotationAngles { get { return doomthingrotationangles; } } //mxd. When set to true, thing rotation angles will be clamped to the nearest 45 deg increment
-		public string ActionSpecialHelp { get { return actionspecialhelp; } } //mxd
-		public string ThingClassHelp { get { return thingclasshelp; } } //mxd
-		internal bool SidedefCompressionIgnoresAction { get { return sidedefcompressionignoresaction; } } //mxd
+		public bool DoomThingRotationAngles { get { return doomthingrotationangles; } }
+		public string ActionSpecialHelp { get { return actionspecialhelp; } }
+		public string ThingClassHelp { get { return thingclasshelp; } }
+		internal bool SidedefCompressionIgnoresAction { get { return sidedefcompressionignoresaction; } }
 
-		// Skills
 		public List<SkillInfo> Skills { get { return skills; } }
 		
-		// Map lumps
 		public Dictionary<string, MapLumpInfo> MapLumps { get { return maplumps; } }
 
-		//mxd. Map format
 		public bool UDMF { get { return universalmapformat; } }
 		public bool HEXEN { get { return hexenmapformat; } }
 		public bool DOOM { get { return doommapformat; } }
 
-		// Static limits for the base game and map format.
 		public StaticLimits StaticLimits { get { return staticlimits; } }
 
 		public int VisplaneViewHeightDefault { get { return visplaneviewheightdefault; } }
 		public Dictionary<string, string> VisplaneViewHeights { get { return visplaneviewheights; } }
 
-		public bool UseLocalSidedefTextureOffsets { get { return localsidedeftextureoffsets; } } //MaxW
+		public bool UseLocalSidedefTextureOffsets { get { return localsidedeftextureoffsets; } }
 		public bool Effect3DFloorSupport { get { return effect3dfloorsupport; } }
 		public bool PlaneEquationSupport { get { return planeequationsupport; } }
 		public bool VertexHeightSupport { get { return vertexheightsupport; } }
@@ -330,24 +300,21 @@ namespace CodeImp.DoomBuilder.Config
 		public bool DynamicLightSupport { get { return dynamiclightsupport; } }
 		public bool ModelRenderSupport { get { return modelrendersupport; } }
 
-		// Texture/flat/voxel sources
 		public IDictionary TextureRanges { get { return textureranges; } }
-		public IDictionary HiResRanges { get { return hiresranges; } } //mxd
+		public IDictionary HiResRanges { get { return hiresranges; } }
 		public IDictionary FlatRanges { get { return flatranges; } }
 		public IDictionary PatchRanges { get { return patchranges; } }
 		public IDictionary SpriteRanges { get { return spriteranges; } }
 		public IDictionary ColormapRanges { get { return colormapranges; } }
-		public IDictionary VoxelRanges { get { return voxelranges; } } //mxd
+		public IDictionary VoxelRanges { get { return voxelranges; } }
 
-		// Things
 		public ICollection<string> DefaultThingFlags { get { return defaultthingflags; } }
 		public IDictionary<string, string> ThingFlags { get { return thingflags; } }
 		public List<FlagTranslation> ThingFlagsTranslation { get { return thingflagstranslation; } }
-		public Dictionary<string, ThingFlagsCompareGroup> ThingFlagsCompare { get { return thingflagscompare; } } //mxd
-		public Dictionary<string, string> ThingRenderStyles { get { return thingrenderstyles; } } //mxd
+		public Dictionary<string, ThingFlagsCompareGroup> ThingFlagsCompare { get { return thingflagscompare; } }
+		public Dictionary<string, string> ThingRenderStyles { get { return thingrenderstyles; } }
 		public IReadOnlyDictionary<int, ThingTypeInfo> ThingTypes { get { return things; } }
 		
-		// Linedefs
 		public IDictionary<string, string> LinedefFlags { get { return linedefflags; } }
 		public List<string> SortedLinedefFlags { get { return sortedlinedefflags; } }
 		public IDictionary<int, LinedefActionInfo> LinedefActions { get { return linedefactions; } }
@@ -356,76 +323,59 @@ namespace CodeImp.DoomBuilder.Config
 		public List<LinedefActivateInfo> LinedefActivates { get { return linedefactivates; } }
 		public List<GeneralizedCategory> GenActionCategories { get { return genactioncategories; } }
 		public List<FlagTranslation> LinedefFlagsTranslation { get { return linedefflagstranslation; } }
-		public Dictionary<string, string> LinedefRenderStyles { get { return linedefrenderstyles; } } //mxd
+		public Dictionary<string, string> LinedefRenderStyles { get { return linedefrenderstyles; } }
 
-		//mxd. Sidedefs
 		public IDictionary<string, string> SidedefFlags { get { return sidedefflags; } }
 
-		// Sectors
-		public IDictionary<string, string> SectorFlags { get { return sectorflags; } } //mxd
+		public IDictionary<string, string> SectorFlags { get { return sectorflags; } }
 		public IDictionary<string, string> SectorFlagsCategories { get { return sectorflagscategories; } }
-		public IDictionary<string, string> CeilingPortalFlags { get { return ceilportalflags; } } //mxd
-		public IDictionary<string, string> FloorPortalFlags { get { return floorportalflags; } } //mxd
+		public IDictionary<string, string> CeilingPortalFlags { get { return ceilportalflags; } }
+		public IDictionary<string, string> FloorPortalFlags { get { return floorportalflags; } }
 		public IDictionary<int, SectorEffectInfo> SectorEffects { get { return sectoreffects; } }
 		public List<SectorEffectInfo> SortedSectorEffects { get { return sortedsectoreffects; } }
 		public List<GeneralizedOption> GenEffectOptions { get { return geneffectoptions; } }
 		public StepsList BrightnessLevels { get { return brightnesslevels; } }
-		public Dictionary<string, string> SectorRenderStyles { get { return sectorrenderstyles; } } //mxd
-		public Dictionary<string, string> SectorPortalRenderStyles { get { return sectorportalrenderstyles; } } //mxd
+		public Dictionary<string, string> SectorRenderStyles { get { return sectorrenderstyles; } }
+		public Dictionary<string, string> SectorPortalRenderStyles { get { return sectorportalrenderstyles; } }
 
-		// Universal fields
 		public List<UniversalFieldInfo> LinedefFields { get { return linedeffields; } }
 		public List<UniversalFieldInfo> SectorFields { get { return sectorfields; } }
 		public List<UniversalFieldInfo> SidedefFields { get { return sidedeffields; } }
 		public List<UniversalFieldInfo> ThingFields { get { return thingfields; } }
 		public List<UniversalFieldInfo> VertexFields { get { return vertexfields; } }
 
-		// Enums
 		public IDictionary<string, EnumList> Enums { get { return enums; } }
 
-		//mxd. DamageTypes
 		internal IEnumerable<string> DamageTypes { get { return damagetypes; } }
 
-		//mxd. Internal sounds
 		internal HashSet<string> InternalSoundNames { get { return internalsoundnames; } }
 
-		//Triggerer types
 		internal IEnumerable<string> TriggererTypes { get { return triggerertypes; } }
 
-		//mxd. Stuff to ignore
 		internal HashSet<string> IgnoredFileExtensions { get { return ignoredextensions; } }
 		internal HashSet<string> IgnoredDirectoryNames { get { return ignoreddirectories; } }
 
-		// [ZZ] This implements error message if GZDoom.pk3 is required but not loaded
 		internal List<RequiredArchive> RequiredArchives { get { return requiredarchives; } }
 
-		// Defaults
 		internal List<DefinedTextureSet> TextureSets { get { return texturesets; } }
 		public List<ThingsFilter> ThingsFilters { get { return thingfilters; } }
 
-		//mxd
 		public string BaseGame { get { return basegame; } }
 
-        // [ZZ] compat
-        public bool BuggyModelDefPitch { get { return buggymodeldefpitch; } } // reverses +USEACTORPITCH (as in before GZDoom 2.4, but after +INHERITACTORPITCH)
+        public bool BuggyModelDefPitch { get { return buggymodeldefpitch; } }
 
-		// Compatibility options
 		public CompatibilityOptions Compatibility { get { return compatibility; } }
 
-		// Dehacked
 		public DehackedData DehackedData { get { return dehackeddata; } }
 
-		// Skew style
 		public SkewStyle SkewStyle { get { return skewstyle; } }
 		
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal GameConfiguration(Configuration cfg)
 		{
-			// Initialize
 			this.cfg = cfg;
 			this.thingflags = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.defaultthingflags = new List<string>();
@@ -437,12 +387,12 @@ namespace CodeImp.DoomBuilder.Config
 			this.actioncategories = new List<LinedefActionCategory>();
 			this.sortedlinedefactions = new List<LinedefActionInfo>();
 			this.linedefactivates = new List<LinedefActivateInfo>();
-			this.sidedefflags = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
+			this.sidedefflags = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.genactioncategories = new List<GeneralizedCategory>();
-			this.sectorflags = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
+			this.sectorflags = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.sectorflagscategories = new Dictionary<string, string>(StringComparer.Ordinal);
-			this.ceilportalflags = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.floorportalflags = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
+			this.ceilportalflags = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.floorportalflags = new Dictionary<string, string>(StringComparer.Ordinal);
 			this.sectoreffects = new Dictionary<int, SectorEffectInfo>();
 			this.sortedsectoreffects = new List<SectorEffectInfo>();
 			this.geneffectoptions = new List<GeneralizedOption>();
@@ -454,19 +404,17 @@ namespace CodeImp.DoomBuilder.Config
 			this.thingflagstranslation = new List<FlagTranslation>();
 			this.linedefflagstranslation = new List<FlagTranslation>();
 			this.thingfilters = new List<ThingsFilter>();
-			this.thingflagscompare = new Dictionary<string, ThingFlagsCompareGroup>(); //mxd
+			this.thingflagscompare = new Dictionary<string, ThingFlagsCompareGroup>();
 			this.brightnesslevels = new StepsList();
 			this.makedoorflags = new Dictionary<string, bool>(StringComparer.Ordinal);
-			this.linedefrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.sectorrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.sectorportalrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.thingrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal); //mxd
-			this.defaultskytextures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); //mxd
+			this.linedefrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.sectorrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.sectorportalrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.thingrenderstyles = new Dictionary<string, string>(StringComparer.Ordinal);
+			this.defaultskytextures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			
-			// Read general settings
 			configname = cfg.ReadSetting("game", "<unnamed game>");
 
-			//mxd
 			basegame = cfg.ReadSetting("basegame", string.Empty).ToLowerInvariant();
 			if(!GameType.GameTypes.Contains(basegame))
 			{
@@ -488,9 +436,9 @@ namespace CodeImp.DoomBuilder.Config
 			}
 			defaulttexturescale = cfg.ReadSetting("defaulttexturescale", 1f);
 			defaultflatscale = cfg.ReadSetting("defaultflatscale", 1f);
-			defaultwalltexture = cfg.ReadSetting("defaultwalltexture", "STARTAN"); //mxd
-			defaultfloortexture = cfg.ReadSetting("defaultfloortexture", "FLOOR0_1"); //mxd
-			defaultceilingtexture = cfg.ReadSetting("defaultceilingtexture", "CEIL1_1"); //mxd
+			defaultwalltexture = cfg.ReadSetting("defaultwalltexture", "STARTAN");
+			defaultfloortexture = cfg.ReadSetting("defaultfloortexture", "FLOOR0_1");
+			defaultceilingtexture = cfg.ReadSetting("defaultceilingtexture", "CEIL1_1");
 			scaledtextureoffsets = cfg.ReadSetting("scaledtextureoffsets", true);
 			scaledflatoffsets = cfg.ReadSetting("scaledflatoffsets", true);
 			formatinterface = cfg.ReadSetting("formatinterface", "");
@@ -503,8 +451,8 @@ namespace CodeImp.DoomBuilder.Config
 			testshortpaths = cfg.ReadSetting("testshortpaths", false);
 			testlinuxpaths = cfg.ReadSetting("testlinuxpaths", false);
 			makedoortrack = cfg.ReadSetting("makedoortrack", "-");
-			makedoordoor = cfg.ReadSetting("makedoordoor", "-"); //mxd
-			makedoorceil = cfg.ReadSetting("makedoorceil", "-"); //mxd
+			makedoordoor = cfg.ReadSetting("makedoordoor", "-");
+			makedoorceil = cfg.ReadSetting("makedoorceil", "-");
 			makedooraction = cfg.ReadSetting("makedooraction", 0);
 			makedooractivate = cfg.ReadSetting("makedooractivate", 0);
 			linetagindicatesectors = cfg.ReadSetting("linetagindicatesectors", false);
@@ -514,14 +462,14 @@ namespace CodeImp.DoomBuilder.Config
 			rightboundary = cfg.ReadSetting("rightboundary", 32767);
 			topboundary = cfg.ReadSetting("topboundary", 32767);
 			bottomboundary = cfg.ReadSetting("bottomboundary", -32768);
-			safeboundary = cfg.ReadSetting("safeboundary", 32767); //mxd
+			safeboundary = cfg.ReadSetting("safeboundary", 32767);
 			doomlightlevels = cfg.ReadSetting("doomlightlevels", true);
-			doomthingrotationangles = cfg.ReadSetting("doomthingrotationangles", false); //mxd
-			actionspecialhelp = cfg.ReadSetting("actionspecialhelp", string.Empty); //mxd
-			thingclasshelp = cfg.ReadSetting("thingclasshelp", string.Empty); //mxd
-			sidedefcompressionignoresaction = cfg.ReadSetting("sidedefcompressionignoresaction", false); //mxd
-			defaultlinedefactivation = cfg.ReadSetting("defaultlinedefactivation", ""); //mxd
-			localsidedeftextureoffsets = (cfg.ReadSetting("localsidedeftextureoffsets", false)); //MaxW
+			doomthingrotationangles = cfg.ReadSetting("doomthingrotationangles", false);
+			actionspecialhelp = cfg.ReadSetting("actionspecialhelp", string.Empty);
+			thingclasshelp = cfg.ReadSetting("thingclasshelp", string.Empty);
+			sidedefcompressionignoresaction = cfg.ReadSetting("sidedefcompressionignoresaction", false);
+			defaultlinedefactivation = cfg.ReadSetting("defaultlinedefactivation", "");
+			localsidedeftextureoffsets = (cfg.ReadSetting("localsidedeftextureoffsets", false));
 			effect3dfloorsupport = cfg.ReadSetting("effect3dfloorsupport", false);
 			planeequationsupport = cfg.ReadSetting("planeequationsupport", false);
 			vertexheightsupport = cfg.ReadSetting("vertexheightsupport", false);
@@ -531,7 +479,7 @@ namespace CodeImp.DoomBuilder.Config
 			distinctsidedefpartbrightness = cfg.ReadSetting("distinctsidedefpartbrightness", false);
 			sectormultitag = cfg.ReadSetting("sectormultitag", false);
 			for (int i = 0; i < Linedef.NUM_ARGS; i++) makedoorargs[i] = cfg.ReadSetting("makedoorarg" + i.ToString(CultureInfo.InvariantCulture), 0);
-			maxcolormapalpha = cfg.ReadSetting("maxcolormapalpha", 25); //TODO: update to 255
+			maxcolormapalpha = cfg.ReadSetting("maxcolormapalpha", 25);
 			numbrightnesslevels = cfg.ReadSetting("numbrightnesslevels", 32);
 			for (int i = 0; i < makedoorargs.Length; i++) makedoorargs[i] = cfg.ReadSetting("makedoorarg" + i.ToString(CultureInfo.InvariantCulture), 0);
 			soundsupport = cfg.ReadSetting("soundsupport", true);
@@ -539,28 +487,21 @@ namespace CodeImp.DoomBuilder.Config
 			dynamiclightsupport = cfg.ReadSetting("dynamiclightsupport", false);
 			modelrendersupport = cfg.ReadSetting("modelrendersupport", false);
 
-			//mxd. Update map format flags
 			universalmapformat = (formatinterface == "UniversalMapSetIO");
 			hexenmapformat = (formatinterface == "HexenMapSetIO");
 			doommapformat = (formatinterface == "DoomMapSetIO");
 
-			// Read static limits for the base game and map format.
 			staticlimits = new StaticLimits(cfg);
 
-			// Read the Visplane Explorer plugin's default selectable view heights.
 			visplaneviewheightdefault = cfg.ReadSetting("visplaneexplorer.viewheightdefault", 41);
 			visplaneviewheights = new Dictionary<string, string>(StringComparer.Ordinal);
 			LoadStringDictionary(visplaneviewheights, "visplaneexplorer.viewheights");
 
-			//mxd. Texture names length
 			longtexturenames = cfg.ReadSetting("longtexturenames", false);
 			maxtexturenamelength = (longtexturenames ? short.MaxValue : DataManager.CLASIC_IMAGE_NAME_LENGTH);
 
-            // [ZZ] compat
             buggymodeldefpitch = cfg.ReadSetting("buggymodeldefpitch", false);
 
-			// Flags have special (invariant culture) conversion
-			// because they are allowed to be written as integers in the configs
 			object obj = cfg.ReadSettingObject("singlesidedflag", 0);
 			if(obj is int) singlesidedflag = ((int)obj).ToString(CultureInfo.InvariantCulture); else singlesidedflag = obj.ToString();
 			obj = cfg.ReadSettingObject("doublesidedflag", 0);
@@ -581,35 +522,28 @@ namespace CodeImp.DoomBuilder.Config
 			obj = cfg.ReadSettingObject("nomidtextureskewflag", 0);
 			if (obj is int) nomidtextureskewflag = ((int)obj).ToString(CultureInfo.InvariantCulture); else nomidtextureskewflag = obj.ToString();
 
-			// Get texture and flat sources
 			textureranges = cfg.ReadSetting("textures", new Hashtable());
-			hiresranges = cfg.ReadSetting("hires", new Hashtable()); //mxd
+			hiresranges = cfg.ReadSetting("hires", new Hashtable());
 			flatranges = cfg.ReadSetting("flats", new Hashtable());
 			patchranges = cfg.ReadSetting("patches", new Hashtable());
 			spriteranges = cfg.ReadSetting("sprites", new Hashtable());
 			colormapranges = cfg.ReadSetting("colormaps", new Hashtable());
-			voxelranges = cfg.ReadSetting("voxels", new Hashtable()); //mxd
+			voxelranges = cfg.ReadSetting("voxels", new Hashtable());
 			
-			// Map lumps
 			LoadMapLumps();
 			
-			// Skills
 			LoadSkills();
 
-			// Enums
 			LoadEnums();
 
-			//mxd. Load damage types and internal sound names
 			char[] splitter = {' '};
 			damagetypes = new HashSet<string>(cfg.ReadSetting("damagetypes", "None").Split(splitter, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
 			internalsoundnames = new HashSet<string>(cfg.ReadSetting("internalsoundnames", string.Empty).Split(splitter, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
 			triggerertypes = new HashSet<string>(cfg.ReadSetting("triggerertypes", string.Empty).Split(splitter, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
 
-			//mxd. Load stuff to ignore
 			ignoreddirectories = new HashSet<string>(cfg.ReadSetting("ignoreddirectories", string.Empty).Split(splitter, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
 			ignoredextensions = new HashSet<string>(cfg.ReadSetting("ignoredextensions", string.Empty).Split(splitter, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
 
-			// [ZZ]
 			IDictionary requiredArchives = cfg.ReadSetting("requiredarchives", new Hashtable());
 			requiredarchives = new List<RequiredArchive>();
 			foreach (DictionaryEntry cde in requiredArchives)
@@ -628,64 +562,52 @@ namespace CodeImp.DoomBuilder.Config
 				requiredarchives.Add(new RequiredArchive((string)cde.Key, filename, exclude, reqEntries));
             }
 
-			// Things
 			LoadThingFlags();
 			LoadDefaultThingFlags();
 			LoadThingCategories();
-			LoadStringDictionary(thingrenderstyles, "thingrenderstyles"); //mxd
+			LoadStringDictionary(thingrenderstyles, "thingrenderstyles");
 			
-			// Linedefs
 			LoadLinedefFlags();
 			LoadLinedefActions();
 			LoadLinedefActivations();
 			LoadLinedefGeneralizedActions();
-			LoadStringDictionary(linedefrenderstyles, "linedefrenderstyles"); //mxd
+			LoadStringDictionary(linedefrenderstyles, "linedefrenderstyles");
 
-			//mxd. Sidedefs
 			LoadStringDictionary(sidedefflags, "sidedefflags");
 
-			// Sectors
-			LoadStringDictionary(sectorflags, "sectorflags"); //mxd
+			LoadStringDictionary(sectorflags, "sectorflags");
 			LoadStringDictionary(sectorflagscategories, "sectorflagscategories");
-			// Flags with a specified category default to "regular"
 			foreach (string key in sectorflags.Keys)
 			{
 				if (!sectorflagscategories.Keys.Contains(key))
 					sectorflagscategories.Add(key, "regular");
 			}
 
-			LoadStringDictionary(ceilportalflags, "ceilingportalflags"); //mxd
-			LoadStringDictionary(floorportalflags, "floorportalflags"); //mxd
+			LoadStringDictionary(ceilportalflags, "ceilingportalflags");
+			LoadStringDictionary(floorportalflags, "floorportalflags");
 			LoadBrightnessLevels();
 			LoadSectorEffects();
 			LoadSectorGeneralizedEffects();
-			LoadStringDictionary(sectorrenderstyles, "sectorrenderstyles"); //mxd
-			LoadStringDictionary(sectorportalrenderstyles, "sectorportalrenderstyles"); //mxd
+			LoadStringDictionary(sectorrenderstyles, "sectorrenderstyles");
+			LoadStringDictionary(sectorportalrenderstyles, "sectorportalrenderstyles");
 			
-			// Universal fields
 			linedeffields = LoadUniversalFields("linedef");
 			sectorfields = LoadUniversalFields("sector");
 			sidedeffields = LoadUniversalFields("sidedef");
 			thingfields = LoadUniversalFields("thing");
 			vertexfields = LoadUniversalFields("vertex");
 
-			// Defaults
 			LoadTextureSets();
 			LoadThingFilters();
 
-			//mxd. Vanilla sky textures
 			LoadDefaultSkies();
 
-			// Make door flags
 			LoadMakeDoorFlags();
 
-			// Compatibility options
 			compatibility = new CompatibilityOptions(cfg);
 
-			// Dehacked
 			dehackeddata = new DehackedData(cfg, "dehacked");
 
-			// Determine skew style
 			skewstyle = SkewStyle.None;
 			if (sidedeftextureskewing)
 			{
@@ -696,51 +618,42 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// Destructor
 		~GameConfiguration()
 		{
 			foreach(ThingCategory tc in thingcategories) tc.Dispose();
 			foreach(LinedefActionCategory ac in actioncategories) ac.Dispose();
-			foreach(ThingsFilter tf in thingfilters) tf.Dispose(); //mxd
-			foreach(GeneralizedCategory gc in genactioncategories) gc.Dispose(); //mxd
+			foreach(ThingsFilter tf in thingfilters) tf.Dispose();
+			foreach(GeneralizedCategory gc in genactioncategories) gc.Dispose();
 		}
 		
 		#endregion
 
 		#region ================== Loading
 		
-		// This loads the map lumps
 		private void LoadMapLumps() 
 		{
-			// Get map lumps list
 			IDictionary dic = cfg.ReadSetting("maplumpnames", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Make map lumps
 				MapLumpInfo lumpinfo = new MapLumpInfo(de.Key.ToString(), cfg);
 				maplumps.Add(de.Key.ToString(), lumpinfo);
 			}
 		}
 		
-		// This loads the enumerations
 		private void LoadEnums() 
 		{
-			// Get enums list
 			IDictionary dic = cfg.ReadSetting("enums", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Make new enum
 				EnumList list = new EnumList(de.Key.ToString(), cfg);
 				enums.Add(de.Key.ToString(), list);
 			}
 		}
 		
-		// This loads a universal fields list
 		private List<UniversalFieldInfo> LoadUniversalFields(string elementname)
 		{
 			List<UniversalFieldInfo> list = new List<UniversalFieldInfo>();
 
-			// Get fields
 			IDictionary dic = cfg.ReadSetting("universalfields." + elementname, new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
@@ -748,7 +661,6 @@ namespace CodeImp.DoomBuilder.Config
 				try
 				{
 #endif
-					// Read the field info and add to list
 					UniversalFieldInfo uf = new UniversalFieldInfo(elementname, de.Key.ToString(), this.Name, cfg, enums);
 					list.Add(uf);
 #if !DEBUG
@@ -760,41 +672,32 @@ namespace CodeImp.DoomBuilder.Config
 #endif
 			}
 
-			// Return result
 			return list;
 		}
 		
-		// Things and thing categories
 		private void LoadThingCategories()
 		{
-			// Get thing categories
 			IDictionary dic = cfg.ReadSetting("thingtypes", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
 				if(de.Value is IDictionary)
 				{
-					// Make a category
 					ThingCategory thingcat = new ThingCategory(cfg, null, de.Key.ToString(), enums);
 
-					//mxd. Otherwise nesting problems might occure
 					if(thingcat.IsValid)
 					{
-						// Add all things in category to the big list
-						AddThingsFromCategory(thingcat); //mxd
+						AddThingsFromCategory(thingcat);
 
-						// Add category to list
 						thingcategories.Add(thingcat);
 					}
 				}
 			}
 		}
 
-		//mxd. This recursively adds all things from a ThingCategory and it's children
 		private void AddThingsFromCategory(ThingCategory thingcat) 
 		{
 			if(!thingcat.IsValid) return;
 			
-			// Add all things in category to the big list
 			foreach(ThingTypeInfo t in thingcat.Things) 
 			{
 				if(!things.ContainsKey(t.Index)) 
@@ -803,26 +706,20 @@ namespace CodeImp.DoomBuilder.Config
 					General.ErrorLogger.Add(ErrorType.Warning, "Thing number " + t.Index + " is defined more than once (as \"" + things[t.Index].Title + "\" and \"" + t.Title + "\") in the \"" + this.Name + "\" game configuration");
 			}
 
-			// Recursively add things from child categories
 			foreach(ThingCategory c in thingcat.Children) AddThingsFromCategory(c);
 		}
 		
-		// Linedef flags
 		private void LoadLinedefFlags()
 		{
-			// Get linedef flags
-			LoadStringDictionary(linedefflags, "linedefflags"); //mxd
+			LoadStringDictionary(linedefflags, "linedefflags");
 			
-			// Get translations
 			IDictionary dic = cfg.ReadSetting("linedefflagstranslation", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 				linedefflagstranslation.Add(new FlagTranslation(de));
 			
-			// Sort flags?
 			MapSetIO io = MapSetIO.Create(formatinterface);
 			if(io.HasNumericLinedefFlags)
 			{
-				// Make list for integers that we can sort
 				List<int> sortlist = new List<int>(linedefflags.Count);
 				foreach(KeyValuePair<string, string> f in linedefflags)
 				{
@@ -830,33 +727,26 @@ namespace CodeImp.DoomBuilder.Config
 					if(int.TryParse(f.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out num)) sortlist.Add(num);
 				}
 				
-				// Sort
 				sortlist.Sort();
 				
-				// Make list of strings
 				foreach(int i in sortlist)
 					sortedlinedefflags.Add(i.ToString(CultureInfo.InvariantCulture));
 			}
 			
-			// Sort the flags, because they must be compared highest first!
 			linedefflagstranslation.Sort();
 		}
 
-		// Linedef actions and action categories
 		private void LoadLinedefActions()
 		{
 			Dictionary<string, LinedefActionCategory> cats = new Dictionary<string, LinedefActionCategory>(StringComparer.Ordinal);
 
-			// Get linedef categories
 			IDictionary dic = cfg.ReadSetting("linedeftypes", new Hashtable());
 			foreach(DictionaryEntry cde in dic)
 			{
 				if(cde.Value is IDictionary)
 				{
-					// Read category title
 					string cattitle = cfg.ReadSetting("linedeftypes." + cde.Key + ".title", "");
 
-					// Make or get category
 					LinedefActionCategory ac;
 					if(cats.ContainsKey(cde.Key.ToString()))
 						ac = cats[cde.Key.ToString()];
@@ -866,20 +756,16 @@ namespace CodeImp.DoomBuilder.Config
 						cats.Add(cde.Key.ToString(), ac);
 					}
 
-					// Go for all line types in category
 					IDictionary catdic = cfg.ReadSetting("linedeftypes." + cde.Key, new Hashtable());
 					foreach(DictionaryEntry de in catdic)
 					{
-						// Check if the item key is numeric
 						int actionnumber;
 						if(int.TryParse(de.Key.ToString(),
 							NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite,
 							CultureInfo.InvariantCulture, out actionnumber))
 						{
-							// Check if the item value is a structure
 							if(de.Value is IDictionary)
 							{
-								//mxd. Sanity check...
 								if(linedefactions.ContainsKey(actionnumber))
 								{
 									General.ErrorLogger.Add(ErrorType.Error, "Structure \"linedeftypes\" contains duplicate action definition for action " + actionnumber 
@@ -888,10 +774,8 @@ namespace CodeImp.DoomBuilder.Config
 								}
 								else
 								{
-									// Make the line type
 									LinedefActionInfo ai = new LinedefActionInfo(actionnumber, cfg, cde.Key.ToString(), enums);
 									
-									// Add action to category and sorted list
 									sortedlinedefactions.Add(ai);
 									linedefactions.Add(actionnumber, ai);
 									ac.Add(ai);
@@ -899,7 +783,6 @@ namespace CodeImp.DoomBuilder.Config
 							}
 							else
 							{
-								// Failure
 								if(de.Value != null)
 									General.ErrorLogger.Add(ErrorType.Warning, "Structure \"linedeftypes\" contains invalid types in the \"" + this.Name + "\" game configuration. All types must be expanded structures.");
 							}
@@ -908,25 +791,19 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Sort the actions list
 			sortedlinedefactions.Sort();
 			
-			// Copy categories to final list
 			actioncategories.Clear();
 			actioncategories.AddRange(cats.Values);
 
-			// Sort the categories list
 			actioncategories.Sort();
 		}
 
-		// Linedef activates
 		private void LoadLinedefActivations()
 		{
-			// Get linedef activations
 			IDictionary dic = cfg.ReadSetting("linedefactivations", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// If the value is a dictionary read the values from that
 				if (de.Value is ICollection)
 				{
 					string name = cfg.ReadSetting("linedefactivations." + de.Key.ToString() + ".name", de.Key.ToString());
@@ -935,12 +812,10 @@ namespace CodeImp.DoomBuilder.Config
 				}
 				else
 				{
-					// Add to the list
 					linedefactivates.Add(new LinedefActivateInfo(de.Key.ToString(), de.Value.ToString(), true));
 				}
 			}
 
-			//mxd. Sort only when activations are numeric
 			MapSetIO io = MapSetIO.Create(formatinterface);
 			if(io.HasNumericLinedefActivations)
 			{
@@ -948,17 +823,13 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// Linedef generalized actions
 		private void LoadLinedefGeneralizedActions()
 		{
-			// Get linedef activations
 			IDictionary dic = cfg.ReadSetting("gen_linedeftypes", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Check for valid structure
 				if(de.Value is IDictionary)
 				{
-					// Add category
 					genactioncategories.Add(new GeneralizedCategory("gen_linedeftypes", de.Key.ToString(), cfg));
 				}
 				else
@@ -968,23 +839,18 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// Sector effects
 		private void LoadSectorEffects()
 		{
-			// Get sector effects
 			IDictionary dic = cfg.ReadSetting("sectortypes", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Try parsing the action number
 				int actionnumber;
 				if(int.TryParse(de.Key.ToString(),
 					NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite,
 					CultureInfo.InvariantCulture, out actionnumber))
 				{
-					// Make effects
 					SectorEffectInfo si = new SectorEffectInfo(actionnumber, de.Value.ToString(), true, false);
 					
-					// Add action to category and sorted list
 					sortedsectoreffects.Add(si);
 					sectoreffects.Add(actionnumber, si);
 				}
@@ -994,18 +860,14 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Sort the actions list
 			sortedsectoreffects.Sort();
 		}
 
-		// Brightness levels
 		private void LoadBrightnessLevels()
 		{
-			// Get brightness levels structure
 			IDictionary dic = cfg.ReadSetting("sectorbrightness", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Try paring the level
 				int level;
 				if(int.TryParse(de.Key.ToString(),
 					NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite,
@@ -1019,22 +881,17 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Sort the list
 			brightnesslevels.Sort();
 		}
 
-		// Sector generalized effects
 		private void LoadSectorGeneralizedEffects()
 		{
-			// Get sector effects
 			IDictionary dic = cfg.ReadSetting("gen_sectortypes", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Check for valid structure
 				IDictionary value = de.Value as IDictionary;
 				if(value != null)
 				{
-					// Add option
 					geneffectoptions.Add(new GeneralizedOption("gen_sectortypes", "", de.Key.ToString(), value));
 				}
 				else
@@ -1044,24 +901,20 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// Thing flags
 		private void LoadThingFlags()
 		{
-			// Get thing flags
-			LoadStringDictionary(thingflags, "thingflags"); //mxd
+			LoadStringDictionary(thingflags, "thingflags");
 			
-			// Get translations
 			IDictionary dic = cfg.ReadSetting("thingflagstranslation", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 				thingflagstranslation.Add(new FlagTranslation(de));
 				
-			// Get thing compare flag info (for the stuck thing error checker
 			HashSet<string> flagscache = new HashSet<string>();
 			dic = cfg.ReadSetting("thingflagscompare", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				string group = de.Key.ToString(); //mxd
-				thingflagscompare[group] = new ThingFlagsCompareGroup(cfg, group); //mxd
+				string group = de.Key.ToString();
+				thingflagscompare[group] = new ThingFlagsCompareGroup(cfg, group);
 				foreach(string s in thingflagscompare[group].Flags.Keys)
 				{
 					if(flagscache.Contains(s))
@@ -1071,12 +924,10 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			//mxd. Integrity check
 			foreach(KeyValuePair<string, ThingFlagsCompareGroup> group in thingflagscompare)
 			{
 				foreach(ThingFlagsCompare flag in group.Value.Flags.Values)
 				{
-					// Required groups are missing?
 					foreach(string s in flag.RequiredGroups)
 					{
 						if(!thingflagscompare.ContainsKey(s))
@@ -1086,7 +937,6 @@ namespace CodeImp.DoomBuilder.Config
 						}
 					}
 
-					// Ignored groups are missing?
 					foreach(string s in flag.IgnoredGroups)
 					{
 						if(!thingflagscompare.ContainsKey(s))
@@ -1096,7 +946,6 @@ namespace CodeImp.DoomBuilder.Config
 						}
 					}
 
-					// Required flag is missing?
 					if(!string.IsNullOrEmpty(flag.RequiredFlag) && !flagscache.Contains(flag.RequiredFlag)) 
 					{
 						General.ErrorLogger.Add(ErrorType.Warning, "ThingFlagsCompare flag \"" + flag.RequiredFlag + "\", required by flag \"" + flag.Flag + "\" does not exist in the \"" + this.Name + "\" game configuration");
@@ -1105,18 +954,14 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Sort the translation flags, because they must be compared highest first!
 			thingflagstranslation.Sort();
 		}
 
-		// Default thing flags
 		private void LoadDefaultThingFlags()
 		{
-			// Get linedef flags
 			IDictionary dic = cfg.ReadSetting("defaultthingflags", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Check if flag exists
 				if(thingflags.ContainsKey(de.Key.ToString()))
 				{
 					defaultthingflags.Add(de.Key.ToString());
@@ -1128,10 +973,8 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// Skills
 		private void LoadSkills()
 		{
-			// Get skills
 			IDictionary dic = cfg.ReadSetting("skills", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
@@ -1147,10 +990,8 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 		
-		// Texture Sets
 		private void LoadTextureSets() 
 		{
-			// Get sets
 			IDictionary dic = cfg.ReadSetting("texturesets", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
@@ -1159,10 +1000,8 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 		
-		// Thing Filters
 		private void LoadThingFilters()
 		{
-			// Get sets
 			IDictionary dic = cfg.ReadSetting("thingsfilters", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
@@ -1171,13 +1010,11 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		// Make door flags
 		private void LoadMakeDoorFlags()
 		{
 			IDictionary dic = cfg.ReadSetting("makedoorflags", new Hashtable());
 			foreach(DictionaryEntry de in dic)
 			{
-				// Using minus will unset the flag
 				if(de.Key.ToString()[0] == '-')
 				{
 					makedoorflags[de.Key.ToString().TrimStart('-')] = false;
@@ -1189,7 +1026,6 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		//mxd
 		private void LoadDefaultSkies()
 		{
 			IDictionary dic = cfg.ReadSetting("defaultskytextures", new Hashtable());
@@ -1223,7 +1059,6 @@ namespace CodeImp.DoomBuilder.Config
 			}
 		}
 
-		//mxd
 		private void LoadStringDictionary(Dictionary<string, string> target, string settingname) 
 		{
 			IDictionary dic = cfg.ReadSetting(settingname, new Hashtable());
@@ -1235,7 +1070,6 @@ namespace CodeImp.DoomBuilder.Config
 
 		#region ================== Methods
 
-		// ReadSetting
 		public string ReadSetting(string setting, string defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		public int ReadSetting(string setting, int defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		public float ReadSetting(string setting, float defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
@@ -1246,56 +1080,43 @@ namespace CodeImp.DoomBuilder.Config
 		public byte ReadSetting(string setting, byte defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		public IDictionary ReadSetting(string setting, IDictionary defaultsetting) { return cfg.ReadSetting(setting, defaultsetting); }
 		
-		// This gets a list of things categories
 		internal List<ThingCategory> GetThingCategories()
 		{
 			return new List<ThingCategory>(thingcategories);
 		}
 		
-		// This gets a list of things
 		internal Dictionary<int, ThingTypeInfo> GetThingTypes()
 		{
 			return new Dictionary<int, ThingTypeInfo>(things);
 		}
 		
-		// This checks if an action is generalized or predefined
 		public static bool IsGeneralized(int action) { return IsGeneralized(action, General.Map.Config.GenActionCategories); }
 		public static bool IsGeneralized(int action, IEnumerable<GeneralizedCategory> categories)
 		{
-			// Only actions above 0
 			if(action > 0)
 			{
-				// Go for all categories
 				foreach(GeneralizedCategory ac in categories)
 				{
-					// Check if the action is within range of this category
 					if((action >= ac.Offset) && (action < (ac.Offset + ac.Length))) return true;
 				}
 			}
 
-			// Not generalized
 			return false;
 		}
 
-		// This gets the generalized action category from action number
 		public GeneralizedCategory GetGeneralizedActionCategory(int action)
 		{
-			// Only actions above 0
 			if(action > 0)
 			{
-				// Go for all categories
 				foreach(GeneralizedCategory ac in genactioncategories)
 				{
-					// Check if the action is within range of this category
 					if((action >= ac.Offset) && (action < (ac.Offset + ac.Length))) return ac;
 				}
 			}
 
-			// Not generalized
 			return null;
 		}
 
-		//mxd
 		public static bool IsGeneralizedSectorEffect(int effect) { return IsGeneralizedSectorEffect(effect, General.Map.Config.GenEffectOptions); }
 		public static bool IsGeneralizedSectorEffect(int effect, List<GeneralizedOption> options) 
 		{
@@ -1316,7 +1137,6 @@ namespace CodeImp.DoomBuilder.Config
 			return false;
 		}
 
-		//mxd
 		public SectorEffectData GetSectorEffectData(int effect) { return GetSectorEffectData(effect, General.Map.Config.GenEffectOptions); }
 		public SectorEffectData GetSectorEffectData(int effect, List<GeneralizedOption> options)
 		{
@@ -1347,7 +1167,6 @@ namespace CodeImp.DoomBuilder.Config
 			return result;
 		}
 
-		//mxd
 		public string GetGeneralizedSectorEffectName(int effect) 
 		{
 			if(effect == 0) return "None";
@@ -1356,7 +1175,6 @@ namespace CodeImp.DoomBuilder.Config
 
 			int nongeneralizedeffect = effect;
 
-			// Check all options, in bigger to smaller order
 			for(int i = geneffectoptions.Count - 1; i > -1; i--)
 			{
 				for(int j = geneffectoptions[i].Bits.Count - 1; j > -1; j--)
@@ -1372,13 +1190,10 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			// Make generalized effect title
 			string gentitle = (matches > 1 ? "Generalized (" + matches + " effects)" : title);
 			
-			// Generalized effect only
 			if(nongeneralizedeffect <= 0) return gentitle;
 
-			// Classic and generalized effects
 			if(General.Map.Config.SectorEffects.ContainsKey(nongeneralizedeffect))
 				return General.Map.Config.SectorEffects[nongeneralizedeffect].Title + " + " + gentitle;
 
@@ -1386,43 +1201,32 @@ namespace CodeImp.DoomBuilder.Config
 			return "Unknown effect";
 		}
 		
-		// This checks if a specific edit mode class is listed
 		public bool IsEditModeSpecified(string classname)
 		{
 			return cfg.SettingExists("editingmodes." + classname.ToString(CultureInfo.InvariantCulture));
 		}
 		
-		// This returns information on a linedef type
 		public LinedefActionInfo GetLinedefActionInfo(int action)
 		{
-			// No action?
 			if(action == 0) return new LinedefActionInfo(0, "None", true, false);
 			
-			// Known type?
 			if(linedefactions.ContainsKey(action)) return linedefactions[action];
 
-			// Generalized action?
 			if(IsGeneralized(action, genactioncategories))
 				return new LinedefActionInfo(action, "Generalized (" + GetGeneralizedActionCategory(action) + ")", true, true);
 
-			// Unknown action...
 			return new LinedefActionInfo(action, "Unknown", false, false);
 		}
 
-		// This returns information on a sector effect
 		public SectorEffectInfo GetSectorEffectInfo(int effect)
 		{
-			// No effect?
 			if(effect == 0) return new SectorEffectInfo(0, "None", true, false);
 			
-			// Known type?
 			if(sectoreffects.ContainsKey(effect)) return sectoreffects[effect];
 	
-			//mxd. Generalized sector effect?
 			if(IsGeneralizedSectorEffect(effect, geneffectoptions))
 				return new SectorEffectInfo(effect, GetGeneralizedSectorEffectName(effect), true, true);
 
-			// Unknown sector effect...
 			return new SectorEffectInfo(effect, "Unknown", false, false);
 		}
 
@@ -1501,16 +1305,14 @@ namespace CodeImp.DoomBuilder.Config
 			else if (type == typeof(Vertex))
 			{
 				ufi = vertexfields;
-				flags = new Dictionary<string, string>(); // Vertices don't have flags
+				flags = new Dictionary<string, string>();
 			}
 			else
 				throw new NotSupportedException("Unsupported MapElement type: " + type.Name);
 
-			// Check for regular UDMF fields
 			if (ufi.Where(f => f.Name == name).FirstOrDefault() != null)
 				return true;
 
-			// Check for flags
 			if (flags.ContainsKey(name))
 				return true;
 

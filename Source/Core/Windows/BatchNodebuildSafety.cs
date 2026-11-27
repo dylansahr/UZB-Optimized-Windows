@@ -5,11 +5,8 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	internal static class BatchNodebuildSafety
 	{
-		// ZDBSP's UDMF -c pass normalizes the indentation of generated id fields even
-		// when it changes no map data. Compare selected TEXTMAP lumps after removing
-		// leading indentation only, so that harmless rewrite is accepted while names,
-		// values, comments, ordering, trailing text, and every non-TEXTMAP lump remain
-		// protected byte-for-byte.
+		private static readonly char[] LineBreaks = { '\r', '\n' };
+
 		internal static byte[] NormalizeUdmfTextmap(Stream stream)
 		{
 			if(stream == null) return new byte[0];
@@ -19,13 +16,18 @@ namespace CodeImp.DoomBuilder.Windows
 				text = reader.ReadToEnd();
 			stream.Position = 0;
 
-			text = text.Replace("\r\n", "\n").Replace('\r', '\n');
-			string[] lines = text.Split('\n');
 			StringBuilder normalized = new StringBuilder(text.Length);
-			for(int i = 0; i < lines.Length; i++)
+			int start = 0;
+			while(start < text.Length)
 			{
-				normalized.Append(lines[i].TrimStart(' ', '\t'));
-				if(i + 1 < lines.Length) normalized.Append('\n');
+				int end = text.IndexOfAny(LineBreaks, start);
+				if(end < 0) end = text.Length;
+				while(start < end && (text[start] == ' ' || text[start] == '\t')) start++;
+				normalized.Append(text, start, end - start);
+				if(end == text.Length) break;
+				normalized.Append('\n');
+				start = end + 1;
+				if(text[end] == '\r' && start < text.Length && text[start] == '\n') start++;
 			}
 
 			return Encoding.UTF8.GetBytes(normalized.ToString());

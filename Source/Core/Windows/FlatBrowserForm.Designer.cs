@@ -38,9 +38,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.smallimages = new System.Windows.Forms.ImageList(this.components);
 			this.browser = new CodeImp.DoomBuilder.Controls.ImageBrowserControl();
 			this.SuspendLayout();
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(781, 596);
@@ -51,9 +48,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(675, 596);
 			this.apply.Name = "apply";
@@ -63,9 +57,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// texturesets
-			// 
 			this.texturesets.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)));
 			this.texturesets.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
@@ -85,20 +76,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.texturesets.UseCompatibleStateImageBehavior = false;
 			this.texturesets.View = System.Windows.Forms.View.Details;
 			this.texturesets.SelectedIndexChanged += new System.EventHandler(this.texturesets_SelectedIndexChanged);
-			// 
-			// namecolumn
-			// 
 			this.namecolumn.Text = "Name";
 			this.namecolumn.Width = 152;
-			// 
-			// countcolumn
-			// 
 			this.countcolumn.Text = "Count";
 			this.countcolumn.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
 			this.countcolumn.Width = 42;
-			// 
-			// smallimages
-			// 
 			this.smallimages.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("smallimages.ImageStream")));
 			this.smallimages.TransparentColor = System.Drawing.Color.Transparent;
 			this.smallimages.Images.SetKeyName(0, "KnownTextureSet2.ico");
@@ -106,9 +88,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.smallimages.Images.SetKeyName(2, "FileTextureSet.ico");
 			this.smallimages.Images.SetKeyName(3, "FolderTextureSet.ico");
 			this.smallimages.Images.SetKeyName(4, "PK3TextureSet.ico");
-			// 
-			// browser
-			// 
 			this.browser.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -123,9 +102,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browser.TabStop = false;
 			this.browser.SelectedItemDoubleClicked += new CodeImp.DoomBuilder.Controls.ImageBrowserControl.SelectedItemDoubleClickDelegate(this.browser_SelectedItemDoubleClicked);
 			this.browser.SelectedItemChanged += new CodeImp.DoomBuilder.Controls.ImageBrowserControl.SelectedItemChangedDelegate(this.browser_SelectedItemChanged);
-			// 
-			// FlatBrowserForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

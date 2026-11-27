@@ -47,13 +47,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		private int vertwallshade;
 		private int horizwallshade;
 
-        // [ZZ]
         private float pixelratio;
 
-		// biwa
 		private bool forceworldpanning;
 
-		// SRB2
 		private float objectscale;
 		private int skyboxscalex;
 		private int skyboxscaley;
@@ -86,14 +83,11 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		public int VertWallShade { get { return vertwallshade; } internal set { vertwallshade = value; isdefined = true; } }
 		public int HorizWallShade { get { return horizwallshade; } internal set { horizwallshade = value; isdefined = true; } }
 
-        // [ZZ]
         public float PixelRatio { get { return pixelratio; } internal set { pixelratio = value; isdefined = true; } }
 
-		// biwa
 		public bool ForceWorldPanning { get { return forceworldpanning; } internal set { forceworldpanning = value; isdefined = true; } }
 		public string LightAttenuationMode { get { return lightAttenuationMode; } internal set { lightAttenuationMode = value; isdefined = true; } }
 
-		// SRB2
 		public float ObjectScale { get { return objectscale; } internal set { objectscale = value; isdefined = true; } }
 		public int SkyboxScaleX { get { return skyboxscalex; } internal set { skyboxscalex = value; isdefined = true; } }
 		public int SkyboxScaleY { get { return skyboxscaley; } internal set { skyboxscaley = value; isdefined = true; } }

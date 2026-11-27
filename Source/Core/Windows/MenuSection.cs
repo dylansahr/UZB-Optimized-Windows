@@ -24,8 +24,8 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		FileNewOpenClose,
 		FileSave,
-		FileImport, //mxd
-		FileExport, //mxd
+		FileImport,
+		FileExport,
 		FileRecent,
 		FileExit,
 		EditUndoRedo,
@@ -35,8 +35,8 @@ namespace CodeImp.DoomBuilder.Windows
 		EditMapOptions,
 		ViewThings,
 		ViewViews,
-		ViewHelpers, //mxd
-		ViewRendering, //mxd
+		ViewHelpers,
+		ViewRendering,
 		ViewZoom,
 		ViewScriptEdit,
 		PrefabsInsert,

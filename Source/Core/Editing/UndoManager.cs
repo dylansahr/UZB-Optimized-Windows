@@ -36,15 +36,10 @@ namespace CodeImp.DoomBuilder.Editing
 	{
 		#region ================== Constants
 
-		// Maximum undo/redo levels
 		private const int MAX_UNDO_LEVELS = 2000;
 		
-		// Default stream capacity
 		private const int STREAM_CAPACITY = 1000;
 		
-		// Stream codes
-		// "Prp" stands for property changes (uses the ReadWrite functions)
-		// "Ref" stands for reference changes
 		private enum StreamCodes : byte
 		{
 			AddVertex,
@@ -77,19 +72,15 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Variables
 
-		// Undo and redo stacks
 		private List<UndoSnapshot> undos;
 		private List<UndoSnapshot> redos;
 
-		// Grouping
 		private Plugin lastgroupplugin;
 		private int lastgroupid;
 		private int lastgrouptag;
 		
-		// Unique tickets
 		private int ticketid;
 		
-		// Writing stream
 		private UndoSnapshot snapshot;
 		private bool isundosnapshot;
 		private MemoryStream stream;
@@ -102,11 +93,9 @@ namespace CodeImp.DoomBuilder.Editing
 		private bool geometrychanged;
 		private bool populationchanged;
 		
-		// Background thread
 		private volatile bool dobackgroundwork;
 		private Thread backgroundthread;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -162,53 +151,41 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal UndoManager()
 		{
-			// Initialize
 			ticketid = 1;
 			undos = new List<UndoSnapshot>(MAX_UNDO_LEVELS + 1);
 			redos = new List<UndoSnapshot>(MAX_UNDO_LEVELS + 1);
 			
-			// Bind any methods
 			General.Actions.BindMethods(this);
 
-			// Start background thread
 			backgroundthread = new Thread(BackgroundThread);
 			backgroundthread.Name = "Snapshot Compressor";
 			backgroundthread.Priority = ThreadPriority.Lowest;
 			backgroundthread.IsBackground = true;
 			backgroundthread.Start();
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Unbind any methods
 				General.Actions.UnbindMethods(this);
 
-				// Stop the thread and wait for it to end
 				backgroundthread.Interrupt();
 				backgroundthread.Join();
 				backgroundthread = null;
 				
-				// Clean up
 				ClearUndos();
 				ClearRedos();
 				General.WriteLogLine("All undo and redo levels cleared.");
 
-				//mxd
 				if(snapshot != null) { snapshot.Dispose(); snapshot = null; }
 				if(ss != null) { ss.Dispose(); ss = null; }
 				if(stream != null) { stream.Dispose(); stream = null; }
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -217,16 +194,13 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Private Methods
 
-		// This clears the redos
 		private void ClearRedos()
 		{
 			lock(redos)
 			{
-				// Dispose all redos
 				foreach(UndoSnapshot u in redos) u.Dispose();
 				redos.Clear();
 				
-				// If the current snapshot is meant for redo, trash it also
 				if(isundosnapshot && (snapshot != null))
 				{
 					FinishRecording();
@@ -236,16 +210,13 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		// This clears the undos
 		private void ClearUndos()
 		{
 			lock(undos)
 			{
-				// Dispose all undos
 				foreach(UndoSnapshot u in undos) u.Dispose();
 				undos.Clear();
 				
-				// If the current snapshot is meant for undo, trash it also
 				if(!isundosnapshot && (snapshot != null))
 				{
 					FinishRecording();
@@ -255,35 +226,28 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		// This checks and removes a level when the limit is reached
 		private static void LimitUndoRedoLevel(List<UndoSnapshot> list)
 		{
-			// Too many?
 			if(list.Count > MAX_UNDO_LEVELS)
 			{
-				// Remove one and dispose map
 				UndoSnapshot u = list[list.Count - 1];
 				u.Dispose();
 				list.RemoveAt(list.Count - 1);
 			}
 		}
 
-		// Background thread
 		private void BackgroundThread()
 		{
 			while(true)
 			{
 				if(dobackgroundwork)
 				{
-					// First set dobackgroundwork to false before performing the work so
-					// that it can be set to true again when another pass is needed
 					dobackgroundwork = false;
 
 					int undolevel = 0;
 					UndoSnapshot us;
 					while(true)
 					{
-						// Get the next snapshot or leave
 						lock(undos)
 						{
 							if(undolevel < undos.Count)
@@ -292,20 +256,17 @@ namespace CodeImp.DoomBuilder.Editing
 								break;
 						}
 
-						// Write to file or load from file, if needed
 						if(us.StoreOnDisk && !us.IsOnDisk)
 							us.WriteToFile();
 						else if(!us.StoreOnDisk && us.IsOnDisk)
 							us.RestoreFromFile();
 
-						// Next
 						undolevel++;
 					}
 
 					int redolevel = 0;
 					while(true)
 					{
-						// Get the next snapshot or leave
 						lock(redos)
 						{
 							if(redolevel < redos.Count)
@@ -314,13 +275,11 @@ namespace CodeImp.DoomBuilder.Editing
 								break;
 						}
 
-						// Write to file or load from file, if needed
 						if(us.StoreOnDisk && !us.IsOnDisk)
 							us.WriteToFile();
 						else if(!us.StoreOnDisk && us.IsOnDisk)
 							us.RestoreFromFile();
 
-						// Next
 						redolevel++;
 					}
 				}
@@ -330,7 +289,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This starts a new recording
 		private void StartRecording(string description)
 		{
 			stream = new MemoryStream(STREAM_CAPACITY);
@@ -341,10 +299,8 @@ namespace CodeImp.DoomBuilder.Editing
 			snapshot = new UndoSnapshot(description, stream, ticketid);
 		}
 
-		// This finishes recording
 		private void FinishRecording()
 		{
-			// End current recording
 			if((stream != null) && (ss != null))
 			{
 				propsrecorded = null;
@@ -354,7 +310,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This begins writing to the record stream
 		private bool BeginRecordData(StreamCodes code)
 		{
 			if((ss == null) || isdisposed) return false;
@@ -364,26 +319,15 @@ namespace CodeImp.DoomBuilder.Editing
 			return true;
 		}
 
-		// This ends writing to the record stream
 		private void EndRecordData()
 		{
-			// We write the difference in bytes to the stream so that
-			// the stream can be read from the end backwards
 			int delta = (int)(stream.Length - prevstreamlength);
 			ss.wInt(delta);
 			commandswritten++;
 			isrecordingcommand = false;
 		}
 
-		// This outputs record info, if desired
-		/*private void LogRecordInfo(string info)
-		{
-			#if DEBUG
-				//General.WriteLogLine(info);
-			#endif
-		}*/
 
-		// This plays back a stream in reverse
 		private void PlaybackStream(MemoryStream pstream)
 		{
 			General.Map.Map.AutoRemove = false;
@@ -394,17 +338,14 @@ namespace CodeImp.DoomBuilder.Editing
 			
 			if(pstream.Length > 4)
 			{
-				// Start at the end
 				pstream.Seek(ds.EndPosition - 4, SeekOrigin.Begin);
 				int numcmds; ds.rInt(out numcmds);
 				pstream.Seek(-8, SeekOrigin.Current);
 				while(numcmds > 0)
 				{
-					// Go back up the stream to the beginning of the prev command
 					int len; ds.rInt(out len);
 					pstream.Seek(-(len + 4), SeekOrigin.Current);
 
-					// Play back the command
 					long beginpos = pstream.Position;
 					byte cmd; ds.rByte(out cmd);
 					switch((StreamCodes)cmd)
@@ -435,18 +376,15 @@ namespace CodeImp.DoomBuilder.Editing
 						case StreamCodes.IndexVertex: PlayIndexVertex(ds); break;
 					}
 					
-					// Sanity check
 					if((beginpos + len) != pstream.Position)
 						throw new Exception("The last command did not read the same amount of data that was written for this command!");
 					
-					// Go back for next command
 					pstream.Seek(-(len + 4), SeekOrigin.Current);
 
 					numcmds--;
 				}
 			}
 
-			//mxd
 			ds.End();
 			ds.Dispose();
 			
@@ -457,7 +395,6 @@ namespace CodeImp.DoomBuilder.Editing
 		
 		#region ================== Public Methods
 		
-		// This makes a list of the undo levels in order they will be undone
 		public List<UndoSnapshot> GetUndoList()
 		{
 			List<UndoSnapshot> list = new List<UndoSnapshot>(undos.Count + 1);
@@ -467,7 +404,6 @@ namespace CodeImp.DoomBuilder.Editing
 			return list;
 		}
 		
-		// This makes a list of the redo levels in order they will be undone
 		public List<UndoSnapshot> GetRedoList()
 		{
 			List<UndoSnapshot> list = new List<UndoSnapshot>(redos.Count + 1);
@@ -477,14 +413,12 @@ namespace CodeImp.DoomBuilder.Editing
 			return list;
 		}
 		
-		// This clears all redos
 		public void ClearAllRedos()
 		{
 			ClearRedos();
 			General.MainWindow.UpdateInterface();
 		}
 
-		// This clears all undos (mxd)
 		internal void ClearAllUndos() 
 		{
 			ClearUndos();
@@ -511,25 +445,21 @@ namespace CodeImp.DoomBuilder.Editing
 		/// <returns>Ticket ID that identifies the created undo level. Returns -1 when no undo level was created.</returns>
 		public int CreateUndo(string description, object groupsource, int groupid, int grouptag)
 		{
-			//UndoSnapshot u;
 			Plugin p = null;
 			string groupsourcename = "Null";
 			
-			// Figure out the source plugin
 			if(groupsource != null)
 			{
 				p = General.Plugins.FindPluginByAssembly(groupsource.GetType().Assembly);
 				if(p != null) groupsourcename = p.Name;
 			}
 
-			// Not the same as previous group, or no grouping desired...
 			if((p == null) || (lastgroupplugin == null) || (p != lastgroupplugin) ||
 			   (groupid == 0) || (lastgroupid == 0) || (groupid != lastgroupid) ||
 			   (grouptag != lastgrouptag))
 			{
 				FinishRecording();
 				
-				// Next ticket id
 				if(++ticketid == int.MaxValue) ticketid = 1;
 				
 				General.WriteLogLine("Creating undo snapshot \"" + description + "\", Source " + groupsourcename + ", Group " + groupid + ", Tag " + grouptag + ", Ticket ID " + ticketid + "...");
@@ -538,11 +468,8 @@ namespace CodeImp.DoomBuilder.Editing
 				{
 					lock(undos)
 					{
-						// The current top of the stack can now be written to disk
-						// because it is no longer the next immediate undo level
 						if(undos.Count > 0) undos[0].StoreOnDisk = true;
 						
-						// Put it on the stack
 						undos.Insert(0, snapshot);
 						LimitUndoRedoLevel(undos);
 					}
@@ -551,23 +478,18 @@ namespace CodeImp.DoomBuilder.Editing
 				StartRecording(description);
 				isundosnapshot = false;
 
-				// Clear all redos
 				ClearRedos();
 
-				// Keep grouping info
 				lastgroupplugin = p;
 				lastgroupid = groupid;
 				lastgrouptag = grouptag;
 				
-				// Map changes!
 				General.Map.IsChanged = true;
 
-				// Update
 				dobackgroundwork = true;
 				General.Plugins.OnUndoCreated();
 				General.MainWindow.UpdateInterface();
 				
-				// Done
 				return ticketid;
 			}
 			else
@@ -576,26 +498,20 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		// This removes a previously made undo
 		public void WithdrawUndo()
 		{
-			// Previously, withdrawing an undo level was possible, because each undo level contained
-			// an entire snapshot of the map. With the new progressive undo system, you cannot ignore
-			// any changes, so we have to actually perform the undo and trash the redo it creates.
 			PerformUndo(1, false);
 			ClearAllRedos();
 			
 			General.Plugins.OnUndoWithdrawn();
 		}
 		
-		// This performs an undo
 		[BeginAction("undo")]
 		public void PerformUndo()
 		{
 			PerformUndo(1);
 		}
 		
-		// This performs one or more undo levels
 		public void PerformUndo(int levels) { PerformUndo(levels, true); }
 		private void PerformUndo(int levels, bool showmessage)
 		{
@@ -604,20 +520,12 @@ namespace CodeImp.DoomBuilder.Editing
 			Cursor.Current = Cursors.WaitCursor;
 			int levelsundone = 0;
 			
-			// Anything to undo?
 			if((undos.Count > 0) || ((snapshot != null) && !isundosnapshot))
 			{
-				// Let the plugins know
 				if(General.Plugins.OnUndoBegin())
 				{
-					// Call UndoBegin event
 					if(General.Editing.Mode.OnUndoBegin())
 					{
-						// biwa. Previously being in a volatile mode simply switch back the the previous
-						// stable mode without actually performing the undo. This causes problems when the
-						// volatile mode create undo snapshots. EditSelectionMode does this, and removing
-						// it's undo snapshot only works because the mode's OnCancel is called twice.
-						// Maybe the logic of CancelVolatileMode is just wrong.
 						General.Editing.CancelVolatileMode();
 
 						geometrychanged = false;
@@ -625,7 +533,6 @@ namespace CodeImp.DoomBuilder.Editing
 						General.Map.Map.ClearAllMarks(false);
 						General.Map.Map.BeginAddRemove();
 							
-						// Go for all levels to undo
 						for(int lvl = 0; lvl < levels; lvl++)
 						{
 							FinishRecording();
@@ -634,15 +541,10 @@ namespace CodeImp.DoomBuilder.Editing
 							{
 								if(snapshot != null)
 								{
-									// This snapshot was made by a previous call to this
-									// function and should go on the redo list
 									lock(redos)
 									{
-										// The current top of the stack can now be written to disk
-										// because it is no longer the next immediate redo level
 										if(redos.Count > 0) redos[0].StoreOnDisk = true;
 											
-										// Put it on the stack
 										redos.Insert(0, snapshot);
 										LimitUndoRedoLevel(redos);
 									}
@@ -650,30 +552,23 @@ namespace CodeImp.DoomBuilder.Editing
 							}
 							else
 							{
-								// The snapshot can be undone immediately and it will
-								// be recorded for the redo list
 								if(snapshot != null)
 									u = snapshot;
 							}
 								
-							// No immediate snapshot to undo? Then get the next one from the stack
 							if(u == null)
 							{
 								lock(undos)
 								{
 									if(undos.Count > 0)
 									{
-										// Get undo snapshot
 										u = undos[0];
 										undos.RemoveAt(0);
 											
-										// Make the current top of the stack load into memory
-										// because it just became the next immediate undo level
 										if(undos.Count > 0) undos[0].StoreOnDisk = false;
 									}
 									else
 									{
-										// Nothing more to undo
 										u = null;
 										break;
 									}
@@ -685,19 +580,15 @@ namespace CodeImp.DoomBuilder.Editing
 							if((levels == 1) && showmessage)
 								General.Interface.DisplayStatus(StatusType.Action, u.Description + " undone.");
 								
-							// Make a snapshot for redo
 							StartRecording(u.Description);
 							isundosnapshot = true;
 								
-							// Reset grouping
 							lastgroupplugin = null;
 
-							// Play back the stream in reverse
 							MemoryStream data = u.GetStream();
 							PlaybackStream(data);
 							data.Dispose();
 								
-							// Done with this snapshot
 							u = null;
 							levelsundone++;
 						}
@@ -707,25 +598,20 @@ namespace CodeImp.DoomBuilder.Editing
 						if((levels > 1) && showmessage)
 							General.Interface.DisplayStatus(StatusType.Action, "Undone " + levelsundone + " changes.");
 							
-						// Remove selection
 						General.Map.Map.ClearAllSelected();
 							
-						// Update map
-						General.Map.Map.UpdateMarked();
+						General.Map.Map.UpdateMarked(geometrychanged);
 						foreach(Thing t in General.Map.Map.Things) if(t.Marked) t.UpdateConfiguration();
 						General.Map.ThingsFilter.Update();
 						General.Map.IsChanged = true;
 						General.Map.Data.UpdateUsedTextures();
 						General.MainWindow.RefreshInfo();
-						//General.MainWindow.RedrawDisplay();
 							
-						// Done
 						General.Editing.Mode.OnUndoEnd();
 						General.Plugins.OnUndoEnd();
 
-						// Update interface
-						General.Editing.Mode.UpdateSelectionInfo(); //mxd
-						General.MainWindow.RedrawDisplay(); //mxd
+						General.Editing.Mode.UpdateSelectionInfo();
+						General.MainWindow.RedrawDisplay();
 						dobackgroundwork = true;
 						General.MainWindow.UpdateInterface();
 					}
@@ -735,7 +621,6 @@ namespace CodeImp.DoomBuilder.Editing
 			Cursor.Current = oldcursor;
 		}
 		
-		// This performs a redo
 		[BeginAction("redo")]
 		public void PerformRedo()
 		{
@@ -749,17 +634,12 @@ namespace CodeImp.DoomBuilder.Editing
 			Cursor.Current = Cursors.WaitCursor;
 			int levelsundone = 0;
 			
-			// Anything to redo?
 			if((redos.Count > 0) || ((snapshot != null) && isundosnapshot))
 			{
-				// Let the plugins know
 				if(General.Plugins.OnRedoBegin())
 				{
-					// Call RedoBegin event
 					if(General.Editing.Mode.OnRedoBegin())
 					{
-						// Cancel volatile mode, if any
-						// This returns false when mode was not volatile
 						if(!General.Editing.CancelVolatileMode())
 						{
 							geometrychanged = false;
@@ -767,15 +647,12 @@ namespace CodeImp.DoomBuilder.Editing
 							General.Map.Map.ClearAllMarks(false);
 							General.Map.Map.BeginAddRemove();
 							
-							// Go for all levels to redo
 							for(int lvl = 0; lvl < levels; lvl++)
 							{
 								FinishRecording();
 								
 								if(isundosnapshot)
 								{
-									// This snapshot was started by PerformUndo, which means
-									// it can directly be used to redo to previous undo
 									if(snapshot != null)
 										r = snapshot;
 								}
@@ -783,39 +660,29 @@ namespace CodeImp.DoomBuilder.Editing
 								{
 									if(snapshot != null)
 									{
-										// This snapshot was made by a previous call to this
-										// function and should go on the undo list
 										lock(undos)
 										{
-											// The current top of the stack can now be written to disk
-											// because it is no longer the next immediate undo level
 											if(undos.Count > 0) undos[0].StoreOnDisk = true;
 
-											// Put it on the stack
 											undos.Insert(0, snapshot);
 											LimitUndoRedoLevel(undos);
 										}
 									}
 								}
 								
-								// No immediate snapshot to redo? Then get the next one from the stack
 								if(r == null)
 								{
 									lock(redos)
 									{
 										if(redos.Count > 0)
 										{
-											// Get redo snapshot
 											r = redos[0];
 											redos.RemoveAt(0);
 											
-											// Make the current top of the stack load into memory
-											// because it just became the next immediate undo level
 											if(redos.Count > 0) redos[0].StoreOnDisk = false;
 										}
 										else
 										{
-											// Nothing more to redo
 											r = null;
 											break;
 										}
@@ -830,15 +697,12 @@ namespace CodeImp.DoomBuilder.Editing
 								StartRecording(r.Description);
 								isundosnapshot = false;
 								
-								// Reset grouping
 								lastgroupplugin = null;
 
-								// Play back the stream in reverse
 								MemoryStream data = r.GetStream();
 								PlaybackStream(data);
 								data.Dispose();
 								
-								// Done with this snapshot
 								r = null;
 								levelsundone++;
 							}
@@ -848,25 +712,20 @@ namespace CodeImp.DoomBuilder.Editing
 							if(levels > 1)
 								General.Interface.DisplayStatus(StatusType.Action, "Redone " + levelsundone + " changes.");
 							
-							// Remove selection
 							General.Map.Map.ClearAllSelected();
 
-							// Update map
-							General.Map.Map.UpdateMarked();
+							General.Map.Map.UpdateMarked(geometrychanged);
 							foreach(Thing t in General.Map.Map.Things) if(t.Marked) t.UpdateConfiguration();
 							General.Map.ThingsFilter.Update();
 							General.Map.IsChanged = true;
 							General.Map.Data.UpdateUsedTextures();
 							General.MainWindow.RefreshInfo();
-							//General.MainWindow.RedrawDisplay();
 							
-							// Done
 							General.Editing.Mode.OnRedoEnd();
 							General.Plugins.OnRedoEnd();
 
-							// Update interface
-							General.MainWindow.RedrawDisplay(); //mxd
-							General.Editing.Mode.UpdateSelectionInfo(); //mxd
+							General.MainWindow.RedrawDisplay();
+							General.Editing.Mode.UpdateSelectionInfo();
 							dobackgroundwork = true;
 							General.MainWindow.UpdateInterface();
 						}
@@ -887,14 +746,12 @@ namespace CodeImp.DoomBuilder.Editing
 			ss.wInt(v.Index);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Adding vertex " + v.Index + " at " + v.Position);
 			propsrecorded = null;
 		}
 
 		private void PlayAddVertex(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Removing vertex " + index);
 			Vertex v = General.Map.Map.GetVertexByIndex(index);
 			foreach(Linedef l in v.Linedefs) l.Marked = true;
 			v.Dispose();
@@ -909,7 +766,6 @@ namespace CodeImp.DoomBuilder.Editing
 			v.ReadWrite(ss);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Removing vertex " + v.Index + " (at " + v.Position + ")");
 			propsrecorded = null;
 		}
 
@@ -917,7 +773,6 @@ namespace CodeImp.DoomBuilder.Editing
 		{
 			int index; ds.rInt(out index);
 			Vector2D pos; ds.rVector2D(out pos);
-			//LogRecordInfo("PLY: Adding vertex " + index + " at " + pos);
 			Vertex v = General.Map.Map.CreateVertex(index, pos);
 			v.ReadWrite(ds);
 			v.Marked = true;
@@ -951,17 +806,15 @@ namespace CodeImp.DoomBuilder.Editing
 			ss.wInt(l.Index);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Adding linedef " + l.Index + " from " + ((l.Start != null) ? l.Start.Index : -1) + " to " + ((l.End != null) ? l.End.Index : -1));
 			propsrecorded = null;
 		}
 
 		private void PlayAddLinedef(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Removing linedef " + index);
 			Linedef l = General.Map.Map.GetLinedefByIndex(index);
-			if(l.Front != null) l.Front.Marked = true;
-			if(l.Back != null) l.Back.Marked = true;
+			if(l.Front?.Sector != null) l.Front.Sector.Marked = true;
+			if(l.Back?.Sector != null) l.Back.Sector.Marked = true;
 			l.Dispose();
 			geometrychanged = true;
 		}
@@ -975,7 +828,6 @@ namespace CodeImp.DoomBuilder.Editing
 			l.ReadWrite(ss);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Removing linedef " + l.Index + " (from " + ((l.Start != null) ? l.Start.Index : -1) + " to " + ((l.End != null) ? l.End.Index : -1) + ")");
 			propsrecorded = null;
 		}
 
@@ -984,7 +836,6 @@ namespace CodeImp.DoomBuilder.Editing
 			int index; ds.rInt(out index);
 			int sindex; ds.rInt(out sindex);
 			int eindex; ds.rInt(out eindex);
-			//LogRecordInfo("PLY: Adding linedef " + index + " from " + sindex + " to " + eindex);
 			Vertex vs = General.Map.Map.GetVertexByIndex(sindex);
 			Vertex ve = General.Map.Map.GetVertexByIndex(eindex);
 			Linedef l = General.Map.Map.CreateLinedef(index, vs, ve);
@@ -1020,7 +871,6 @@ namespace CodeImp.DoomBuilder.Editing
 			if(l.Start != null) ss.wInt(l.Start.Index); else ss.wInt(-1);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Setting linedef " + l.Index + " start vertex " + ((l.Start != null) ? l.Start.Index : -1));
 			propsrecorded = null;
 		}
 
@@ -1029,7 +879,6 @@ namespace CodeImp.DoomBuilder.Editing
 			int index; ds.rInt(out index);
 			Linedef l = General.Map.Map.GetLinedefByIndex(index);
 			int vindex; ds.rInt(out vindex);
-			//LogRecordInfo("PLY: Setting linedef " + index + " start vertex " + vindex);
 			Vertex v = (vindex >= 0) ? General.Map.Map.GetVertexByIndex(vindex) : null;
 			l.SetStartVertex(v);
 			l.Marked = true;
@@ -1044,7 +893,6 @@ namespace CodeImp.DoomBuilder.Editing
 			if(l.End != null) ss.wInt(l.End.Index); else ss.wInt(-1);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Setting linedef " + l.Index + " end vertex " + ((l.End != null) ? l.End.Index : -1));
 			propsrecorded = null;
 		}
 
@@ -1053,7 +901,6 @@ namespace CodeImp.DoomBuilder.Editing
 			int index; ds.rInt(out index);
 			Linedef l = General.Map.Map.GetLinedefByIndex(index);
 			int vindex; ds.rInt(out vindex);
-			//LogRecordInfo("PLY: Setting linedef " + index + " end vertex " + vindex);
 			Vertex v = (vindex >= 0) ? General.Map.Map.GetVertexByIndex(vindex) : null;
 			l.SetEndVertex(v);
 			l.Marked = true;
@@ -1068,7 +915,6 @@ namespace CodeImp.DoomBuilder.Editing
 			if(l.Front != null) ss.wInt(l.Front.Index); else ss.wInt(-1);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Setting linedef " + l.Index + " front sidedef " + ((l.Front != null) ? l.Front.Index : -1));
 			propsrecorded = null;
 		}
 
@@ -1077,14 +923,14 @@ namespace CodeImp.DoomBuilder.Editing
 			int index; ds.rInt(out index);
 			Linedef l = General.Map.Map.GetLinedefByIndex(index);
 			int sindex; ds.rInt(out sindex);
-			//LogRecordInfo("PLY: Setting linedef " + index + " front sidedef " + sindex);
 			Sidedef sd = (sindex >= 0) ? General.Map.Map.GetSidedefByIndex(sindex) : null;
+			if(l.Front?.Sector != null) l.Front.Sector.Marked = true;
 			l.AttachFront(sd);
 			l.Marked = true;
 			if(sd != null)
 			{
 				sd.Marked = true;
-				if(sd.Sector != null) sd.Sector.UpdateNeeded = true; //mxd. Sector needs to be updated as well...
+				if(sd.Sector != null) sd.Sector.UpdateNeeded = true;
 			}
 			geometrychanged = true;
 		}
@@ -1096,7 +942,6 @@ namespace CodeImp.DoomBuilder.Editing
 			if(l.Back != null) ss.wInt(l.Back.Index); else ss.wInt(-1);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Setting linedef " + l.Index + " back sidedef " + ((l.Back != null) ? l.Back.Index : -1));
 			propsrecorded = null;
 		}
 
@@ -1105,14 +950,14 @@ namespace CodeImp.DoomBuilder.Editing
 			int index; ds.rInt(out index);
 			Linedef l = General.Map.Map.GetLinedefByIndex(index);
 			int sindex; ds.rInt(out sindex);
-			//LogRecordInfo("PLY: Setting linedef " + index + " back sidedef " + sindex);
 			Sidedef sd = (sindex >= 0) ? General.Map.Map.GetSidedefByIndex(sindex) : null;
+			if(l.Back?.Sector != null) l.Back.Sector.Marked = true;
 			l.AttachBack(sd);
 			l.Marked = true;
 			if(sd != null)
 			{
 				sd.Marked = true;
-				if(sd.Sector != null) sd.Sector.UpdateNeeded = true; //mxd. Sector needs to be updated as well...
+				if(sd.Sector != null) sd.Sector.UpdateNeeded = true;
 			}
 			geometrychanged = true;
 		}
@@ -1123,16 +968,15 @@ namespace CodeImp.DoomBuilder.Editing
 			ss.wInt(s.Index);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Adding sidedef " + s.Index + " to linedef " + s.Line.Index + (s.IsFront ? " front" : " back") + " and sector " + s.Sector.Index);
 			propsrecorded = null;
 		}
 
 		private void PlayAddSidedef(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Removing sidedef " + index);
 			Sidedef s = General.Map.Map.GetSidedefByIndex(index);
 			if(s.Sector != null) s.Sector.Marked = true;
+			if(s.Line != null) s.Line.Marked = true;
 			s.Dispose();
 			geometrychanged = true;
 		}
@@ -1147,7 +991,6 @@ namespace CodeImp.DoomBuilder.Editing
 			s.ReadWrite(ss);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Removing sidedef " + s.Index + " (from linedef " + s.Line.Index + (s.IsFront ? " front" : " back") + " and sector " + s.Sector.Index + ")");
 			propsrecorded = null;
 		}
 
@@ -1157,7 +1000,6 @@ namespace CodeImp.DoomBuilder.Editing
 			int dindex; ds.rInt(out dindex);
 			bool front; ds.rBool(out front);
 			int sindex; ds.rInt(out sindex);
-			//LogRecordInfo("PLY: Adding sidedef " + index + " to linedef " + dindex + (front ? " front" : " back") + " and sector " + sindex);
 			Linedef l = General.Map.Map.GetLinedefByIndex(dindex);
 			Sector s = General.Map.Map.GetSectorByIndex(sindex);
 			Sidedef sd = General.Map.Map.CreateSidedef(index, l, front, s);
@@ -1193,7 +1035,6 @@ namespace CodeImp.DoomBuilder.Editing
 			if(s.Sector != null) ss.wInt(s.Sector.Index); else ss.wInt(-1);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Setting sidedef " + s.Index + " sector " + ((s.Sector != null) ? s.Sector.Index : -1));
 			propsrecorded = null;
 		}
 
@@ -1202,8 +1043,8 @@ namespace CodeImp.DoomBuilder.Editing
 			int index; ds.rInt(out index);
 			Sidedef sd = General.Map.Map.GetSidedefByIndex(index);
 			int sindex; ds.rInt(out sindex);
-			//LogRecordInfo("PLY: Setting sidedef " + index + " sector " + sindex);
 			Sector sc = (sindex >= 0) ? General.Map.Map.GetSectorByIndex(sindex) : null;
+			if(sd.Sector != null) sd.Sector.Marked = true;
 			sd.SetSector(sc);
 			sd.Marked = true;
 			if(sc != null) sc.Marked = true;
@@ -1216,14 +1057,12 @@ namespace CodeImp.DoomBuilder.Editing
 			ss.wInt(s.Index);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Adding sector " + s.Index);
 			propsrecorded = null;
 		}
 
 		private void PlayAddSector(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Removing sector " + index);
 			Sector s = General.Map.Map.GetSectorByIndex(index);
 			s.Dispose();
 			geometrychanged = true;
@@ -1236,14 +1075,12 @@ namespace CodeImp.DoomBuilder.Editing
 			s.ReadWrite(ss);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Removing sector " + s.Index);
 			propsrecorded = null;
 		}
 
 		private void PlayRemSector(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Adding sector " + index);
 			Sector s = General.Map.Map.CreateSector(index);
 			s.ReadWrite(ds);
 			s.Marked = true;
@@ -1276,14 +1113,12 @@ namespace CodeImp.DoomBuilder.Editing
 			ss.wInt(t.Index);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Adding thing " + t.Index);
 			propsrecorded = null;
 		}
 
 		private void PlayAddThing(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Removing thing " + index);
 			Thing t = General.Map.Map.GetThingByIndex(index);
 			t.Dispose();
 			populationchanged = true;
@@ -1296,14 +1131,12 @@ namespace CodeImp.DoomBuilder.Editing
 			t.ReadWrite(ss);
 			EndRecordData();
 
-			//LogRecordInfo("REC: Removing thing " + t.Index);
 			propsrecorded = null;
 		}
 
 		private void PlayRemThing(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
-			//LogRecordInfo("PLY: Adding thing " + index);
 			Thing t = General.Map.Map.CreateThing(index);
 			t.ReadWrite(ds);
 			t.Marked = true;
@@ -1343,8 +1176,6 @@ namespace CodeImp.DoomBuilder.Editing
 			ds.rInt(out int oldindex);
 			ds.rInt(out int newindex);
 
-			// Record again because redo will not work otherwise (for map elements this regularly happens in BeforePropsChange
-			// oldindex and newindex are flipped here because we have to change them back
 			General.Map.UndoRedo.RecIndexLinedef(newindex, oldindex);
 			General.Map.Map.ChangeLindefIndex(newindex, oldindex);
 		}
@@ -1362,8 +1193,6 @@ namespace CodeImp.DoomBuilder.Editing
 			ds.rInt(out int oldindex);
 			ds.rInt(out int newindex);
 
-			// Record again because redo will not work otherwise (for map elements this regularly happens in BeforePropsChange
-			// oldindex and newindex are flipped here because we have to change them back
 			General.Map.UndoRedo.RecIndexThing(newindex, oldindex);
 			General.Map.Map.ChangeThingIndex(newindex, oldindex);
 		}
@@ -1381,8 +1210,6 @@ namespace CodeImp.DoomBuilder.Editing
 			ds.rInt(out int oldindex);
 			ds.rInt(out int newindex);
 
-			// Record again because redo will not work otherwise (for map elements this regularly happens in BeforePropsChange
-			// oldindex and newindex are flipped here because we have to change them back
 			General.Map.UndoRedo.RecIndexSector(newindex, oldindex);
 			General.Map.Map.ChangeSectorIndex(newindex, oldindex);
 		}
@@ -1400,8 +1227,6 @@ namespace CodeImp.DoomBuilder.Editing
 			ds.rInt(out int oldindex);
 			ds.rInt(out int newindex);
 
-			// Record again because redo will not work otherwise (for map elements this regularly happens in BeforePropsChange
-			// oldindex and newindex are flipped here because we have to change them back
 			General.Map.UndoRedo.RecIndexVertex(newindex, oldindex);
 			General.Map.Map.ChangeVertexIndex(newindex, oldindex);
 		}

@@ -3,8 +3,6 @@ using CodeImp.DoomBuilder.Map;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	// Keeps one faulty analysis module from taking down the editor and makes the
-	// incomplete check visible instead of silently presenting "no errors".
 	public sealed class ResultCheckerFailed : ErrorResult
 	{
 		private readonly string checkername;

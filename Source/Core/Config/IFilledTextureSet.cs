@@ -25,7 +25,6 @@ namespace CodeImp.DoomBuilder.Config
 {
 	internal interface IFilledTextureSet
 	{
-		// Properties
 		string Name { get; }
 		ICollection<ImageData> Textures { get; }
 		ICollection<ImageData> Flats { get; }

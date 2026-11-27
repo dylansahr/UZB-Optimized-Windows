@@ -28,7 +28,6 @@ using CodeImp.DoomBuilder.Map;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	//mxd
 	[AttributeUsage(AttributeTargets.Field)]
 	public class FieldDescription : Attribute
 	{
@@ -53,7 +52,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			get
 			{
 				if(General.Map == null) return false;
-				//if(!string.IsNullOrEmpty(fieldname1) || !string.IsNullOrEmpty(fieldname2)) return General.Map.UDMF;
 				return (General.Map.DOOM && doom || General.Map.HEXEN && hexen || (General.Map.UDMF && udmf && srb2));
 			}
 		}
@@ -63,7 +61,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		protected MapElementPropertiesCopySettings()
 		{
-			// Set all properties supported by currect map format to true
 			FieldInfo[] props = this.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
 			foreach(FieldInfo prop in props)
 			{
@@ -77,19 +74,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		}
 	}
 
-	//mxd
 	public abstract class MapElementProperties
 	{
-		private readonly UniFields fields;   // Only custom (e.g. not UI-managed) fields here
-		private readonly UniFields uifields; // Only UI-managed fields here
+		private readonly UniFields fields;
+		private readonly UniFields uifields;
 		private readonly MapElementType elementtype;
 
 		protected MapElementProperties(UniFields other, MapElementType type)
 		{
-			// Should we bother?
 			if(!General.Map.UDMF) return;
 			
-			// Copy source fields except the ones controlled by the UI
 			fields = new UniFields();
 			uifields = new UniFields();
 			elementtype = type;
@@ -107,7 +101,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			FieldInfo[] props = settings.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
 			foreach(FieldInfo prop in props)
 			{
-				// Property set?
 				if(!(bool)prop.GetValue(settings)) continue;
 				foreach(Attribute attr in Attribute.GetCustomAttributes(prop))
 				{
@@ -138,7 +131,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected void ApplyCustomFields(UniFields other)
 		{
-			// Remove custom fields
 			string[] keys = new string[other.Keys.Count];
 			other.Keys.CopyTo(keys, 0);
 			foreach(string key in keys)
@@ -146,7 +138,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(!General.Map.FormatInterface.UIFields[elementtype].ContainsKey(key)) other.Remove(key);
 			}
 
-			// Replace with stored custom fields
 			foreach(KeyValuePair<string, UniValue> group in fields)
 			{
 				other.Add(group.Key, new UniValue(group.Value));
@@ -156,7 +147,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 	#region ================== Vertex
 
-	//mxd
 	public class VertexPropertiesCopySettings : MapElementPropertiesCopySettings
 	{
 		[FieldDescription(Description = "Vertex floor height", Field1 = "zfloor")]
@@ -169,28 +159,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool Fields = true;
 	}
 	
-	// Vertex
 	public class VertexProperties : MapElementProperties
 	{
 		private static VertexPropertiesCopySettings defaultsettings = new VertexPropertiesCopySettings();
 		public static VertexPropertiesCopySettings CopySettings = new VertexPropertiesCopySettings();
 		
-		private readonly double zceiling; //mxd
-		private readonly double zfloor; //mxd
+		private readonly double zceiling;
+		private readonly double zfloor;
 
 		public VertexProperties(Vertex v) : base(v.Fields, MapElementType.VERTEX)
 		{
-			zceiling = v.ZCeiling; //mxd
-			zfloor = v.ZFloor; //mxd
+			zceiling = v.ZCeiling;
+			zfloor = v.ZFloor;
 		}
 
-		//mxd. Applies coped properties
 		public void Apply(ICollection<Vertex> verts, bool usecopysettings)
 		{
 			Apply(verts, (usecopysettings ? CopySettings : defaultsettings));
 		}
 
-		//mxd. Applies coped properties using selected settings
 		public void Apply(ICollection<Vertex> verts, VertexPropertiesCopySettings settings)
 		{
 			foreach(Vertex v in verts)
@@ -210,7 +197,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 	#region ================== Sector
 
-	//mxd
 	public class SectorPropertiesCopySettings : MapElementPropertiesCopySettings
 	{
 		[FieldDescription(Description = "Floor height")]
@@ -376,10 +362,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool Comment = true;
 	}
 
-	// Sector
 	public class SectorProperties : MapElementProperties
 	{
-		//mxd
 		private static SectorPropertiesCopySettings defaultsettings = new SectorPropertiesCopySettings();
 		public static SectorPropertiesCopySettings CopySettings = new SectorPropertiesCopySettings();
 		
@@ -394,7 +378,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly Vector3D ceilslope;
 		private readonly Vector3D floorslope;
 		private readonly List<int> tags;
-		private readonly Dictionary<string, bool> flags; //mxd
+		private readonly Dictionary<string, bool> flags;
 		
 		public SectorProperties(Sector s) : base(s.Fields, MapElementType.SECTOR)
 		{
@@ -408,17 +392,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			floorslopeoffset = s.FloorSlopeOffset;
 			ceilslope = s.CeilSlope;
 			floorslope = s.FloorSlope;
-			tags = new List<int>(s.Tags); //mxd
-			flags = s.GetFlags(); //mxd
+			tags = new List<int>(s.Tags);
+			flags = s.GetFlags();
 		}
 		
-		//mxd. Applies coped properties
 		public void Apply(ICollection<Sector> sectors, bool usecopysettings)
 		{
 			Apply(sectors, (usecopysettings ? CopySettings : defaultsettings));
 		}
 
-		//mxd. Applies coped properties using selected settings
 		public void Apply(ICollection<Sector> sectors, SectorPropertiesCopySettings settings)
 		{
 			foreach(Sector s in sectors)
@@ -428,7 +410,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(settings.FloorTexture) s.SetFloorTexture(floortexture);
 				if(settings.CeilingTexture) s.SetCeilTexture(ceilingtexture);
 				if(settings.Brightness) s.Brightness = brightness;
-				if(settings.Tag) s.Tags = new List<int>(tags); //mxd
+				if(settings.Tag) s.Tags = new List<int>(tags);
 				if(settings.Special) s.Effect = effect;
 				if(settings.CeilingSlope)
 				{
@@ -442,23 +424,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				if(settings.Flags)
 				{
-					s.ClearFlags(); //mxd
-					foreach(KeyValuePair<string, bool> f in flags) //mxd
+					s.ClearFlags();
+					foreach(KeyValuePair<string, bool> f in flags)
 						s.SetFlag(f.Key, f.Value);
 				}
 			}
 
-			// Should we bother?
 			if(!General.Map.UDMF) return;
 
-			// Apply custom fields
 			foreach(Sector s in sectors)
 			{
 				s.Fields.BeforeFieldsChange();
 				if(settings.Fields) ApplyCustomFields(s.Fields);
 			}
 
-			// Apply UI fields
 			ApplyUIFields(sectors, settings);
 		}
 	}
@@ -467,7 +446,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 	#region ================== Sidedef
 
-	//mxd
 	public class SidedefPropertiesCopySettings : MapElementPropertiesCopySettings
 	{
 		[FieldDescription(Description = "Upper texture")]
@@ -516,10 +494,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool Fields = true;
 	}
 
-	// Sidedef
 	public class SidedefProperties : MapElementProperties
 	{
-		//mxd
 		internal static SidedefPropertiesCopySettings DefaultSettings = new SidedefPropertiesCopySettings();
 		public static SidedefPropertiesCopySettings CopySettings = new SidedefPropertiesCopySettings();
 
@@ -528,7 +504,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly string lowtexture;
 		private readonly int offsetx;
 		private readonly int offsety;
-		private readonly Dictionary<string, bool> flags; //mxd
+		private readonly Dictionary<string, bool> flags;
 
 		public SidedefProperties(Sidedef s) : base(s.Fields, MapElementType.SIDEDEF)
 		{
@@ -537,16 +513,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			lowtexture = s.LowTexture;
 			offsetx = s.OffsetX;
 			offsety = s.OffsetY;
-			flags = s.GetFlags(); //mxd
+			flags = s.GetFlags();
 		}
 
-		//mxd. Applies coped properties with all settings enabled
 		public void Apply(ICollection<Sidedef> sides, bool usecopysettings)
 		{
 			Apply(sides, (usecopysettings ? CopySettings : DefaultSettings));
 		}
 
-		//mxd. Applies selected settings
 		public void Apply(ICollection<Sidedef> sides, SidedefPropertiesCopySettings settings)
 		{
 			foreach(Sidedef s in sides)
@@ -558,23 +532,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(settings.OffsetY) s.OffsetY = offsety;
 				if(settings.Flags)
 				{
-					s.ClearFlags(); //mxd
-					foreach(KeyValuePair<string, bool> f in flags) //mxd
+					s.ClearFlags();
+					foreach(KeyValuePair<string, bool> f in flags)
 						s.SetFlag(f.Key, f.Value);
 				}
 			}
 
-			// Should we bother?
 			if(!General.Map.UDMF) return;
 
-			// Apply fields
 			foreach(Sidedef s in sides)
 			{
 				s.Fields.BeforeFieldsChange();
 				if(settings.Fields) ApplyCustomFields(s.Fields);
 			}
 
-			// Apply UI fields
 			ApplyUIFields(sides, settings);
 		}
 	}
@@ -583,7 +554,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 	#region ================== Linedef
 
-	//mxd
 	public class LinedefPropertiesCopySettings : MapElementPropertiesCopySettings
 	{
 		[FieldDescription(Description = "Action")]
@@ -620,10 +590,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool Comment = true;
 	}
 
-	// Linedef
 	public class LinedefProperties : MapElementProperties
 	{
-		//mxd
 		private static LinedefPropertiesCopySettings defaultsettings = new LinedefPropertiesCopySettings();
 		public static LinedefPropertiesCopySettings CopySettings = new LinedefPropertiesCopySettings();
 		
@@ -643,11 +611,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			flags = l.GetFlags();
 			action = l.Action;
 			activate = l.Activate;
-			tags = new List<int>(l.Tags); //mxd
+			tags = new List<int>(l.Tags);
 			args = (int[])(l.Args.Clone());
 		}
 
-		//mxd. Applies coped properties with all settings enabled
 		public void Apply(ICollection<Linedef> lines, bool usecopysettings) { Apply(lines, usecopysettings, true); }
 		public void Apply(ICollection<Linedef> lines, bool usecopysettings, bool applytosidedefs)
 		{
@@ -657,7 +624,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Apply(lines, defaultsettings, (applytosidedefs ? SidedefProperties.DefaultSettings : null));
 		}
 
-		//mxd. Applies selected linededf and sidedef settings
 		public void Apply(ICollection<Linedef> lines, LinedefPropertiesCopySettings settings, SidedefPropertiesCopySettings sidesettings)
 		{
 			List<Sidedef> frontsides = new List<Sidedef>(lines.Count);
@@ -671,7 +637,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						l.SetFlag(f.Key, f.Value);
 				}
 				if(settings.Activation) l.Activate = activate;
-				if(settings.Tag) l.Tags = new List<int>(tags); //mxd
+				if(settings.Tag) l.Tags = new List<int>(tags);
 				if(settings.Action) l.Action = action;
 				if(settings.Arguments)
 				{
@@ -683,37 +649,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(l.Back != null) backsides.Add(l.Back);
 			}
 
-			// Should we bother?
 			if(General.Map.UDMF)
 			{
-				// Apply fields
 				foreach(Linedef l in lines)
 				{
 					l.Fields.BeforeFieldsChange();
 
-					// Apply string arguments
 					if(settings.Arguments)
 					{
-						//Apply(l.Fields, "arg0str");
 						Apply(l.Fields, "stringarg0");
 						Apply(l.Fields, "stringarg1");
 
-						//TODO: re-enable when UI part is ready
-						//Apply(l.Fields, "arg1str");
-						//Apply(l.Fields, "arg2str");
-						//Apply(l.Fields, "arg3str");
-						//Apply(l.Fields, "arg4str");
 					}
 
-					// Apply custom fields
 					if(settings.Fields) ApplyCustomFields(l.Fields);
 				}
 
-				// Apply UI fields
 				ApplyUIFields(lines, settings);
 			}
 
-			// Apply sidedef settings
 			if(sidesettings != null)
 			{
 				if(front != null) front.Apply(frontsides, sidesettings);
@@ -726,7 +680,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 	#region ================== Thing
 
-	//mxd
 	public class ThingPropertiesCopySettings : MapElementPropertiesCopySettings
 	{
 		[FieldDescription(Description = "Type")]
@@ -790,20 +743,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool Comment = true;
 	}
 	
-	// Thing
 	public class ThingProperties : MapElementProperties
 	{
-		//mxd
 		private static readonly ThingPropertiesCopySettings defaultsettings = new ThingPropertiesCopySettings();
 		public static readonly ThingPropertiesCopySettings CopySettings = new ThingPropertiesCopySettings();
 		
 		private readonly int type;
 		private readonly double angle;
-		private readonly double zheight; //mxd
-		private readonly int pitch; //mxd
-		private readonly int roll; //mxd
-		private readonly double scalex; //mxd
-		private readonly double scaley; //mxd
+		private readonly double zheight;
+		private readonly int pitch;
+		private readonly int roll;
+		private readonly double scalex;
+		private readonly double scaley;
 		private readonly Dictionary<string, bool> flags;
 		private readonly int tag;
 		private readonly int action;
@@ -824,21 +775,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			args = (int[])(t.Args.Clone());
 		}
 
-		//mxd. Applies coped properties with all settings enabled
 		public void Apply(ICollection<Thing> things, bool usecopysettings)
 		{
 			Apply(things, (usecopysettings ? CopySettings : defaultsettings));
 		}
 		
-		//mxd. Applies selected settings
 		public void Apply(ICollection<Thing> things, ThingPropertiesCopySettings settings)
 		{
 			foreach(Thing t in things)
 			{
 				if(settings.Type) t.Type = type;
 
-				// Update the setting from the configuration after changing the type. This makes sure all the following
-				// actions work, since there can be problems when changing the type from or to thing that has a model defined
 				t.UpdateConfiguration();
 
 				if(settings.Angle) t.Rotate(angle);
@@ -861,33 +808,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Should we bother?
 			if(!General.Map.UDMF) return;
 
 			foreach(Thing t in things)
 			{
-				// Apply fields
 				t.Fields.BeforeFieldsChange();
 
-				// Apply string arguments
 				if(settings.Arguments)
 				{
-					//Apply(t.Fields, "arg0str");
 					Apply(t.Fields, "stringarg0");
 					Apply(t.Fields, "stringarg1");
 
-					//TODO: re-enable when UI part is ready
-					//Apply(t.Fields, "arg1str");
-					//Apply(t.Fields, "arg2str");
-					//Apply(t.Fields, "arg3str");
-					//Apply(t.Fields, "arg4str");
 				}
 
-				// Apply custom fields
 				if(settings.Fields) ApplyCustomFields(t.Fields);
 			}
 
-			// Apply UI fields
 			ApplyUIFields(things, settings);
 		}
 	}
@@ -896,7 +832,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 	#region ================== Properties Comparer
 
-	//mxd. A class, which checks whether source and target map element's properties match
 	public static class PropertiesComparer
 	{
 
@@ -906,11 +841,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			if(!General.Map.UDMF) return true;
 			
-			// Built-in properties
 			if(flags.ZCeiling && source.ZCeiling != target.ZCeiling) return false;
 			if(flags.ZFloor && source.ZFloor != target.ZFloor) return false;
 
-			// Custom fields
 			return !flags.Fields || UniFields.CustomFieldsMatch(source.Fields, target.Fields);
 		}
 
@@ -920,7 +853,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public static bool PropertiesMatch(SectorPropertiesCopySettings flags, Sector source, Sector target) 
 		{
-			// Built-in properties
 			if(flags.FloorHeight && source.FloorHeight != target.FloorHeight) return false;
 			if(flags.CeilingHeight && source.CeilHeight != target.CeilHeight) return false;
 			if(flags.FloorTexture && source.FloorTexture != target.FloorTexture) return false;
@@ -929,16 +861,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(flags.Tag && !TagsMatch(source.Tags, target.Tags)) return false;
 			if(flags.Flags && !FlagsMatch(source.GetEnabledFlags(), target.GetEnabledFlags())) return false;
 
-			// Generalized effects require more tender loving care...
 			if(flags.Special && source.Effect != target.Effect)
 			{
 				if(!General.Map.Config.GeneralizedEffects || source.Effect == 0 || target.Effect == 0) return false;
 
-				// Get effect bits...
 				SectorEffectData sourcedata = General.Map.Config.GetSectorEffectData(source.Effect);
 				SectorEffectData targetdata = General.Map.Config.GetSectorEffectData(target.Effect);
 				
-				// No bits match when at least one effect is not generalized, or when bits don't overlap 
 				if(sourcedata.Effect != targetdata.Effect 
 					|| sourcedata.GeneralizedBits.Count != targetdata.GeneralizedBits.Count 
 					|| !sourcedata.GeneralizedBits.Overlaps(targetdata.GeneralizedBits)) return false;
@@ -946,10 +875,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(!General.Map.UDMF) return true;
 
-			// UI fields
 			if(!UIFieldsMatch(flags, source, target)) return false;
 
-			// Custom fields
 			return !flags.Fields || UniFields.CustomFieldsMatch(source.Fields, target.Fields);
 		}
 
@@ -959,20 +886,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public static bool PropertiesMatch(LinedefPropertiesCopySettings linedefflags, SidedefPropertiesCopySettings sideflags, Linedef source, Linedef target) 
 		{
-			// Built-in properties
 			if(linedefflags.Action && source.Action != target.Action) return false;
 			if(linedefflags.Activation && source.Activate != target.Activate) return false;
 			if(linedefflags.Tag && !TagsMatch(source.Tags, target.Tags)) return false;
 			if(linedefflags.Arguments) 
 			{
-				// Classic args
 				for(int i = 0; i < source.Args.Length; i++)
 					if(source.Args[i] != target.Args[i]) return false;
 
 				for (int i = 0; i < source.Args.Length; i++)
 					if (source.Args[i] != target.Args[i]) return false;
 
-				// String args
 				if (General.Map.UDMF)
 				{
 					if(!UniFields.ValuesMatch("arg0str", source, target)) return false;
@@ -988,14 +912,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(General.Map.UDMF)
 			{
-				// UI fields
 				if(!UIFieldsMatch(linedefflags, source, target)) return false;
 
-				// Custom fields
 				if(linedefflags.Fields && !UniFields.CustomFieldsMatch(source.Fields, target.Fields)) return false;
 			}
 
-			// Sidedef properties
 			return (source.Front != null && target.Front != null && PropertiesMatch(sideflags, source.Front, target.Front)) ||
 				   (source.Front != null && target.Back != null && PropertiesMatch(sideflags, source.Front, target.Back)) ||
 				   (source.Back != null && target.Front != null && PropertiesMatch(sideflags, source.Back, target.Front)) ||
@@ -1008,7 +929,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public static bool PropertiesMatch(SidedefPropertiesCopySettings flags, Sidedef source, Sidedef target) 
 		{
-			// Built-in properties
 			if(flags.OffsetX && source.OffsetX != target.OffsetX) return false;
 			if(flags.OffsetY && source.OffsetY != target.OffsetY) return false;
 			if(flags.UpperTexture && source.HighTexture != target.HighTexture) return false;
@@ -1016,13 +936,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(flags.LowerTexture && source.LowTexture != target.LowTexture) return false;
 			if(!General.Map.UDMF) return true;
 
-			// UDMF-specific properties
 			if(flags.Flags && !FlagsMatch(source.GetEnabledFlags(), target.GetEnabledFlags())) return false;
 
-			// UI fields
 			if(!UIFieldsMatch(flags, source, target)) return false;
 
-			// Custom fields
 			return !flags.Fields || UniFields.CustomFieldsMatch(source.Fields, target.Fields);
 		}
 
@@ -1032,17 +949,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public static bool PropertiesMatch(ThingPropertiesCopySettings flags, Thing source, Thing target) 
 		{
-			// Built-in properties
 			if(flags.Type && source.Type != target.Type) return false;
 			if(flags.Angle && source.AngleDoom != target.AngleDoom) return false;
 			if(flags.Action && source.Action != target.Action) return false;
 			if(flags.Arguments) 
 			{
-				// Classic args
 				for(int i = 0; i < source.Args.Length; i++)
 					if(source.Args[i] != target.Args[i]) return false;
 
-				// String args
 				if(General.Map.UDMF)
 				{
 					if(!UniFields.ValuesMatch("arg0str", source, target)) return false;
@@ -1058,15 +972,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(flags.Flags && !FlagsMatch(source.GetEnabledFlags(), target.GetEnabledFlags())) return false;
 			if(!General.Map.UDMF) return true;
 
-			// UDMF-specific properties
 			if(flags.Pitch && source.Pitch != target.Pitch) return false;
 			if(flags.Roll && source.Roll != target.Roll) return false;
 			if(flags.Scale && (source.ScaleX != target.ScaleX) || (source.ScaleY != target.ScaleY)) return false;
 
-			// UI fields
 			if(!UIFieldsMatch(flags, source, target)) return false;
 
-			// Custom fields
 			return !flags.Fields || UniFields.CustomFieldsMatch(source.Fields, target.Fields);
 		}
 
@@ -1085,7 +996,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		//mxd
 		private static bool TagsMatch(List<int> tags1, List<int> tags2)
 		{
 			if(!General.Map.UDMF) return tags1[0] == tags2[0];
@@ -1113,7 +1023,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			FieldInfo[] props = settings.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
 			foreach(FieldInfo prop in props)
 			{
-				// Property set?
 				if(!(bool)prop.GetValue(settings)) continue;
 
 				foreach(Attribute attr in Attribute.GetCustomAttributes(prop))

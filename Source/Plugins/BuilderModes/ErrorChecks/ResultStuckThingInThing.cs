@@ -29,7 +29,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		#region ================== Variables
 
 		private readonly Thing thing1;
-		private readonly Thing thing2; //mxd
+		private readonly Thing thing2;
 
 		#endregion
 
@@ -37,20 +37,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public override int Buttons { get { return 2; } }
 		public override string Button1Text { get { return "Delete 1-st Thing"; } }
-		public override string Button2Text { get { return "Delete 2-nd Thing"; } } //mxd
+		public override string Button2Text { get { return "Delete 2-nd Thing"; } }
 
 		#endregion
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public ResultStuckThingInThing(Thing t1, Thing t2)
 		{
-			// Initialize
 			this.thing1 = t1;
-			this.thing2 = t2; //mxd
+			this.thing2 = t2;
 			this.viewobjects.Add(t1);
-			hidden = (t1.IgnoredErrorChecks.Contains(this.GetType()) && t2.IgnoredErrorChecks.Contains(this.GetType())); //mxd
+			hidden = (t1.IgnoredErrorChecks.Contains(this.GetType()) && t2.IgnoredErrorChecks.Contains(this.GetType()));
 			this.description = "This thing is stuck in another thing. Both will likely not be able to move around.";
 		}
 
@@ -58,7 +56,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -75,20 +72,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Thing " + thing1.Index + " (" + General.Map.Data.GetThingInfo(thing1.Type).Title + ") is stuck in thing " + thing2.Index + " (" + General.Map.Data.GetThingInfo(thing2.Type).Title + ") at " + thing1.Position.x + ", " + thing1.Position.y;
 		}
 
-		// Rendering
 		public override void RenderOverlaySelection(IRenderer2D renderer)
 		{
 			renderer.RenderThing(thing1, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 			renderer.RenderThing(thing2, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 		}
 
-		// This removes the first thing
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Delete thing");
@@ -98,7 +92,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		// This removes the thing
 		public override bool Button2Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Delete thing");

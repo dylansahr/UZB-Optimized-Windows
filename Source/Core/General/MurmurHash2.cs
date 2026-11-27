@@ -60,8 +60,8 @@ namespace CodeImp.DoomBuilder
 			if(length == 0) return 0;
 
 			UInt32 h = seed ^ (UInt32)length;
-			Int32 remainingBytes = length & 3; // mod 4
-			Int32 numberOfLoops = length >> 2; // div 4
+			Int32 remainingBytes = length & 3;
+			Int32 numberOfLoops = length >> 2;
 			
 			fixed(byte* firstByte = &(data[0])) 
 			{
@@ -97,8 +97,6 @@ namespace CodeImp.DoomBuilder
 				}
 			}
 
-			// Do a few final mixes of the hash to ensure the last few
-			// bytes are well-incorporated.
 			h ^= h >> 13;
 			h *= m;
 			h ^= h >> 15;

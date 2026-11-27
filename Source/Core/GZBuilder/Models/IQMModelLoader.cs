@@ -289,7 +289,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                     }
                 }
 
-                // Convert vertices to a single frame by applying the bones:
 
                 if (frame >= num_frames)
                     frame = 0;
@@ -341,7 +340,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                         v.normal = normal;
                     }
 
-                    // Fix rotation angle
                     float rx = angleOfsetCos * v.pos.X - angleOfsetSin * v.pos.Y;
                     float ry = angleOfsetSin * v.pos.X + angleOfsetCos * v.pos.Y;
 
@@ -356,12 +354,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                     worldverts[i].c = -1;
                 }
 
-                // Create the mesh:
 
                 ModelLoadResult result = new ModelLoadResult();
                 foreach (IQMMesh mesh in Meshes)
                 {
-                    // UDB doesn't support sharing vertices between skins.
 
                     var skinverts = new WorldVertex[mesh.NumVertices];
                     var skinindexes = new int[mesh.NumTriangles * 3];
@@ -592,11 +588,9 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
         public void LoadIdentity()
         {
-            // fill matrix with 0s
             for (int i = 0; i < 16; ++i)
                 Matrix[i] = 0.0f;
 
-            // fill diagonal with 1s
             for (int i = 0; i < 4; ++i)
                 Matrix[i + i * 4] = 1.0f;
         }
@@ -679,10 +673,8 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
         {
             var result = new IQMMatrix();
 
-            // Calculate mat4 determinant
             float det = mat4Determinant(Matrix);
 
-            // Inverse unknown when determinant is close to zero
             if (Math.Abs(det) < 1e-15)
             {
                 for (int i = 0; i < 16; i++)
@@ -915,13 +907,13 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
     enum IQMVertexArrayType
     {
-        IQM_POSITION = 0,     // float, 3
-        IQM_TEXCOORD = 1,     // float, 2
-        IQM_NORMAL = 2,       // float, 3
-        IQM_TANGENT = 3,      // float, 4
-        IQM_BLENDINDEXES = 4, // ubyte, 4
-        IQM_BLENDWEIGHTS = 5, // ubyte, 4
-        IQM_COLOR = 6,        // ubyte, 4
+        IQM_POSITION = 0,
+        IQM_TEXCOORD = 1,
+        IQM_NORMAL = 2,
+        IQM_TANGENT = 3,
+        IQM_BLENDINDEXES = 4,
+        IQM_BLENDWEIGHTS = 5,
+        IQM_COLOR = 6,
         IQM_CUSTOM = 0x10
     };
 
@@ -950,7 +942,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
     class IQMJoint
     {
         public string Name;
-        public int Parent; // parent < 0 means this is a root bone
+        public int Parent;
         public Vector3f Translate;
         public Vector4f Quaternion;
         public Vector3f Scale;
@@ -958,14 +950,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
     class IQMPose
     {
-        public int Parent; // parent < 0 means this is a root bone
-        public uint ChannelMask; // mask of which 10 channels are present for this joint pose
+        public int Parent;
+        public uint ChannelMask;
         public float[] ChannelOffset = new float[10];
         public float[] ChannelScale = new float[10];
-        // channels 0..2 are translation <Tx, Ty, Tz> and channels 3..6 are quaternion rotation <Qx, Qy, Qz, Qw>
-        // rotation is in relative/parent local space
-        // channels 7..9 are scale <Sx, Sy, Sz>
-        // output = (input*scale)*rotation + translation
     };
 
     class IQMAnim

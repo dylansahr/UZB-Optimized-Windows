@@ -18,7 +18,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public CheckUnusedTextures() : base()
 		{
 		}
@@ -27,19 +26,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This runs the check
 		public override void Run()
 		{
 			int progress = 0;
 			int stepprogress = 0;
 
-			Build3DFloorCache();
+			BuildTextureUsage(false);
 
-			// Go for all the sidedefs
 			foreach(Sidedef sd in General.Map.Map.Sidedefs)
 			{
-				// Check upper texture
-				if(!(sd.HighRequired(true) || sd.Line.HasSkyTransfer()) && sd.LongHighTexture != MapSet.EmptyLongName)
+				if(sd.LongHighTexture != MapSet.EmptyLongName && !(RequiresUpperTexture(sd, true) || sd.Line.HasSkyTransfer()))
 				{
 					if(sd.Other == null)
 						SubmitResult(new ResultUnusedTexture(sd, SidedefPart.Upper));
@@ -47,7 +43,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						bool unused = true;
 
-						// Check if the sidedef's sector is a 3D floor. Since it points toward the 3D floor it only needs a texture if inside rendering is enabled
 						if (sd.Sector.Tags.Count > 0)
 						{
 							foreach (int tag in sd.Sector.Tags)
@@ -60,7 +55,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							}
 						}
 
-						// Check if the other sidedef's sector is a 3D floor, since we still might need a texture on this one depending on the flags
 						if(sd.Other.Sector.Tags.Count > 0)
 						{
 							foreach(int tag in sd.Other.Sector.Tags)
@@ -77,8 +71,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Check lower texture
-				if(!(sd.LowRequired(true) || sd.Line.HasSkyTransferStaticInit()) && sd.LongLowTexture != MapSet.EmptyLongName)
+				if(sd.LongMiddleTexture != MapSet.EmptyLongName && IsUnusedMiddleTexture(sd))
+					SubmitResult(new ResultUnusedTexture(sd, SidedefPart.Middle));
+
+				if(sd.LongLowTexture != MapSet.EmptyLongName && !(RequiresLowerTexture(sd, true) || sd.Line.HasSkyTransferStaticInit()))
 				{
 					if(sd.Other == null)
 						SubmitResult(new ResultUnusedTexture(sd, SidedefPart.Lower));
@@ -90,14 +86,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						{
 							foreach (int tag in sd.Sector.Tags)
 							{
-								// Check if the sidedef's sector is a 3D floor. Since it points toward the 3D floor it only needs a texture if inside rendering is enabled
 								if (sector3dfloors.ContainsKey(tag) && sector3dfloors[tag].HasFlag(Flags3DFloor.UseLower) && sector3dfloors[tag].HasFlag(Flags3DFloor.RenderInside))
 								{
 									unused = false;
 									break;
 								}
 
-								// Check if the sector is a floor to be lowered.
 								if (floorlowertolowest.RequiresTexture(sd, tag))
 								{
 									unused = false;
@@ -110,14 +104,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						{
 							foreach (int tag in sd.Other.Sector.Tags)
 							{
-								// Check if the other sidedef's sector is a 3D floor, since we still might need a texture on this one depending on the flags
 								if (sector3dfloors.ContainsKey(tag) && sector3dfloors[tag].HasFlag(Flags3DFloor.UseLower))
 								{
 									unused = false;
 									break;
 								}
 
-								// Check if the other sidedef's sector is a floor to be raised.
 								if (floorraisetonexthigher.RequiresTexture(sd.Other, tag) || floorraisetohighest.RequiresTexture(sd.Other, tag))
 								{
 									unused = false;
@@ -130,10 +122,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 				
-				// Handle thread interruption
 				if((progress & 255) == 0 && YieldForCancellation()) return;
 
-				// We are making progress!
 				if((++progress / PROGRESS_STEP) > stepprogress)
 				{
 					stepprogress = (progress / PROGRESS_STEP);

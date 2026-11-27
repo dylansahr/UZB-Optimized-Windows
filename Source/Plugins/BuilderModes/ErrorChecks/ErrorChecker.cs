@@ -17,14 +17,14 @@
 #region ================== Namespaces
 
 using System;
+using System.Drawing;
 using System.Threading;
+using CodeImp.DoomBuilder.Map;
 
 #endregion
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	// NOTE: An ErrorChecker may NEVER modify the map, because it runs multithreaded.
-	// Do not even change element properties such as 'marked' and 'selected'!
 	public class ErrorChecker : IComparable<ErrorChecker>
 	{
 		#region ================== Variables
@@ -32,23 +32,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private int lastprogress;
 		private int totalprogress = -1;
 		protected ErrorCheckerAttribute attribs;
+		private Action<ErrorResult> batchResultSink;
+		private BlockMap<BlockEntry> batchBlockMap;
 		
 		#endregion
 		
 		#region ================== Properties
 		
 		public int TotalProgress { get { return totalprogress; } }
-		public virtual bool SkipCheck { get { return false; } } //mxd
+		internal static int MaxConcurrentChecks => Math.Max(1, Math.Min(4, Environment.ProcessorCount - 1));
+		public virtual bool SkipCheck { get { return false; } }
+		protected bool RunningInBatch { get { return batchResultSink != null; } }
+		protected BlockMap<BlockEntry> AnalysisBlockMap { get { return batchBlockMap ?? BuilderPlug.Me.ErrorCheckForm.BlockMap; } }
 
 		#endregion
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
-		// Override this to determine and set the total progress
 		public ErrorChecker()
 		{
-			// Initialize
 			object[] attrs = this.GetType().GetCustomAttributes(typeof(ErrorCheckerAttribute), true);
 			attribs = (ErrorCheckerAttribute)attrs[0];
 		}
@@ -57,42 +59,53 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// Override this to run your check
-		// Use a Sleep and Try/Catch to handle thread interruption
 		public virtual void Run()
 		{
 			if(totalprogress < 0) throw new InvalidOperationException("You must set the total progress through the SetTotalProgress method before this check can be performed!");
 			lastprogress = 0;
 		}
 		
-		// This submits a result to show in the results list
+		internal static BlockMap<BlockEntry> CreateBlockMap(MapSet map)
+		{
+			RectangleF area = MapSet.IncreaseArea(MapSet.CreateArea(map.Vertices), map.Things);
+			var blockmap = new BlockMap<BlockEntry>(area);
+			blockmap.AddLinedefsSet(map.Linedefs);
+			blockmap.AddSectorsSet(map.Sectors);
+			blockmap.AddThingsSet(map.Things);
+			blockmap.AddVerticesSet(map.Vertices);
+			return blockmap;
+		}
+
+		internal void RunForBatch(BlockMap<BlockEntry> blockmap, Action<ErrorResult> reportResult)
+		{
+			batchBlockMap = blockmap;
+			batchResultSink = reportResult;
+			Run();
+		}
+
 		protected void SubmitResult(ErrorResult result)
 		{
-			BuilderPlug.Me.ErrorCheckForm.SubmitResult(result);
+			if(RunningInBatch) batchResultSink(result);
+			else BuilderPlug.Me.ErrorCheckForm.SubmitResult(result);
 		}
 		
-		// This reports a change in progress
 		protected void AddProgress(int amount)
 		{
-			// Make changes
 			if(amount < 0) amount = 0;
 			if((lastprogress + amount) > totalprogress) throw new InvalidOperationException("Cannot exceed total progress amount!");
 			lastprogress += amount;
-			BuilderPlug.Me.ErrorCheckForm.AddProgressValue(amount);
+			if(!RunningInBatch) BuilderPlug.Me.ErrorCheckForm.AddProgressValue(amount);
 		}
 		
-		// This sets the total progress
 		protected void SetTotalProgress(int totalprogress)
 		{
 			if(totalprogress < 0) throw new ArgumentOutOfRangeException("Total progress cannot be less than zero!");
 			this.totalprogress = totalprogress;
 		}
 
-		// Checking for interruption on every map element is surprisingly expensive on
-		// very large maps. Call this periodically from long loops; abort still remains
-		// responsive while the normal fast path avoids thousands of scheduler yields.
 		protected bool YieldForCancellation()
 		{
+			if(RunningInBatch) return false;
 			try
 			{
 				Thread.Sleep(0);
@@ -104,7 +117,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This is for sorting by cost
 		public int CompareTo(ErrorChecker other)
 		{
 			return (other.attribs.Cost - this.attribs.Cost);

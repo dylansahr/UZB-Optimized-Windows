@@ -157,7 +157,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 		[UDBScriptSettings(MinVersion = 5)]
 		public PlaneWrapper(object p1, object p2, object p3, bool up)
 		{
-			//Vector2D a2 = new Vector2D(1, 2);
 			Vector3D a3 = (Vector2D)bla();
 			try
 			{

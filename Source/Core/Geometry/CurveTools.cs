@@ -8,100 +8,75 @@ namespace CodeImp.DoomBuilder.Geometry
 	/// </summary>
 	public static class CurveTools
 	{
-		//mxd. Ported from Cubic Bezier curve tools by Andy Woodruff (http://cartogrammar.com/source/CubicBezier.as)
-		//"default" values: z = 0.5, angleFactor = 0.75; if targetSegmentLength <= 0, will return lines
 		public static Curve CurveThroughPoints(List<Vector2D> points, float z, float angleFactor, int targetSegmentLength) 
 		{
 			Curve result = new Curve();
 
-			// First calculate all the curve control points
-			// None of this junk will do any good if there are only two points
 			if(points.Count > 2 && targetSegmentLength > 0) 
 			{
-				List<List<Vector2D>> controlPts = new List<List<Vector2D>>();	// An array to store the two control points (of a cubic Bézier curve) for each point
+				List<List<Vector2D>> controlPts = new List<List<Vector2D>>();
 
-				// Make sure z is between 0 and 1 (too messy otherwise)
 				if(z <= 0) z = 0.1f;
 				else if(z > 1) z = 1;
 
-				// Make sure angleFactor is between 0 and 1
 				if(angleFactor < 0) angleFactor = 0;
 				else if(angleFactor > 1) angleFactor = 1;
 
-				// Ordinarily, curve calculations will start with the second point and go through the second-to-last point
 				int firstPt = 1;
 				int lastPt = points.Count - 1;
 
-				// Check if this is a closed line (the first and last points are the same)
 				if(points[0].x == points[points.Count - 1].x && points[0].y == points[points.Count - 1].y) 
 				{
-					// Include first and last points in curve calculations
 					firstPt = 0;
 					lastPt = points.Count;
 				} 
 				else 
 				{
-					controlPts.Add(new List<Vector2D>()); //add a dummy entry
+					controlPts.Add(new List<Vector2D>());
 				}
 
-				// Loop through all the points (except the first and last if not a closed line) to get curve control points for each.
 				for(int i = firstPt; i < lastPt; i++) 
 				{
-					// The previous, current, and next points
-					Vector2D p0 = (i - 1 < 0) ? points[points.Count - 2] : points[i - 1];	// If the first point (of a closed line), use the second-to-last point as the previous point
+					Vector2D p0 = (i - 1 < 0) ? points[points.Count - 2] : points[i - 1];
 					Vector2D p1 = points[i];
-					Vector2D p2 = (i + 1 == points.Count) ? points[1] : points[i + 1];      // If the last point (of a closed line), use the second point as the next point
+					Vector2D p2 = (i + 1 == points.Count) ? points[1] : points[i + 1];
 
-					double a = Vector2D.Distance(p0, p1);	// Distance from previous point to current point
-					if(a < 0.001) a = 0.001f;               // Correct for near-zero distances, a cheap way to prevent division by zero
-					double b = Vector2D.Distance(p1, p2);	// Distance from current point to next point
+					double a = Vector2D.Distance(p0, p1);
+					if(a < 0.001) a = 0.001f;
+					double b = Vector2D.Distance(p1, p2);
 					if(b < 0.001) b = 0.001f;
-					double c = Vector2D.Distance(p0, p2);	// Distance from previous point to next point
+					double c = Vector2D.Distance(p0, p2);
 					if(c < 0.001) c = 0.001f;
 
 					double cos = (b * b + a * a - c * c) / (2 * b * a);
-					// Make sure above value is between -1 and 1 so that Math.acos will work
 					if(cos < -1) cos = -1;
 					else if(cos > 1) cos = 1;
 
-					double C = Math.Acos(cos); // Angle formed by the two sides of the triangle (described by the three points above) adjacent to the current point
+					double C = Math.Acos(cos);
 
-					// Duplicate set of points. Start by giving previous and next points values RELATIVE to the current point.
 					Vector2D aPt = new Vector2D(p0.x - p1.x, p0.y - p1.y);
 					Vector2D bPt = new Vector2D(p1.x, p1.y);
 					Vector2D cPt = new Vector2D(p2.x - p1.x, p2.y - p1.y);
 
-					/*
-					We'll be adding adding the vectors from the previous and next points to the current point,
-					but we don't want differing magnitudes (i.e. line segment lengths) to affect the direction
-					of the new vector. Therefore we make sure the segments we use, based on the duplicate points
-					created above, are of equal length. The angle of the new vector will thus bisect angle C
-					(defined above) and the perpendicular to this is nice for the line tangent to the curve.
-					The curve control points will be along that tangent line.
-					*/
-					if(a > b) aPt = aPt.GetNormal() * b;	    // Scale the segment to aPt (bPt to aPt) to the size of b (bPt to cPt) if b is shorter.
-					else if(b > a) cPt = cPt.GetNormal() * a;	// Scale the segment to cPt (bPt to cPt) to the size of a (aPt to bPt) if a is shorter.
+					if(a > b) aPt = aPt.GetNormal() * b;
+					else if(b > a) cPt = cPt.GetNormal() * a;
 
-					// Offset aPt and cPt by the current point to get them back to their absolute position.
 					aPt += p1;
 					cPt += p1;
 
-					// Get the sum of the two vectors, which is perpendicular to the line along which our curve control points will lie.
-					double ax = bPt.x - aPt.x;	// x component of the segment from previous to current point
+					double ax = bPt.x - aPt.x;
 					double ay = bPt.y - aPt.y;
-					double bx = bPt.x - cPt.x;	// x component of the segment from next to current point
+					double bx = bPt.x - cPt.x;
 					double by = bPt.y - cPt.y;
-					double rx = ax + bx;    // sum of x components
+					double rx = ax + bx;
 					double ry = ay + by;
 
-					// Correct for three points in a line by finding the angle between just two of them
 					if(rx == 0 && ry == 0) 
 					{
-						rx = -bx;	// Really not sure why this seems to have to be negative
+						rx = -bx;
 						ry = by;
 					}
 
-					// Switch rx and ry when y or x difference is 0. This seems to prevent the angle from being perpendicular to what it should be.
 					if(ay == 0 && by == 0) 
 					{
 						rx = 0;
@@ -113,35 +88,27 @@ namespace CodeImp.DoomBuilder.Geometry
 						ry = 0;
 					}
 
-					//float r = (float)Math.Sqrt(rx * rx + ry * ry);	// length of the summed vector - not being used, but there it is anyway
-					double theta = Math.Atan2(ry, rx);  // angle of the new vector
+					double theta = Math.Atan2(ry, rx);
 
-					double controlDist = Math.Min(a, b) * z;    // Distance of curve control points from current point: a fraction the length of the shorter adjacent triangle side
-					double controlScaleFactor = C / Angle2D.PI;	// Scale the distance based on the acuteness of the angle. Prevents big loops around long, sharp-angled triangles.
-					controlDist *= ((1 - angleFactor) + angleFactor * controlScaleFactor);  // Mess with this for some fine-tuning
-					double controlAngle = theta + Angle2D.PIHALF;	// The angle from the current point to control points: the new vector angle plus 90 degrees (tangent to the curve).
+					double controlDist = Math.Min(a, b) * z;
+					double controlScaleFactor = C / Angle2D.PI;
+					controlDist *= ((1 - angleFactor) + angleFactor * controlScaleFactor);
+					double controlAngle = theta + Angle2D.PIHALF;
 
 					Vector2D controlPoint2 = new Vector2D(controlDist, 0);
 					Vector2D controlPoint1 = new Vector2D(controlDist, 0);
 					controlPoint2 = controlPoint2.GetRotated(controlAngle);
 					controlPoint1 = controlPoint1.GetRotated(controlAngle + Angle2D.PI);
 
-					// Offset control points to put them in the correct absolute position
 					controlPoint1 += p1;
 					controlPoint2 += p1;
 
-					/*
-					Haven't quite worked out how this happens, but some control points will be reversed.
-					In this case controlPoint2 will be farther from the next point than controlPoint1 is.
-					Check for that and switch them if it's true.
-					*/
 					if(Vector2D.Distance(controlPoint2, p2) > Vector2D.Distance(controlPoint1, p2))
 						controlPts.Add(new List<Vector2D> { controlPoint2, controlPoint1 });
 					else
 						controlPts.Add(new List<Vector2D> { controlPoint1, controlPoint2 });
 				}
 
-				// If this isn't a closed line, draw a regular quadratic Bézier curve from the first to second points, using the first control point of the second point
 				if(firstPt == 1) 
 				{
 					double length = (points[1] - points[0]).GetLength();
@@ -155,7 +122,6 @@ namespace CodeImp.DoomBuilder.Geometry
 					result.Segments.Add(segment);
 				}
 
-				// Loop through points to draw cubic Bézier curves through the penultimate point, or through the last point if the line is closed.
 				for(int i = firstPt; i < lastPt - 1; i++) 
 				{
 					double length = (points[i + 1] - points[i]).GetLength();
@@ -171,7 +137,6 @@ namespace CodeImp.DoomBuilder.Geometry
 					result.Segments.Add(segment);
 				}
 
-				// If this isn't a closed line, curve to the last point using the second control point of the penultimate point.
 				if(lastPt == points.Count - 1) 
 				{
 					double length = (points[lastPt] - points[lastPt - 1]).GetLength();
@@ -186,7 +151,6 @@ namespace CodeImp.DoomBuilder.Geometry
 					result.Segments.Add(segment);
 				}
 
-				// create lines
 			} 
 			else if(points.Count >= 2) 
 			{
@@ -210,7 +174,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			segment.Points = GetQuadraticCurve(segment.Start, segment.CPMid, segment.End, steps);
 		}
 
-		//this returns array of Vector2D to draw 3-point bezier curve
 		public static Vector2D[] GetQuadraticCurve(Vector2D p1, Vector2D p2, Vector2D p3, int steps) 
 		{
 			if(steps < 0) return null;
@@ -235,7 +198,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			segment.Points = GetCubicCurve(segment.Start, segment.End, segment.CPStart, segment.CPEnd, steps);
 		}
 
-		//this returns array of Vector2D to draw 4-point bezier curve
 		public static Vector2D[] GetCubicCurve(Vector2D p1, Vector2D p2, Vector2D cp1, Vector2D cp2, int steps) 
 		{
 			if(steps < 0) return null;
@@ -296,7 +258,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			return new Vector2D(px, py);
 		}
 
-		//it's basically 2-point bezier curve
 		public static Vector2D GetPointOnLine(Vector2D p1, Vector2D p2, double delta) 
 		{
 			return new Vector2D((int)((1f - delta) * p1.x + delta * p2.x), (int)((1f - delta) * p1.y + delta * p2.y));

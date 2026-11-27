@@ -232,16 +232,13 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 					o.Add(kvp.Key, kvp.Value);
 				}
 
-				// Create event that gets called when a property is changed. This sets the flag
 				((INotifyPropertyChanged)eo).PropertyChanged += new PropertyChangedEventHandler((sender, ea) => {
 					PropertyChangedEventArgs pcea = ea as PropertyChangedEventArgs;
 					IDictionary<string, object> so = sender as IDictionary<string, object>;
 
-					// Only allow known flags to be set
 					if (!General.Map.Config.SectorFlags.Keys.Contains(pcea.PropertyName))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag name '" + pcea.PropertyName + "' is not valid.");
 
-					// New value must be bool
 					if (!(so[pcea.PropertyName] is bool))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag values must be bool.");
 
@@ -271,7 +268,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				sidedef.SetTextureHigh(value);
 
-				// Make sure to update the used textures, so that they are shown immediately
 				General.Map.Data.UpdateUsedTextures();
 			}
 		}
@@ -295,7 +291,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				sidedef.SetTextureMid(value);
 
-				// Make sure to update the used textures, so that they are shown immediately
 				General.Map.Data.UpdateUsedTextures();
 			}
 		}
@@ -319,7 +314,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				sidedef.SetTextureLow(value);
 
-				// Make sure to update the used textures, so that they are shown immediately
 				General.Map.Data.UpdateUsedTextures();
 			}
 		}

@@ -45,20 +45,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		//mxd
 		public override bool CanReplace() 
 		{
 			return false;
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Interpret the number given
 			int index;
 			if(int.TryParse(value, out index))
 			{
@@ -69,7 +64,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return objs.ToArray();
 		}
 
-		// This is called when a specific object is selected from the list
 		public override void ObjectSelected(FindReplaceObject[] selection)
 		{
 			if(selection.Length == 1)
@@ -84,7 +78,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(FindReplaceObject obj in selection) obj.Vertex.Selected = true;
 		}
 
-		// Render selection
 		public override void PlotSelection(IRenderer2D renderer, FindReplaceObject[] selection)
 		{
 			foreach(FindReplaceObject o in selection)
@@ -93,7 +86,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Edit objects
 		public override void EditObjects(FindReplaceObject[] selection)
 		{
 			HashSet<Vertex> vertices = new HashSet<Vertex>();

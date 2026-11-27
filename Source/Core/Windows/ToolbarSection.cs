@@ -30,9 +30,9 @@ namespace CodeImp.DoomBuilder.Windows
 		Things,
 		Views,
 		Geometry,
-		Helpers, //mxd
+		Helpers,
 		Testing,
 		Custom,
-		Modes //mxd
+		Modes
 	}
 }

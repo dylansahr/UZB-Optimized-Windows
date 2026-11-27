@@ -33,9 +33,9 @@ namespace CodeImp.DoomBuilder.Controls
 	{
 		#region ================== Constants
 
-		private const int WARNING_ICON_INDEX = 20; //mxd
-		private const int FOLDER_ICON_OFFSET = 21; //mxd
-		private const int FOLDER_OPEN_ICON_OFFSET = 41; //mxd
+		private const int WARNING_ICON_INDEX = 20;
+		private const int FOLDER_ICON_OFFSET = 21;
+		private const int FOLDER_OPEN_ICON_OFFSET = 41;
 
 		#endregion
 
@@ -52,11 +52,11 @@ namespace CodeImp.DoomBuilder.Controls
 		#region ================== Variables
 
 		private List<TreeNode> nodes;
-		private List<TreeNode> validnodes; //mxd
+		private List<TreeNode> validnodes;
 		private ThingTypeInfo thinginfo;
 		private bool doupdatenode;
 		private bool doupdatetextbox;
-		private TreeNode doubleclickednode; //mxd
+		private TreeNode doubleclickednode;
 		
 		#endregion
 
@@ -69,41 +69,33 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Constructor
 
-		// Constructor
 		public ThingBrowserControl()
 		{
 			InitializeComponent();
 		}
 
-		// This sets up the control
 		public void Setup()
 		{
-			// Go for all predefined categories
 			typelist.Nodes.Clear();
 			nodes = new List<TreeNode>();
-			validnodes = new List<TreeNode>(); //mxd
-			AddThingCategories(General.Map.Data.ThingCategories, typelist.Nodes); //mxd
+			validnodes = new List<TreeNode>();
+			AddThingCategories(General.Map.Data.ThingCategories, typelist.Nodes);
 			doupdatenode = true;
 			doupdatetextbox = true;
 		}
 
-		//mxd. This recursively creates thing category tree nodes. Returns true when a thing in this category is obsolete
 		private bool AddThingCategories(ICollection<ThingCategory> categories, TreeNodeCollection collection)
 		{
 			bool containsobsoletethings = false;
 			
 			foreach(ThingCategory tc in categories) 
 			{
-				// Create category
 				TreeNode cn = collection.Add(tc.Name, tc.Title);
 
-				// Create subcategories
 				bool isobsolete = AddThingCategories(tc.Children, cn.Nodes);
 
-				// Create things
 				foreach(ThingTypeInfo ti in tc.Things) 
 				{
-					// Create thing
 					TreeNode n = cn.Nodes.Add(ti.Title);
 					n.Tag = ti;
 
@@ -113,14 +105,12 @@ namespace CodeImp.DoomBuilder.Controls
 						n.BackColor = Color.MistyRose;
 						n.ToolTipText = ti.ObsoleteMessage;
 
-						// Set warning icon
 						n.ImageIndex = WARNING_ICON_INDEX;
 						n.SelectedImageIndex = WARNING_ICON_INDEX;
 						isobsolete = true;
 					}
 					else
 					{
-						// Set regular icon
 						if((ti.Color > -1) && (ti.Color < WARNING_ICON_INDEX)) n.ImageIndex = ti.Color;
 						n.SelectedImageIndex = n.ImageIndex;
 					}
@@ -128,7 +118,6 @@ namespace CodeImp.DoomBuilder.Controls
 					nodes.Add(n);
 				}
 
-				// Set category icon
 				containsobsoletethings |= isobsolete;
 				if(isobsolete)
 				{
@@ -138,7 +127,7 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else
 				{
-					cn.ImageIndex = FOLDER_ICON_OFFSET; // Offset to folder icons
+					cn.ImageIndex = FOLDER_ICON_OFFSET;
 					if((tc.Color > -1) && (tc.Color < WARNING_ICON_INDEX)) cn.ImageIndex += tc.Color;
 					cn.SelectedImageIndex = cn.ImageIndex;
 				}
@@ -151,15 +140,12 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 
-		// Select a type
 		public void SelectType(int type)
 		{
-			// Set type index
 			typeid.Text = type.ToString();
 			typeid_TextChanged(this, EventArgs.Empty);
 		}
 
-		// Select multiple thing types
 		public void SelectMultipleTypes(int[] types)
 		{
 			if (types.Length == 0)
@@ -183,13 +169,11 @@ namespace CodeImp.DoomBuilder.Controls
 			HashSet<int> indexSet = types.ToHashSet();
 			foreach (TreeNode n in nodes)
 			{
-				// Node in index input?
 				if (indexSet.Contains((n.Tag as ThingTypeInfo).Index))
 				{
-					// Add this to selection
-					if (n.TreeView != null) //mxd. Tree node may've been removed during filtering
+					if (n.TreeView != null)
 					{
-						if (n.Parent != null) n.Parent.Expand(); // node won't have parent when the list is prefiltered
+						if (n.Parent != null) n.Parent.Expand();
 						typelist.SelectedNodes.Add(n);
 						n.EnsureVisible();
 					}
@@ -199,33 +183,27 @@ namespace CodeImp.DoomBuilder.Controls
 			doupdatetextbox = true;
 		}
 
-		// Return selected type info
 		public ThingTypeInfo GetSelectedInfo()
 		{
 			return thinginfo;
 		}
 
-		// This clears the type
 		public void ClearSelectedType()
 		{
 			doupdatenode = false;
 
-			// Clear selection
-			typelist.SelectedNodes.Clear(); //mxd
-			validnodes.Clear(); //mxd
+			typelist.SelectedNodes.Clear();
+			validnodes.Clear();
 			typeid.Text = "";
 
-			// Collapse nodes
 			foreach(TreeNode n in nodes)
 				if(n.Parent.IsExpanded) n.Parent.Collapse();
 			
 			doupdatenode = true;
 		}
 
-		// Result
 		public int GetResult(int original)
 		{
-			//mxd. Get a random ThingTypeInfo from valid nodes?
 			if(typelist.SelectionMode == TreeViewSelectionMode.MultiSelectSameLevel && validnodes.Count > 0) 
 			{
 				return (validnodes[General.Random(0, validnodes.Count - 1)].Tag as ThingTypeInfo).Index;
@@ -234,7 +212,6 @@ namespace CodeImp.DoomBuilder.Controls
 			return typeid.GetResult(original);
 		}
 
-		//jaeden
 		public int[] GetMultiResult(int[] original)
 		{
 			if (typelist.SelectionMode == TreeViewSelectionMode.MultiSelectSameLevel && validnodes.Count > 0)
@@ -245,13 +222,11 @@ namespace CodeImp.DoomBuilder.Controls
 			return original.Select(id => typeid.GetResult(id)).ToArray();
 		}
 
-		//mxd
 		public void FocusTextbox()
 		{
 			tbFilter.Focus();
 		}
 
-		//mxd
 		private List<TreeNode> GetValidNodes() 
 		{
 			Dictionary<string, TreeNode> vn = new Dictionary<string, TreeNode>(StringComparer.Ordinal);
@@ -271,7 +246,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// Update preview image (mxd)
 		private void UpdateThingSprite() 
 		{
 			if(General.Map == null) return;
@@ -294,7 +268,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			//Show Mixed Things icon?
 			if(validnodes.Count > 1)
 			{
 				spritetex.Image = Properties.Resources.MixedThings;
@@ -308,8 +281,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Events
 
-		// List double-clicked. e.Node and typelist.SelectedNodes[0] may contain incorrect node, 
-		// so we set the correct one in typelist_AfterSelect handler (mxd)
 		private void typelist_MouseDoubleClick(object sender, MouseEventArgs e) 
 		{
 			if(typelist.SelectedNodes.Count == 1
@@ -323,73 +294,60 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// Thing type selection changed
 		private void typelist_SelectionsChanged(object sender, EventArgs e) 
 		{
-			doubleclickednode = null; //mxd
+			doubleclickednode = null;
 			if(!doupdatetextbox) return;
 
-			//mxd
 			validnodes = GetValidNodes();
 
-			//mxd. Got a valid multiselection? Well, can't show any useful info about that...
 			if(typelist.SelectionMode == TreeViewSelectionMode.MultiSelectSameLevel && validnodes.Count > 1) 
 			{
 				doupdatenode = false;
 				if(!string.IsNullOrEmpty(typeid.Text))
 				{
-					// Event will be raised in typeid_OnTextChanged
 					typeid.Text = "";
 				}
 				else if(OnTypeChanged != null)
 				{
-					// Or raise event here
 					UpdateThingSprite();
 					OnTypeChanged(thinginfo);
 				}
 				doupdatenode = true;
 			}
-			else if(validnodes.Count == 1) //Anything selected?
+			else if(validnodes.Count == 1)
 			{
-				// Show info
 				doupdatenode = false;
 				typeid.Text = (validnodes[0].Tag as ThingTypeInfo).Index.ToString();
 				doupdatenode = true;
 
-				// Set as double-clicked only if a single child node is selected
 				if(typelist.SelectedNodes.Count == 1 && typelist.SelectedNodes[0].Nodes.Count == 0)
 				{
-					doubleclickednode = validnodes[0]; //mxd
+					doubleclickednode = validnodes[0];
 				}
 			}
 			else
 			{
-				UpdateThingSprite(); //mxd
+				UpdateThingSprite();
 			}
 		}
 
-		// Thing type index changed
 		private void typeid_TextChanged(object sender, EventArgs e)
 		{
 			bool knownthing = false;
 
-			// Any text?
 			if(typeid.Text.Length > 0)
 			{
-				// Get the info
 				int typeindex = typeid.GetResult(0);
 				thinginfo = General.Map.Data.GetThingInfoEx(typeindex);
 				if(thinginfo != null)
 				{
 					knownthing = true;
 
-					// Size
 					sizelabel.Text = (thinginfo.Radius * 2) + " x " + thinginfo.Height;
 
-					// Hangs from ceiling
 					if(thinginfo.Hangs) positionlabel.Text = "Ceiling"; else positionlabel.Text = "Floor";
 
-					// Blocking
 					switch(thinginfo.Blocking)
 					{
 						case ThingTypeInfo.THING_BLOCKING_NONE: blockinglabel.Text = "No"; break;
@@ -403,16 +361,14 @@ namespace CodeImp.DoomBuilder.Controls
 				{
 					doupdatetextbox = false;
 					typelist.SelectedNodes.Clear();
-					validnodes.Clear(); //mxd
+					validnodes.Clear();
 					foreach(TreeNode n in nodes)
 					{
-						// Matching node?
 						if((n.Tag as ThingTypeInfo).Index == typeindex)
 						{
-							// Select this
-							if(n.TreeView != null) //mxd. Tree node may've been removed during filtering
+							if(n.TreeView != null)
 							{
-								if(n.Parent != null) n.Parent.Expand(); // node won't have parent when the list is prefiltered
+								if(n.Parent != null) n.Parent.Expand();
 								typelist.SelectedNodes.Add(n);
 								n.EnsureVisible();
 								break;
@@ -428,11 +384,10 @@ namespace CodeImp.DoomBuilder.Controls
 				if(doupdatenode)
 				{
 					typelist.SelectedNodes.Clear();
-					validnodes.Clear(); //mxd
+					validnodes.Clear();
 				}
 			}
 
-			// No known thing?
 			if(!knownthing)
 			{
 				sizelabel.Text = "-";
@@ -440,16 +395,13 @@ namespace CodeImp.DoomBuilder.Controls
 				blockinglabel.Text = "-";
 			}
 
-			//mxd. Update help link
 			bool displayclassname = (thinginfo != null && !string.IsNullOrEmpty(thinginfo.ClassName) && !thinginfo.ClassName.StartsWith("$"));
 			classname.Enabled = (displayclassname && !string.IsNullOrEmpty(General.Map.Config.ThingClassHelp));
 			classname.Text = (displayclassname ? thinginfo.ClassName : "--");
 			labelclassname.Enabled = classname.Enabled;
 
-			// Update icon (mxd)
 			UpdateThingSprite();
 
-			// Raise event
 			if(OnTypeChanged != null) OnTypeChanged(thinginfo);
 		}
 
@@ -459,17 +411,15 @@ namespace CodeImp.DoomBuilder.Controls
 			UpdateThingSprite();
 		}
 
-		//mxd
 		private void typelist_MouseEnter(object sender, EventArgs e) 
 		{
 			typelist.Focus();
 		}
 
-		//mxd. Transfer focus to Filter textbox
 		private void typelist_KeyPress(object sender, KeyPressEventArgs e)
 		{
 			tbFilter.Focus();
-			if(e.KeyChar == '\b') // Any better way to check for Backspace?..
+			if(e.KeyChar == '\b')
 			{
 				if(!string.IsNullOrEmpty(tbFilter.Text) && tbFilter.SelectionStart > 0 && tbFilter.SelectionLength == 0)
 				{
@@ -484,13 +434,11 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		//mxd
 		private void bClear_Click(object sender, EventArgs e) 
 		{
 			tbFilter.Clear();
 		}
 
-		//mxd
 		private void tbFilter_TextChanged(object sender, EventArgs e) 
 		{
 			typelist.SuspendLayout();
@@ -502,7 +450,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			else
 			{
-				// Go for all predefined categories
 				typelist.SelectedNodes.Clear();
 				typelist.Nodes.Clear();
 				validnodes.Clear();
@@ -510,7 +457,6 @@ namespace CodeImp.DoomBuilder.Controls
 				string match = tbFilter.Text.ToUpperInvariant();
 				HashSet<string> added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 				
-				// First add nodes, which titles start with given text
 				foreach(TreeNode node in nodes)
 				{
 					if(node.Text.ToUpperInvariant().StartsWith(match))
@@ -520,7 +466,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 				}
 
-				// Then add nodes, which titles contain given text
 				foreach(TreeNode node in nodes)
 				{
 					if (!added.Contains(node.Text) && node.Text.ToUpperInvariant().Contains(match))
@@ -530,7 +475,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 				}
 
-				// Then if the filter is a number, add nodes whose thing number starts with that number
 				if (int.TryParse(tbFilter.Text.Trim(), out int number))
 				{
 					foreach (TreeNode node in nodes)
@@ -548,7 +492,6 @@ namespace CodeImp.DoomBuilder.Controls
 			typelist.ResumeLayout();
 		}
 
-		//mxd. Switch focus to types list?
 		private void tbFilter_KeyUp(object sender, KeyEventArgs e)
 		{
 			if(e.KeyCode == Keys.Down && typelist.Nodes.Count > 0)
@@ -559,7 +502,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		//mxd. Because anchor-based alignment fails when using high-Dpi settings...
 		private void ThingBrowserControl_Resize(object sender, EventArgs e)
 		{
 			infopanel.Top = this.Height - infopanel.Height;
@@ -571,24 +513,19 @@ namespace CodeImp.DoomBuilder.Controls
 			tbFilter.Width = bClear.Left - tbFilter.Left - bClear.Margin.Left;
 		}
 
-		//mxd. If it's clickable, all data is valid.
 		private void classname_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) 
 		{
 			General.OpenWebsite(General.Map.Config.ThingClassHelp.Replace("%K", thinginfo.ClassName));
 		}
 
-		//mxd. Switch to Open Folder icon
 		private void typelist_BeforeExpand(object sender, TreeViewCancelEventArgs e)
 		{
-			// Category node?
 			if(e.Node.ImageIndex > WARNING_ICON_INDEX)
 				e.Node.ImageIndex = e.Node.ImageIndex - FOLDER_ICON_OFFSET + FOLDER_OPEN_ICON_OFFSET;
 		}
 
-		//mxd. Switch to Closed Folder icon
 		private void typelist_BeforeCollapse(object sender, TreeViewCancelEventArgs e)
 		{
-			// Category node?
 			if(e.Node.ImageIndex > WARNING_ICON_INDEX)
 				e.Node.ImageIndex = e.Node.ImageIndex - FOLDER_OPEN_ICON_OFFSET + FOLDER_ICON_OFFSET;
 		}

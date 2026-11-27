@@ -117,7 +117,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			List<SlopeVertexGroup> groups = new List<SlopeVertexGroup>();
 
-			// undodescription was set in the Setup method
 			General.Map.UndoRedo.CreateUndo(undodescription);
 
 			foreach (SlopeVertex sv in vertices)
@@ -142,7 +141,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				if (spline.CheckState != CheckState.Indeterminate && svg.Vertices.Count == 3)
 					svg.Spline = spline.Checked;
 
-				// Ceiling
 				if (addselectedsectorsceiling.Checked)
 					foreach (Sector s in General.Map.Map.GetSelectedSectors(true).ToList())
 						svg.AddSector(s, PlaneType.Ceiling);
@@ -152,7 +150,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						if (svg.Sectors.Contains(s))
 							svg.RemoveSector(s, PlaneType.Ceiling);
 
-				// Floor
 				if (addselectedsectorsfloor.Checked)
 					foreach (Sector s in General.Map.Map.GetSelectedSectors(true).ToList())
 						svg.AddSector(s, PlaneType.Floor);
@@ -186,32 +183,24 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private void addselectedsectorsceiling_CheckedChanged(object sender, EventArgs e)
 		{
-			// Adding and removing selected sectors at the same time doesn't make sense,
-			// so make sure only one of the checkboxes is checked at most
 			if (addselectedsectorsceiling.Checked)
 				removeselectedsectorsceiling.Checked = false;
 		}
 
 		private void removeselectedsectorsceiling_CheckedChanged(object sender, EventArgs e)
 		{
-			// Adding and removing selected sectors at the same time doesn't make sense,
-			// so make sure only one of the checkboxes is checked at most
 			if (removeselectedsectorsceiling.Checked)
 				addselectedsectorsceiling.Checked = false;
 		}
 
 		private void addselectedsectorsfloor_CheckedChanged(object sender, EventArgs e)
 		{
-			// Adding and removing selected sectors at the same time doesn't make sense,
-			// so make sure only one of the checkboxes is checked at most
 			if (addselectedsectorsfloor.Checked)
 				removeselectedsectorsfloor.Checked = false;
 		}
 
 		private void removeselectedsectorsfloor_CheckedChanged(object sender, EventArgs e)
 		{
-			// Adding and removing selected sectors at the same time doesn't make sense,
-			// so make sure only one of the checkboxes is checked at most
 			if (removeselectedsectorsfloor.Checked)
 				addselectedsectorsfloor.Checked = false;
 		}

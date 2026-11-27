@@ -53,29 +53,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called to test if the item should be displayed
 		public override bool DetermineVisiblity() 
 		{
 			return General.Map.Config.ThingFlags.Count > 0;
 		}
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue)
 		{
 			return FlagsForm.ShowDialog(Form.ActiveForm, initialvalue, General.Map.Config.ThingFlags);
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Where to search?
 			ICollection<Thing> list = withinselection ? General.Map.Map.GetSelectedThings(true) : General.Map.Map.Things;
 
-			// Find what? (mxd)
 			Dictionary<string, bool> findflagslist = new Dictionary<string, bool>();
 			foreach(string flag in value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
 			{
@@ -95,7 +88,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return objs.ToArray();
 			}
 
-			// Replace with what? (mxd)
 			Dictionary<string, bool> replaceflagslist = new Dictionary<string, bool>();
 			if(replace)
 			{
@@ -119,15 +111,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Go for all things
 			foreach(Thing t in list)
 			{
 				bool match = true;
 
-				// Parse the value string...
 				foreach(KeyValuePair<string, bool> group in findflagslist)
 				{
-					// ...and check if the flag doesn't match
 					if(group.Value != t.IsFlagSet(group.Key))
 					{
 						match = false;
@@ -135,17 +124,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Match?
 				if(match)
 				{
-					// Replace flags (mxd)
 					if(replace)
 					{
-						// Set new flags
 						foreach(KeyValuePair<string, bool> group in replaceflagslist) t.SetFlag(group.Key, group.Value);
 					}
 					
-					// Add to list
 					ThingTypeInfo ti = General.Map.Data.GetThingInfo(t.Type);
 					objs.Add(new FindReplaceObject(t, "Thing " + t.Index + " (" + ti.Title + ")"));
 				}

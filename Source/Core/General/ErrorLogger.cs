@@ -34,14 +34,14 @@ namespace CodeImp.DoomBuilder
 		private volatile bool changed;
 		private volatile bool erroradded;
 		private volatile bool warningadded;
-		private object threadlock = new object(); //mxd
+		private object threadlock = new object();
 		
 		#endregion
 
 		#region ================== Properties
 		
 		public bool HasErrors { get { return (errors.Count > 0); } }
-		public int ErrorsCount { get { return errors.Count; } } //mxd
+		public int ErrorsCount { get { return errors.Count; } }
 		public bool HasChanged { get { return changed; } set { changed = value; } }
 		public bool IsErrorAdded { get { return erroradded; } set { erroradded = value; } }
 		public bool IsWarningAdded { get { return warningadded; } set { warningadded = value; } }
@@ -50,7 +50,6 @@ namespace CodeImp.DoomBuilder
 
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		internal ErrorLogger()
 		{
 			errors = new List<ErrorItem>();
@@ -60,7 +59,6 @@ namespace CodeImp.DoomBuilder
 		
 		#region ================== Methods
 
-		// This clears the errors
 		public void Clear()
 		{
 			lock(threadlock)
@@ -70,18 +68,15 @@ namespace CodeImp.DoomBuilder
 				warningadded = false;
 				errors.Clear();
 
-				//mxd
 				General.MainWindow.SetWarningsCount(0, false);
 			}
 		}
 		
-		// This adds a new error
 		public void Add(ErrorType type, string message) { Add(new ErrorItem(type, message)); }
-		public void Add(ErrorItem error) //mxd
+		public void Add(ErrorItem error)
 		{
 			lock(threadlock)
 			{
-				//mxd. Don't add duplicate messages
 				if(errors.Count == 0 || error.Description != errors[errors.Count - 1].Description || error.Type != errors[errors.Count - 1].Type)
 				{
 					errors.Add(error);
@@ -107,9 +102,8 @@ namespace CodeImp.DoomBuilder
 
 					changed = true;
 					General.WriteLogLine(prefix + error.Description);
-					General.MainWindow.SetWarningsCount(errors.Count, erroradded); //mxd
+					General.MainWindow.SetWarningsCount(errors.Count, erroradded);
 				}
-				// But still blink the indicator on errors
 				else if(error.Type == ErrorType.Error)
 				{
 					General.MainWindow.SetWarningsCount(errors.Count, true);
@@ -117,17 +111,7 @@ namespace CodeImp.DoomBuilder
 			}
 		}
 		
-		// This returns the list of errors
-		/*internal List<ErrorItem> GetErrors()
-		{
-			lock(this)
-			{
-				List<ErrorItem> copylist = new List<ErrorItem>(errors);
-				return copylist;
-			}
-		}*/
 
-		//mxd. This returns the list of errors starting at given index
 		internal IEnumerable<ErrorItem> GetErrors(int startindex)
 		{
 			if(startindex >= errors.Count) return new List<ErrorItem>();

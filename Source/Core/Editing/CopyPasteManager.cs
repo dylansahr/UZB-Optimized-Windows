@@ -46,10 +46,8 @@ namespace CodeImp.DoomBuilder.Editing
 		
 		#region ================== Variables
 		
-		// Disposing
 		private bool isdisposed;
 		
-		// Last inserted prefab
 		private string lastprefabfile;
 		
 		#endregion
@@ -63,28 +61,20 @@ namespace CodeImp.DoomBuilder.Editing
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		internal CopyPasteManager()
 		{
-			// Initialize
 			
-			// Bind any methods
 			General.Actions.BindMethods(this);
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		internal void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Unbind any methods
 				General.Actions.UnbindMethods(this);
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -93,35 +83,24 @@ namespace CodeImp.DoomBuilder.Editing
 		
 		#region ================== Methods
 		
-		// This makes a prefab of the selection. Returns null when cancelled.
 		private static MemoryStream MakePrefab()
 		{
-			// Let the plugins know
 			if(General.Plugins.OnCopyBegin())
 			{
-				// Ask the editing mode to prepare selection for copying.
-				// The edit mode should mark all vertices, lines and sectors
-				// that need to be copied.
 				if(General.Editing.Mode.OnCopyBegin())
 				{
-					// Copy the marked geometry
-					// This links sidedefs that are not linked to a marked sector to a virtual sector
 					MapSet copyset = General.Map.Map.CloneMarked();
 					
-					// Convert flags and activations to UDMF fields, if needed
 					if(!(General.Map.FormatInterface is UniversalMapSetIO)) copyset.TranslateToUDMF(General.Map.FormatInterface.GetType());
 
-					// Write data to stream
 					MemoryStream memstream = new MemoryStream();
 					UniversalStreamWriter writer = new UniversalStreamWriter();
 					writer.RememberCustomTypes = false;
 					writer.Write(copyset, memstream, null);
 
-					// Compress the stream
 					memstream.Seek(0, SeekOrigin.Begin);
-					MemoryStream compressed = SharpCompressHelper.CompressStream(memstream);//mxd
+					MemoryStream compressed = SharpCompressHelper.CompressStream(memstream);
 
-					// Done
 					memstream.Dispose();
 					General.Editing.Mode.OnCopyEnd();
 					General.Plugins.OnCopyEnd();
@@ -129,20 +108,15 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 			}
 
-			// Aborted
 			return null;
 		}
 
-		// This pastes a prefab. Returns false when paste was cancelled.
 		public void InsertPrefabStream(Stream stream, PasteOptions options)
 		{
-			// Cancel volatile mode
 			General.Editing.DisengageVolatileMode();
 
-			// Let the plugins know
 			if(General.Plugins.OnPasteBegin(options))
 			{
-				// Ask the editing mode to prepare selection for pasting.
 				if(General.Editing.Mode.OnPasteBegin(options))
 				{
 					Cursor oldcursor = Cursor.Current;
@@ -158,19 +132,16 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This pastes a prefab. Returns false when paste was cancelled.
 		private static void PastePrefab(Stream filedata, PasteOptions options)
 		{
-			// Create undo
 			General.MainWindow.DisplayStatus(StatusType.Action, "Inserted prefab.");
 			General.Map.UndoRedo.CreateUndo("Insert prefab");
 			
-			// Decompress stream
-			MemoryStream memstream; //mxd
+			MemoryStream memstream;
 			
 			try 
 			{
-				memstream = SharpCompressHelper.DecompressStream(filedata); //mxd
+				memstream = SharpCompressHelper.DecompressStream(filedata);
 				memstream.Seek(0, SeekOrigin.Begin);
 			}
 			catch(Exception e)
@@ -181,15 +152,12 @@ namespace CodeImp.DoomBuilder.Editing
 				return;
 			}
 			
-			// Mark all current geometry
 			General.Map.Map.ClearAllMarks(true);
 			
-			// Read data stream
-			UniversalStreamReader reader = new UniversalStreamReader(General.Map.FormatInterface.UIFields); //mxd
+			UniversalStreamReader reader = new UniversalStreamReader(General.Map.FormatInterface.UIFields);
 			reader.StrictChecking = false;
 			General.Map.Map.BeginAddRemove();
 
-			//mxd. UniversalStreamReader can now throw errors
 			try
 			{
 				reader.Read(General.Map.Map, memstream);
@@ -205,18 +173,14 @@ namespace CodeImp.DoomBuilder.Editing
 				General.Map.Map.EndAddRemove();
 			}
 			
-			// The new geometry is not marked, so invert the marks to get it marked
 			General.Map.Map.InvertAllMarks();
 			
-			// Convert UDMF fields back to flags and activations, if needed
 			if(!(General.Map.FormatInterface is UniversalMapSetIO)) General.Map.Map.TranslateFromUDMF();
 
-			// Modify tags and actions if preferred
 			if(options.ChangeTags == PasteOptions.TAGS_REMOVE) Tools.RemoveMarkedTags();
 			if(options.ChangeTags == PasteOptions.TAGS_RENUMBER) Tools.RenumberMarkedTags();
 			if(options.RemoveActions) Tools.RemoveMarkedActions();
 			
-			// Done
 			memstream.Dispose();
 			General.Map.Map.UpdateConfiguration();
 			General.Map.ThingsFilter.Update();
@@ -224,34 +188,24 @@ namespace CodeImp.DoomBuilder.Editing
 			General.Plugins.OnPasteEnd(options);
 		}
 		
-		// This performs the copy. Returns false when copy was cancelled.
 		public static bool DoCopySelection(string desc)
 		{
-			// Check if possible to copy/paste
 			if(General.Editing.Mode.Attributes.AllowCopyPaste)
 			{
-				// Let the plugins know
 				if(General.Plugins.OnCopyBegin())
 				{
-					// Ask the editing mode to prepare selection for copying.
-					// The edit mode should mark all vertices, lines and sectors
-					// that need to be copied.
 					if(General.Editing.Mode.OnCopyBegin())
 					{
 						bool oldmapischanged = General.Map.IsChanged;
 
 						General.MainWindow.DisplayStatus(StatusType.Action, desc);
 
-						// Copy the marked geometry
-						// This links sidedefs that are not linked to a marked sector to a virtual sector
 						MapSet copyset = General.Map.Map.CloneMarked();
 
-						// Convert flags and activations to UDMF fields, if needed
 						if(!(General.Map.FormatInterface is UniversalMapSetIO)) copyset.TranslateToUDMF(General.Map.FormatInterface.GetType());
 
-						// Write data to stream
 						MemoryStream memstream = new MemoryStream();
-						ClipboardStreamWriter writer = new ClipboardStreamWriter(); //mxd
+						ClipboardStreamWriter writer = new ClipboardStreamWriter();
 						writer.Write(copyset, memstream);
 
 						try
@@ -271,13 +225,9 @@ namespace CodeImp.DoomBuilder.Editing
 							return false;
 						}
 
-						// General.Map.Map.CloneMarked will set General.Map.IsChanged to true, since it recreated the map. But since this
-						// creation happens in another MapSet, the currently opened map is actually not changed. Force the IsChanged property
-						// to false if the map wasn't changed before doing the copying
 						if (oldmapischanged == false)
 							General.Map.ForceMapIsChangedFalse();
 
-						// Done
 						memstream.Dispose();
 						General.Editing.Mode.OnCopyEnd();
 						General.Plugins.OnCopyEnd();
@@ -287,48 +237,37 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 			else
 			{
-				// Copy not allowed
 				General.MessageBeep(MessageBeepType.Warning);
 			}
 			
-			// Aborted
 			return false;
 		}
 		
-		// This performs the paste. Returns false when paste was cancelled.
 		public static void DoPasteSelection(PasteOptions options)
 		{
-			// Check if possible to copy/paste
 			if(General.Editing.Mode.Attributes.AllowCopyPaste)
 			{
 				#if !MONO_WINFORMS
-				bool havepastedata = Clipboard.ContainsData(CLIPBOARD_DATA_FORMAT); //mxd
-				bool havedb2pastedata = Clipboard.ContainsData(CLIPBOARD_DATA_FORMAT_DB2); //mxd
+				bool havepastedata = Clipboard.ContainsData(CLIPBOARD_DATA_FORMAT);
+				bool havedb2pastedata = Clipboard.ContainsData(CLIPBOARD_DATA_FORMAT_DB2);
 				#else
 				bool havepastedata = Clipboard.ContainsText() && Clipboard.GetText().Length > CLIPBOARD_DATA_FORMAT.Length && Clipboard.GetText().Substring(0, CLIPBOARD_DATA_FORMAT.Length) == CLIPBOARD_DATA_FORMAT;
 				bool havedb2pastedata = false;
 				#endif
 				
-				// Anything to paste?
 				if(havepastedata || havedb2pastedata)
 				{
-					// Cancel volatile mode
 					General.Editing.DisengageVolatileMode();
 					
-					// Let the plugins know
 					if(General.Plugins.OnPasteBegin(options))
 					{
-						// Ask the editing mode to prepare selection for pasting.
 						if(General.Editing.Mode.OnPasteBegin(options.Copy()))
 						{
-							// Create undo
 							General.MainWindow.DisplayStatus(StatusType.Action, "Pasted selected elements.");
 							General.Map.UndoRedo.CreateUndo("Paste");
 
-							// Mark all current geometry
 							General.Map.Map.ClearAllMarks(true);
 
-							// Read from clipboard
 							if(havepastedata)
 							{
 								#if !MONO_WINFORMS
@@ -339,29 +278,25 @@ namespace CodeImp.DoomBuilder.Editing
 								{
 									if (memstream == null) return;
 									
-									// Rewind before use
 									memstream.Seek(0, SeekOrigin.Begin);
 
-									// Read data stream
-									ClipboardStreamReader reader = new ClipboardStreamReader(); //mxd
+									ClipboardStreamReader reader = new ClipboardStreamReader();
 									General.Map.Map.BeginAddRemove();
 									bool success = reader.Read(General.Map.Map, memstream);
 									General.Map.Map.EndAddRemove();
-									if(!success) //mxd
+									if(!success)
 									{
-										General.Map.UndoRedo.WithdrawUndo(); // This will also mess with the marks...
-										General.Map.Map.ClearAllMarks(true); // So re-mark all current geometry...
+										General.Map.UndoRedo.WithdrawUndo();
+										General.Map.Map.ClearAllMarks(true);
 									}
 								}
 							}
-							// mxd. DB2/DB64 interop
 							else if(havedb2pastedata)
 							{
 								using(Stream memstream = (Stream)Clipboard.GetData(CLIPBOARD_DATA_FORMAT_DB2))
 								{
 									if (memstream == null) return;
 								
-									// Read data stream
 									UniversalStreamReader reader = new UniversalStreamReader(new Dictionary<MapElementType, Dictionary<string, UniversalType>>());
 									reader.StrictChecking = false;
 									General.Map.Map.BeginAddRemove();
@@ -374,11 +309,9 @@ namespace CodeImp.DoomBuilder.Editing
 								throw new NotImplementedException("Unknown clipboard data format!");
 							}
 							
-							// The new geometry is not marked, so invert the marks to get it marked
 							General.Map.Map.InvertAllMarks();
 
-							// Check if anything was pasted
-							List<Thing> things = General.Map.Map.GetMarkedThings(true); //mxd
+							List<Thing> things = General.Map.Map.GetMarkedThings(true);
 							int totalpasted = things.Count;
 							totalpasted += General.Map.Map.GetMarkedVertices(true).Count;
 							totalpasted += General.Map.Map.GetMarkedLinedefs(true).Count;
@@ -387,15 +320,13 @@ namespace CodeImp.DoomBuilder.Editing
 							
 							if(totalpasted > 0)
 							{
-								// Convert UDMF fields back to flags and activations, if needed
 								if(!(General.Map.FormatInterface is UniversalMapSetIO)) General.Map.Map.TranslateFromUDMF();
 
-								// Modify tags and actions if preferred
 								if(options.ChangeTags == PasteOptions.TAGS_REMOVE) Tools.RemoveMarkedTags();
 								if(options.ChangeTags == PasteOptions.TAGS_RENUMBER) Tools.RenumberMarkedTags();
 								if(options.RemoveActions) Tools.RemoveMarkedActions();
 								
-								foreach(Thing t in things) t.UpdateConfiguration(); //mxd
+								foreach(Thing t in things) t.UpdateConfiguration();
 								General.Map.ThingsFilter.Update();
 								General.Editing.Mode.OnPasteEnd(options.Copy());
 								General.Plugins.OnPasteEnd(options);
@@ -405,9 +336,6 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 				else
 				{
-                    // Nothing useful on the clipboard
-                    // [ZZ] don't beep if 3D mode is currently engaged. the 3D mode allows you to copy/paste non-geometry stuff.
-                    //      note that this is a hack and probably needs to be fixed properly by making it beep elsewhere so that the current active mode can decide this.
                     if (!(General.Editing.Mode is VisualMode))
                     {
                         General.MessageBeep(MessageBeepType.Warning);
@@ -416,7 +344,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 			else
 			{
-				// Paste not allowed
 				General.MessageBeep(MessageBeepType.Warning);
 			}
 		}
@@ -425,41 +352,33 @@ namespace CodeImp.DoomBuilder.Editing
 		
 #region ================== Actions
 		
-		// This copies the current selection
 		[BeginAction("copyselection")]
 		public void CopySelection()
 		{
 			DoCopySelection("Copied selected elements.");
 		}
 		
-		// This cuts the current selection
 		[BeginAction("cutselection")]
 		public void CutSelection()
 		{
-			// Copy selected geometry
 			if(DoCopySelection("Cut selected elements."))
 			{
-				// Get the delete action and check if it's bound
 				Actions.Action deleteitem = General.Actions["builder_deleteitem"];
 				if(deleteitem.BeginBound)
 				{
-					// Perform delete action
 					deleteitem.Begin();
 					deleteitem.End();
 				}
 				else
 				{
-					// Action not bound
 					General.Interface.DisplayStatus(StatusType.Warning, "Cannot remove that in this mode.");
 				}
 			}
 		}
 		
-		// This pastes what is on the clipboard and marks the new geometry
 		[BeginAction("pasteselectionspecial")]
 		public void PasteSelectionSpecial()
 		{
-			// Check if possible to copy/paste
 			if(General.Editing.Mode.Attributes.AllowCopyPaste)
 			{
 				PasteOptionsForm form = new PasteOptionsForm();
@@ -469,23 +388,19 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 			else
 			{
-				// Paste not allowed
 				General.MessageBeep(MessageBeepType.Warning);
 			}
 		}
 		
-		// This pastes what is on the clipboard and marks the new geometry
 		[BeginAction("pasteselection")]
 		public void PasteSelection()
 		{
 			DoPasteSelection(General.Settings.PasteOptions);
 		}
 
-		// This creates a new prefab from selection
 		[BeginAction("createprefab")]
 		public void CreatePrefab()
 		{
-			// Check if possible to copy/paste
 			if(General.Editing.Mode.Attributes.AllowCopyPaste)
 			{
 				Cursor oldcursor = Cursor.Current;
@@ -523,37 +438,29 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 				else
 				{
-					// Can't make a prefab right now
 					General.MessageBeep(MessageBeepType.Warning);
 				}
 				
-				// Done
 				General.MainWindow.UpdateInterface();
 				Cursor.Current = oldcursor;
 			}
 			else
 			{
-				// Create prefab not allowed
 				General.MessageBeep(MessageBeepType.Warning);
 			}
 		}
 		
-		// This pastes a prefab from file
 		[BeginAction("insertprefabfile")]
 		public void InsertPrefabFile()
 		{
-			// Check if possible to copy/paste
 			if(General.Editing.Mode.Attributes.AllowCopyPaste)
 			{
 				PasteOptions options = General.Settings.PasteOptions.Copy();
 
-				// Cancel volatile mode
 				General.Editing.DisengageVolatileMode();
 
-				// Let the plugins know
 				if(General.Plugins.OnPasteBegin(options))
 				{
-					// Ask the editing mode to prepare selection for pasting.
 					if(General.Editing.Mode.OnPasteBegin(options))
 					{
 						Cursor oldcursor = Cursor.Current;
@@ -597,33 +504,25 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 			else
 			{
-				// Insert not allowed
 				General.MessageBeep(MessageBeepType.Warning);
 			}
 		}
 		
-		// This pastes the previously inserted prefab
 		[BeginAction("insertpreviousprefab")]
 		public void InsertPreviousPrefab()
 		{
-			// Check if possible to copy/paste
 			if(General.Editing.Mode.Attributes.AllowCopyPaste)
 			{
 				PasteOptions options = General.Settings.PasteOptions.Copy();
 
-				// Is there a previously inserted prefab?
 				if(IsPreviousPrefabAvailable)
 				{
-					// Does the file still exist?
 					if(File.Exists(lastprefabfile))
 					{
-						// Cancel volatile mode
 						General.Editing.DisengageVolatileMode();
 
-						// Let the plugins know
 						if(General.Plugins.OnPasteBegin(options))
 						{
-							// Ask the editing mode to prepare selection for pasting.
 							if(General.Editing.Mode.OnPasteBegin(options))
 							{
 								Cursor oldcursor = Cursor.Current;
@@ -666,7 +565,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 			else
 			{
-				// Insert not allowed
 				General.MessageBeep(MessageBeepType.Warning);
 			}
 		}

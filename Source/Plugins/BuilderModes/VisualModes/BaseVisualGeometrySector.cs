@@ -56,30 +56,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		}
 		internal bool TextureLoadPending { get { return pendingloadedtexture != 0; } }
 
-        // This is only used to see if this object has already received a change
-        // in a multiselection. The Changed property on the BaseVisualSector is
-        // used to indicate a rebuild is needed.
         protected bool changed;
 
 		protected SectorLevel level;
 		protected Effect3DFloor extrafloor;
 		
-		// Undo/redo
 		private int undoticket;
 		
-		// UV dragging
 		private double dragstartanglexy;
 		private double dragstartanglez;
 		private Vector3D dragorigin;
 		private int startoffsetx;
 		private int startoffsety;
 		protected bool uvdragging;
-		private int prevoffsetx;		// We have to provide delta offsets, but I don't
-		private int prevoffsety;		// want to calculate with delta offsets to prevent
-										// inaccuracy in the dragging.
+		private int prevoffsetx;
+		private int prevoffsety;
 
-		private static HashSet<BaseVisualSector> updatelist; //mxd
-		protected bool performautoselection; //mxd
+		private static HashSet<BaseVisualSector> updatelist;
+		protected bool performautoselection;
 
 		#endregion
 
@@ -103,7 +97,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		protected BaseVisualGeometrySector(BaseVisualMode mode, VisualSector vs) : base(vs)
 		{
 			this.mode = mode;
@@ -113,12 +106,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This changes the height
 		protected abstract void ChangeHeight(int amount);
-		protected abstract void ChangeTextureScale(int incrementX, int incrementY); //mxd
-		public virtual void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { } //mxd
+		protected abstract void ChangeTextureScale(int incrementX, int incrementY);
+		public virtual void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { }
 
-		//mxd
 		override public void PerformAutoSelection()
 		{
 			if(!performautoselection) return;
@@ -131,29 +122,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			performautoselection = false;
 		}
 
-		// This swaps triangles so that the plane faces the other way
 		protected static void SwapTriangleVertices(WorldVertex[] verts)
 		{
-			// Swap some vertices to flip all triangles
 			for(int i = 0; i < verts.Length; i += 3)
 			{
-				// Swap
 				WorldVertex v = verts[i];
 				verts[i] = verts[i + 1];
 				verts[i + 1] = v;
 			}
 		}
 
-		// This is called to update UV dragging
 		protected virtual void UpdateDragUV()
 		{
 			double u_ray = 1.0f;
 
-			// Calculate intersection position
 			this.Level.plane.GetIntersection(General.Map.VisualCamera.Position, General.Map.VisualCamera.Position + mode.PickingDir, ref u_ray);
 			Vector3D intersect = General.Map.VisualCamera.Position + mode.PickingDir * u_ray;
 
-			// Calculate offsets
 			Vector3D dragdelta = intersect - dragorigin;
 			double offsetx = dragdelta.x;
 			double offsety = dragdelta.y;
@@ -187,7 +172,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd. Modify offsets based on surface and camera angles
 			double angle;
 
 			if(GeometryType == VisualGeometryType.CEILING)
@@ -200,11 +184,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			offsetx = (int)Math.Round(v.x);
 			offsety = (int)Math.Round(v.y);
 
-			// Calculate deltas
 			int deltax, deltay;
 			if(General.Interface.CtrlState && General.Interface.ShiftState) 
 			{ 
-				//mxd. Clamp to grid size?
 				int newoffsetx = startoffsetx - (int)Math.Round(offsetx);
 				int newoffsety = startoffsety + (int)Math.Round(offsety);
 				deltax = prevoffsetx - newoffsetx;
@@ -242,20 +224,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				prevoffsety = newoffsety;
 			}
 
-			//mxd. Apply offset?
 			if(deltax != 0 || deltay != 0) mode.ApplyFlatOffsetChange(deltax, deltay);
 			mode.ShowTargetInfo();
 		}
 
-		//mxd
 		public override Sector GetControlSector() { return level.sector; }
 
-		//mxd
 		protected void AlignTextureToClosestLine(bool alignx, bool aligny) 
 		{
 			if(!(mode.HighlightedObject is BaseVisualSector)) return;
 
-			// Do we need to align this? (and also grab texture scale while we are at it)
 			double scaleX, scaleY;
 			bool isFloor = (geometrytype == VisualGeometryType.FLOOR);
 
@@ -264,13 +242,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Sector target;
 				VisualFloor vf = (VisualFloor)mode.HighlightedTarget;
 
-				// Use the control sector if the floor belongs to a 3D floor
 				if (vf.ExtraFloor == null)
 					target = vf.Sector.Sector;
 				else
 					target = vf.GetControlSector();
 
-				// Check texture
 				if(target.FloorTexture != (isFloor ? Sector.Sector.FloorTexture : Sector.Sector.CeilTexture))	return;
 
 				scaleX = target.Fields.GetValue("xscalefloor", 1.0);
@@ -281,24 +257,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Sector target;
 				VisualCeiling vc = (VisualCeiling)mode.HighlightedTarget;
 
-				// Use the control sector if the ceiling belongs to a 3D floor
 				if (vc.ExtraFloor == null)
 					target = vc.Sector.Sector;
 				else
 					target = vc.GetControlSector();
 
-				// Check texture
 				if(target.CeilTexture != (isFloor ? Sector.Sector.FloorTexture : Sector.Sector.CeilTexture)) return;
 
 				scaleX = target.Fields.GetValue("xscaleceiling", 1.0);
 				scaleY = target.Fields.GetValue("yscaleceiling", 1.0);
 			}
 
-			//find a linedef to align to
 			Vector2D hitpos = mode.GetHitPosition();
 			if(!hitpos.IsFinite()) return;
 
-			//align to line of highlighted sector, which is closest to hitpos
 			Sector highlightedSector = ((BaseVisualSector)mode.HighlightedObject).Sector;
 			List<Linedef> lines = new List<Linedef>();
 			foreach(Sidedef side in highlightedSector.Sidedefs)	lines.Add(side.Line);
@@ -308,30 +280,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			Sector.Sector.Fields.BeforeFieldsChange();
 
-			// Rotate the flat's horizontal axis along the aimed linedef. The old +90
-			// rotation put the vertical texture axis along the line, so the visible
-			// "top" of a flat landed across the middle of the selected surface.
 			double sourceAngle = Math.Round(General.ClampAngle(-Angle2D.RadToDeg(targetLine.Angle)), 1);
 
-			//update angle
 			UniFields.SetFloat(Sector.Sector.Fields, (isFloor ? "rotationfloor" : "rotationceiling"), sourceAngle, 0.0);
 
-			// Scale texture if it's a slope and the appropriate option is set
 			if (level.plane.Normal.z != 1.0 && BuilderPlug.Me.ScaleTexturesOnSlopes != 2)
 			{
 				Vector2D basescale = new Vector2D(1.0, 1.0);
 
-				// User wants to use the current scale as a base?
 				if(BuilderPlug.Me.ScaleTexturesOnSlopes == 1)
 				{
 					basescale.x = scaleX;
 					basescale.y = scaleY;
 				}
 
-				// Create a unit vector of the direction of the target line in 3D space
 				Vector3D targetlinevector = new Line3D(new Vector3D(targetLine.Start.Position, level.plane.GetZ(targetLine.Start.Position)), new Vector3D(targetLine.End.Position, level.plane.GetZ(targetLine.End.Position))).GetDelta().GetNormal();
 
-				// Get a perpendicular vector of the target line in 3D space. This is used to get the slope angle relative to the target line
 				Vector3D targetlineperpendicular = Vector3D.CrossProduct(targetlinevector, level.plane.Normal);
 
 				if (alignx)
@@ -342,20 +306,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			}
 
-			//set scale
 			UniFields.SetFloat(Sector.Sector.Fields, (isFloor ? "xscalefloor" : "xscaleceiling"), scaleX, 1.0);
 			UniFields.SetFloat(Sector.Sector.Fields, (isFloor ? "yscalefloor" : "yscaleceiling"), scaleY, 1.0);
 
-			//update offset
 			double distToStart = Vector2D.Distance(hitpos, targetLine.Start.Position);
 			double distToEnd = Vector2D.Distance(hitpos, targetLine.End.Position);
 			Vector2D offset = (distToStart < distToEnd ? targetLine.Start.Position : targetLine.End.Position).GetRotated(Angle2D.DegToRad(sourceAngle));
 			bool scaledoffsets = General.Map.Config.ScaledFlatOffsets;
 
-			// With scaled flat offsets the renderer applies scale to the map position,
-			// but not to the stored panning value. Convert the anchor into that same
-			// post-scale space or a 0.5/2.0 slope scale places the texture boundary
-			// halfway to (or past) the aimed linedef.
 			if(scaledoffsets)
 			{
 				offset.x *= scaleX;
@@ -369,8 +327,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				UniFields.SetFloat(Sector.Sector.Fields, (isFloor ? "xpanningfloor" : "xpanningceiling"), Math.Round(-offset.x, 6), 0.0);
 			}
 
-			// Rotating for X alignment also changes the perpendicular origin. Anchor
-			// that origin to the line so the top texture edge actually meets it.
 			if(aligny || alignx)
 			{
 				if(Texture != null && Texture.IsImageLoaded)
@@ -378,11 +334,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				UniFields.SetFloat(Sector.Sector.Fields, (isFloor ? "ypanningfloor" : "ypanningceiling"), Math.Round(offset.y, 6), 0.0);
 			}
 
-			//update geometry
 			Sector.UpdateSectorGeometry(false);
 		}
 
-		//mxd
 		protected void ClearFields(IEnumerable<string> keys, string undodescription, string resultdescription) 
 		{
 			if(!General.Map.UDMF) return;
@@ -418,9 +372,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// Unused
 		public virtual void OnEditBegin() { }
-		public virtual void OnTextureFit(FitTextureOptions options) { } //mxd
+		public virtual void OnTextureFit(FitTextureOptions options) { }
 		public virtual void OnToggleUpperUnpegged() { }
 		public virtual void OnToggleLowerUnpegged() { }
 		public virtual void OnTogglePegMidtexture() { }
@@ -436,7 +389,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		public virtual void OnResetTextureOffset() { }
-		public virtual void OnResetLocalTextureOffset() { } //mxd
+		public virtual void OnResetLocalTextureOffset() { }
 		public virtual void OnCopyTextureOffsets() { }
 		public virtual void OnPasteTextureOffsets() { }
 		public virtual void OnInsert() { }
@@ -446,9 +399,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public virtual void ApplyLineFlag(string flag, string name) { }
 		protected abstract void MoveTextureOffset(int offsetx, int offsety);
 		protected abstract Point GetTextureOffset();
-		public virtual void OnPaintSelectEnd() { } // biwa
+		public virtual void OnPaintSelectEnd() { }
 
-		// Setup this plane
 		public bool Setup() { return this.Setup(this.level, this.extrafloor); }
 		public virtual bool Setup(SectorLevel level, Effect3DFloor extrafloor)
 		{
@@ -458,7 +410,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return false;
 		}
 
-		// Begin select
 		public virtual void OnSelectBegin()
 		{
 			mode.LockTarget();
@@ -471,15 +422,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			prevoffsety = GetTextureOffset().Y;
 		}
 		
-		// Select or deselect
 		public virtual void OnSelectEnd()
 		{
 			mode.UnlockTarget();
 			
-			// Was dragging?
 			if(uvdragging)
 			{
-				// Dragging stops now
 				uvdragging = false;
 			}
 			else
@@ -497,14 +445,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Moving the mouse
 		public virtual void OnMouseMove(MouseEventArgs e)
 		{
-			// biwa. Paint selection going on?
 			if(mode.PaintSelectPressed)
 			{
-				// toggle selected state
-				if (mode.PaintSelectType == this.GetType().BaseType && mode.Highlighted != this) // using BaseType so that both floor and ceiling can be selected in one go
+				if (mode.PaintSelectType == this.GetType().BaseType && mode.Highlighted != this)
 				{
 					if (General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
 					{
@@ -536,19 +481,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			if(!General.Map.UDMF) return; //mxd. Cannot change texture offsets in other map formats...
+			if(!General.Map.UDMF) return;
 			
-			// Dragging UV?
 			if(uvdragging)
 			{
 				UpdateDragUV();
 			}
 			else
 			{
-				// Select button pressed?
 				if(General.Actions.CheckActionActive(General.ThisAssembly, "visualselect"))
 				{
-					// Check if tolerance is exceeded to start UV dragging
 					double deltaxy = mode.PickingDir.GetAngleXY() - dragstartanglexy;
 					double deltaz = mode.PickingDir.GetAngleZ() - dragstartanglez;
 					if((Math.Abs(deltaxy) + Math.Abs(deltaz)) > DRAG_ANGLE_TOLERANCE)
@@ -556,7 +498,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						mode.PreAction(UndoGroup.TextureOffsetChange);
 						mode.CreateUndo("Change texture offsets");
 
-						// Start drag now
 						uvdragging = true;
 						mode.Renderer.ShowSelection = false;
 						mode.Renderer.ShowHighlight = false;
@@ -566,15 +507,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Delete texture
 		public virtual void OnDelete() 
 		{
-			// Remove texture
 			mode.CreateUndo("Delete texture");
 			mode.SetActionResult("Deleted a texture.");
 			SetTexture("-");
 
-			// Update
 			if(mode.VisualSectorExists(level.sector))
 			{
 				BaseVisualSector vs = (BaseVisualSector)mode.GetVisualSector(level.sector);
@@ -582,7 +520,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Processing
 		public virtual void OnProcess(long deltatime)
 		{
 			if(!TextureLoadPending) return;
@@ -598,7 +535,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			mode.RefreshLoadedTextureGeometry(this, Setup());
 		}
 
-		// Flood-fill textures
 		public virtual void OnTextureFloodfill()
 		{
 			if(BuilderPlug.Me.CopiedFlat != null)
@@ -607,7 +543,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				string newtexture = BuilderPlug.Me.CopiedFlat;
 				if(newtexture != oldtexture)
 				{
-					// Get the texture
 					ImageData newtextureimage = General.Map.Data.GetFlatImage(newtexture);
 					if(newtextureimage != null)
 					{
@@ -629,28 +564,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 						if(mode.IsSingleSelection)
 						{
-							// Clear all marks, this will align everything it can
 							General.Map.Map.ClearMarkedSectors(false);
 						}
 						else
 						{
-							// Limit the alignment to selection only
 							General.Map.Map.ClearMarkedSectors(true);
 							List<Sector> sectors = mode.GetSelectedSectors();
 							foreach(Sector s in sectors) s.Marked = false;
 						}
 
-						//mxd. We potentially need to deal with 2 textures (because of long and short texture names)...
 						HashSet<long> oldtexturehashes = new HashSet<long> { Texture.LongName, Lump.MakeLongName(oldtexture) };
 						
-						// Do the fill
 						Tools.FloodfillFlats(this.Sector.Sector, fillceilings, oldtexturehashes, newtexture, false);
 
-						// Get the changed sectors
 						List<Sector> changes = General.Map.Map.GetMarkedSectors(true);
 						foreach(Sector s in changes)
 						{
-							// Update the visual sector
 							if(mode.VisualSectorExists(s))
 							{
 								BaseVisualSector vs = (BaseVisualSector)mode.GetVisualSector(s);
@@ -667,12 +596,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd. Auto-align texture offsets
 		public virtual void OnTextureAlign(bool alignx, bool aligny) 
 		{
 			if(!General.Map.UDMF) return;
 
-			//create undo
 			string rest;
 			if(alignx && aligny) rest = "(X and Y)";
 			else if(alignx)	rest = "(X)";
@@ -681,15 +608,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			mode.CreateUndo("Auto-align textures " + rest);
 			mode.SetActionResult("Auto-aligned textures " + rest + ".");
 
-			//get selection
 			List<VisualGeometry> selection = mode.GetSelectedSurfaces();
 
-			//align textures on slopes
 			foreach(VisualGeometry vg in selection) 
 			{
 				if(vg.GeometryType == VisualGeometryType.FLOOR || vg.GeometryType == VisualGeometryType.CEILING) 
 				{
-					// Might be a 3D floor, so we might need another VisualGeometry
 					VisualGeometry realvg;
 
 					if (vg.GeometryType == VisualGeometryType.FLOOR)
@@ -725,20 +649,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Map is changed
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 			General.Interface.RefreshInfo();
 		}
 		
-		// Copy properties
 		public virtual void OnCopyProperties()
 		{
 			BuilderPlug.Me.CopiedSectorProps = new SectorProperties(level.sector);
 			mode.SetActionResult("Copied sector properties.");
 		}
 		
-		// Paste properties
 		public virtual void OnPasteProperties(bool usecopysettings)
 		{
 			if(BuilderPlug.Me.CopiedSectorProps != null)
@@ -746,7 +667,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				mode.CreateUndo("Paste sector properties");
 				mode.SetActionResult("Pasted sector properties.");
 
-				//mxd. Added "usecopysettings"
 				BuilderPlug.Me.CopiedSectorProps.Apply(new List<Sector> { level.sector }, usecopysettings);
 
 				if(mode.VisualSectorExists(level.sector))
@@ -759,7 +679,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Select texture
 		public virtual void OnSelectTexture()
 		{
 			if(General.Interface.IsActiveWindow)
@@ -773,23 +692,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Apply Texture
 		public virtual void ApplyTexture(string texture)
 		{
 			mode.CreateUndo("Change flat \"" + texture + "\"");
 			SetTexture(texture);
 
-			// Update the flat and any upper/lower wall whose sky state depends on it
-			// immediately. A deferred sector rebuild leaves stale F_SKY1 walls visible
-			// until the camera moves.
 			mode.UpdateChangedFlatSurfaces(new[] { level.sector });
 		}
 		
-		// Copy texture
 		public virtual void OnCopyTexture()
 		{
-			//mxd. When UseLongTextureNames is enabled and the image filename is longer than 8 chars, use full name, 
-			// otherwise use texture name as stored in Sector
 			string texturename = ((General.Map.Options.UseLongTextureNames && Texture != null && Texture.UsedInMap 
 				&& Path.GetFileNameWithoutExtension(Texture.Name).Length > DataManager.CLASIC_IMAGE_NAME_LENGTH) 
 				? Texture.Name : GetTextureName());
@@ -801,15 +713,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		public virtual void OnPasteTexture() { }
 
-		// Return texture name
 		public virtual string GetTextureName() { return ""; }
 		
-		// Edit button released
 		public virtual void OnEditEnd()
 		{
 			if(General.Interface.IsActiveWindow)
 			{
-				//mxd
 				List<Sector> sectors = mode.GetSelectedSectors();
 				updatelist = new HashSet<BaseVisualSector>();
 
@@ -822,38 +731,33 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				DialogResult result = DialogResult.Cancel;
 				try
 				{
-					General.Interface.OnEditFormValuesChanged += Interface_OnEditFormValuesChanged; //mxd
+					General.Interface.OnEditFormValuesChanged += Interface_OnEditFormValuesChanged;
 					result = General.Interface.ShowEditSectors(sectors);
 				}
 				finally
 				{
-					General.Interface.OnEditFormValuesChanged -= Interface_OnEditFormValuesChanged; //mxd
-					updatelist.Clear(); //mxd
-					updatelist = null; //mxd
+					General.Interface.OnEditFormValuesChanged -= Interface_OnEditFormValuesChanged;
+					updatelist.Clear();
+					updatelist = null;
 				}
 
-				if(result == DialogResult.OK) mode.RebuildElementData(); //mxd
+				if(result == DialogResult.OK) mode.RebuildElementData();
 			}
 		}
 
-		//mxd
 		private void Interface_OnEditFormValuesChanged(object sender, EventArgs e)
 		{
 			if (updatelist == null) return;
 			foreach(BaseVisualSector vs in updatelist) vs.UpdateSectorGeometry(true);
-			// The modal properties form pauses Visual Mode's frame timer. Present the
-			// rebuilt geometry explicitly so floor/ceiling offsets and scale preview live.
 			mode.RefreshChangedGeometryImmediately();
 		}
 
-		// Sector height change
 		public virtual void OnChangeTargetHeight(int amount)
 		{
 			Changed = true;
 
 			ChangeHeight(amount);
 
-			// Rebuild sector
 			BaseVisualSector vs;
 			if(mode.VisualSectorExists(level.sector)) 
 			{
@@ -861,13 +765,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			} 
 			else 
 			{
-				//mxd. Need this to apply changes to 3d-floor even if control sector doesn't exist as BaseVisualSector
 				vs = mode.CreateBaseVisualSector(level.sector);
 			}
 
 			if(vs != null) vs.UpdateSectorGeometry(true);
 
-			// Visual slope handles need to be updated, too
 			if (General.Map.UDMF)
 			{
 				if (mode.AllSlopeHandles.ContainsKey(level.sector))
@@ -876,7 +778,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Sector brightness change
 		public virtual void OnChangeTargetBrightness(bool up, bool local)
 		{
 			mode.CreateUndo("Change sector brightness", UndoGroup.SectorBrightnessChange, Sector.Sector.FixedIndex);
@@ -890,16 +791,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			Sector.Sector.UpdateCache();
 
-			// Rebuild sector
 			Sector.UpdateSectorGeometry(false);
 		}
 
-		// Texture offset change
 		public virtual bool OnChangeTextureOffset(int horizontal, int vertical, bool doSurfaceAngleCorrection)
 		{
-			if(horizontal == 0 && vertical == 0) return false; //mxd
+			if(horizontal == 0 && vertical == 0) return false;
 			
-			//mxd
 			if(!General.Map.UDMF) 
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Floor/ceiling texture offsets cannot be changed in this map format!");
@@ -909,10 +807,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if((General.Map.UndoRedo.NextUndo == null) || (General.Map.UndoRedo.NextUndo.TicketID != undoticket))
 				undoticket = mode.CreateUndo("Change texture offsets");
 
-			//mxd
 			Changed = true;
 
-			//mxd
 			if(doSurfaceAngleCorrection)
 			{
 				Point p = new Point(horizontal, vertical);
@@ -926,7 +822,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if(angle > 315 || angle < 46) 
 				{
-					//already correct
 				} 
 				else if(angle > 225) 
 				{
@@ -945,10 +840,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Apply offsets
 			MoveTextureOffset(-horizontal, -vertical);
 
-			// Rebuild sector
 			BaseVisualSector vs;
 			if(mode.VisualSectorExists(level.sector))
 			{
@@ -956,7 +849,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			else
 			{
-				//mxd. Need this to apply changes to 3d-floor even if control sector doesn't exist as BaseVisualSector
 				vs = mode.CreateBaseVisualSector(level.sector);
 			}
 
@@ -965,7 +857,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		//mxd
 		public virtual void OnChangeTextureRotation(double angle) 
 		{
 			if(!General.Map.UDMF) return;
@@ -976,15 +867,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			string key = (GeometryType == VisualGeometryType.FLOOR ? "rotationfloor" : "rotationceiling");
 			mode.SetActionResult( (GeometryType == VisualGeometryType.FLOOR ? "Floor" : "Ceiling") + " rotation changed to " + angle);
 
-			// Set new angle
 			Sector s = GetControlSector();
 			s.Fields.BeforeFieldsChange();
 			UniFields.SetFloat(s.Fields, key, angle, 0.0);
 
-			// Mark as changed
 			Changed = true;
 
-			// Rebuild sector
 			BaseVisualSector vs;
 			if(mode.VisualSectorExists(level.sector))
 			{
@@ -992,14 +880,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			else
 			{
-				//mxd. Need this to apply changes to 3d-floor even if control sector doesn't exist as BaseVisualSector
 				vs = mode.CreateBaseVisualSector(level.sector);
 			}
 
 			if(vs != null) vs.UpdateSectorGeometry(false);
 		}
 
-		//mxd
 		public virtual void OnChangeScale(int incrementX, int incrementY) 
 		{
 			if(!General.Map.UDMF || !Texture.IsImageLoaded) return;
@@ -1009,7 +895,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if((General.Map.UndoRedo.NextUndo == null) || (General.Map.UndoRedo.NextUndo.TicketID != undoticket))
 				undoticket = mode.CreateUndo("Change texture scale");
 
-			// Adjust to camera view
 			double angle = Angle2D.RadToDeg(mode.PickingDir.GetAngleXY());
 			if(GeometryType == VisualGeometryType.CEILING) angle += level.sector.Fields.GetValue("rotationceiling", 0.0);
 			else angle += level.sector.Fields.GetValue("rotationfloor", 0.0);
@@ -1032,7 +917,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				ChangeTextureScale(incrementY, incrementX);
 			}
 
-			// Rebuild sector
 			BaseVisualSector vs;
 			if(mode.VisualSectorExists(level.sector))
 			{
@@ -1040,19 +924,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			else
 			{
-				//mxd. Need this to apply changes to 3d-floor even if control sector doesn't exist as BaseVisualSector
 				vs = mode.CreateBaseVisualSector(level.sector);
 			}
 
 			if(vs != null) vs.UpdateSectorGeometry(false);
 		}
 
-		// biwa
 		public virtual void OnPaintSelectBegin()
 		{
-			mode.PaintSelectType = this.GetType().BaseType; // using BaseType so that both floor and ceiling can be selected in one go
+			mode.PaintSelectType = this.GetType().BaseType;
 
-			// toggle selected state
 			if (General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
 			{
 				if (!selected)

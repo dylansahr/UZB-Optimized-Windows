@@ -41,31 +41,26 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             BinaryReader br_d = new BinaryReader(stream_d);
             BinaryReader br_a = new BinaryReader(stream_a);
 
-            // read d3d header
             uint d3d_numpolys = br_d.ReadUInt16();
             uint d3d_numverts = br_d.ReadUInt16();
-            stream_d.Position += 44; // bogusrot, bogusframe, bogusnorm[3], fixscale, unused[3], padding[12]
+            stream_d.Position += 44;
 
             long start_d = stream_d.Position;
 
-            // read a3d header
             uint a3d_numframes = br_a.ReadUInt16();
             uint a3d_framesize = br_a.ReadUInt16();
 
             long start_a = stream_a.Position;
 
-            // Sanity check
             if (frame < 0 || frame >= a3d_numframes)
             {
                 result.Errors = "frame " + frame + " is outside of model's frame range [0.." + (a3d_numframes - 1) + "]";
                 return result;
             }
 
-            // check for deus ex format
             bool isdeusex = false;
             if ((a3d_framesize / d3d_numverts) == 8) isdeusex = true;
 
-            // read vertices
             WorldVertex[] vertices = new WorldVertex[d3d_numverts];
             for (uint i = 0; i < d3d_numverts; i++)
             {
@@ -91,14 +86,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 vertices[i] = Vert;
             }
 
-            // read polygons
-            //int minverthack = 0;
-            //int minvert = 2147483647;
             UE1Poly[] polys = new UE1Poly[d3d_numpolys];
             int[] polyindexlist = new int[d3d_numpolys * 3];
             for (uint i = 0; i < d3d_numpolys; i++)
             {
-                //
                 stream_d.Position = start_d + 16 * i;
                 polys[i].V = new int[3];
                 polys[i].S = new float[3];
@@ -111,8 +102,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                         brokenpoly = true;
                 }
 
-                // Resolves polygons that reference out-of-bounds vertices by simply making them null size.
-                // This is easier than changing array to dynamically sized list.
                 if (brokenpoly)
                 {
                     polys[i].V[0] = 0;
@@ -121,7 +110,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 }
 
                 polys[i].Type = br_d.ReadByte();
-                stream_d.Position += 1; // color
+                stream_d.Position += 1;
                 for (int j = 0; j < 3; j++)
                 {
                     byte u = br_d.ReadByte();
@@ -132,7 +121,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 polys[i].TexNum = br_d.ReadByte();
             }
 
-            // calculate poly normals
             for (uint i = 0; i < d3d_numpolys; i++)
             {
                 Vector3D[] dir = new Vector3D[2];
@@ -149,7 +137,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 polys[i].Normal = norm.GetNormal();
             }
 
-            // calculate vertex normals
             for (uint i = 0; i < d3d_numverts; i++)
             {
                 Vector3D nsum = new Vector3D(0, 0, 0);
@@ -251,7 +238,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
             return result;
         }
 
-        // there is probably better way to emulate 16-bit cast, but this was easiest for me at 3am
         private static int PadInt16(int n)
         {
             if (n > 32767)

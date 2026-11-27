@@ -21,7 +21,6 @@ namespace CodeImp.DoomBuilder.USDF
 		
 		#region ================== Variables
 		
-		// Position/size
 		private Point lastposition;
 		private Size lastsize;
 		
@@ -33,12 +32,10 @@ namespace CodeImp.DoomBuilder.USDF
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public MainForm()
 		{
 			InitializeComponent();
 			
-			// Load data from DIALOGUE lump
 			MemoryStream s = General.Map.GetLumpData("DIALOGUE");
 			if(s != null)
 			{
@@ -50,7 +47,6 @@ namespace CodeImp.DoomBuilder.USDF
 		
 		#region ================== Methods
 		
-		// Called before the map is saved so we can save our data
 		public void SaveData()
 		{
 		}
@@ -59,7 +55,6 @@ namespace CodeImp.DoomBuilder.USDF
 		
 		#region ================== Events
 		
-		// Form loaded
 		private void MainForm_Load(object sender, EventArgs e)
 		{
 			this.SuspendLayout();
@@ -70,56 +65,44 @@ namespace CodeImp.DoomBuilder.USDF
 			this.WindowState = (FormWindowState)General.Settings.ReadPluginSetting("mainwindow.windowstate", (int)FormWindowState.Normal);
 			this.ResumeLayout(true);
 			
-			// Normal windowstate?
 			if(this.WindowState == FormWindowState.Normal)
 			{
-				// Keep last position and size
 				lastposition = this.Location;
 				lastsize = this.Size;
 			}
 		}
 		
-		// Form is being closed
 		private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
 			int windowstate;
 			
-			// Determine window state to save
 			if(this.WindowState != FormWindowState.Minimized)
 				windowstate = (int)this.WindowState;
 			else
 				windowstate = (int)FormWindowState.Normal;
 			
-			// Save window settings
 			General.Settings.WritePluginSetting("mainwindow.positionx", lastposition.X);
 			General.Settings.WritePluginSetting("mainwindow.positiony", lastposition.Y);
 			General.Settings.WritePluginSetting("mainwindow.sizewidth", lastsize.Width);
 			General.Settings.WritePluginSetting("mainwindow.sizeheight", lastsize.Height);
 			General.Settings.WritePluginSetting("mainwindow.windowstate", windowstate);
 			
-			// Save dialog data
 			SaveData();
 		}
 		
-		// Form resized
 		private void MainForm_ResizeEnd(object sender, EventArgs e)
 		{
-			// Normal windowstate?
 			if(this.WindowState == FormWindowState.Normal)
 			{
-				// Keep last position and size
 				lastposition = this.Location;
 				lastsize = this.Size;
 			}
 		}
 		
-		// Form moved
 		private void MainForm_Move(object sender, EventArgs e)
 		{
-			// Normal windowstate?
 			if(this.WindowState == FormWindowState.Normal)
 			{
-				// Keep last position and size
 				lastposition = this.Location;
 				lastsize = this.Size;
 			}

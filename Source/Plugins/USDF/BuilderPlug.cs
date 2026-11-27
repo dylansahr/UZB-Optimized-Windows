@@ -46,33 +46,26 @@ namespace CodeImp.DoomBuilder.USDF
 	{
 		#region ================== Variables
 
-		// Static instance
 		private static BuilderPlug me;
 		
-		// Tools form
 		private ToolsForm toolsform;
 		
-		// Main form
 		private MainForm mainform;
 		
 		#endregion
 		
 		#region ================== Properties
 
-		// Static property to access the BuilderPlug
 		public static BuilderPlug Me { get { return me; } }
 		
-		// Is the editor opened?
 		public bool EditorOpen { get { return (mainform != null) && !mainform.IsDisposed; } }
 		
 		#endregion
 		
 		#region ================== Methods
 
-		// This loads what is needed to support USDF
 		private void Load()
 		{
-			// Check if the map format has a DIALOGUE lump we can edit
 			bool editlump = false;
 			foreach(KeyValuePair<string, MapLumpInfo> lump in General.Map.Config.MapLumps)
 			{
@@ -82,13 +75,11 @@ namespace CodeImp.DoomBuilder.USDF
 			
 			if(editlump)
 			{
-				// Load tools (this adds our button to the toolbar)
 				if(toolsform == null)
 					toolsform = new ToolsForm();
 			}
 		}
 		
-		// This unloads everything
 		private void Unload()
 		{
 			if(mainform != null)
@@ -104,18 +95,15 @@ namespace CodeImp.DoomBuilder.USDF
 		
 		#region ================== Events
 
-		// This event is called when the plugin is initialized
 		public override void OnInitialize()
 		{
 			base.OnInitialize();
 
-			// Keep a static reference
             me = this;
 
 			General.Actions.BindMethods(this);
 		}
 		
-		// This is called when the plugin is terminated
 		public override void Dispose()
 		{
 			General.Actions.UnbindMethods(this);
@@ -123,21 +111,18 @@ namespace CodeImp.DoomBuilder.USDF
 			base.Dispose();
         }
 
-		// New map started
 		public override void OnMapNewEnd()
 		{
 			base.OnMapNewEnd();
 			Load();
 		}
 
-		// Map opened
 		public override void OnMapOpenEnd()
 		{
 			base.OnMapOpenEnd();
 			Load();
 		}
 		
-		// Map is being saved
 		public override void OnMapSaveBegin(SavePurpose purpose)
 		{
 			base.OnMapSaveBegin(purpose);
@@ -145,14 +130,12 @@ namespace CodeImp.DoomBuilder.USDF
 				mainform.SaveData();
 		}
 		
-		// Map closed
 		public override void OnMapCloseEnd()
 		{
 			base.OnMapCloseEnd();
 			Unload();
 		}
 
-		// Map config changed
 		public override void OnMapReconfigure()
 		{
 			base.OnMapReconfigure();

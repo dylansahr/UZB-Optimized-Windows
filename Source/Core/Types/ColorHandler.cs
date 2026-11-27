@@ -34,7 +34,7 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Variables
 
-		private int value;		// XXRRGGBB color
+		private int value;
 
 		#endregion
 
@@ -67,21 +67,16 @@ namespace CodeImp.DoomBuilder.Types
 
 		public override void SetValue(object value)
 		{
-			// Null?
 			if(value == null)
 			{
 				this.value = 0;
 			}
-			// Compatible type?
 			else if((value is int) || (value is float) || (value is bool))
 			{
-				// Set directly
 				this.value = Convert.ToInt32(value);
 			}
-			// String?
 			else if(value is string)
 			{
-				// Try parsing as string
 				int result;
 				if(int.TryParse(value.ToString(), NumberStyles.HexNumber, CultureInfo.CurrentCulture, out result))
 				{

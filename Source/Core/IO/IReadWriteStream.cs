@@ -24,14 +24,11 @@ namespace CodeImp.DoomBuilder.IO
 {
 	internal interface IReadWriteStream
 	{
-		// Properties
 		bool IsWriting { get; }
 		
-		// Management
 		void Begin();
 		void End();
 		
-		// Bidirectional members
 		void rwInt(ref int v);
 		void rwByte(ref byte v);
 		void rwShort(ref short v);
@@ -46,7 +43,6 @@ namespace CodeImp.DoomBuilder.IO
 		void rwVector3D(ref Vector3D v);
 		void rwBool(ref bool v);
 
-		// Write-only members
 		void wInt(int v);
 		void wByte(byte v);
 		void wShort(short v);
@@ -61,7 +57,6 @@ namespace CodeImp.DoomBuilder.IO
 		void wVector3D(Vector3D v);
 		void wBool(bool v);
 
-		// Read-only members
 		void rInt(out int v);
 		void rByte(out byte v);
 		void rShort(out short v);

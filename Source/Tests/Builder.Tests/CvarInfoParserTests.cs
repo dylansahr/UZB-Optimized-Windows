@@ -13,29 +13,24 @@ namespace Builder.Tests
 		}
 
 		[Theory]
-		// Integer
 		[InlineData("user int mycvar;", "mycvar", 0)]
 		[InlineData("user int mycvar=10;", "mycvar", 10)]
 		[InlineData("user int mycvar = 10;", "mycvar", 10)]
-		// Float
 		[InlineData("user float mycvar;", "mycvar", 0f)]
 		[InlineData("user float mycvar=10;", "mycvar", 10f)]
 		[InlineData("user float mycvar = 10;", "mycvar", 10f)]
 		[InlineData("user float mycvar=10.1;", "mycvar", 10.1f)]
 		[InlineData("user float mycvar = 10.1;", "mycvar", 10.1f)]
-		// Boolean
 		[InlineData("user bool mycvar;", "mycvar", false)]
 		[InlineData("user bool mycvar=true;", "mycvar", true)]
 		[InlineData("user bool mycvar = true;", "mycvar", true)]
 		[InlineData("user bool mycvar=false;", "mycvar", false)]
 		[InlineData("user bool mycvar = false;", "mycvar", false)]
-		// String
 		[InlineData("user string mycvar;", "mycvar", "")]
 		[InlineData("""user string mycvar="hello";""", "mycvar", "hello")]
 		[InlineData("""user string mycvar = "hello";""", "mycvar", "hello")]
 		[InlineData("""user string mycvar="";""", "mycvar", "")]
 		[InlineData("""user string mycvar = "";""", "mycvar", "")]
-		// Handlerclass
 		[InlineData("""user handlerclass("MyCvarHandler") int mycvar;""", "mycvar", 0)]
 		[InlineData("""user handlerclass ("MyCvarHandler") int mycvar;""", "mycvar", 0)]
 		[InlineData("""user handlerclass ("MyCvarHandler" ) int mycvar;""", "mycvar", 0)]
@@ -46,7 +41,6 @@ namespace Builder.Tests
 		[InlineData("""user handlerclass (MyCvarHandler ) int mycvar;""", "mycvar", 0)]
 		[InlineData("""user handlerclass ( MyCvarHandler) int mycvar;""", "mycvar", 0)]
 		[InlineData("""user handlerclass ( MyCvarHandler ) int mycvar;""", "mycvar", 0)]
-		// Handlerclass first
 		[InlineData("""handlerclass("MyCvarHandler") user int mycvar;""", "mycvar", 0)]
 
 		public void CvarInfoParser_ValidInput_ShouldWork(string content, string varName, object expectedValue)
@@ -56,15 +50,11 @@ namespace Builder.Tests
 
 			bool result = parser.Parse(tr, true);
 
-			// Did parsing succeed without errors?
 			Assert.True(result, parser.ErrorDescription);
 			Assert.False(parser.HasError, parser.ErrorDescription);
 
-			// Does the CVAR exist at all?
 			Assert.Contains(varName, parser.Cvars.AllNames);
 
-			//bool success = parser.Cvars.GetValue("mycvar", out object actualValue);
-			//Assert.True(success);
 
 			if (expectedValue is int)
 			{
@@ -108,7 +98,6 @@ namespace Builder.Tests
 			var parser = new CodeImp.DoomBuilder.ZDoom.CvarInfoParser();
 			bool result = parser.Parse(tr, true);
 
-			// Parsing should fail
 			Assert.False(result);
 			Assert.True(parser.HasError);
 		}

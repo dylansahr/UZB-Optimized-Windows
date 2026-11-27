@@ -33,50 +33,38 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Variables
 
-		// Graphics
 		protected RenderDevice graphics;
 		protected static bool fullbrightness;
 
-		// Disposing
 		protected bool isdisposed;
 
 		#endregion
 
 		#region ================== Properties
 
-		// Disposing
 		public bool IsDisposed { get { return isdisposed; } }
-		public static bool FullBrightness { get { return fullbrightness; } set { fullbrightness = value; } } //mxd
+		public static bool FullBrightness { get { return fullbrightness; } set { fullbrightness = value; } }
 		
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		protected Renderer(RenderDevice g)
 		{
-			// Initialize
 			this.graphics = g;
 
-			// Register as resource
 			g.RegisterResource(this);
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public virtual void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 
-				// Unregister resource
 				graphics.UnregisterResource(this);
 				
-				// Done
 				graphics = null;
 				isdisposed = true;
 			}
@@ -86,13 +74,10 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Methods
 
-		// This calculates the sector brightness level
 		public int CalculateBrightness(int level)
 		{
-			// Simulate doom light levels
-			bool usedoomlightlevels = General.Map.Config.DoomLightLevels; //mxd
+			bool usedoomlightlevels = General.Map.Config.DoomLightLevels;
 
-			//mxd. Very limited LightMode support...
 			switch(General.Map.Data.MapInfo.LightMode)
 			{
 				case MapInfo.GZDoomLightMode.DOOM: usedoomlightlevels = true; break;
@@ -106,15 +91,13 @@ namespace CodeImp.DoomBuilder.Rendering
 			return new PixelColor(255, blevel, blevel, blevel).ToInt();
 		}
 
-		//mxd. This calculates wall brightness level with doom-style shading
 		public int CalculateBrightness(int level, Sidedef sd) 
 		{
-			if(level < 253 && sd != null) 
+			if(level < 253 && sd != null && !string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase))
 			{
 				bool evenlighting = General.Map.Data.MapInfo.EvenLighting;
 				bool smoothlighting = General.Map.Data.MapInfo.SmoothLighting;
 
-				//check for possiburu UDMF overrides
 				if(General.Map.UDMF) 
 				{
 					if(sd.IsFlagSet("lightabsolute") && sd.Fields.ContainsKey("light")) 
@@ -132,7 +115,6 @@ namespace CodeImp.DoomBuilder.Rendering
 
 				if(!evenlighting) 
 				{
-					//all walls are shaded by their angle
 					if(smoothlighting) 
 					{
 						float ammount = Math.Abs((float)Math.Sin(sd.Angle));
@@ -142,16 +124,14 @@ namespace CodeImp.DoomBuilder.Rendering
 						level = General.Clamp(level - hAmmount - vAmmount, 0, 255);
 
 					} 
-					else //only horizontal/verticel walls are shaded
+					else
 					{
 						switch((int)Angle2D.RadToDeg(sd.Angle))
 						{
-							// Horizontal wall
 							case 90:
 							case 270:
 								level = General.Clamp(level + General.Map.Data.MapInfo.HorizWallShade, 0, 255);
 								break;
-							// Vertical wall
 							case 180:
 							case 0:
 								level = General.Clamp(level + General.Map.Data.MapInfo.VertWallShade, 0, 255);
@@ -164,10 +144,7 @@ namespace CodeImp.DoomBuilder.Rendering
 			return CalculateBrightness(level);
 		}
 
-		// This is called when the graphics need to be reset
-		//public virtual void Reset() { }
 
-		// For DirectX resources
 		public virtual void UnloadResource() { }
 		public virtual void ReloadResource() { }
 

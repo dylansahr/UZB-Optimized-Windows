@@ -12,7 +12,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			InitializeComponent();
 		}
 
-		// This invokes an action from control event
 		private void InvokeTaggedAction(object sender, EventArgs e)
 		{
 			General.Interface.InvokeTaggedAction(sender, e);

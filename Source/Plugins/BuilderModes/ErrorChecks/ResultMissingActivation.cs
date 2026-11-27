@@ -43,10 +43,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public ResultMissingActivation(Linedef l)
 		{
-			// Initialize
 			this.line = l;
 			this.viewobjects.Add(l);
 			this.hidden = l.IgnoredErrorChecks.Contains(this.GetType());
@@ -57,7 +55,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -72,13 +69,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
             }
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Linedef " + line.Index + " has an action with no activation";
 		}
 
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(line, General.Colors.Selection);
@@ -86,7 +81,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(line.End, ColorCollection.VERTICES);
 		}
 
-		// Fix by prompting to edit the linedef
 		public override bool Button1Click(bool batchMode)
 		{
             if (!batchMode) General.Map.UndoRedo.CreateUndo("Edit linedef");

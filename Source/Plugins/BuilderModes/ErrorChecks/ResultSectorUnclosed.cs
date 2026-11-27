@@ -41,14 +41,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultSectorUnclosed(Sector s, List<Vertex> v)
 		{
-			// Initialize
 			sector = s;
 			vertices = new List<Vertex>(v);
 			viewobjects.Add(s);
-			hidden = s.IgnoredErrorChecks.Contains(this.GetType()); //mxd
+			hidden = s.IgnoredErrorChecks.Contains(this.GetType());
 			foreach(Vertex vv in v) this.viewobjects.Add(vv);
 			description = "This sector is not a closed region and could cause problems with clipping and rendering in the game. The 'leaks' in the sector are indicated by the colored vertices.";
 			index = s.Index;
@@ -58,7 +56,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -67,13 +64,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(sector.IgnoredErrorChecks.Contains(t)) sector.IgnoredErrorChecks.Remove(t);
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Sector " + index + " is not closed";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotSector(sector, General.Colors.Selection);

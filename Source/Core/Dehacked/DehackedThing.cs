@@ -114,7 +114,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 		/// <param name="availablesprites">All sprites available in the resources</param>
 		internal void Process(Dictionary<int, DehackedFrame> frames, Dictionary<long, string> bitmnemonics, DehackedThing basething, HashSet<string> availablesprites)
 		{
-			// Copy all missing properties from the base thing
 			if (basething != null)
 			{
 				doomednum = basething.DoomEdNum;
@@ -141,9 +140,6 @@ namespace CodeImp.DoomBuilder.Dehacked
 						{
 							if (frames.ContainsKey(initialframe))
 							{
-								// It doesn't seem to matter which rotation we select, UDB will automagically
-								// find the correct sprites later. We just try to find a sprite that's available
-								// in the loaded resources, either xxxxA0 (i.e. without rotations) or xxxxA1 (i.e. with rotations)
 								if (!string.IsNullOrEmpty(frames[initialframe].Sprite))
 								{
 									string spritename = frames[initialframe].Sprite + Convert.ToChar(frames[initialframe].SpriteSubNumber + 'A');
@@ -166,30 +162,25 @@ namespace CodeImp.DoomBuilder.Dehacked
 					case "width":
 						if(int.TryParse(value, out width))
 						{
-							// Value is in 16.16 fixed point, so shift it
 							width >>= 16;
 						}
 						break;
 					case "height":
 						if(int.TryParse(value, out height))
 						{
-							// Value is in 16.16 fixed point, so shift it
 							height >>= 16;
 						}
 						break;
 					case "bits":
 						long allbits;
-						// Try to parse the value as an number, if that works it's an old-school bit set and not mnemonics
 						if(long.TryParse(value, out allbits))
 						{
-							// Go through all given mnemonics and translate the bits to them
 							foreach (long mask in bitmnemonics.Keys)
 								if ((mask & allbits) == mask)
 									bits.Add(bitmnemonics[mask]);
 						}
 						else
 						{
-							// The bits are mnemonics, so split them and turn them into a list
 							foreach (string mnemonic in value.Split('+'))
 								bits.Add(mnemonic.Trim().ToLowerInvariant());
 						}
@@ -199,7 +190,7 @@ namespace CodeImp.DoomBuilder.Dehacked
 						break;
 					case "$editor color id":
 						if (!int.TryParse(value, out color))
-							color = 18; // Default light brown
+							color = 18;
 						break;
 					case "$editor sprite":
 						sprite = value;

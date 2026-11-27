@@ -18,6 +18,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.IO;
@@ -33,11 +34,15 @@ namespace CodeImp.DoomBuilder.Windows
 	/// </summary>
 	internal sealed class BatchNodebuildForm : DelayedForm
 	{
+		internal const string WindowTitle = "Batch Rebuild Nodes";
+		private const string ReadyLog = "Add or drop a folder, WAD or PK3. Close maps and resources that use a file before rebuilding it.";
+
 		#region ================== Variables
 
 		private readonly ListView mapslist;
 		private readonly Button addfiles;
 		private readonly Button removefiles;
+		private readonly Button clearlist;
 		private readonly Button selectall;
 		private readonly Button selectnone;
 		private readonly Button rebuild;
@@ -52,14 +57,16 @@ namespace CodeImp.DoomBuilder.Windows
 		private readonly Dictionary<string, ListViewItem> mapitems;
 		private readonly BatchNodebuildTool binarytool;
 		private readonly BatchNodebuildTool udmftool;
+		private bool discovering;
+		private bool IsBusy => discovering || worker.IsBusy;
 
 		#endregion
 
 		#region ================== Constructor
 
-		internal BatchNodebuildForm()
+		internal BatchNodebuildForm(BatchMapDiscoveryResult initial)
 		{
-			Text = "Batch Rebuild Nodes";
+			Text = WindowTitle;
 			Icon = Resources.UZB;
 			ClientSize = new Size(900, 610);
 			MinimumSize = new Size(720, 500);
@@ -81,7 +88,7 @@ namespace CodeImp.DoomBuilder.Windows
 			layout.ColumnCount = 1;
 			layout.RowCount = 7;
 			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
-			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+			layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
 			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
@@ -94,20 +101,20 @@ namespace CodeImp.DoomBuilder.Windows
 			explanation.ForeColor = SystemColors.InfoText;
 			explanation.BorderStyle = BorderStyle.FixedSingle;
 			explanation.Padding = new Padding(8, 6, 8, 6);
-			explanation.Text = "Add WAD or PK3 files and check the maps to rebuild. "
+			explanation.Text = "Add a folder, WAD or PK3 and check the maps to rebuild. "
 				+ "Maps saved with the older per-side FOF feature are restored to shared offsets. UZB verifies other maps and assets before replacing a file.";
 			layout.Controls.Add(explanation, 0, 0);
 
 			FlowLayoutPanel toolbar = new FlowLayoutPanel();
 			toolbar.Dock = DockStyle.Fill;
+			toolbar.AutoSize = true;
 			toolbar.FlowDirection = FlowDirection.LeftToRight;
-			toolbar.WrapContents = false;
 			toolbar.Padding = new Padding(0, 5, 0, 0);
 
 			addfiles = new Button();
 			addfiles.AutoSize = true;
-			addfiles.Text = "Add WAD / PK3...";
-			addfiles.Click += addfiles_Click;
+			addfiles.Text = "Add Sources...";
+			addfiles.Click += async (s, e) => await ChooseSources();
 			toolbar.Controls.Add(addfiles);
 
 			removefiles = new Button();
@@ -116,6 +123,10 @@ namespace CodeImp.DoomBuilder.Windows
 			removefiles.Enabled = false;
 			removefiles.Click += removefiles_Click;
 			toolbar.Controls.Add(removefiles);
+
+			clearlist = new Button { AutoSize = true, Text = "Clear List", Enabled = false };
+			clearlist.Click += clearlist_Click;
+			toolbar.Controls.Add(clearlist);
 
 			selectall = new Button();
 			selectall.AutoSize = true;
@@ -189,7 +200,7 @@ namespace CodeImp.DoomBuilder.Windows
 			log.BackColor = SystemColors.Window;
 			log.DetectUrls = false;
 			log.WordWrap = true;
-			log.Text = "Add WAD or PK3 files, or drag them onto this window. Close maps and resources that use a file before rebuilding it.";
+			log.Text = ReadyLog;
 			layout.Controls.Add(log, 0, 5);
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel();
@@ -224,7 +235,7 @@ namespace CodeImp.DoomBuilder.Windows
 			AcceptButton = rebuild;
 
 			ToolTip tips = new ToolTip();
-			tips.SetToolTip(addfiles, "List maps in WAD files and in WADs embedded in PK3 files.");
+			tips.SetToolTip(addfiles, "Choose a folder to scan or add individual WAD and PK3 files.");
 			tips.SetToolTip(keepbackups, "Save the original WAD or PK3 as a .bak file when installing the verified output.");
 			tips.SetToolTip(rebuild, "Rebuild the checked maps and verify the other data in each file.");
 
@@ -237,118 +248,63 @@ namespace CodeImp.DoomBuilder.Windows
 
 			DragEnter += BatchNodebuildForm_DragEnter;
 			DragDrop += BatchNodebuildForm_DragDrop;
+
+			discovering = true;
+			AddMaps(initial);
+			discovering = false;
+			UpdateSelectionSummary();
 		}
 
 		#endregion
 
 		#region ================== Interface
 
-		private static BatchNodebuildTool FindSafeNodebuilder(bool udmf)
+		internal static BatchNodebuildTool FindSafeNodebuilder(bool udmf)
 		{
-			bool unix = (Environment.OSVersion.Platform == PlatformID.Unix);
-			string name = (unix ? "zdbsp-linux_" : "zdbsp_") + (udmf ? "udmf_normal" : "normal");
-			NodebuilderInfo info = General.GetNodebuilderByName(name);
+			return FindNodebuilder(udmf, false);
+		}
+
+		private static BatchNodebuildTool FindNodebuilder(bool udmf, bool large)
+		{
+			NodebuilderInfo info = General.GetNodebuilderByName(NodebuilderInfo.GetAutomaticProfileName(udmf, large));
 			if(info == null) return null;
 
 			string parameters = info.Parameters;
-			// Classic nodes may need generated split vertices, but pruning unused
-			// sidedefs/sectors is unrelated to rebuilding and would be surprising in
-			// a batch maintenance tool.
 			if(!udmf && parameters.IndexOf("-q", StringComparison.Ordinal) == -1)
 				parameters = "-q " + parameters;
 
-			return new BatchNodebuildTool(Path.Combine(info.Compiler.Path, info.Compiler.ProgramFile), parameters);
+			return new BatchNodebuildTool(Path.Combine(info.Compiler.Path, info.Compiler.ProgramFile), parameters) { Title = info.Title };
 		}
 
-		private void addfiles_Click(object sender, EventArgs e)
+		private async Task ChooseSources()
 		{
-			using(OpenFileDialog dialog = new OpenFileDialog())
+			if(IsBusy) return;
+			await AddMapSources(BatchMapSources.ChooseSources(this, "Add maps for batch node rebuilding"));
+		}
+
+		private async Task AddMapSources(string[] sources)
+		{
+			if(sources.Length == 0) return;
+			discovering = true;
+			SetBusy(true);
+			progresslabel.Text = "Finding maps...";
+			try
 			{
-				dialog.Title = "Add WAD or PK3 files for batch node rebuilding";
-				dialog.Filter = "WAD and PK3 files (*.wad;*.pk3)|*.wad;*.pk3";
-				dialog.Multiselect = true;
-				dialog.CheckFileExists = true;
-				if(dialog.ShowDialog(this) == DialogResult.OK) AddMapFiles(dialog.FileNames);
+				AddMaps(await BatchMapSources.DiscoverMapsAsync(sources, true));
+			}
+			finally
+			{
+				discovering = false;
+				progresslabel.Text = mapslist.Items.Count == 0 ? "No maps found." : "Ready";
+				SetBusy(false);
+				UpdateSelectionSummary();
 			}
 		}
 
-		private void AddMapFiles(IEnumerable<string> filenames)
+		private void AddMaps(BatchMapDiscoveryResult found)
 		{
-			foreach(string filename in filenames)
-			{
-				try
-				{
-					string fullpath = Path.GetFullPath(filename);
-					if(!File.Exists(fullpath))
-					{
-						AppendLog("Skipped missing file: " + fullpath);
-						continue;
-					}
-
-					if(IsOpenSource(fullpath))
-					{
-						AppendLog("Close the map using " + Path.GetFileName(fullpath) + " before rebuilding it.");
-						continue;
-					}
-
-					UseWaitCursor = true;
-					List<BatchNodebuildMap> maps = BatchNodebuildPackage.IsPackage(fullpath)
-						? BatchNodebuildPackage.DiscoverMaps(fullpath)
-						: BatchNodebuildEngine.DiscoverMaps(fullpath, true);
-					if(maps.Count == 0)
-					{
-						AppendLog("No maps were found in " + fullpath);
-						continue;
-					}
-
-					ListViewGroup group = mapslist.Groups.Cast<ListViewGroup>()
-						.FirstOrDefault(g => string.Equals(g.Name, fullpath, StringComparison.OrdinalIgnoreCase));
-					if(group == null)
-					{
-						group = new ListViewGroup(fullpath, Path.GetFileName(fullpath));
-						mapslist.Groups.Add(group);
-					}
-
-					foreach(BatchNodebuildMap map in maps)
-					{
-						if(mapitems.ContainsKey(map.Key)) continue;
-						ListViewItem item = new ListViewItem(map.MapName);
-						item.SubItems.Add(map.IsUdmf ? "UDMF" : "Binary");
-						item.SubItems.Add(map.ArchiveEntry ?? Path.GetFileName(map.FilePath));
-						item.SubItems.Add(map.ArchiveEntry == null ? Path.GetDirectoryName(map.FilePath) : map.FilePath);
-						item.SubItems.Add("Ready");
-						item.Tag = map;
-						item.ToolTipText = map.FilePath + " | " + (map.ArchiveEntry == null ? "" : map.ArchiveEntry + " | ") + map.MapName;
-						item.Group = group;
-						mapslist.Items.Add(item);
-						mapitems.Add(map.Key, item);
-						item.Checked = true;
-					}
-
-					AppendLog("Added " + maps.Count + " map" + (maps.Count == 1 ? "" : "s") + " from " + fullpath);
-				}
-				catch(Exception ex)
-				{
-					AppendLog("Could not add " + filename + ": " + ex.Message);
-				}
-				finally { UseWaitCursor = false; }
-			}
-
-			UpdateSelectionSummary();
-		}
-
-		private static bool IsOpenSource(string path)
-		{
-			MapManager map = General.Map;
-			if(map == null) return false;
-			if(IsSameFile(map.FilePathName, path)) return true;
-			return map.Options.Resources.Concat(map.ConfigSettings.Resources).Any(resource => IsSameFile(resource.location, path));
-		}
-
-		private static bool IsSameFile(string location, string path)
-		{
-			return !string.IsNullOrEmpty(location)
-				&& string.Equals(Path.GetFullPath(location), path, StringComparison.OrdinalIgnoreCase);
+			foreach(string message in found.Messages) AppendLog(message);
+			BatchMapSources.AddGroupedMaps(mapslist, mapitems, found.Maps, AppendLog);
 		}
 
 		private void removefiles_Click(object sender, EventArgs e)
@@ -367,6 +323,23 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateSelectionSummary();
 		}
 
+		private void clearlist_Click(object sender, EventArgs e)
+		{
+			if(IsBusy) return;
+			mapslist.BeginUpdate();
+			try
+			{
+				mapitems.Clear();
+				mapslist.Items.Clear();
+				mapslist.Groups.Clear();
+			}
+			finally { mapslist.EndUpdate(); }
+			progressbar.Value = 0;
+			progresslabel.Text = "Ready";
+			log.Text = ReadyLog;
+			UpdateSelectionSummary();
+		}
+
 		private void selectall_Click(object sender, EventArgs e)
 		{
 			foreach(ListViewItem item in mapslist.Items) item.Checked = true;
@@ -381,17 +354,17 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void mapslist_ItemCheck(object sender, ItemCheckEventArgs e)
 		{
-			BeginInvoke((MethodInvoker)UpdateSelectionSummary);
+			if(!discovering) BeginInvoke((MethodInvoker)UpdateSelectionSummary);
 		}
 
 		private void mapslist_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			removefiles.Enabled = !worker.IsBusy && mapslist.SelectedItems.Count > 0;
+			removefiles.Enabled = !IsBusy && mapslist.SelectedItems.Count > 0;
 		}
 
 		private void mapslist_KeyDown(object sender, KeyEventArgs e)
 		{
-			if(!e.Control || e.KeyCode != Keys.A || worker.IsBusy) return;
+			if(!e.Control || e.KeyCode != Keys.A || IsBusy) return;
 
 			mapslist.BeginUpdate();
 			try
@@ -418,10 +391,11 @@ namespace CodeImp.DoomBuilder.Windows
 			selectionsummary.Text = (mapslist.Items.Count == 0
 				? "No maps added"
 				: selectedmaps + " of " + mapslist.Items.Count + " maps checked in " + selectedfiles + " file" + (selectedfiles == 1 ? "" : "s"));
-			rebuild.Enabled = !worker.IsBusy && selectedmaps > 0 && binarytool != null && udmftool != null;
-			selectall.Enabled = !worker.IsBusy && mapslist.Items.Count > 0;
-			selectnone.Enabled = !worker.IsBusy && mapslist.Items.Count > 0;
-			removefiles.Enabled = !worker.IsBusy && mapslist.SelectedItems.Count > 0;
+			rebuild.Enabled = !IsBusy && selectedmaps > 0 && binarytool != null && udmftool != null;
+			selectall.Enabled = !IsBusy && mapslist.Items.Count > 0;
+			selectnone.Enabled = !IsBusy && mapslist.Items.Count > 0;
+			removefiles.Enabled = !IsBusy && mapslist.SelectedItems.Count > 0;
+			clearlist.Enabled = !IsBusy && mapslist.Items.Count > 0;
 		}
 
 		private void rebuild_Click(object sender, EventArgs e)
@@ -441,7 +415,11 @@ namespace CodeImp.DoomBuilder.Windows
 			progressbar.Value = 0;
 			progresslabel.Text = "Starting batch...";
 			AppendLog("Starting a safe batch rebuild for " + maps.Count + " selected map" + (maps.Count == 1 ? "" : "s") + ".");
-			worker.RunWorkerAsync(new BatchNodebuildRequest(maps, keepbackups.Checked, binarytool, udmftool));
+			worker.RunWorkerAsync(new BatchNodebuildRequest(maps, keepbackups.Checked, binarytool, udmftool)
+			{
+				LargeBinaryTool = FindNodebuilder(false, true),
+				LargeUdmfTool = FindNodebuilder(true, true)
+			});
 		}
 
 		private void cancel_Click(object sender, EventArgs e)
@@ -459,10 +437,11 @@ namespace CodeImp.DoomBuilder.Windows
 			mapslist.Enabled = !busy;
 			keepbackups.Enabled = !busy;
 			close.Enabled = !busy;
-			cancel.Enabled = busy;
+			cancel.Enabled = busy && !discovering;
 			selectall.Enabled = !busy && mapslist.Items.Count > 0;
 			selectnone.Enabled = !busy && mapslist.Items.Count > 0;
 			removefiles.Enabled = !busy && mapslist.SelectedItems.Count > 0;
+			clearlist.Enabled = !busy && mapslist.Items.Count > 0;
 			rebuild.Enabled = !busy && mapslist.CheckedItems.Count > 0;
 		}
 
@@ -480,7 +459,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void worker_ProgressChanged(object sender, ProgressChangedEventArgs e)
 		{
-			progressbar.Value = Math.Max(progressbar.Minimum, Math.Min(progressbar.Maximum, e.ProgressPercentage));
+			if(e.ProgressPercentage >= 0)
+				progressbar.Value = Math.Min(progressbar.Maximum, e.ProgressPercentage);
 			BatchNodebuildProgress progress = e.UserState as BatchNodebuildProgress;
 			if(progress == null) return;
 
@@ -520,19 +500,23 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void BatchNodebuildForm_DragEnter(object sender, DragEventArgs e)
 		{
-			if(!worker.IsBusy && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+			if(!IsBusy && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
 			else e.Effect = DragDropEffects.None;
 		}
 
-		private void BatchNodebuildForm_DragDrop(object sender, DragEventArgs e)
+		private async void BatchNodebuildForm_DragDrop(object sender, DragEventArgs e)
 		{
-			string[] files = e.Data.GetData(DataFormats.FileDrop) as string[];
-			if(files != null) AddMapFiles(files.Where(f => BatchNodebuildPackage.IsPackage(f)
-				|| string.Equals(Path.GetExtension(f), ".wad", StringComparison.OrdinalIgnoreCase)));
+			if(IsBusy || !(e.Data.GetData(DataFormats.FileDrop) is string[] dropped)) return;
+			await AddMapSources(BatchMapSources.RememberDroppedSources(dropped));
 		}
 
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
+			if(discovering)
+			{
+				e.Cancel = true;
+				return;
+			}
 			if(worker != null && worker.IsBusy)
 			{
 				worker.CancelAsync();
@@ -570,6 +554,7 @@ namespace CodeImp.DoomBuilder.Windows
 	{
 		internal readonly string Program;
 		internal readonly string Parameters;
+		internal string Title { get; set; } = "ZDBSP";
 
 		internal BatchNodebuildTool(string program, string parameters)
 		{
@@ -584,6 +569,8 @@ namespace CodeImp.DoomBuilder.Windows
 		internal readonly bool KeepBackups;
 		internal readonly BatchNodebuildTool BinaryTool;
 		internal readonly BatchNodebuildTool UdmfTool;
+		internal BatchNodebuildTool LargeBinaryTool { get; set; }
+		internal BatchNodebuildTool LargeUdmfTool { get; set; }
 
 		internal BatchNodebuildRequest(List<BatchNodebuildMap> maps, bool keepbackups,
 			BatchNodebuildTool binarytool, BatchNodebuildTool udmftool)
@@ -635,6 +622,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 	internal static class BatchNodebuildEngine
 	{
+		internal static readonly object SourceCommitLock = new object();
+
 		internal static readonly HashSet<string> BINARY_MAP_LUMPS = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
 			"THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS", "SSECTORS", "NODES", "SECTORS",
@@ -671,60 +660,66 @@ namespace CodeImp.DoomBuilder.Windows
 			int totalmaps = request.Maps.Count;
 			int attemptedmaps = 0;
 
-			foreach(IGrouping<string, BatchNodebuildMap> filegroup in files)
+			int workerCount = Math.Min(3, Math.Max(1, Environment.ProcessorCount / 2));
+			Parallel.ForEach(files, new ParallelOptions { MaxDegreeOfParallelism = workerCount }, (filegroup, loop) =>
 			{
-				List<BatchNodebuildMap> maps = filegroup.ToList();
 				if(IsCancellationPending(worker))
 				{
-					result.Canceled = true;
-					break;
+					loop.Stop();
+					return;
 				}
 
+				List<BatchNodebuildMap> maps = filegroup.ToList();
 				bool changed;
 				string backup;
 				string error;
 				bool canceled;
 				int restored;
 				bool success = BatchNodebuildPackage.IsPackage(filegroup.Key)
-					? BatchNodebuildPackage.Process(filegroup.Key, maps, request, worker, attemptedmaps, totalmaps,
+					? BatchNodebuildPackage.Process(filegroup.Key, maps, request, worker,
 						out changed, out backup, out error, out canceled, out restored)
-					: ProcessFile(filegroup.Key, maps, request, request.KeepBackups, worker, attemptedmaps, totalmaps,
+					: ProcessFile(filegroup.Key, maps, request, request.KeepBackups, worker,
 						out changed, out backup, out error, out canceled, out restored);
 
-				if(canceled)
+				lock(result)
 				{
-					result.Canceled = true;
-					ReportMaps(worker, attemptedmaps, totalmaps, maps, "Canceled", "Canceled " + Path.GetFileName(filegroup.Key) + "; original untouched.");
-					break;
-				}
+					if(canceled)
+					{
+						result.Canceled = true;
+						ReportMaps(worker, attemptedmaps, totalmaps, maps, "Canceled", "Canceled " + Path.GetFileName(filegroup.Key) + "; original untouched.");
+						loop.Stop();
+						return;
+					}
 
-				attemptedmaps += maps.Count;
-				if(success)
-				{
-					result.MapsCompleted += maps.Count;
-					result.MapsRestored += restored;
-					if(changed) result.FilesUpdated++; else result.FilesUnchanged++;
-					string status = (changed ? "Rebuilt" : "Already current");
-					string message = (changed
-						? "Updated " + Path.GetFileName(filegroup.Key)
-							+ (restored > 0 ? " and restored shared FOF offsets in " + restored + " map(s)" : "")
-							+ "." + (string.IsNullOrEmpty(backup) ? "" : " Backup saved at " + backup)
-						: Path.GetFileName(filegroup.Key) + " already had identical node data; no file was replaced.");
-					ReportMaps(worker, attemptedmaps, totalmaps, maps, status, message);
+					attemptedmaps += maps.Count;
+					if(success)
+					{
+						result.MapsCompleted += maps.Count;
+						result.MapsRestored += restored;
+						if(changed) result.FilesUpdated++; else result.FilesUnchanged++;
+						string status = (changed ? "Rebuilt" : "Already current");
+						string message = (changed
+							? "Updated " + Path.GetFileName(filegroup.Key)
+								+ (restored > 0 ? " and restored shared FOF offsets in " + restored + " map(s)" : "")
+								+ "." + (string.IsNullOrEmpty(backup) ? "" : " Backup saved at " + backup)
+							: Path.GetFileName(filegroup.Key) + " already had identical node data; no file was replaced.");
+						ReportMaps(worker, attemptedmaps, totalmaps, maps, status, message);
+					}
+					else
+					{
+						result.FilesFailed++;
+						ReportMaps(worker, attemptedmaps, totalmaps, maps, "Failed",
+							"Could not update " + Path.GetFileName(filegroup.Key) + ". " + error);
+					}
 				}
-				else
-				{
-					result.FilesFailed++;
-					ReportMaps(worker, attemptedmaps, totalmaps, maps, "Failed",
-						"Could not update " + Path.GetFileName(filegroup.Key) + ". " + error);
-				}
-			}
+			});
 
+			if(IsCancellationPending(worker) && attemptedmaps < totalmaps) result.Canceled = true;
 			return result;
 		}
 
 		internal static bool ProcessFile(string filepath, List<BatchNodebuildMap> maps,
-			BatchNodebuildRequest request, bool keepbackups, BackgroundWorker worker, int completedbefore, int totalmaps,
+			BatchNodebuildRequest request, bool keepbackups, BackgroundWorker worker,
 			out bool changed, out string backuppath, out string error, out bool canceled, out int restored)
 		{
 			changed = false;
@@ -769,24 +764,26 @@ namespace CodeImp.DoomBuilder.Windows
 
 					BatchNodebuildMap map = maps[i];
 					BatchNodebuildTool tool = (map.IsUdmf ? request.UdmfTool : request.BinaryTool);
+					BatchNodebuildTool large = map.IsUdmf ? request.LargeUdmfTool : request.LargeBinaryTool;
+					UdmfNodeInput nodeinput = null;
+					using(WAD input = new WAD(currentstage))
+					{
+						if(large != null && File.Exists(large.Program) && NodebuilderInfo.IsLargeMap(input, map.MapName, map.IsUdmf))
+							tool = large;
+						if(map.IsUdmf) nodeinput = UdmfNodeInput.PrepareBatch(input, map.MapName);
+					}
 					if(tool == null || !File.Exists(tool.Program))
 						throw new FileNotFoundException("The configured safe ZDBSP executable was not found.", tool == null ? string.Empty : tool.Program);
 
-					int percent = (int)Math.Round((completedbefore + i) * 100.0 / Math.Max(1, totalmaps));
-					ReportProgress(worker, percent, new BatchNodebuildProgress
+					ReportProgress(worker, -1, new BatchNodebuildProgress
 					{
 						MapKey = map.Key,
 						MapStatus = "Building...",
-						StatusText = "Building " + map.MapName + " in " + Path.GetFileName(map.FilePath) + "..."
+						StatusText = "Building " + map.MapName + " with " + tool.Title + "...",
+						LogText = Path.GetFileName(map.FilePath) + " / " + map.MapName + " uses " + tool.Title + "."
 					});
 
 					string nextstage = Path.Combine(stagingdirectory, "stage-" + (i + 1).ToString("000") + ".wad");
-					UdmfNodeInput nodeinput = null;
-					if(map.IsUdmf)
-					{
-						using(WAD input = new WAD(currentstage))
-							nodeinput = UdmfNodeInput.PrepareBatch(input, map.MapName);
-					}
 					string compileroutput;
 					if(!RunNodebuilder(tool, map.MapName, currentstage, nextstage, out compileroutput))
 						throw new InvalidOperationException("ZDBSP failed for " + map.MapName + (string.IsNullOrEmpty(compileroutput) ? "." : ": " + compileroutput));
@@ -806,7 +803,7 @@ namespace CodeImp.DoomBuilder.Windows
 					currentstage = nextstage;
 				}
 
-				ReportProgress(worker, (int)Math.Round((completedbefore + maps.Count) * 100.0 / Math.Max(1, totalmaps)),
+				ReportProgress(worker, -1,
 					new BatchNodebuildProgress { StatusText = "Verifying maps and node data..." });
 
 				string verificationerror;
@@ -814,20 +811,22 @@ namespace CodeImp.DoomBuilder.Windows
 				if(!OnlyExpectedDataChanged(filepath, currentstage, selectedmaps, restoredtext, out verificationerror))
 					throw new InvalidDataException("Safety check rejected the output: " + verificationerror);
 
-				if(IsCancellationPending(worker))
-				{
-					canceled = true;
-					return false;
-				}
-				byte[] sourcehashnow = HashFile(filepath);
-				if(!HashesEqual(originalhash, sourcehashnow))
-					throw new IOException("The source WAD changed while nodes were being built. Run the batch again.");
-
 				byte[] finalhash = HashFile(currentstage);
-				if(HashesEqual(originalhash, finalhash)) return true;
+				lock(SourceCommitLock)
+				{
+					if(IsCancellationPending(worker))
+					{
+						canceled = true;
+						return false;
+					}
+					if(!HashesEqual(originalhash, HashFile(filepath)))
+						throw new IOException("The source WAD changed while nodes were being built. Run the batch again.");
 
-				if(keepbackups) backuppath = CreateUniqueBackupPath(filepath);
-				File.Replace(currentstage, filepath, (keepbackups ? backuppath : null), true);
+					if(HashesEqual(originalhash, finalhash)) return true;
+
+					if(keepbackups) backuppath = CreateUniqueBackupPath(filepath);
+					File.Replace(currentstage, filepath, (keepbackups ? backuppath : null), true);
+				}
 				changed = true;
 				restored = restoredtext.Count;
 				return true;
@@ -848,7 +847,7 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		private static bool RunNodebuilder(BatchNodebuildTool tool, string mapname,
+		internal static bool RunNodebuilder(BatchNodebuildTool tool, string mapname,
 			string inputfile, string outputfile, out string output)
 		{
 			if(!IsSafeMapName(mapname))
@@ -929,11 +928,13 @@ namespace CodeImp.DoomBuilder.Windows
 				List<LumpFingerprint> result = new List<LumpFingerprint>(wad.Lumps.Count);
 				using(SHA256 sha = SHA256.Create())
 				{
+					int nextRange = 0;
 					for(int i = 0; i < wad.Lumps.Count; i++)
 					{
 						Lump lump = wad.Lumps[i];
-						MapRange range = ranges.FirstOrDefault(r => i >= r.StartIndex && i <= r.EndIndex
-							&& selectedmaps.Contains(r.Name));
+						while(nextRange < ranges.Count && i > ranges[nextRange].EndIndex) nextRange++;
+						MapRange range = nextRange < ranges.Count ? ranges[nextRange] : null;
+						if(range != null && (i < range.StartIndex || !selectedmaps.Contains(range.Name))) range = null;
 						if(range != null && (NODE_LUMPS.Contains(lump.Name)
 							|| (!range.IsUdmf && (lump.Name == "VERTEXES" || lump.Name == "LINEDEFS")))) continue;
 
@@ -969,13 +970,14 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		internal static List<MapRange> DiscoverMapRanges(WAD wad)
+		internal static List<MapRange> DiscoverMapRanges(WAD wad, bool requireSafeNames = true)
 		{
 			List<MapRange> result = new List<MapRange>();
 			for(int i = 0; i < wad.Lumps.Count - 1; i++)
 			{
 				string header = wad.Lumps[i].Name;
-				if(!IsSafeMapName(header) || BINARY_MAP_LUMPS.Contains(header) || header == "TEXTMAP" || header == "ENDMAP") continue;
+				if(string.IsNullOrEmpty(header) || (requireSafeNames && !IsSafeMapName(header))
+					|| BINARY_MAP_LUMPS.Contains(header) || header == "TEXTMAP" || header == "ENDMAP") continue;
 
 				if(wad.Lumps[i + 1].Name == "TEXTMAP")
 				{
@@ -1053,9 +1055,9 @@ namespace CodeImp.DoomBuilder.Windows
 			return difference == 0;
 		}
 
-		internal static string CreateUniqueBackupPath(string filepath)
+		internal static string CreateUniqueBackupPath(string filepath, string operation = "nodes")
 		{
-			string basepath = filepath + ".before-batch-nodes-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+			string basepath = filepath + ".before-batch-" + operation + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
 			string candidate = basepath + ".bak";
 			int index = 2;
 			while(File.Exists(candidate)) candidate = basepath + "-" + (index++).ToString() + ".bak";

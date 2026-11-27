@@ -8,12 +8,10 @@ using CodeImp.DoomBuilder.Rendering;
 
 namespace CodeImp.DoomBuilder.BuilderModes
 {
-	//mxd. Encapsulates boring stuff
 	internal class BaseFindThing : FindReplaceType
 	{
 		#region ================== Methods
 
-		// This is called when a specific object is selected from the list
 		public override void ObjectSelected(FindReplaceObject[] selection) 
 		{
 			if(selection.Length == 1) 
@@ -30,14 +28,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(FindReplaceObject obj in selection) obj.Thing.Selected = true;
 		}
 
-		// Render selection
 		public override void RenderThingsSelection(IRenderer2D renderer, FindReplaceObject[] selection) 
 		{
 			foreach(FindReplaceObject o in selection)
 				renderer.RenderThing(o.Thing, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 		}
 
-		// Edit objects
 		public override void EditObjects(FindReplaceObject[] selection) 
 		{
 			HashSet<Thing> things = new HashSet<Thing>();

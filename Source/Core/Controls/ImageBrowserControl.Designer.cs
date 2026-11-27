@@ -58,40 +58,25 @@ namespace CodeImp.DoomBuilder.Controls
 			this.splitter.Panel2.SuspendLayout();
 			this.splitter.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// labelMixMode
-			// 
 			this.labelMixMode.AutoSize = true;
 			this.labelMixMode.Location = new System.Drawing.Point(3, 8);
 			this.labelMixMode.Name = "labelMixMode";
 			this.labelMixMode.Size = new System.Drawing.Size(37, 13);
 			this.labelMixMode.TabIndex = 0;
 			this.labelMixMode.Text = "Show:";
-			// 
-			// label
-			// 
 			this.label.AutoSize = true;
 			this.label.Location = new System.Drawing.Point(164, 9);
 			this.label.Name = "label";
 			this.label.Size = new System.Drawing.Size(32, 13);
 			this.label.TabIndex = 0;
 			this.label.Text = "Filter:";
-			// 
-			// splitter
-			// 
 			this.splitter.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.splitter.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
 			this.splitter.IsSplitterFixed = true;
 			this.splitter.Location = new System.Drawing.Point(0, 0);
 			this.splitter.Name = "splitter";
 			this.splitter.Orientation = System.Windows.Forms.Orientation.Horizontal;
-			// 
-			// splitter.Panel1
-			// 
 			this.splitter.Panel1.Controls.Add(this.list);
-			// 
-			// splitter.Panel2
-			// 
 			this.splitter.Panel2.Controls.Add(this.centeritem);
 			this.splitter.Panel2.Controls.Add(this.classicview);
 			this.splitter.Panel2.Controls.Add(this.objectclear);
@@ -111,9 +96,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.splitter.SplitterDistance = 284;
 			this.splitter.TabIndex = 0;
 			this.splitter.TabStop = false;
-			// 
-			// list
-			// 
 			this.list.AutoScroll = true;
 			this.list.BackColor = System.Drawing.Color.White;
 			this.list.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -131,9 +113,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.list.UsedTexturesFirst = false;
 			this.list.ItemDoubleClicked += new CodeImp.DoomBuilder.Controls.ImageSelectorPanel.ItemSelectedEventHandler(this.list_ItemDoubleClicked);
 			this.list.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.list_KeyPress);
-			// 
-			// centeritem
-			// 
 			this.centeritem.AutoSize = true;
 			this.centeritem.Location = new System.Drawing.Point(510, 34);
 			this.centeritem.Name = "centeritem";
@@ -143,9 +122,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.centeritem.Text = "Vertically center selection";
 			this.centeritem.UseVisualStyleBackColor = true;
 			this.centeritem.CheckedChanged += new System.EventHandler(this.centeritem_CheckedChanged);
-			// 
-			// classicview
-			// 
 			this.classicview.AutoSize = true;
 			this.classicview.Location = new System.Drawing.Point(510, 8);
 			this.classicview.Name = "classicview";
@@ -155,9 +131,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.classicview.Text = "Classic view";
 			this.classicview.UseVisualStyleBackColor = true;
 			this.classicview.CheckedChanged += new System.EventHandler(this.classicview_CheckedChanged);
-			// 
-			// objectclear
-			// 
 			this.objectclear.Image = global::CodeImp.DoomBuilder.Properties.Resources.Close;
 			this.objectclear.Location = new System.Drawing.Point(330, 4);
 			this.objectclear.Name = "objectclear";
@@ -166,9 +139,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.objectclear.TabStop = false;
 			this.objectclear.UseVisualStyleBackColor = true;
 			this.objectclear.Click += new System.EventHandler(this.objectclear_Click);
-			// 
-			// sizecombo
-			// 
 			this.sizecombo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.sizecombo.FormattingEnabled = true;
 			this.sizecombo.Items.AddRange(new object[] {
@@ -188,18 +158,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.sizecombo.TabIndex = 2;
 			this.sizecombo.TabStop = false;
 			this.sizecombo.SelectedIndexChanged += new System.EventHandler(this.sizecombo_SelectedIndexChanged);
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(10, 35);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(30, 13);
 			this.label1.TabIndex = 1;
 			this.label1.Text = "Size:";
-			// 
-			// usedtexturesfirst
-			// 
 			this.usedtexturesfirst.AutoSize = true;
 			this.usedtexturesfirst.Location = new System.Drawing.Point(365, 8);
 			this.usedtexturesfirst.Name = "usedtexturesfirst";
@@ -209,9 +173,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.usedtexturesfirst.Text = "Used textures at the top";
 			this.usedtexturesfirst.UseVisualStyleBackColor = true;
 			this.usedtexturesfirst.CheckedChanged += new System.EventHandler(this.usedtexturesfirst_CheckedChanged);
-			// 
-			// longtexturenames
-			// 
 			this.longtexturenames.AutoSize = true;
 			this.longtexturenames.Location = new System.Drawing.Point(365, 34);
 			this.longtexturenames.Name = "longtexturenames";
@@ -221,18 +182,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.longtexturenames.Text = "Long texture names";
 			this.longtexturenames.UseVisualStyleBackColor = true;
 			this.longtexturenames.CheckedChanged += new System.EventHandler(this.longtexturenames_CheckedChanged);
-			// 
-			// filterheightlabel
-			// 
 			this.filterheightlabel.AutoSize = true;
 			this.filterheightlabel.Location = new System.Drawing.Point(258, 35);
 			this.filterheightlabel.Name = "filterheightlabel";
 			this.filterheightlabel.Size = new System.Drawing.Size(41, 13);
 			this.filterheightlabel.TabIndex = 0;
 			this.filterheightlabel.Text = "Height:";
-			// 
-			// filterHeight
-			// 
 			this.filterHeight.AllowDecimal = false;
 			this.filterHeight.AllowExpressions = false;
 			this.filterHeight.AllowNegative = false;
@@ -250,18 +205,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.filterHeight.TabIndex = 0;
 			this.filterHeight.TabStop = false;
 			this.filterHeight.WhenTextChanged += new System.EventHandler(this.filterSize_WhenTextChanged);
-			// 
-			// filterwidthlabel
-			// 
 			this.filterwidthlabel.AutoSize = true;
 			this.filterwidthlabel.Location = new System.Drawing.Point(159, 35);
 			this.filterwidthlabel.Name = "filterwidthlabel";
 			this.filterwidthlabel.Size = new System.Drawing.Size(38, 13);
 			this.filterwidthlabel.TabIndex = 0;
 			this.filterwidthlabel.Text = "Width:";
-			// 
-			// filterWidth
-			// 
 			this.filterWidth.AllowDecimal = false;
 			this.filterWidth.AllowExpressions = false;
 			this.filterWidth.AllowNegative = false;
@@ -279,9 +228,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.filterWidth.TabIndex = 0;
 			this.filterWidth.TabStop = false;
 			this.filterWidth.WhenTextChanged += new System.EventHandler(this.filterSize_WhenTextChanged);
-			// 
-			// texturetypecombo
-			// 
 			this.texturetypecombo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.texturetypecombo.FormattingEnabled = true;
 			this.texturetypecombo.Items.AddRange(new object[] {
@@ -296,9 +242,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.texturetypecombo.TabIndex = 0;
 			this.texturetypecombo.TabStop = false;
 			this.texturetypecombo.SelectedIndexChanged += new System.EventHandler(this.texturetypecombo_SelectedIndexChanged);
-			// 
-			// objectname
-			// 
 			this.objectname.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
 			this.objectname.HideSelection = false;
 			this.objectname.Location = new System.Drawing.Point(199, 6);
@@ -309,14 +252,8 @@ namespace CodeImp.DoomBuilder.Controls
 			this.objectname.TabStop = false;
 			this.objectname.TextChanged += new System.EventHandler(this.objectname_TextChanged);
 			this.objectname.KeyDown += new System.Windows.Forms.KeyEventHandler(this.objectname_KeyDown);
-			// 
-			// refreshtimer
-			// 
 			this.refreshtimer.Interval = 500;
 			this.refreshtimer.Tick += new System.EventHandler(this.refreshtimer_Tick);
-			// 
-			// ImageBrowserControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.splitter);

@@ -30,7 +30,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultUnknownLinedefScript(Linedef l, bool isnamedscript) 
 		{
-			// Initialize
 			line = l;
 			namedscript = isnamedscript;
 			viewobjects.Add(l);
@@ -42,7 +41,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -51,7 +49,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(line.IgnoredErrorChecks.Contains(t)) line.IgnoredErrorChecks.Remove(t);
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString() 
 		{
 			if(namedscript)
@@ -60,7 +57,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return "Linedef references unknown ACS script number \"" + line.Args[0] + "\".";
 		}
 
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(line, General.Colors.Selection);
@@ -68,7 +64,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(line.End, ColorCollection.VERTICES);
 		}
 		
-		// This edits the linedef
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Edit linedef");

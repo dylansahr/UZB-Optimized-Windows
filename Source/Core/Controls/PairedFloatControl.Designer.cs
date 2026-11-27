@@ -35,9 +35,6 @@
 			this.bLink = new System.Windows.Forms.Button();
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.SuspendLayout();
-			// 
-			// value1
-			// 
 			this.value1.AllowDecimal = true;
 			this.value1.AllowExpressions = true;
 			this.value1.AllowNegative = true;
@@ -56,9 +53,6 @@
 			this.value1.TabIndex = 42;
 			this.value1.Tag = "offsetx_top";
 			this.value1.WhenTextChanged += new System.EventHandler(this.value1_WhenTextChanged);
-			// 
-			// value2
-			// 
 			this.value2.AllowDecimal = true;
 			this.value2.AllowExpressions = true;
 			this.value2.AllowNegative = true;
@@ -77,9 +71,6 @@
 			this.value2.TabIndex = 43;
 			this.value2.Tag = "offsety_top";
 			this.value2.WhenTextChanged += new System.EventHandler(this.value2_WhenTextChanged);
-			// 
-			// bReset
-			// 
 			this.bReset.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reset;
 			this.bReset.Location = new System.Drawing.Point(161, 1);
 			this.bReset.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
@@ -90,9 +81,6 @@
 			this.bReset.UseVisualStyleBackColor = true;
 			this.bReset.Visible = false;
 			this.bReset.Click += new System.EventHandler(this.bReset_Click);
-			// 
-			// bLink
-			// 
 			this.bLink.Image = global::CodeImp.DoomBuilder.Properties.Resources.Unlink;
 			this.bLink.Location = new System.Drawing.Point(136, 1);
 			this.bLink.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
@@ -102,9 +90,6 @@
 			this.tooltip.SetToolTip(this.bLink, "Link values");
 			this.bLink.UseVisualStyleBackColor = true;
 			this.bLink.Click += new System.EventHandler(this.bLink_Click);
-			// 
-			// PairedFloatControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.bReset);

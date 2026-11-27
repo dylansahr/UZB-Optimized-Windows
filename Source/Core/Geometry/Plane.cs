@@ -30,13 +30,6 @@ namespace CodeImp.DoomBuilder.Geometry
 		
 		#region ================== Variables
 		
-		//
-		// Plane definition:
-		// A * x + B * y + C * z + D = 0
-		//
-		// A, B, C is the normal
-		// D is the offset along the normal (negative)
-		//
 		private Vector3D normal;
 		private double offset;
 		
@@ -60,7 +53,7 @@ namespace CodeImp.DoomBuilder.Geometry
 		{
 			#if DEBUG
 				if(!normal.IsNormalized())
-					throw new NotSupportedException("Attempt to create a plane with a vector that is not normalized!"); // General.Fail("Attempt to create a plane with a vector that is not normalized!");
+					throw new NotSupportedException("Attempt to create a plane with a vector that is not normalized!");
 			#endif
 			this.normal = normal;
 			this.offset = offset;
@@ -71,7 +64,7 @@ namespace CodeImp.DoomBuilder.Geometry
 		{
 			#if DEBUG
 				if(!normal.IsNormalized())
-					throw new NotSupportedException("Attempt to create a plane with a vector that is not normalized!"); //General.Fail("Attempt to create a plane with a vector that is not normalized!");
+					throw new NotSupportedException("Attempt to create a plane with a vector that is not normalized!");
 			#endif
 			this.normal = normal;
 			this.offset = -Vector3D.DotProduct(normal, position);
@@ -89,7 +82,7 @@ namespace CodeImp.DoomBuilder.Geometry
 		}
 
 		/// <summary></summary>
-		public Plane(Vector3D center, double anglexy, double anglez, bool up) //mxd
+		public Plane(Vector3D center, double anglexy, double anglez, bool up)
 		{
 			Vector2D point = new Vector2D(center.x + Math.Cos(anglexy) * Math.Sin(anglez), center.y + Math.Sin(anglexy) * Math.Sin(anglez));
 			Vector2D perpendicular = new Line2D(center, point).GetPerpendicular();
@@ -171,13 +164,11 @@ namespace CodeImp.DoomBuilder.Geometry
 			return new Plane(-normal, -offset);
 		}
 
-		//mxd. Addeed to make compiler a bit more happy...
 		public override int GetHashCode()
 		{
 			return base.GetHashCode();
 		}
 
-		//mxd. Addeed to make compiler a bit more happy...
 		public override bool Equals(object obj)
 		{
 			if(!(obj is Plane)) return false;
@@ -189,13 +180,11 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		#region ================== Statics (mxd)
 
-		// This compares a vector
 		public static bool operator ==(Plane a, Plane b)
 		{
 			return (a.normal == b.normal) && (a.offset == b.offset);
 		}
 
-		// This compares a vector
 		public static bool operator !=(Plane a, Plane b)
 		{
 			return (a.normal != b.normal) || (a.offset != b.offset);

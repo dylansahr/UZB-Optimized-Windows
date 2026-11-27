@@ -50,11 +50,9 @@ int Context::ClosestLine_CastingHoriz(fixed_t x, fixed_t y, int *side)
 		fixed_t ly1 = lines[n].v1->y;
 		fixed_t ly2 = lines[n].v2->y;
 
-		// ignore purely horizontal lines
 		if (ly1 == ly2)
 			continue;
 
-		// does the linedef cross the horizontal ray?
 		if ( (y < ly1) && (y < ly2) ) continue;
 		if ( (y > ly1) && (y > ly2) ) continue;
 
@@ -72,11 +70,11 @@ int Context::ClosestLine_CastingHoriz(fixed_t x, fixed_t y, int *side)
 			if (side)
 			{
 				if (best_dist < FRACUNIT / 8)
-					*side = 0;  // on the line
+					*side = 0;
 				else if ( (ly1 > ly2) == (dist > 0))
-					*side = 1;  // right side
+					*side = 1;
 				else
-					*side = -1; // left side
+					*side = -1;
 			}
 		}
 	}
@@ -87,28 +85,21 @@ int Context::ClosestLine_CastingHoriz(fixed_t x, fixed_t y, int *side)
 
 sector_t * Context::X_SectorForPoint(fixed_t x, fixed_t y)
 {
-	/* hack, hack...  I look for the first LineDef crossing
-	   an horizontal half-line drawn from the cursor */
 
 	int sd = 0;
 	int ld = ClosestLine_CastingHoriz(x, y, &sd);
 
-	// VOID checks
 	if (ld < 0)
 		return NULL;
 
 	if (lines[ld].sidenum[sd <= 0 ? 1 : 0] < 0)
 		return NULL;
 	
-	// get sector as DOOM would
-	// (need this to handle self-referencing linedef tricks)
 	subsector_t *sub = R_PointInSubsector(x, y); 
 
 	return sub->sector;
 }
 
 
-} // namespace vpo
+}
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab

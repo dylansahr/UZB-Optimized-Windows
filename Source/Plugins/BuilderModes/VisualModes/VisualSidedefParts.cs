@@ -24,16 +24,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	internal struct VisualSidedefParts
 	{
-		// Members
 		public readonly VisualUpper upper;
 		public readonly VisualLower lower;
 		public readonly VisualMiddleDouble middledouble;
 		public readonly VisualMiddleSingle middlesingle;
 		public readonly List<VisualMiddle3D> middle3d;
-		public readonly List<VisualMiddleBack> middleback; //mxd
-		public readonly VisualFogBoundary fogboundary; //mxd
+		public readonly List<VisualMiddleBack> middleback;
+		public readonly VisualFogBoundary fogboundary;
 		
-		// Constructor
 		public VisualSidedefParts(VisualUpper u, VisualLower l, VisualMiddleDouble m, VisualFogBoundary f, List<VisualMiddle3D> e, List<VisualMiddleBack> eb)
 		{
 			this.upper = u;
@@ -42,10 +40,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.middlesingle = null;
 			this.fogboundary = f;
 			this.middle3d = e;
-			this.middleback = eb; //mxd
+			this.middleback = eb;
 		}
 		
-		// Constructor
 		public VisualSidedefParts(VisualMiddleSingle m)
 		{
 			this.upper = null;
@@ -53,29 +50,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.middledouble = null;
 			this.middlesingle = m;
 			this.middle3d = null;
-			this.middleback = null; //mxd
-			this.fogboundary = null; //mxd
+			this.middleback = null;
+			this.fogboundary = null;
 		}
 		
-		// This calls Setup() on all parts
 		public void SetupAllParts()
 		{
 			if(lower != null) lower.Setup();
 			if(middledouble != null) middledouble.Setup();
 			if(middlesingle != null) middlesingle.Setup();
-			if(fogboundary != null) fogboundary.Setup(); //mxd
+			if(fogboundary != null) fogboundary.Setup();
 			if(upper != null) upper.Setup();
 			if(middle3d != null)
 			{
 				foreach(VisualMiddle3D m in middle3d) m.Setup();
 			}
-			if(middleback != null) //mxd
+			if(middleback != null)
 			{
 				foreach(VisualMiddleBack m in middleback) m.Setup();
 			}
 		}
 
-		//mxd
 		public void DeselectAllParts() 
 		{
 			if(lower != null) lower.Selected = false;

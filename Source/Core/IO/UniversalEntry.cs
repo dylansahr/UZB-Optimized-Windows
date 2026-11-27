@@ -44,10 +44,8 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public UniversalEntry(string key, object value)
 		{
-			// Initialize
 			this.key = key;
 			this.value = value;
 		}
@@ -56,14 +54,11 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Methods
 
-		// This checks if the value is of the given type
-		// Will throw and exception when it is not
 		public void ValidateType(Type t)
 		{
 			if(value.GetType() != t) throw new Exception("The value of entry \"" + key + "\" is of incompatible type (expected " + t.Name + ")");
 		}
 
-		//mxd 
 		public bool IsValidType(Type t) 
 		{
 			return value.GetType() == t;

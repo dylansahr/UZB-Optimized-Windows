@@ -27,7 +27,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 		private MapInfo mapinfo;
 		private string mapname;
 		private readonly Dictionary<int, string> spawnnums;
-		private readonly Dictionary<int, string> doomednums; // <DoomEdNum, <lowercase classname, List of default arguments>>
+		private readonly Dictionary<int, string> doomednums;
 		private readonly HashSet<string> parsedlumps;
 
 		#endregion
@@ -46,7 +46,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public MapinfoParser()
 		{
-			// Syntax
 			whitespace = "\n \t\r\u00A0";
 			specialtokens = ",{}=\n";
 			
@@ -71,17 +70,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			this.mapname = mapname.ToLowerInvariant();
 
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Keep local data
 			Stream localstream = datastream;
 			string localsourcename = sourcename;
 			int localsourcelumpindex = sourcelumpindex;
@@ -89,7 +85,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			DataLocation locallocation = datalocation;
 			string localtextresourcepath = textresourcepath;
 
-			// Classic format skip stoppers...
 			HashSet<string> breakat = new HashSet<string> { "map", "defaultmap", "adddefaultmap" };
 
 			while(SkipWhitespace(true)) 
@@ -100,47 +95,38 @@ namespace CodeImp.DoomBuilder.ZDoom
 				switch(token)
 				{
 					case "adddefaultmap":
-						// Parse properties
 						if(!ParseMapBlock()) return false;
 						break;
 
 					case "defaultmap":
-						// Reset MapInfo
 						mapinfo = new MapInfo();
 
-						// Parse properties
 						if(!ParseMapBlock()) return false;
 						break;
 
 					case "map":
-						// Get map lump name
 						SkipWhitespace(true);
 						token = ReadToken().ToLowerInvariant();
-                        // [ZZ] Note: map name is sometimes in quotes. I think this was "fixed" some time ago, but apparently not.
                         token = StripQuotes(token);
                         if (token != this.mapname) 
 						{
-                            // Map number? Try to build map name from it...
                             int n;
 							if(int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
 							{
 								token = ((n > 0 && n < 10) ? "map0" + n : "map" + n);
 							}
 
-							// Still no dice?
 							if(token != this.mapname)
 							{
 								SkipStructure(breakat);
-								continue; // Not finished, search for next "map", "defaultmap" or "adddefaultmap" block
+								continue;
 							}
 						}
 
-						// Try to get map name
 						SkipWhitespace(true);
 						token = ReadToken();
 						if(token.ToLowerInvariant() == "lookup")
 						{
-							// No dice...
 							SkipWhitespace(true);
 							ReadToken();
 						}
@@ -149,17 +135,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 							mapinfo.Title = StripQuotes(token);
 						}
 
-						// Parse properties
 						if(!ParseMapBlock()) return false;
 						
-						// There is a map entry for current map, which makes it defined 
 						mapinfo.IsDefined = true; 
 						break;
 
 					case "include":
 						if(!ParseInclude(clearerrors)) return false;
 
-						// Set our buffers back to continue parsing
 						datastream = localstream;
 						datareader = localreader;
 						sourcename = localsourcename;
@@ -182,7 +165,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// Check values
 			if(mapinfo.FogDensity > 0 && (mapinfo.FadeColor.Red > 0 || mapinfo.FadeColor.Green > 0 || mapinfo.FadeColor.Blue > 0))
 				mapinfo.HasFadeColor = true;
 
@@ -195,30 +177,22 @@ namespace CodeImp.DoomBuilder.ZDoom
 				mapinfo.DoubleSky = false;
 			}
 
-			// All done
 			return !this.HasError;
 		}
 
 		private bool ParseInclude(bool clearerrors)
 		{
 			SkipWhitespace(true);
-			string includelump = StripQuotes(ReadToken(false)); // Don't skip newline
+			string includelump = StripQuotes(ReadToken(false));
 
-			//INFO: ZDoom MAPINFO include paths can't be relative ("../mapstuff.txt") 
-			//or absolute ("d:/project/mapstuff.txt") 
-			//or have backward slashes ("info\mapstuff.txt")
-			//include paths are relative to the first parsed entry, not the current one 
-			//also include paths may or may not be quoted
 			if(!string.IsNullOrEmpty(includelump))
 			{
-				// Absolute paths are not supported...
 				if(Path.IsPathRooted(includelump))
 				{
 					ReportError("Absolute include paths are not supported by ZDoom");
 					return false;
 				}
 
-				// Relative paths are not supported
 				if(includelump.StartsWith(RELATIVE_PATH_MARKER) || includelump.StartsWith(CURRENT_FOLDER_PATH_MARKER) ||
 				   includelump.StartsWith(ALT_RELATIVE_PATH_MARKER) || includelump.StartsWith(ALT_CURRENT_FOLDER_PATH_MARKER))
 				{
@@ -226,32 +200,26 @@ namespace CodeImp.DoomBuilder.ZDoom
 					return false;
 				}
 
-				// Backward slashes are not supported
 				if(includelump.Contains("\\"))
 				{
 					ReportError("Only forward slashes are supported by ZDoom");
 					return false;
 				}
 
-				// Check invalid path chars
 				if(!CheckInvalidPathChars(includelump)) return false;
 
-				// Already parsed?
 				if(parsedlumps.Contains(includelump))
 				{
 					ReportError("Already parsed \"" + includelump + "\". Check your include directives");
 					return false;
 				}
 
-				// Add to collection
 				parsedlumps.Add(includelump);
 
-				// Callback to parse this file
 				if(OnInclude != null)
 				{
 					OnInclude(this, includelump, clearerrors);
 
-					// Bail out on error
 					if(this.HasError) return false;
 				}
 			}
@@ -261,13 +229,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseGameInfo()
 		{
-			if(!NextTokenIs("{")) return false; // Finished with this file
+			if(!NextTokenIs("{")) return false;
 
 			while(SkipWhitespace(true))
 			{
@@ -275,33 +242,32 @@ namespace CodeImp.DoomBuilder.ZDoom
 				if(string.IsNullOrEmpty(token))
 				{
 					ReportError("Failed to find the end of GameInfo block");
-					return false; // Finished with this file
+					return false;
 				}
 
 				if(token == "}") break;
 
 				if(token.ToLowerInvariant() == "skyflatname")
 				{
-					if(!NextTokenIs("=")) return false; // Finished with this file
+					if(!NextTokenIs("=")) return false;
 					SkipWhitespace(true);
 					string skyflatname = StripQuotes(ReadToken());
 					if(string.IsNullOrEmpty(skyflatname))
 					{
 						ReportError("Expected SkyFlatName value");
-						return false; // Finished with this file
+						return false;
 					}
 
 					General.Map.Config.SkyFlatName = skyflatname.ToUpperInvariant();
 				}
 			}
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseDoomEdNums()
 		{
-			if(!NextTokenIs("{")) return false; // Finished with this file
+			if(!NextTokenIs("{")) return false;
 
 			while(SkipWhitespace(true))
 			{
@@ -309,52 +275,44 @@ namespace CodeImp.DoomBuilder.ZDoom
 				if(string.IsNullOrEmpty(token))
 				{
 					ReportError("Failed to find the end of DoomEdNums block");
-					return false; // Finished with this file
+					return false;
 				}
 
 				if(token == "}") break;
 
-				// First must be a number
 				int id;
 				if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out id))
 				{
-					// Not numeric!
 					ReportError("Expected DoomEdNums entry number, but got \"" + token + "\"");
-					return false; // Finished with this file
+					return false;
 				}
 
-				// Then "="
-				if(!NextTokenIs("=")) return false; // Finished with this file
+				if(!NextTokenIs("=")) return false;
 
-				// Then actor class
 				SkipWhitespace(false);
 				string classname = StripQuotes(ReadToken());
 				if(string.IsNullOrEmpty(classname))
 				{
 					ReportError("Expected DoomEdNums class definition");
-					return false; // Finished with this file
+					return false;
 				}
 
-				// Possible special and args. We'll skip them
 				for(int i = 0; i < 6; i++)
 				{
 					if(!NextTokenIs(",", false)) break;
 
-					// Read special name or arg value
 					if(!SkipWhitespace(true) || string.IsNullOrEmpty(ReadToken())) return false;
 				}
 
-				// Add to collection?
 				if(id != 0) doomednums[id] = classname.ToLowerInvariant();
 			}
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseSpawnNums()
 		{
-			if(!NextTokenIs("{")) return false; // Finished with this file
+			if(!NextTokenIs("{")) return false;
 
 			while(SkipWhitespace(true))
 			{
@@ -362,24 +320,20 @@ namespace CodeImp.DoomBuilder.ZDoom
 				if(string.IsNullOrEmpty(token))
 				{
 					ReportError("Failed to find the end of SpawnNums block");
-					return false; // Finished with this file
+					return false;
 				}
 
 				if(token == "}") break;
 
-				// First must be a number
 				int id;
 				if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out id))
 				{
-					// Not numeric!
 					ReportError("Expected SpawnNums number, but got \"" + token + "\"");
-					return false; // Finished with this file
+					return false;
 				}
 
-				// Then "="
-				if(!NextTokenIs("=")) return false; // Finished with this file
+				if(!NextTokenIs("=")) return false;
 
-				// Then actor class
 				SkipWhitespace(false);
 				token = StripQuotes(ReadToken());
 				if(string.IsNullOrEmpty(token))
@@ -388,20 +342,16 @@ namespace CodeImp.DoomBuilder.ZDoom
 					return false;
 				}
 
-				// Range check
 				if((id < General.Map.FormatInterface.MinThingType) || (id > General.Map.FormatInterface.MaxThingType))
 				{
-					// Out of bounds!
 					ReportError("\"" + token + "\" actor's spawn number must be between " 
 						+ General.Map.FormatInterface.MinThingType + " and " + General.Map.FormatInterface.MaxThingType);
-					return false; // Finished with this file
+					return false;
 				}
 
-				// Add to collection
 				spawnnums[id] = token.ToLowerInvariant();
 			}
 
-			// All done here
 			return true;
 		}
 
@@ -413,23 +363,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			bool classicformat = !NextTokenIs("{", false);
 			
-			// Track brace level
-			int bracelevel = (classicformat ? 0 : 1); // Track map block opening brace
+			int bracelevel = (classicformat ? 0 : 1);
 
-			// Parse required values
 			while(SkipWhitespace(true))
 			{
 				string token = ReadToken().ToLowerInvariant();
 				switch(token)
 				{
-					//TODO: are there any other blocks available in the classic format?..
 					case "map": case "defaultmap": case "adddefaultmap":
 						if(classicformat)
 						{
-							// We parsed too greadily, step back
 							DataStream.Seek(-token.Length - 1, SeekOrigin.Current);
 
-							// Finished with this block
 							return true;
 						}
 						else
@@ -478,19 +423,17 @@ namespace CodeImp.DoomBuilder.ZDoom
 						if(!ParseLightAttenuationMode()) return false;
 						break;
 
-                    // [ZZ]
                     case "pixelratio":
                         if (!ParsePixelRatio()) return false;
                         break;
 
-					// biwa
 					case "forceworldpanning":
 						mapinfo.ForceWorldPanning = true;
 						break;
 
-					case "}": return true; // Block end
+					case "}": return true;
 
-					case "{": // Skip inner blocks
+					case "{":
 						bracelevel++;
 						if(bracelevel > 1)
 						{
@@ -506,7 +449,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			// All done here
 			return true;
 		}
 
@@ -515,12 +457,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 			SkipWhitespace(true);
 			string token = StripQuotes(ReadToken());
 
-			// New format
 			if(token == "=")
 			{
 				SkipWhitespace(true);
 
-				// Should be sky texture name
 				token = StripQuotes(ReadToken());
 				bool gotcomma = (token.IndexOf(",", StringComparison.Ordinal) != -1);
 				if(gotcomma) token = token.Replace(",", "");
@@ -537,7 +477,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				else
 					mapinfo.Sky2 = skytexture;
 
-				// Check if we have scrollspeed
 				SkipWhitespace(true);
 				token = ReadToken();
 
@@ -553,7 +492,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					float scrollspeed = 0;
 					if(!ReadSignedFloat(token, ref scrollspeed))
 					{
-						// Not numeric!
 						ReportError("Expected " + skytype + " scroll speed value, but got \"" + token + "\"");
 						return false;
 					}
@@ -565,13 +503,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 				else
 				{
-					datastream.Seek(-token.Length - 1, SeekOrigin.Current); // Step back and try parsing this token again
+					datastream.Seek(-token.Length - 1, SeekOrigin.Current);
 				}
 			}
-			// Old format
 			else
 			{
-				// Token should be sky1/2 name
 				if(string.IsNullOrEmpty(token))
 				{
 					ReportError("Expected " + skytype + " texture name");
@@ -583,15 +519,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 				else
 					mapinfo.Sky2 = token.ToUpperInvariant();
 
-				// Try to read scroll speed
 				SkipWhitespace(true);
 				token = ReadToken();
 
 				float scrollspeed = 0;
 				if(!ReadSignedFloat(token, ref scrollspeed))
 				{
-					// Not numeric!
-					datastream.Seek(-token.Length - 1, SeekOrigin.Current); // Step back and try parsing this token again
+					datastream.Seek(-token.Length - 1, SeekOrigin.Current);
 					return true;
 				}
 
@@ -601,14 +535,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 					mapinfo.Sky2ScrollSpeed = scrollspeed;
 			}
 
-			// All done here
 			return true;
 		}
 
-		// Skybox = "<texture>"
 		private bool ParseSkybox()
 		{
-			// New format only!
 			if(!NextTokenIs("=")) return false;
 
 			SkipWhitespace(true);
@@ -623,7 +554,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			mapinfo.Sky1 = token.ToUpperInvariant();
 			mapinfo.Sky1ScrollSpeed = 0;
 
-			// All done here
 			return true;
 		}
 
@@ -632,14 +562,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 			SkipWhitespace(true);
 			string token = ReadToken();
 
-			// New format?
 			if(token == "=")
 			{
 				SkipWhitespace(true);
 				token = ReadToken();
 			}
 
-			// Get the color value
 			string colorval = StripQuotes(token).ToLowerInvariant().Replace(" ", "");
 
 			if(string.IsNullOrEmpty(colorval))
@@ -648,7 +576,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false;
 			}
 			
-			// Try to get the color...
 			PixelColor color = new PixelColor();
 			if(GetColorFromString(colorval, out color))
 			{
@@ -657,13 +584,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 				else
 					mapinfo.OutsideFogColor = color.ToColorValue();
 			}
-			else //...or not
+			else
 			{
 				ReportError("Failed to parse " + fadetype + " value from string \"" + colorval + "\"");
 				return false;
 			}
 
-			// All done here
 			return true;
 		}
 
@@ -672,7 +598,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			SkipWhitespace(true);
 			string token = ReadToken();
 
-			// New format
 			if(token == "=")
 			{
 				SkipWhitespace(true);
@@ -682,7 +607,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			int val = 0;
 			if(!ReadSignedInt(token, ref val))
 			{
-				// Not numeric!
 				ReportError("Expected " + shadetype + " value, but got \"" + token + "\"");
 				return false;
 			}
@@ -692,21 +616,19 @@ namespace CodeImp.DoomBuilder.ZDoom
 			else
 				mapinfo.HorizWallShade = General.Clamp(val, -255, 255);
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseFogDensity(string densitytype)
 		{
 			SkipWhitespace(true);
-			if(!NextTokenIs("=")) return false; // New format only
+			if(!NextTokenIs("=")) return false;
 			SkipWhitespace(true);
 			string token = StripQuotes(ReadToken());
 
             int val;
 			if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out val))
 			{
-				// Not numeric!
 				ReportError("Expected " + densitytype + " value, but got \"" + token + "\"");
 				return false;
 			}
@@ -714,64 +636,55 @@ namespace CodeImp.DoomBuilder.ZDoom
 			if(densitytype == "fogdensity") mapinfo.FogDensity = val;
 			else mapinfo.OutsideFogDensity = val;
 
-			// All done here
 			return true;
 		}
 
 		private bool ParseLightMode()
 		{
 			SkipWhitespace(true);
-			if(!NextTokenIs("=")) return false; // New format only
+			if(!NextTokenIs("=")) return false;
 			SkipWhitespace(true);
 			string token = ReadToken();
 
 			int val;
 			if(!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out val))
 			{
-				// Not numeric!
 				ReportError("Expected LightMode value, but got \"" + token + "\"");
 				return false;
 			}
 
-			// Store
 			mapinfo.LightMode = (MapInfo.GZDoomLightMode)val;
 
-			// All done here
 			return true;
 		} 
 		private bool ParseLightAttenuationMode()
 		{
 			SkipWhitespace(true);
-			if(!NextTokenIs("=")) return false; // New format only
+			if(!NextTokenIs("=")) return false;
 			SkipWhitespace(true);
 			string token = StripQuotes(ReadToken());
 
-			// Store
 			mapinfo.LightAttenuationMode = token;
 
-			// All done here
 			return true;
 		} 
 
         private bool ParsePixelRatio()
         {
             SkipWhitespace(true);
-            if (!NextTokenIs("=")) return false; // New format only
+            if (!NextTokenIs("=")) return false;
             SkipWhitespace(true);
             string token = ReadToken();
 
             float val;
             if (!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out val))
             {
-                // Not numeric!
                 ReportError("Expected PixelRatio value, but got \"" + token + "\"");
                 return false;
             }
 
-            // Store
             mapinfo.PixelRatio = val;
 
-            // All done here
             return true;
 
         }

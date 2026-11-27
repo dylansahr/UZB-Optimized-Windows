@@ -72,9 +72,6 @@ namespace CodeImp.DoomBuilder.Windows
             groupfloorceiling.SuspendLayout();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // label1
-            // 
             label1.Location = new System.Drawing.Point(271, 18);
             label1.Name = "label1";
 			label1.AutoSize = true;
@@ -82,9 +79,6 @@ namespace CodeImp.DoomBuilder.Windows
             label1.TabIndex = 15;
             label1.Text = "Floor";
             label1.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // label3
-            // 
             label3.Location = new System.Drawing.Point(363, 18);
             label3.Name = "label3";
 			label3.AutoSize = true;
@@ -92,9 +86,6 @@ namespace CodeImp.DoomBuilder.Windows
             label3.TabIndex = 14;
             label3.Text = "Ceiling";
             label3.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            // 
-            // groupeffect
-            // 
             groupeffect.BackColor = System.Drawing.Color.Transparent;
             groupeffect.Controls.Add(this.browseeffect);
             groupeffect.Controls.Add(this.effect);
@@ -106,9 +97,6 @@ namespace CodeImp.DoomBuilder.Windows
             groupeffect.TabIndex = 1;
             groupeffect.TabStop = false;
             groupeffect.Text = "Effect and identification";
-            // 
-            // browseeffect
-            // 
             this.browseeffect.Image = global::CodeImp.DoomBuilder.Properties.Resources.List;
             this.browseeffect.Location = new System.Drawing.Point(402, 26);
             this.browseeffect.Name = "browseeffect";
@@ -117,9 +105,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.browseeffect.Text = " ";
             this.browseeffect.UseVisualStyleBackColor = true;
             this.browseeffect.Click += new System.EventHandler(this.browseeffect_Click);
-            // 
-            // effect
-            // 
             this.effect.BackColor = System.Drawing.Color.Transparent;
             this.effect.Cursor = System.Windows.Forms.Cursors.Default;
             this.effect.Empty = false;
@@ -130,9 +115,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.effect.Size = new System.Drawing.Size(335, 21);
             this.effect.TabIndex = 0;
             this.effect.Value = 402;
-            // 
-            // label8
-            // 
             label8.AutoSize = true;
             label8.Location = new System.Drawing.Point(12, 31);
             label8.Name = "label8";
@@ -140,16 +122,10 @@ namespace CodeImp.DoomBuilder.Windows
             label8.Size = new System.Drawing.Size(45, 13);
             label8.TabIndex = 0;
             label8.Text = "Special:";
-            // 
-            // tagSelector
-            // 
             this.tagSelector.Location = new System.Drawing.Point(19, 52);
             this.tagSelector.Name = "tagSelector";
             this.tagSelector.Size = new System.Drawing.Size(414, 34);
             this.tagSelector.TabIndex = 0;
-            // 
-            // label9
-            // 
             label9.AutoSize = true;
             label9.Location = new System.Drawing.Point(16, 159);
             label9.Name = "label9";
@@ -158,9 +134,6 @@ namespace CodeImp.DoomBuilder.Windows
             label9.TabIndex = 2;
             label9.Text = "Brightness:";
             label9.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // groupfloorceiling
-            // 
             groupfloorceiling.BackColor = System.Drawing.Color.Transparent;
             groupfloorceiling.Controls.Add(label7);
             groupfloorceiling.Controls.Add(label5);
@@ -182,9 +155,6 @@ namespace CodeImp.DoomBuilder.Windows
             groupfloorceiling.TabIndex = 0;
             groupfloorceiling.TabStop = false;
             groupfloorceiling.Text = "Floor and ceiling ";
-            // 
-            // label7
-            // 
             label7.AutoSize = true;
             label7.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             label7.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -196,9 +166,6 @@ namespace CodeImp.DoomBuilder.Windows
             label7.TextAlign = System.Drawing.ContentAlignment.TopRight;
             this.tooltip.SetToolTip(label7, "Changes floor and ceiling height by given value.\r\nUse \"++\" to raise by sector hei" +
         "ght.\r\nUse \"--\" to lower by sector height.");
-			// 
-			// label5
-			// 
 			label5.AutoSize = true;
 			label5.Location = new System.Drawing.Point(29, 70);
 			label5.Name = "label5";
@@ -206,9 +173,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label5.TabIndex = 17;
 			label5.Text = "Floor height:";
 			label5.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label6
-			// 
 			label6.AutoSize = true;
 			label6.Location = new System.Drawing.Point(21, 40);
 			label6.Name = "label6";
@@ -216,9 +180,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label6.TabIndex = 19;
 			label6.Text = "Ceiling height:";
 			label6.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// heightoffset
-			// 
 			this.heightoffset.AllowDecimal = false;
 			this.heightoffset.AllowExpressions = true;
 			this.heightoffset.AllowNegative = true;
@@ -235,9 +196,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.heightoffset.StepValues = null;
 			this.heightoffset.TabIndex = 26;
 			this.heightoffset.WhenTextChanged += new System.EventHandler(this.heightoffset_WhenTextChanged);
-			// 
-			// brightness
-			// 
 			this.brightness.AllowDecimal = false;
 			this.brightness.AllowExpressions = false;
 			this.brightness.AllowNegative = true;
@@ -254,9 +212,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.brightness.StepValues = null;
 			this.brightness.TabIndex = 24;
 			this.brightness.WhenTextChanged += new System.EventHandler(this.brightness_WhenTextChanged);
-			// 
-			// ceilingheight
-			// 
 			this.ceilingheight.AllowDecimal = false;
 			this.ceilingheight.AllowExpressions = true;
 			this.ceilingheight.AllowNegative = true;
@@ -273,9 +228,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.ceilingheight.StepValues = null;
 			this.ceilingheight.TabIndex = 22;
 			this.ceilingheight.WhenTextChanged += new System.EventHandler(this.ceilingheight_TextChanged);
-			// 
-			// label2
-			// 
 			label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			label2.Location = new System.Drawing.Point(196, 16);
 			label2.Name = "label2";
@@ -284,9 +236,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label2.TabIndex = 15;
 			label2.Text = "Floor";
 			label2.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-			// 
-			// sectorheightlabel
-			// 
 			this.sectorheightlabel.AutoSize = true;
 			this.sectorheightlabel.Location = new System.Drawing.Point(21, 130);
 			this.sectorheightlabel.Name = "sectorheightlabel";
@@ -294,9 +243,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.sectorheightlabel.TabIndex = 20;
 			this.sectorheightlabel.Text = "Sector height:";
 			this.sectorheightlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label4
-			// 
 			label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			label4.Location = new System.Drawing.Point(316, 16);
 			label4.Name = "label4";
@@ -305,18 +251,12 @@ namespace CodeImp.DoomBuilder.Windows
 			label4.TabIndex = 14;
 			label4.Text = "Ceiling";
 			label4.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-			// 
-			// sectorheight
-			// 
 			this.sectorheight.AutoSize = true;
 			this.sectorheight.Location = new System.Drawing.Point(100, 130);
 			this.sectorheight.Name = "sectorheight";
 			this.sectorheight.Size = new System.Drawing.Size(13, 13);
 			this.sectorheight.TabIndex = 21;
 			this.sectorheight.Text = "0";
-			// 
-			// floortex
-			// 
 			this.floortex.Location = new System.Drawing.Point(196, 35);
 			this.floortex.MultipleTextures = false;
 			this.floortex.Name = "floortex";
@@ -324,9 +264,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.floortex.TabIndex = 2;
 			this.floortex.TextureName = "";
 			this.floortex.OnValueChanged += new System.EventHandler(this.floortex_OnValueChanged);
-			// 
-			// floorheight
-			// 
 			this.floorheight.AllowDecimal = false;
 			this.floorheight.AllowExpressions = true;
 			this.floorheight.AllowNegative = true;
@@ -343,9 +280,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.floorheight.StepValues = null;
 			this.floorheight.TabIndex = 23;
 			this.floorheight.WhenTextChanged += new System.EventHandler(this.floorheight_TextChanged);
-			// 
-			// ceilingtex
-			// 
 			this.ceilingtex.Location = new System.Drawing.Point(316, 35);
 			this.ceilingtex.MultipleTextures = false;
 			this.ceilingtex.Name = "ceilingtex";
@@ -353,9 +287,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.ceilingtex.TabIndex = 3;
 			this.ceilingtex.TextureName = "";
 			this.ceilingtex.OnValueChanged += new System.EventHandler(this.ceilingtex_OnValueChanged);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(344, 302);
@@ -365,9 +296,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(226, 302);
 			this.apply.Name = "apply";
@@ -376,9 +304,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// panel1
-			// 
 			this.panel1.BackColor = System.Drawing.SystemColors.Control;
 			this.panel1.Controls.Add(groupfloorceiling);
 			this.panel1.Controls.Add(groupeffect);
@@ -386,16 +311,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.panel1.Name = "panel1";
 			this.panel1.Size = new System.Drawing.Size(443, 290);
 			this.panel1.TabIndex = 3;
-			// 
-			// tooltip
-			// 
 			this.tooltip.AutomaticDelay = 10;
 			this.tooltip.AutoPopDelay = 10000;
 			this.tooltip.InitialDelay = 10;
 			this.tooltip.ReshowDelay = 100;
-			// 
-			// SectorEditForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

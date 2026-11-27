@@ -2,15 +2,15 @@
 {
 	partial class CurveLinedefsOptionsPanel
 	{
-		/// <summary> 
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary> 
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if(disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Component Designer generated code
 
-		/// <summary> 
-		/// Required method for Designer support - do not modify 
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.toolstrip = new System.Windows.Forms.ToolStrip();
@@ -44,9 +44,6 @@
 			this.cancel = new System.Windows.Forms.ToolStripButton();
 			this.toolstrip.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// toolstrip
-			// 
 			this.toolstrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.vertslabel,
             this.verts,
@@ -66,15 +63,9 @@
 			this.toolstrip.Size = new System.Drawing.Size(760, 25);
 			this.toolstrip.TabIndex = 0;
 			this.toolstrip.Text = "toolStrip1";
-			// 
-			// vertslabel
-			// 
 			this.vertslabel.Name = "vertslabel";
 			this.vertslabel.Size = new System.Drawing.Size(53, 22);
 			this.vertslabel.Text = "Vertices: ";
-			// 
-			// verts
-			// 
 			this.verts.AutoSize = false;
 			this.verts.Increment = new decimal(new int[] {
             1,
@@ -101,15 +92,9 @@
             0,
             0});
 			this.verts.ValueChanged += new System.EventHandler(this.OnUIValuesChanged);
-			// 
-			// distancelabel
-			// 
 			this.distancelabel.Name = "distancelabel";
 			this.distancelabel.Size = new System.Drawing.Size(55, 22);
 			this.distancelabel.Text = "Distance:";
-			// 
-			// distance
-			// 
 			this.distance.AutoSize = false;
 			this.distance.Increment = new decimal(new int[] {
             8,
@@ -136,15 +121,9 @@
             0,
             0});
 			this.distance.ValueChanged += new System.EventHandler(this.OnUIValuesChanged);
-			// 
-			// anglelabel
-			// 
 			this.anglelabel.Name = "anglelabel";
 			this.anglelabel.Size = new System.Drawing.Size(41, 22);
 			this.anglelabel.Text = "Angle:";
-			// 
-			// angle
-			// 
 			this.angle.AutoSize = false;
 			this.angle.Increment = new decimal(new int[] {
             5,
@@ -171,9 +150,6 @@
             0,
             0});
 			this.angle.ValueChanged += new System.EventHandler(this.OnUIValuesChanged);
-			// 
-			// flip
-			// 
 			this.flip.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.flip.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Flip;
 			this.flip.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -181,9 +157,6 @@
 			this.flip.Size = new System.Drawing.Size(23, 22);
 			this.flip.Text = "Flip Curve";
 			this.flip.Click += new System.EventHandler(this.flip_Click);
-			// 
-			// reset
-			// 
 			this.reset.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.reset.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Reset;
 			this.reset.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -192,14 +165,8 @@
 			this.reset.Size = new System.Drawing.Size(23, 22);
 			this.reset.Text = "Reset";
 			this.reset.Click += new System.EventHandler(this.reset_Click);
-			// 
-			// separator1
-			// 
 			this.separator1.Name = "separator1";
 			this.separator1.Size = new System.Drawing.Size(6, 25);
-			// 
-			// fixedcurve
-			// 
 			this.fixedcurve.CheckOnClick = true;
 			this.fixedcurve.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.DrawCurveMode;
 			this.fixedcurve.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -208,14 +175,8 @@
 			this.fixedcurve.Size = new System.Drawing.Size(129, 22);
 			this.fixedcurve.Text = "Fixed circular curve";
 			this.fixedcurve.CheckedChanged += new System.EventHandler(this.fixedcurve_CheckedChanged);
-			// 
-			// separator2
-			// 
 			this.separator2.Name = "separator2";
 			this.separator2.Size = new System.Drawing.Size(6, 25);
-			// 
-			// apply
-			// 
 			this.apply.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.apply.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Check;
 			this.apply.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -224,9 +185,6 @@
 			this.apply.Size = new System.Drawing.Size(23, 22);
 			this.apply.Text = "Apply";
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.cancel.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Close;
 			this.cancel.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -234,9 +192,6 @@
 			this.cancel.Size = new System.Drawing.Size(23, 22);
 			this.cancel.Text = "Cancel";
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// CurveLinedefsOptionsPanel
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.toolstrip);

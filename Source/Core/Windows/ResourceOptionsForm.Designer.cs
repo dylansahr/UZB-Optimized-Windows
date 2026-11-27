@@ -70,36 +70,24 @@ namespace CodeImp.DoomBuilder.Windows
 			this.checkingloader.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// label1
-			// 
 			label1.AutoSize = true;
 			label1.Location = new System.Drawing.Point(15, 20);
 			label1.Name = "label1";
 			label1.Size = new System.Drawing.Size(104, 13);
 			label1.TabIndex = 0;
 			label1.Text = "WAD File Resource:";
-			// 
-			// label2
-			// 
 			label2.AutoSize = true;
 			label2.Location = new System.Drawing.Point(15, 20);
 			label2.Name = "label2";
 			label2.Size = new System.Drawing.Size(101, 13);
 			label2.TabIndex = 3;
 			label2.Text = "Directory Resource:";
-			// 
-			// label3
-			// 
 			label3.AutoSize = true;
 			label3.Location = new System.Drawing.Point(15, 20);
 			label3.Name = "label3";
 			label3.Size = new System.Drawing.Size(163, 13);
 			label3.TabIndex = 3;
 			label3.Text = "PK3, PKE, or PK7 File Resource:";
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -113,9 +101,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabs.SelectedIndex = 0;
 			this.tabs.Size = new System.Drawing.Size(379, 237);
 			this.tabs.TabIndex = 0;
-			// 
-			// wadfiletab
-			// 
 			this.wadfiletab.Controls.Add(this.label6);
 			this.wadfiletab.Controls.Add(this.strictpatches);
 			this.wadfiletab.Controls.Add(this.browsewad);
@@ -129,17 +114,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.wadfiletab.TabIndex = 0;
 			this.wadfiletab.Text = "From WAD File";
 			this.wadfiletab.UseVisualStyleBackColor = true;
-			// 
-			// label6
-			// 
 			this.label6.Location = new System.Drawing.Point(14, 102);
 			this.label6.Name = "label6";
 			this.label6.Size = new System.Drawing.Size(339, 58);
 			this.label6.TabIndex = 0;
 			this.label6.Text = resources.GetString("label6.Text");
-			// 
-			// strictpatches
-			// 
 			this.strictpatches.AutoSize = true;
 			this.strictpatches.Location = new System.Drawing.Point(17, 72);
 			this.strictpatches.Name = "strictpatches";
@@ -147,9 +126,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.strictpatches.TabIndex = 3;
 			this.strictpatches.Text = "Strictly load patches between P_START and P_END only";
 			this.strictpatches.UseVisualStyleBackColor = true;
-			// 
-			// browsewad
-			// 
 			this.browsewad.Image = global::CodeImp.DoomBuilder.Properties.Resources.Folder;
 			this.browsewad.Location = new System.Drawing.Point(325, 35);
 			this.browsewad.Name = "browsewad";
@@ -159,9 +135,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browsewad.Text = " ";
 			this.browsewad.UseVisualStyleBackColor = true;
 			this.browsewad.Click += new System.EventHandler(this.browsewad_Click);
-			// 
-			// wadlocation
-			// 
 			this.wadlocation.Location = new System.Drawing.Point(17, 37);
 			this.wadlocation.Name = "wadlocation";
 			this.wadlocation.ReadOnly = true;
@@ -169,9 +142,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.wadlocation.TabIndex = 1;
 			this.wadlocation.TabStop = false;
 			this.wadlocation.Enter += new System.EventHandler(this.wadlocation_Enter);
-			// 
-			// directorytab
-			// 
 			this.directorytab.Controls.Add(this.pke_directorylink);
 			this.directorytab.Controls.Add(this.pk3_directorylink);
 			this.directorytab.Controls.Add(this.dir_flats);
@@ -187,9 +157,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.directorytab.TabIndex = 1;
 			this.directorytab.Text = "From Directory";
 			this.directorytab.UseVisualStyleBackColor = true;
-			// 
-			// pke_directorylink
-			// 
 			this.pke_directorylink.LinkArea = new System.Windows.Forms.LinkArea(31, 32);
 			this.pke_directorylink.LinkColor = System.Drawing.SystemColors.HotTrack;
 			this.pke_directorylink.Location = new System.Drawing.Point(15, 173);
@@ -200,9 +167,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pke_directorylink.Text = "Alternatively, you may use the Eternity PKE directory structure.";
 			this.pke_directorylink.UseCompatibleTextRendering = true;
 			this.pke_directorylink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.pke_link_Click);
-			// 
-			// pk3_directorylink
-			// 
 			this.pk3_directorylink.LinkArea = new System.Windows.Forms.LinkArea(26, 29);
 			this.pk3_directorylink.LinkColor = System.Drawing.SystemColors.HotTrack;
 			this.pk3_directorylink.Location = new System.Drawing.Point(14, 127);
@@ -214,9 +178,6 @@ namespace CodeImp.DoomBuilder.Windows
     " the options above to load texture or flat images from the directory root.";
 			this.pk3_directorylink.UseCompatibleTextRendering = true;
 			this.pk3_directorylink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.pk3_link_Click);
-			// 
-			// dir_flats
-			// 
 			this.dir_flats.AutoSize = true;
 			this.dir_flats.Location = new System.Drawing.Point(17, 98);
 			this.dir_flats.Name = "dir_flats";
@@ -224,9 +185,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.dir_flats.TabIndex = 4;
 			this.dir_flats.Text = "Load images in directory root as flats";
 			this.dir_flats.UseVisualStyleBackColor = true;
-			// 
-			// dir_textures
-			// 
 			this.dir_textures.AutoSize = true;
 			this.dir_textures.Location = new System.Drawing.Point(17, 72);
 			this.dir_textures.Name = "dir_textures";
@@ -234,9 +192,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.dir_textures.TabIndex = 3;
 			this.dir_textures.Text = "Load images in directory root as textures";
 			this.dir_textures.UseVisualStyleBackColor = true;
-			// 
-			// browsedir
-			// 
 			this.browsedir.Image = global::CodeImp.DoomBuilder.Properties.Resources.Folder;
 			this.browsedir.Location = new System.Drawing.Point(315, 35);
 			this.browsedir.Name = "browsedir";
@@ -245,9 +200,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browsedir.TabIndex = 2;
 			this.browsedir.UseVisualStyleBackColor = true;
 			this.browsedir.Click += new System.EventHandler(this.browsedir_Click);
-			// 
-			// dirlocation
-			// 
 			this.dirlocation.BackColor = System.Drawing.SystemColors.Control;
 			this.dirlocation.Location = new System.Drawing.Point(17, 37);
 			this.dirlocation.Name = "dirlocation";
@@ -256,9 +208,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.dirlocation.TabIndex = 0;
 			this.dirlocation.TabStop = false;
 			this.dirlocation.Enter += new System.EventHandler(this.dirlocation_Enter);
-			// 
-			// pk3filetab
-			// 
 			this.pk3filetab.Controls.Add(this.pkelink);
 			this.pk3filetab.Controls.Add(this.pk3link);
 			this.pk3filetab.Controls.Add(this.browsepk3);
@@ -271,9 +220,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pk3filetab.TabIndex = 2;
 			this.pk3filetab.Text = "From PK3/PKE/PK7";
 			this.pk3filetab.UseVisualStyleBackColor = true;
-			// 
-			// pkelink
-			// 
 			this.pkelink.LinkArea = new System.Windows.Forms.LinkArea(42, 36);
 			this.pkelink.LinkColor = System.Drawing.SystemColors.HotTrack;
 			this.pkelink.Location = new System.Drawing.Point(15, 111);
@@ -284,9 +230,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pkelink.Text = "PKE archive files are expected to use the Eternity archive directory structure.";
 			this.pkelink.UseCompatibleTextRendering = true;
 			this.pkelink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.pke_link_Click);
-			// 
-			// pk3link
-			// 
 			this.pk3link.LinkArea = new System.Windows.Forms.LinkArea(50, 33);
 			this.pk3link.LinkColor = System.Drawing.SystemColors.HotTrack;
 			this.pk3link.Location = new System.Drawing.Point(15, 72);
@@ -298,9 +241,6 @@ namespace CodeImp.DoomBuilder.Windows
     "re.";
 			this.pk3link.UseCompatibleTextRendering = true;
 			this.pk3link.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.pk3_link_Click);
-			// 
-			// browsepk3
-			// 
 			this.browsepk3.Image = global::CodeImp.DoomBuilder.Properties.Resources.Folder;
 			this.browsepk3.Location = new System.Drawing.Point(325, 35);
 			this.browsepk3.Name = "browsepk3";
@@ -309,9 +249,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browsepk3.TabIndex = 1;
 			this.browsepk3.UseVisualStyleBackColor = true;
 			this.browsepk3.Click += new System.EventHandler(this.browsepk3_Click);
-			// 
-			// pk3location
-			// 
 			this.pk3location.Location = new System.Drawing.Point(17, 37);
 			this.pk3location.Name = "pk3location";
 			this.pk3location.ReadOnly = true;
@@ -319,9 +256,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pk3location.TabIndex = 0;
 			this.pk3location.TabStop = false;
 			this.pk3location.Enter += new System.EventHandler(this.pk3location_Enter);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(272, 330);
@@ -331,9 +265,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(154, 330);
 			this.apply.Name = "apply";
@@ -342,20 +273,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// wadfiledialog
-			// 
 			this.wadfiledialog.Filter = "Doom WAD Files (*.wad;*.iwad)|*.wad;*.iwad";
 			this.wadfiledialog.Title = "Browse WAD File";
-			// 
-			// pk3filedialog
-			// 
 			this.pk3filedialog.Filter = "Doom PK3/PKE/PK7 Files (*.pk3;*.pke;*.pk7;*.ipk3;*.ipk7)|*.pk3;*.pke;*.pk7;*.ipk3" +
     ";*.ipk7";
 			this.pk3filedialog.Title = "Browse PK3, PKE, or PK7 File";
-			// 
-			// notfortesting
-			// 
 			this.notfortesting.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.notfortesting.AutoSize = true;
 			this.notfortesting.Location = new System.Drawing.Point(12, 260);
@@ -364,9 +286,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.notfortesting.TabIndex = 3;
 			this.notfortesting.Text = "Exclude this resource from testing parameters";
 			this.notfortesting.UseVisualStyleBackColor = true;
-			// 
-			// checkingloader
-			// 
 			this.checkingloader.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.checkingloader.BackColor = System.Drawing.SystemColors.Info;
@@ -380,9 +299,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.checkingloader.Size = new System.Drawing.Size(372, 32);
 			this.checkingloader.TabIndex = 4;
 			this.checkingloader.Visible = false;
-			// 
-			// pictureBox1
-			// 
 			this.pictureBox1.Image = global::CodeImp.DoomBuilder.Properties.Resources.Loader;
 			this.pictureBox1.InitialImage = global::CodeImp.DoomBuilder.Properties.Resources.Loader;
 			this.pictureBox1.Location = new System.Drawing.Point(8, 7);
@@ -390,18 +306,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pictureBox1.Size = new System.Drawing.Size(16, 16);
 			this.pictureBox1.TabIndex = 2;
 			this.pictureBox1.TabStop = false;
-			// 
-			// label4
-			// 
 			this.label4.AutoSize = true;
 			this.label4.Location = new System.Drawing.Point(29, 8);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(176, 13);
 			this.label4.TabIndex = 0;
 			this.label4.Text = "Please wait, checking the archive...";
-			// 
-			// ResourceOptionsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

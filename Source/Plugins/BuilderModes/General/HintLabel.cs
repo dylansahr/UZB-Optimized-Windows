@@ -13,23 +13,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			label.Color = textcolor;
 		}
 
-		// We don't want any changes here
 		protected override void UpdateText() { }
 
 		public override void Move(Vector2D start, Vector2D end)
 		{
-			// Store before making any adjustments to start/end...
 			this.start = start;
 			this.end = end;
 
-			// Check if start/end point is on screen...
 			Vector2D lt = General.Map.Renderer2D.DisplayToMap(new Vector2D(0.0f, General.Interface.Display.Size.Height));
 			Vector2D rb = General.Map.Renderer2D.DisplayToMap(new Vector2D(General.Interface.Display.Size.Width, 0.0f));
 			RectangleF viewport = new RectangleF((float)lt.x, (float)lt.y, (float)(rb.x - lt.x), (float)(rb.y - lt.y));
 			bool startvisible = viewport.Contains((float)start.x, (float)start.y);
 			bool endvisible = viewport.Contains((float)end.x, (float)end.y);
 
-			// Get visile area
 			if(!startvisible || !endvisible)
 			{
 				double minx = Math.Min(start.x, end.x);

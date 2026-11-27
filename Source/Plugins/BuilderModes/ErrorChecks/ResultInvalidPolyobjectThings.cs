@@ -28,7 +28,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultInvalidPolyobjectThings(List<Thing> things, string details) 
 		{
-			// Initialize
 			this.things = things;
 			this.hidden = true;
 			foreach(Thing t in things)
@@ -55,7 +54,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -71,13 +69,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return thingsinfo;
 		}
 
-		// Rendering
 		public override void RenderOverlaySelection(IRenderer2D renderer) 
 		{
 			foreach(Thing thing in things)

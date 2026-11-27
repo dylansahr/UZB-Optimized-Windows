@@ -22,29 +22,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called to test if the item should be displayed
 		public override bool DetermineVisiblity() 
 		{
 			return General.Map.Config.SidedefFlags.Count > 0;
 		}
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue) 
 		{
 			return FlagsForm.ShowDialog(Form.ActiveForm, initialvalue, General.Map.Config.SidedefFlags);
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection) 
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Where to search?
 			ICollection<Sidedef> list = withinselection ? General.Map.Map.GetSidedefsFromSelectedLinedefs(true) : General.Map.Map.Sidedefs;
 
-			// Find what? (mxd)
 			Dictionary<string, bool> findflagslist = new Dictionary<string, bool>();
 			foreach(string flag in value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) 
 			{
@@ -64,7 +57,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return objs.ToArray();
 			}
 
-			// Replace with what? (mxd)
 			Dictionary<string, bool> replaceflagslist = new Dictionary<string, bool>();
 			if(replace) 
 			{
@@ -88,15 +80,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Go for all linedefs
 			foreach(Sidedef sd in list) 
 			{
 				bool match = true;
 
-				// Parse the value string...
 				foreach(KeyValuePair<string, bool> group in findflagslist) 
 				{
-					// ...and check if the flag doesn't match
 					if(group.Value != sd.IsFlagSet(group.Key))
 					{
 						match = false;
@@ -104,19 +93,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Flags matches?
 				if(match) 
 				{
 					string side = sd.IsFront ? "front" : "back";
 					
-					// Replace flags (mxd)
 					if(replace) 
 					{
-						// Set new flags
 						foreach(KeyValuePair<string, bool> group in replaceflagslist) sd.SetFlag(group.Key, group.Value);
 					}
 
-					// Add to list
 					objs.Add(new FindReplaceObject(sd, "Sidedef " + sd.Index + " (" + side + ")"));
 				}
 			}

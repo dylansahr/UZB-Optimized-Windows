@@ -36,9 +36,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.lbTitle.AutoSize = true;
 			this.btnClose = new System.Windows.Forms.Button();
 			this.SuspendLayout();
-			// 
-			// lbText
-			// 
 			this.lbText.AutoSize = true;
 			this.lbText.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.lbText.Location = new System.Drawing.Point(48, 28);
@@ -47,17 +44,11 @@ namespace CodeImp.DoomBuilder.Controls
 			this.lbText.Size = new System.Drawing.Size(46, 18);
 			this.lbText.TabIndex = 0;
 			this.lbText.Text = "label1";
-			// 
-			// icon
-			// 
 			this.icon.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
 			this.icon.Location = new System.Drawing.Point(10, 10);
 			this.icon.Name = "icon";
 			this.icon.Size = new System.Drawing.Size(32, 32);
 			this.icon.TabIndex = 1;
-			// 
-			// lbTitle
-			// 
 			this.lbTitle.AutoSize = true;
 			this.lbTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.lbTitle.Location = new System.Drawing.Point(48, 10);
@@ -65,9 +56,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.lbTitle.Size = new System.Drawing.Size(40, 18);
 			this.lbTitle.TabIndex = 2;
 			this.lbTitle.Text = "Title";
-			// 
-			// btnClose
-			// 
 			this.btnClose.BackgroundImage = global::CodeImp.DoomBuilder.Properties.Resources.Close;
 			this.btnClose.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
 			this.btnClose.Location = new System.Drawing.Point(385, 3);
@@ -76,9 +64,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.btnClose.TabIndex = 3;
 			this.btnClose.UseVisualStyleBackColor = true;
 			this.btnClose.Click += new System.EventHandler(this.btnClose_Click);
-			// 
-			// ToastControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.BackColor = System.Drawing.SystemColors.Control;

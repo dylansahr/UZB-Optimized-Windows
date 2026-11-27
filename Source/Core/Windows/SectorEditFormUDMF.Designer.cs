@@ -228,9 +228,6 @@
 			this.tabcomment.SuspendLayout();
 			this.tabcustom.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// groupaction
-			// 
 			groupaction.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			groupaction.Controls.Add(this.tagsselector);
@@ -240,16 +237,10 @@
 			groupaction.TabIndex = 2;
 			groupaction.TabStop = false;
 			groupaction.Text = " Identification ";
-			// 
-			// tagsselector
-			// 
 			this.tagsselector.Location = new System.Drawing.Point(6, 15);
 			this.tagsselector.Name = "tagsselector";
 			this.tagsselector.Size = new System.Drawing.Size(545, 60);
 			this.tagsselector.TabIndex = 0;
-			// 
-			// groupeffect
-			// 
 			groupeffect.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			groupeffect.Controls.Add(this.fogdensity);
@@ -270,9 +261,6 @@
 			groupeffect.TabIndex = 1;
 			groupeffect.TabStop = false;
 			groupeffect.Text = " Effects ";
-			// 
-			// fogdensity
-			// 
 			this.fogdensity.AllowDecimal = false;
 			this.fogdensity.AllowExpressions = false;
 			this.fogdensity.AllowNegative = false;
@@ -290,9 +278,6 @@
 			this.fogdensity.TabIndex = 10;
 			this.fogdensity.Tag = "fogdensity";
 			this.fogdensity.WhenTextChanged += new System.EventHandler(this.fogdensity_WhenTextChanged);
-			// 
-			// label4
-			// 
 			label4.AutoSize = true;
 			label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			label4.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -304,9 +289,6 @@
 			label4.Text = "Fog density:";
 			label4.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.tooltip.SetToolTip(label4, resources.GetString("label4.ToolTip"));
-			// 
-			// soundsequence
-			// 
 			this.soundsequence.FormattingEnabled = true;
 			this.soundsequence.Location = new System.Drawing.Point(350, 48);
 			this.soundsequence.Name = "soundsequence";
@@ -315,9 +297,6 @@
 			this.soundsequence.Tag = "soundsequence";
 			this.soundsequence.TextChanged += new System.EventHandler(this.soundsequence_TextChanged);
 			this.soundsequence.MouseDown += new System.Windows.Forms.MouseEventHandler(this.soundsequence_MouseDown);
-			// 
-			// resetsoundsequence
-			// 
 			this.resetsoundsequence.Image = ((System.Drawing.Image)(resources.GetObject("resetsoundsequence.Image")));
 			this.resetsoundsequence.Location = new System.Drawing.Point(523, 46);
 			this.resetsoundsequence.Name = "resetsoundsequence";
@@ -328,9 +307,6 @@
 			this.tooltip.SetToolTip(this.resetsoundsequence, "Reset");
 			this.resetsoundsequence.UseVisualStyleBackColor = true;
 			this.resetsoundsequence.Click += new System.EventHandler(this.resetsoundsequence_Click);
-			// 
-			// brightness
-			// 
 			this.brightness.AllowDecimal = false;
 			this.brightness.AllowExpressions = false;
 			this.brightness.AllowNegative = false;
@@ -347,9 +323,6 @@
 			this.brightness.StepValues = null;
 			this.brightness.TabIndex = 4;
 			this.brightness.WhenTextChanged += new System.EventHandler(this.brightness_WhenTextChanged);
-			// 
-			// label14
-			// 
 			label14.AutoSize = true;
 			label14.Location = new System.Drawing.Point(253, 52);
 			label14.Name = "label14";
@@ -357,18 +330,12 @@
 			label14.TabIndex = 11;
 			label14.Tag = "soundsequence";
 			label14.Text = "Sound sequence:";
-			// 
-			// label9
-			// 
 			label9.AutoSize = true;
 			label9.Location = new System.Drawing.Point(21, 51);
 			label9.Name = "label9";
 			label9.Size = new System.Drawing.Size(59, 13);
 			label9.TabIndex = 3;
 			label9.Text = "Brightness:";
-			// 
-			// gravity
-			// 
 			this.gravity.AllowDecimal = true;
 			this.gravity.AllowExpressions = false;
 			this.gravity.AllowNegative = true;
@@ -385,9 +352,6 @@
 			this.gravity.StepValues = null;
 			this.gravity.TabIndex = 6;
 			this.gravity.Tag = "gravity";
-			// 
-			// label2
-			// 
 			label2.AutoSize = true;
 			label2.Location = new System.Drawing.Point(37, 79);
 			label2.Name = "label2";
@@ -396,9 +360,6 @@
 			label2.Tag = "gravity";
 			label2.Text = "Gravity:";
 			label2.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// browseeffect
-			// 
 			this.browseeffect.Image = ((System.Drawing.Image)(resources.GetObject("browseeffect.Image")));
 			this.browseeffect.Location = new System.Drawing.Point(523, 16);
 			this.browseeffect.Name = "browseeffect";
@@ -407,9 +368,6 @@
 			this.browseeffect.Text = " ";
 			this.browseeffect.UseVisualStyleBackColor = true;
 			this.browseeffect.Click += new System.EventHandler(this.browseeffect_Click);
-			// 
-			// effect
-			// 
 			this.effect.BackColor = System.Drawing.Color.Transparent;
 			this.effect.Cursor = System.Windows.Forms.Cursors.Default;
 			this.effect.Empty = false;
@@ -420,18 +378,12 @@
 			this.effect.Size = new System.Drawing.Size(428, 21);
 			this.effect.TabIndex = 1;
 			this.effect.Value = 402;
-			// 
-			// label8
-			// 
 			label8.AutoSize = true;
 			label8.Location = new System.Drawing.Point(35, 22);
 			label8.Name = "label8";
 			label8.Size = new System.Drawing.Size(45, 13);
 			label8.TabIndex = 0;
 			label8.Text = "Special:";
-			// 
-			// groupfloorceiling
-			// 
 			groupfloorceiling.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			groupfloorceiling.Controls.Add(label15);
@@ -448,9 +400,6 @@
 			groupfloorceiling.TabIndex = 0;
 			groupfloorceiling.TabStop = false;
 			groupfloorceiling.Text = " Heights ";
-			// 
-			// label15
-			// 
 			label15.AutoSize = true;
 			label15.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			label15.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -462,9 +411,6 @@
 			label15.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.tooltip.SetToolTip(label15, "Changes floor and ceiling height by given value.\r\nUse \"++\" to raise by sector hei" +
         "ght.\r\nUse \"--\" to lower by sector height.");
-			// 
-			// label6
-			// 
 			label6.AutoSize = true;
 			label6.Location = new System.Drawing.Point(10, 23);
 			label6.Name = "label6";
@@ -472,9 +418,6 @@
 			label6.TabIndex = 0;
 			label6.Text = "Ceiling height:";
 			label6.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label5
-			// 
 			label5.AutoSize = true;
 			label5.Location = new System.Drawing.Point(18, 53);
 			label5.Name = "label5";
@@ -482,9 +425,6 @@
 			label5.TabIndex = 2;
 			label5.Text = "Floor height:";
 			label5.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// heightoffset
-			// 
 			this.heightoffset.AllowDecimal = false;
 			this.heightoffset.AllowExpressions = true;
 			this.heightoffset.AllowNegative = true;
@@ -501,9 +441,6 @@
 			this.heightoffset.StepValues = null;
 			this.heightoffset.TabIndex = 5;
 			this.heightoffset.WhenTextChanged += new System.EventHandler(this.heightoffset_WhenTextChanged);
-			// 
-			// ceilingheight
-			// 
 			this.ceilingheight.AllowDecimal = false;
 			this.ceilingheight.AllowExpressions = true;
 			this.ceilingheight.AllowNegative = true;
@@ -520,9 +457,6 @@
 			this.ceilingheight.StepValues = null;
 			this.ceilingheight.TabIndex = 1;
 			this.ceilingheight.WhenTextChanged += new System.EventHandler(this.ceilingheight_WhenTextChanged);
-			// 
-			// sectorheightlabel
-			// 
 			this.sectorheightlabel.AutoSize = true;
 			this.sectorheightlabel.Location = new System.Drawing.Point(10, 114);
 			this.sectorheightlabel.Name = "sectorheightlabel";
@@ -530,18 +464,12 @@
 			this.sectorheightlabel.TabIndex = 6;
 			this.sectorheightlabel.Text = "Sector height:";
 			this.sectorheightlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// sectorheight
-			// 
 			this.sectorheight.AutoSize = true;
 			this.sectorheight.Location = new System.Drawing.Point(89, 114);
 			this.sectorheight.Name = "sectorheight";
 			this.sectorheight.Size = new System.Drawing.Size(13, 13);
 			this.sectorheight.TabIndex = 7;
 			this.sectorheight.Text = "0";
-			// 
-			// floorheight
-			// 
 			this.floorheight.AllowDecimal = false;
 			this.floorheight.AllowExpressions = true;
 			this.floorheight.AllowNegative = true;
@@ -558,9 +486,6 @@
 			this.floorheight.StepValues = null;
 			this.floorheight.TabIndex = 3;
 			this.floorheight.WhenTextChanged += new System.EventHandler(this.floorheight_WhenTextChanged);
-			// 
-			// label17
-			// 
 			label17.AutoSize = true;
 			label17.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			label17.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -574,9 +499,6 @@
 			this.tooltip.SetToolTip(label17, "Amount of damage inflicted by this sector.\r\nIf this is 0, all other damage proper" +
         "ties will be ignored.\r\nSetting this to a negative value will create a healing se" +
         "ctor.");
-			// 
-			// label16
-			// 
 			label16.AutoSize = true;
 			label16.Location = new System.Drawing.Point(50, 23);
 			label16.Name = "label16";
@@ -585,9 +507,6 @@
 			label16.Tag = "damagetype";
 			label16.Text = "Type:";
 			label16.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label18
-			// 
 			label18.AutoSize = true;
 			label18.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			label18.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -598,9 +517,6 @@
 			label18.Text = "Interval:";
 			label18.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.tooltip.SetToolTip(label18, "Interval in tics between damage application.");
-			// 
-			// label19
-			// 
 			label19.AutoSize = true;
 			label19.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			label19.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -611,9 +527,6 @@
 			label19.Text = "Leakiness:";
 			label19.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.tooltip.SetToolTip(label19, "Probability of leaking through radiation suit\r\n(0 = never, 256 = always)");
-			// 
-			// label13
-			// 
 			label13.AutoSize = true;
 			label13.Location = new System.Drawing.Point(39, 83);
 			label13.Name = "label13";
@@ -622,9 +535,6 @@
 			label13.Tag = "desaturation";
 			label13.Text = "Desaturation:";
 			label13.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -642,9 +552,6 @@
 			this.tabs.SelectedIndex = 0;
 			this.tabs.Size = new System.Drawing.Size(578, 552);
 			this.tabs.TabIndex = 1;
-			// 
-			// tabproperties
-			// 
 			this.tabproperties.Controls.Add(this.groupdamage);
 			this.tabproperties.Controls.Add(this.groupBox3);
 			this.tabproperties.Controls.Add(groupaction);
@@ -659,9 +566,6 @@
 			this.tabproperties.TabIndex = 0;
 			this.tabproperties.Text = "Properties";
 			this.tabproperties.UseVisualStyleBackColor = true;
-			// 
-			// groupdamage
-			// 
 			this.groupdamage.Controls.Add(label19);
 			this.groupdamage.Controls.Add(this.leakiness);
 			this.groupdamage.Controls.Add(label18);
@@ -677,9 +581,6 @@
 			this.groupdamage.TabIndex = 4;
 			this.groupdamage.TabStop = false;
 			this.groupdamage.Text = " Sector damage ";
-			// 
-			// leakiness
-			// 
 			this.leakiness.AllowDecimal = false;
 			this.leakiness.AllowExpressions = false;
 			this.leakiness.AllowNegative = false;
@@ -696,9 +597,6 @@
 			this.leakiness.StepValues = null;
 			this.leakiness.TabIndex = 8;
 			this.leakiness.Tag = "leakiness";
-			// 
-			// damageinterval
-			// 
 			this.damageinterval.AllowDecimal = false;
 			this.damageinterval.AllowExpressions = false;
 			this.damageinterval.AllowNegative = false;
@@ -715,9 +613,6 @@
 			this.damageinterval.StepValues = null;
 			this.damageinterval.TabIndex = 6;
 			this.damageinterval.Tag = "damageinterval";
-			// 
-			// resetdamagetype
-			// 
 			this.resetdamagetype.Image = ((System.Drawing.Image)(resources.GetObject("resetdamagetype.Image")));
 			this.resetdamagetype.Location = new System.Drawing.Point(263, 17);
 			this.resetdamagetype.Name = "resetdamagetype";
@@ -728,9 +623,6 @@
 			this.tooltip.SetToolTip(this.resetdamagetype, "Reset");
 			this.resetdamagetype.UseVisualStyleBackColor = true;
 			this.resetdamagetype.Click += new System.EventHandler(this.resetdamagetype_Click);
-			// 
-			// damageamount
-			// 
 			this.damageamount.AllowDecimal = false;
 			this.damageamount.AllowExpressions = false;
 			this.damageamount.AllowNegative = true;
@@ -747,9 +639,6 @@
 			this.damageamount.StepValues = null;
 			this.damageamount.TabIndex = 4;
 			this.damageamount.Tag = "damageamount";
-			// 
-			// damagetype
-			// 
 			this.damagetype.FormattingEnabled = true;
 			this.damagetype.Location = new System.Drawing.Point(90, 19);
 			this.damagetype.Name = "damagetype";
@@ -758,9 +647,6 @@
 			this.damagetype.Tag = "damagetype";
 			this.damagetype.TextChanged += new System.EventHandler(this.damagetype_TextChanged);
 			this.damagetype.MouseDown += new System.Windows.Forms.MouseEventHandler(this.damagetype_MouseDown);
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Controls.Add(this.flags);
 			this.groupBox3.Location = new System.Drawing.Point(7, 6);
 			this.groupBox3.Name = "groupBox3";
@@ -768,9 +654,6 @@
 			this.groupBox3.TabIndex = 0;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = " Flags ";
-			// 
-			// flags
-			// 
 			this.flags.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -781,9 +664,6 @@
 			this.flags.Size = new System.Drawing.Size(536, 147);
 			this.flags.TabIndex = 0;
 			this.flags.VerticalSpacing = 1;
-			// 
-			// tabColors
-			// 
 			this.tabColors.Controls.Add(this.groupBox11);
 			this.tabColors.Controls.Add(this.groupBox10);
 			this.tabColors.Controls.Add(this.groupBox9);
@@ -795,9 +675,6 @@
 			this.tabColors.TabIndex = 5;
 			this.tabColors.Text = "Colors";
 			this.tabColors.UseVisualStyleBackColor = true;
-			// 
-			// groupBox11
-			// 
 			this.groupBox11.Controls.Add(this.floorGlowEnabled);
 			this.groupBox11.Controls.Add(this.floorglowheightrequired);
 			this.groupBox11.Controls.Add(this.resetfloorglowheight);
@@ -810,9 +687,6 @@
 			this.groupBox11.TabIndex = 20;
 			this.groupBox11.TabStop = false;
 			this.groupBox11.Text = "                       ";
-			// 
-			// floorGlowEnabled
-			// 
 			this.floorGlowEnabled.AutoSize = true;
 			this.floorGlowEnabled.Checked = true;
 			this.floorGlowEnabled.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -824,9 +698,6 @@
 			this.floorGlowEnabled.Text = "Floor glow";
 			this.floorGlowEnabled.UseVisualStyleBackColor = true;
 			this.floorGlowEnabled.CheckedChanged += new System.EventHandler(this.floorGlowEnabled_CheckedChanged);
-			// 
-			// floorglowheightrequired
-			// 
 			this.floorglowheightrequired.Image = ((System.Drawing.Image)(resources.GetObject("floorglowheightrequired.Image")));
 			this.floorglowheightrequired.Location = new System.Drawing.Point(8, 53);
 			this.floorglowheightrequired.Name = "floorglowheightrequired";
@@ -836,9 +707,6 @@
 			this.floorglowheightrequired.Tag = "floorglowheight";
 			this.tooltip.SetToolTip(this.floorglowheightrequired, "Non-zero glow height required\r\nfor the glow to be shown ingame!");
 			this.floorglowheightrequired.Visible = false;
-			// 
-			// resetfloorglowheight
-			// 
 			this.resetfloorglowheight.Image = ((System.Drawing.Image)(resources.GetObject("resetfloorglowheight.Image")));
 			this.resetfloorglowheight.Location = new System.Drawing.Point(163, 50);
 			this.resetfloorglowheight.Name = "resetfloorglowheight";
@@ -848,9 +716,6 @@
 			this.tooltip.SetToolTip(this.resetfloorglowheight, "Reset");
 			this.resetfloorglowheight.UseVisualStyleBackColor = true;
 			this.resetfloorglowheight.Click += new System.EventHandler(this.resetfloorglowheight_Click);
-			// 
-			// floorglowheightlabel
-			// 
 			this.floorglowheightlabel.AutoSize = true;
 			this.floorglowheightlabel.Location = new System.Drawing.Point(27, 55);
 			this.floorglowheightlabel.Name = "floorglowheightlabel";
@@ -859,9 +724,6 @@
 			this.floorglowheightlabel.Tag = "floorglowheight";
 			this.floorglowheightlabel.Text = "Glow height:";
 			this.floorglowheightlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// floorglowheight
-			// 
 			this.floorglowheight.AllowDecimal = true;
 			this.floorglowheight.AllowExpressions = false;
 			this.floorglowheight.AllowNegative = false;
@@ -879,9 +741,6 @@
 			this.floorglowheight.TabIndex = 31;
 			this.floorglowheight.Tag = "floorglowheight";
 			this.floorglowheight.WhenTextChanged += new System.EventHandler(this.floorglowheight_WhenTextChanged);
-			// 
-			// floorglowcolor
-			// 
 			this.floorglowcolor.DefaultValue = 0;
 			this.floorglowcolor.Field = "floorglowcolor";
 			this.floorglowcolor.Label = "Glow color:";
@@ -891,9 +750,6 @@
 			this.floorglowcolor.TabIndex = 28;
 			this.floorglowcolor.Tag = "floorglowcolor";
 			this.floorglowcolor.OnValueChanged += new System.EventHandler(this.floorglowcolor_OnValueChanged);
-			// 
-			// groupBox10
-			// 
 			this.groupBox10.Controls.Add(this.ceilingGlowEnabled);
 			this.groupBox10.Controls.Add(this.ceilingglowheightrequired);
 			this.groupBox10.Controls.Add(this.resetceilingglowheight);
@@ -906,9 +762,6 @@
 			this.groupBox10.TabIndex = 19;
 			this.groupBox10.TabStop = false;
 			this.groupBox10.Text = "                          ";
-			// 
-			// ceilingGlowEnabled
-			// 
 			this.ceilingGlowEnabled.AutoSize = true;
 			this.ceilingGlowEnabled.Checked = true;
 			this.ceilingGlowEnabled.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -920,9 +773,6 @@
 			this.ceilingGlowEnabled.Text = "Ceiling glow";
 			this.ceilingGlowEnabled.UseVisualStyleBackColor = true;
 			this.ceilingGlowEnabled.CheckedChanged += new System.EventHandler(this.ceilingGlowEnabled_CheckedChanged);
-			// 
-			// ceilingglowheightrequired
-			// 
 			this.ceilingglowheightrequired.Image = ((System.Drawing.Image)(resources.GetObject("ceilingglowheightrequired.Image")));
 			this.ceilingglowheightrequired.Location = new System.Drawing.Point(10, 53);
 			this.ceilingglowheightrequired.Name = "ceilingglowheightrequired";
@@ -932,9 +782,6 @@
 			this.ceilingglowheightrequired.Tag = "ceilingglowheight";
 			this.tooltip.SetToolTip(this.ceilingglowheightrequired, "Non-zero glow height required\r\nfor the glow to be shown ingame!");
 			this.ceilingglowheightrequired.Visible = false;
-			// 
-			// resetceilingglowheight
-			// 
 			this.resetceilingglowheight.Image = ((System.Drawing.Image)(resources.GetObject("resetceilingglowheight.Image")));
 			this.resetceilingglowheight.Location = new System.Drawing.Point(165, 50);
 			this.resetceilingglowheight.Name = "resetceilingglowheight";
@@ -944,9 +791,6 @@
 			this.tooltip.SetToolTip(this.resetceilingglowheight, "Reset");
 			this.resetceilingglowheight.UseVisualStyleBackColor = true;
 			this.resetceilingglowheight.Click += new System.EventHandler(this.resetceilingglowheight_Click);
-			// 
-			// ceilingglowheightlabel
-			// 
 			this.ceilingglowheightlabel.AutoSize = true;
 			this.ceilingglowheightlabel.Location = new System.Drawing.Point(27, 55);
 			this.ceilingglowheightlabel.Name = "ceilingglowheightlabel";
@@ -955,9 +799,6 @@
 			this.ceilingglowheightlabel.Tag = "ceilingglowheight";
 			this.ceilingglowheightlabel.Text = "Glow height:";
 			this.ceilingglowheightlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// ceilingglowheight
-			// 
 			this.ceilingglowheight.AllowDecimal = true;
 			this.ceilingglowheight.AllowExpressions = false;
 			this.ceilingglowheight.AllowNegative = false;
@@ -975,9 +816,6 @@
 			this.ceilingglowheight.TabIndex = 30;
 			this.ceilingglowheight.Tag = "ceilingglowheight";
 			this.ceilingglowheight.WhenTextChanged += new System.EventHandler(this.ceilingglowheight_WhenTextChanged);
-			// 
-			// ceilingglowcolor
-			// 
 			this.ceilingglowcolor.DefaultValue = 0;
 			this.ceilingglowcolor.Field = "ceilingglowcolor";
 			this.ceilingglowcolor.Label = "Glow color:";
@@ -987,9 +825,6 @@
 			this.ceilingglowcolor.TabIndex = 27;
 			this.ceilingglowcolor.Tag = "ceilingglowcolor";
 			this.ceilingglowcolor.OnValueChanged += new System.EventHandler(this.ceilingglowcolor_OnValueChanged);
-			// 
-			// groupBox9
-			// 
 			this.groupBox9.Controls.Add(this.thingsColor);
 			this.groupBox9.Controls.Add(this.lowerWallColor);
 			this.groupBox9.Controls.Add(this.upperWallColor);
@@ -1001,9 +836,6 @@
 			this.groupBox9.TabIndex = 19;
 			this.groupBox9.TabStop = false;
 			this.groupBox9.Text = "Doom 64-like sector colors";
-			// 
-			// thingsColor
-			// 
 			this.thingsColor.DefaultValue = 16777215;
 			this.thingsColor.Field = "color_sprites";
 			this.thingsColor.Label = "Things:";
@@ -1013,9 +845,6 @@
 			this.thingsColor.TabIndex = 22;
 			this.thingsColor.Tag = "color_sprites";
 			this.thingsColor.OnValueChanged += new System.EventHandler(this.d64color_OnValueChanged);
-			// 
-			// lowerWallColor
-			// 
 			this.lowerWallColor.DefaultValue = 16777215;
 			this.lowerWallColor.Field = "color_wallbottom";
 			this.lowerWallColor.Label = "Lower wall:";
@@ -1025,9 +854,6 @@
 			this.lowerWallColor.TabIndex = 21;
 			this.lowerWallColor.Tag = "color_wallbottom";
 			this.lowerWallColor.OnValueChanged += new System.EventHandler(this.d64color_OnValueChanged);
-			// 
-			// upperWallColor
-			// 
 			this.upperWallColor.DefaultValue = 16777215;
 			this.upperWallColor.Field = "color_walltop";
 			this.upperWallColor.Label = "Upper wall:";
@@ -1037,9 +863,6 @@
 			this.upperWallColor.TabIndex = 20;
 			this.upperWallColor.Tag = "color_walltop";
 			this.upperWallColor.OnValueChanged += new System.EventHandler(this.d64color_OnValueChanged);
-			// 
-			// floorColor
-			// 
 			this.floorColor.DefaultValue = 16777215;
 			this.floorColor.Field = "color_floor";
 			this.floorColor.Label = "Floor:";
@@ -1049,9 +872,6 @@
 			this.floorColor.TabIndex = 19;
 			this.floorColor.Tag = "color_floor";
 			this.floorColor.OnValueChanged += new System.EventHandler(this.d64color_OnValueChanged);
-			// 
-			// ceilingColor
-			// 
 			this.ceilingColor.DefaultValue = 16777215;
 			this.ceilingColor.Field = "color_ceiling";
 			this.ceilingColor.Label = "Ceiling:";
@@ -1061,9 +881,6 @@
 			this.ceilingColor.TabIndex = 18;
 			this.ceilingColor.Tag = "color_ceiling";
 			this.ceilingColor.OnValueChanged += new System.EventHandler(this.d64color_OnValueChanged);
-			// 
-			// groupBox8
-			// 
 			this.groupBox8.Controls.Add(this.desaturation);
 			this.groupBox8.Controls.Add(label13);
 			this.groupBox8.Controls.Add(this.lightColor);
@@ -1074,9 +891,6 @@
 			this.groupBox8.TabIndex = 18;
 			this.groupBox8.TabStop = false;
 			this.groupBox8.Text = "Global sector colors";
-			// 
-			// desaturation
-			// 
 			this.desaturation.AllowDecimal = true;
 			this.desaturation.AllowExpressions = false;
 			this.desaturation.AllowNegative = false;
@@ -1093,9 +907,6 @@
 			this.desaturation.StepValues = null;
 			this.desaturation.TabIndex = 19;
 			this.desaturation.Tag = "desaturation";
-			// 
-			// lightColor
-			// 
 			this.lightColor.DefaultValue = 16777215;
 			this.lightColor.Field = "lightcolor";
 			this.lightColor.Label = "Light:";
@@ -1105,9 +916,6 @@
 			this.lightColor.TabIndex = 16;
 			this.lightColor.Tag = "lightcolor";
 			this.lightColor.OnValueChanged += new System.EventHandler(this.lightColor_OnValueChanged);
-			// 
-			// fadeColor
-			// 
 			this.fadeColor.DefaultValue = 0;
 			this.fadeColor.Field = "fadecolor";
 			this.fadeColor.Label = "Fade:";
@@ -1117,9 +925,6 @@
 			this.fadeColor.TabIndex = 17;
 			this.fadeColor.Tag = "fadecolor";
 			this.fadeColor.OnValueChanged += new System.EventHandler(this.fadeColor_OnValueChanged);
-			// 
-			// tabSurfaces
-			// 
 			this.tabSurfaces.Controls.Add(this.groupBox2);
 			this.tabSurfaces.Controls.Add(this.groupBox1);
 			this.tabSurfaces.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -1129,9 +934,6 @@
 			this.tabSurfaces.TabIndex = 2;
 			this.tabSurfaces.Text = "Surfaces";
 			this.tabSurfaces.UseVisualStyleBackColor = true;
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox2.Controls.Add(this.reset_floor_reflect);
@@ -1161,9 +963,6 @@
 			this.groupBox2.TabIndex = 55;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Floor ";
-			// 
-			// reset_floor_reflect
-			// 
 			this.reset_floor_reflect.Image = ((System.Drawing.Image)(resources.GetObject("reset_floor_reflect.Image")));
 			this.reset_floor_reflect.Location = new System.Drawing.Point(179, 198);
 			this.reset_floor_reflect.Name = "reset_floor_reflect";
@@ -1173,9 +972,6 @@
 			this.tooltip.SetToolTip(this.reset_floor_reflect, "Reset");
 			this.reset_floor_reflect.UseVisualStyleBackColor = true;
 			this.reset_floor_reflect.Click += new System.EventHandler(this.reset_floor_reflect_Click);
-			// 
-			// label23
-			// 
 			this.label23.AutoSize = true;
 			this.label23.Location = new System.Drawing.Point(44, 202);
 			this.label23.Name = "label23";
@@ -1184,9 +980,6 @@
 			this.label23.Tag = "floor_reflect";
 			this.label23.Text = "Reflectivity:";
 			this.label23.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// floor_reflect
-			// 
 			this.floor_reflect.AllowDecimal = true;
 			this.floor_reflect.AllowExpressions = false;
 			this.floor_reflect.AllowNegative = false;
@@ -1204,9 +997,6 @@
 			this.floor_reflect.TabIndex = 18;
 			this.floor_reflect.Tag = "floor_reflect";
 			this.floor_reflect.WhenTextChanged += new System.EventHandler(this.floor_reflect_WhenTextChanged);
-			// 
-			// resetfloorterrain
-			// 
 			this.resetfloorterrain.Image = ((System.Drawing.Image)(resources.GetObject("resetfloorterrain.Image")));
 			this.resetfloorterrain.Location = new System.Drawing.Point(246, 110);
 			this.resetfloorterrain.Name = "resetfloorterrain";
@@ -1217,9 +1007,6 @@
 			this.tooltip.SetToolTip(this.resetfloorterrain, "Reset");
 			this.resetfloorterrain.UseVisualStyleBackColor = true;
 			this.resetfloorterrain.Click += new System.EventHandler(this.resetfloorterrain_Click);
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(63, 114);
 			this.label3.Name = "label3";
@@ -1228,9 +1015,6 @@
 			this.label3.Tag = "floorterrain";
 			this.label3.Text = "Terrain:";
 			this.label3.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// floorterrain
-			// 
 			this.floorterrain.FormattingEnabled = true;
 			this.floorterrain.Location = new System.Drawing.Point(113, 111);
 			this.floorterrain.Name = "floorterrain";
@@ -1239,9 +1023,6 @@
 			this.floorterrain.Tag = "floorterrain";
 			this.floorterrain.TextChanged += new System.EventHandler(this.floorterrain_TextChanged);
 			this.floorterrain.MouseDown += new System.Windows.Forms.MouseEventHandler(this.floorterrain_MouseDown);
-			// 
-			// resetfloorlight
-			// 
 			this.resetfloorlight.Image = ((System.Drawing.Image)(resources.GetObject("resetfloorlight.Image")));
 			this.resetfloorlight.Location = new System.Drawing.Point(246, 138);
 			this.resetfloorlight.Name = "resetfloorlight";
@@ -1251,9 +1032,6 @@
 			this.tooltip.SetToolTip(this.resetfloorlight, "Reset");
 			this.resetfloorlight.UseVisualStyleBackColor = true;
 			this.resetfloorlight.Click += new System.EventHandler(this.resetfloorlight_Click);
-			// 
-			// labelFloorOffsets
-			// 
 			this.labelFloorOffsets.AutoSize = true;
 			this.labelFloorOffsets.Location = new System.Drawing.Point(26, 27);
 			this.labelFloorOffsets.Name = "labelFloorOffsets";
@@ -1262,9 +1040,6 @@
 			this.labelFloorOffsets.Tag = "xpanningfloor";
 			this.labelFloorOffsets.Text = "Texture offsets:";
 			this.labelFloorOffsets.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// labelFloorScale
-			// 
 			this.labelFloorScale.AutoSize = true;
 			this.labelFloorScale.Location = new System.Drawing.Point(32, 59);
 			this.labelFloorScale.Name = "labelFloorScale";
@@ -1273,9 +1048,6 @@
 			this.labelFloorScale.Tag = "xscalefloor";
 			this.labelFloorScale.Text = "Texture scale:";
 			this.labelFloorScale.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// cbUseFloorLineAngles
-			// 
 			this.cbUseFloorLineAngles.AutoSize = true;
 			this.cbUseFloorLineAngles.Location = new System.Drawing.Point(181, 172);
 			this.cbUseFloorLineAngles.Name = "cbUseFloorLineAngles";
@@ -1285,9 +1057,6 @@
 			this.cbUseFloorLineAngles.Text = "Use linedef angles";
 			this.cbUseFloorLineAngles.UseVisualStyleBackColor = true;
 			this.cbUseFloorLineAngles.CheckedChanged += new System.EventHandler(this.cbUseFloorLineAngles_CheckedChanged);
-			// 
-			// floorAngleControl
-			// 
 			this.floorAngleControl.Angle = -2790;
 			this.floorAngleControl.AngleOffset = 90;
 			this.floorAngleControl.DoomAngleClamping = false;
@@ -1297,9 +1066,6 @@
 			this.floorAngleControl.TabIndex = 13;
 			this.floorAngleControl.Tag = "rotationfloor";
 			this.floorAngleControl.AngleChanged += new System.EventHandler(this.floorAngleControl_AngleChanged);
-			// 
-			// labelfloorrenderstyle
-			// 
 			this.labelfloorrenderstyle.AutoSize = true;
 			this.labelfloorrenderstyle.Location = new System.Drawing.Point(37, 88);
 			this.labelfloorrenderstyle.Name = "labelfloorrenderstyle";
@@ -1308,9 +1074,6 @@
 			this.labelfloorrenderstyle.Tag = "renderstylefloor";
 			this.labelfloorrenderstyle.Text = "Render style:";
 			this.labelfloorrenderstyle.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label11
-			// 
 			this.label11.AutoSize = true;
 			this.label11.Location = new System.Drawing.Point(56, 173);
 			this.label11.Name = "label11";
@@ -1319,9 +1082,6 @@
 			this.label11.Tag = "rotationfloor";
 			this.label11.Text = "Rotation:";
 			this.label11.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// floorRotation
-			// 
 			this.floorRotation.AllowDecimal = true;
 			this.floorRotation.AllowExpressions = false;
 			this.floorRotation.AllowNegative = true;
@@ -1339,9 +1099,6 @@
 			this.floorRotation.TabIndex = 15;
 			this.floorRotation.Tag = "rotationfloor";
 			this.floorRotation.WhenTextChanged += new System.EventHandler(this.floorRotation_WhenTextChanged);
-			// 
-			// floorLightAbsolute
-			// 
 			this.floorLightAbsolute.AutoSize = true;
 			this.floorLightAbsolute.Location = new System.Drawing.Point(181, 142);
 			this.floorLightAbsolute.Name = "floorLightAbsolute";
@@ -1351,9 +1108,6 @@
 			this.floorLightAbsolute.Text = "Absolute";
 			this.floorLightAbsolute.UseVisualStyleBackColor = true;
 			this.floorLightAbsolute.CheckedChanged += new System.EventHandler(this.floorLightAbsolute_CheckedChanged);
-			// 
-			// label12
-			// 
 			this.label12.AutoSize = true;
 			this.label12.Location = new System.Drawing.Point(47, 142);
 			this.label12.Name = "label12";
@@ -1362,9 +1116,6 @@
 			this.label12.Tag = "lightfloor";
 			this.label12.Text = "Brightness:";
 			this.label12.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// floorBrightness
-			// 
 			this.floorBrightness.AllowDecimal = false;
 			this.floorBrightness.AllowExpressions = false;
 			this.floorBrightness.AllowNegative = true;
@@ -1382,9 +1133,6 @@
 			this.floorBrightness.TabIndex = 10;
 			this.floorBrightness.Tag = "lightfloor";
 			this.floorBrightness.WhenTextChanged += new System.EventHandler(this.floorBrightness_WhenTextChanged);
-			// 
-			// floorRenderStyle
-			// 
 			this.floorRenderStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.floorRenderStyle.FormattingEnabled = true;
 			this.floorRenderStyle.Location = new System.Drawing.Point(113, 85);
@@ -1392,9 +1140,6 @@
 			this.floorRenderStyle.Size = new System.Drawing.Size(130, 21);
 			this.floorRenderStyle.TabIndex = 5;
 			this.floorRenderStyle.Tag = "renderstylefloor";
-			// 
-			// floorScale
-			// 
 			this.floorScale.AllowDecimal = true;
 			this.floorScale.AllowValueLinking = true;
 			this.floorScale.ButtonStep = 1;
@@ -1412,9 +1157,6 @@
 			this.floorScale.TabIndex = 3;
 			this.floorScale.Tag = "xscalefloor";
 			this.floorScale.OnValuesChanged += new System.EventHandler(this.floorScale_OnValuesChanged);
-			// 
-			// floorOffsets
-			// 
 			this.floorOffsets.AllowDecimal = true;
 			this.floorOffsets.AllowValueLinking = false;
 			this.floorOffsets.ButtonStep = 1;
@@ -1432,9 +1174,6 @@
 			this.floorOffsets.TabIndex = 1;
 			this.floorOffsets.Tag = "xpanningfloor";
 			this.floorOffsets.OnValuesChanged += new System.EventHandler(this.floorOffsets_OnValuesChanged);
-			// 
-			// floortex
-			// 
 			this.floortex.Location = new System.Drawing.Point(356, 21);
 			this.floortex.MultipleTextures = false;
 			this.floortex.Name = "floortex";
@@ -1442,9 +1181,6 @@
 			this.floortex.TabIndex = 25;
 			this.floortex.TextureName = "";
 			this.floortex.OnValueChanged += new System.EventHandler(this.floortex_OnValueChanged);
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox1.Controls.Add(this.reset_ceiling_reflect);
@@ -1474,9 +1210,6 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = " Ceiling ";
-			// 
-			// reset_ceiling_reflect
-			// 
 			this.reset_ceiling_reflect.Image = ((System.Drawing.Image)(resources.GetObject("reset_ceiling_reflect.Image")));
 			this.reset_ceiling_reflect.Location = new System.Drawing.Point(179, 198);
 			this.reset_ceiling_reflect.Name = "reset_ceiling_reflect";
@@ -1486,9 +1219,6 @@
 			this.tooltip.SetToolTip(this.reset_ceiling_reflect, "Reset");
 			this.reset_ceiling_reflect.UseVisualStyleBackColor = true;
 			this.reset_ceiling_reflect.Click += new System.EventHandler(this.reset_ceiling_reflect_Click);
-			// 
-			// label20
-			// 
 			this.label20.AutoSize = true;
 			this.label20.Location = new System.Drawing.Point(44, 202);
 			this.label20.Name = "label20";
@@ -1497,9 +1227,6 @@
 			this.label20.Tag = "ceiling_reflect";
 			this.label20.Text = "Reflectivity:";
 			this.label20.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// ceiling_reflect
-			// 
 			this.ceiling_reflect.AllowDecimal = true;
 			this.ceiling_reflect.AllowExpressions = false;
 			this.ceiling_reflect.AllowNegative = false;
@@ -1517,9 +1244,6 @@
 			this.ceiling_reflect.TabIndex = 18;
 			this.ceiling_reflect.Tag = "ceiling_reflect";
 			this.ceiling_reflect.WhenTextChanged += new System.EventHandler(this.ceiling_reflect_WhenTextChanged);
-			// 
-			// resetceilterrain
-			// 
 			this.resetceilterrain.Image = ((System.Drawing.Image)(resources.GetObject("resetceilterrain.Image")));
 			this.resetceilterrain.Location = new System.Drawing.Point(246, 110);
 			this.resetceilterrain.Name = "resetceilterrain";
@@ -1530,9 +1254,6 @@
 			this.tooltip.SetToolTip(this.resetceilterrain, "Reset");
 			this.resetceilterrain.UseVisualStyleBackColor = true;
 			this.resetceilterrain.Click += new System.EventHandler(this.resetceilterrain_Click);
-			// 
-			// label7
-			// 
 			this.label7.AutoSize = true;
 			this.label7.Location = new System.Drawing.Point(63, 114);
 			this.label7.Name = "label7";
@@ -1541,9 +1262,6 @@
 			this.label7.Tag = "ceilingterrain";
 			this.label7.Text = "Terrain:";
 			this.label7.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// ceilterrain
-			// 
 			this.ceilterrain.FormattingEnabled = true;
 			this.ceilterrain.Location = new System.Drawing.Point(113, 111);
 			this.ceilterrain.Name = "ceilterrain";
@@ -1552,9 +1270,6 @@
 			this.ceilterrain.Tag = "ceilingterrain";
 			this.ceilterrain.TextChanged += new System.EventHandler(this.ceilterrain_TextChanged);
 			this.ceilterrain.MouseDown += new System.Windows.Forms.MouseEventHandler(this.ceilterrain_MouseDown);
-			// 
-			// resetceillight
-			// 
 			this.resetceillight.Image = ((System.Drawing.Image)(resources.GetObject("resetceillight.Image")));
 			this.resetceillight.Location = new System.Drawing.Point(246, 138);
 			this.resetceillight.Name = "resetceillight";
@@ -1564,9 +1279,6 @@
 			this.tooltip.SetToolTip(this.resetceillight, "Reset");
 			this.resetceillight.UseVisualStyleBackColor = true;
 			this.resetceillight.Click += new System.EventHandler(this.resetceillight_Click);
-			// 
-			// labelCeilOffsets
-			// 
 			this.labelCeilOffsets.AutoSize = true;
 			this.labelCeilOffsets.Location = new System.Drawing.Point(26, 27);
 			this.labelCeilOffsets.Name = "labelCeilOffsets";
@@ -1575,9 +1287,6 @@
 			this.labelCeilOffsets.Tag = "xpanningceiling";
 			this.labelCeilOffsets.Text = "Texture offsets:";
 			this.labelCeilOffsets.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// labelCeilScale
-			// 
 			this.labelCeilScale.AutoSize = true;
 			this.labelCeilScale.Location = new System.Drawing.Point(32, 59);
 			this.labelCeilScale.Name = "labelCeilScale";
@@ -1586,9 +1295,6 @@
 			this.labelCeilScale.Tag = "xscaleceiling";
 			this.labelCeilScale.Text = "Texture scale:";
 			this.labelCeilScale.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// cbUseCeilLineAngles
-			// 
 			this.cbUseCeilLineAngles.AutoSize = true;
 			this.cbUseCeilLineAngles.Location = new System.Drawing.Point(181, 172);
 			this.cbUseCeilLineAngles.Name = "cbUseCeilLineAngles";
@@ -1598,9 +1304,6 @@
 			this.cbUseCeilLineAngles.Text = "Use linedef angles";
 			this.cbUseCeilLineAngles.UseVisualStyleBackColor = true;
 			this.cbUseCeilLineAngles.CheckedChanged += new System.EventHandler(this.cbUseCeilLineAngles_CheckedChanged);
-			// 
-			// ceilAngleControl
-			// 
 			this.ceilAngleControl.Angle = -2790;
 			this.ceilAngleControl.AngleOffset = 90;
 			this.ceilAngleControl.DoomAngleClamping = false;
@@ -1610,9 +1313,6 @@
 			this.ceilAngleControl.TabIndex = 13;
 			this.ceilAngleControl.Tag = "rotationceiling";
 			this.ceilAngleControl.AngleChanged += new System.EventHandler(this.ceilAngleControl_AngleChanged);
-			// 
-			// labelceilrenderstyle
-			// 
 			this.labelceilrenderstyle.AutoSize = true;
 			this.labelceilrenderstyle.Location = new System.Drawing.Point(37, 88);
 			this.labelceilrenderstyle.Name = "labelceilrenderstyle";
@@ -1621,9 +1321,6 @@
 			this.labelceilrenderstyle.Tag = "renderstyleceiling";
 			this.labelceilrenderstyle.Text = "Render style:";
 			this.labelceilrenderstyle.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(56, 173);
 			this.label1.Name = "label1";
@@ -1632,9 +1329,6 @@
 			this.label1.Tag = "rotationceiling";
 			this.label1.Text = "Rotation:";
 			this.label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// ceilRotation
-			// 
 			this.ceilRotation.AllowDecimal = true;
 			this.ceilRotation.AllowExpressions = false;
 			this.ceilRotation.AllowNegative = true;
@@ -1652,9 +1346,6 @@
 			this.ceilRotation.TabIndex = 15;
 			this.ceilRotation.Tag = "rotationceiling";
 			this.ceilRotation.WhenTextChanged += new System.EventHandler(this.ceilRotation_WhenTextChanged);
-			// 
-			// ceilLightAbsolute
-			// 
 			this.ceilLightAbsolute.AutoSize = true;
 			this.ceilLightAbsolute.Location = new System.Drawing.Point(181, 142);
 			this.ceilLightAbsolute.Name = "ceilLightAbsolute";
@@ -1664,9 +1355,6 @@
 			this.ceilLightAbsolute.Text = "Absolute";
 			this.ceilLightAbsolute.UseVisualStyleBackColor = true;
 			this.ceilLightAbsolute.CheckedChanged += new System.EventHandler(this.ceilLightAbsolute_CheckedChanged);
-			// 
-			// labelLightFront
-			// 
 			this.labelLightFront.AutoSize = true;
 			this.labelLightFront.Location = new System.Drawing.Point(47, 142);
 			this.labelLightFront.Name = "labelLightFront";
@@ -1675,9 +1363,6 @@
 			this.labelLightFront.Tag = "lightceiling";
 			this.labelLightFront.Text = "Brightness:";
 			this.labelLightFront.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// ceilBrightness
-			// 
 			this.ceilBrightness.AllowDecimal = false;
 			this.ceilBrightness.AllowExpressions = false;
 			this.ceilBrightness.AllowNegative = true;
@@ -1695,9 +1380,6 @@
 			this.ceilBrightness.TabIndex = 10;
 			this.ceilBrightness.Tag = "lightceiling";
 			this.ceilBrightness.WhenTextChanged += new System.EventHandler(this.ceilBrightness_WhenTextChanged);
-			// 
-			// ceilRenderStyle
-			// 
 			this.ceilRenderStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.ceilRenderStyle.FormattingEnabled = true;
 			this.ceilRenderStyle.Location = new System.Drawing.Point(113, 85);
@@ -1705,9 +1387,6 @@
 			this.ceilRenderStyle.Size = new System.Drawing.Size(130, 21);
 			this.ceilRenderStyle.TabIndex = 5;
 			this.ceilRenderStyle.Tag = "renderstyleceiling";
-			// 
-			// ceilScale
-			// 
 			this.ceilScale.AllowDecimal = true;
 			this.ceilScale.AllowValueLinking = true;
 			this.ceilScale.ButtonStep = 1;
@@ -1725,9 +1404,6 @@
 			this.ceilScale.TabIndex = 3;
 			this.ceilScale.Tag = "xscaleceiling";
 			this.ceilScale.OnValuesChanged += new System.EventHandler(this.ceilScale_OnValuesChanged);
-			// 
-			// ceilOffsets
-			// 
 			this.ceilOffsets.AllowDecimal = true;
 			this.ceilOffsets.AllowValueLinking = false;
 			this.ceilOffsets.ButtonStep = 1;
@@ -1745,9 +1421,6 @@
 			this.ceilOffsets.TabIndex = 1;
 			this.ceilOffsets.Tag = "xpanningceiling";
 			this.ceilOffsets.OnValuesChanged += new System.EventHandler(this.ceilOffsets_OnValuesChanged);
-			// 
-			// ceilingtex
-			// 
 			this.ceilingtex.Location = new System.Drawing.Point(356, 21);
 			this.ceilingtex.MultipleTextures = false;
 			this.ceilingtex.Name = "ceilingtex";
@@ -1755,9 +1428,6 @@
 			this.ceilingtex.TabIndex = 25;
 			this.ceilingtex.TextureName = "";
 			this.ceilingtex.OnValueChanged += new System.EventHandler(this.ceilingtex_OnValueChanged);
-			// 
-			// tabslopes
-			// 
 			this.tabslopes.Controls.Add(this.groupBox7);
 			this.tabslopes.Controls.Add(this.groupBox6);
 			this.tabslopes.Controls.Add(this.gbFloorSlope);
@@ -1769,9 +1439,6 @@
 			this.tabslopes.TabIndex = 3;
 			this.tabslopes.Text = "Slopes / Portals";
 			this.tabslopes.UseVisualStyleBackColor = true;
-			// 
-			// groupBox7
-			// 
 			this.groupBox7.Controls.Add(this.resetalphafloor);
 			this.groupBox7.Controls.Add(this.floorportalflags);
 			this.groupBox7.Controls.Add(this.label22);
@@ -1784,9 +1451,6 @@
 			this.groupBox7.TabIndex = 60;
 			this.groupBox7.TabStop = false;
 			this.groupBox7.Text = " Floor portal ";
-			// 
-			// resetalphafloor
-			// 
 			this.resetalphafloor.Image = ((System.Drawing.Image)(resources.GetObject("resetalphafloor.Image")));
 			this.resetalphafloor.Location = new System.Drawing.Point(149, 49);
 			this.resetalphafloor.Name = "resetalphafloor";
@@ -1796,9 +1460,6 @@
 			this.tooltip.SetToolTip(this.resetalphafloor, "Reset");
 			this.resetalphafloor.UseVisualStyleBackColor = true;
 			this.resetalphafloor.Click += new System.EventHandler(this.resetalphafloor_Click);
-			// 
-			// floorportalflags
-			// 
 			this.floorportalflags.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -1809,9 +1470,6 @@
 			this.floorportalflags.Size = new System.Drawing.Size(245, 181);
 			this.floorportalflags.TabIndex = 59;
 			this.floorportalflags.VerticalSpacing = 1;
-			// 
-			// label22
-			// 
 			this.label22.AutoSize = true;
 			this.label22.Location = new System.Drawing.Point(41, 54);
 			this.label22.Name = "label22";
@@ -1820,9 +1478,6 @@
 			this.label22.Tag = "";
 			this.label22.Text = "Alpha:";
 			this.label22.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// alphafloor
-			// 
 			this.alphafloor.AllowDecimal = true;
 			this.alphafloor.AllowExpressions = false;
 			this.alphafloor.AllowNegative = false;
@@ -1840,9 +1495,6 @@
 			this.alphafloor.TabIndex = 57;
 			this.alphafloor.Tag = "alphafloor";
 			this.alphafloor.WhenTextChanged += new System.EventHandler(this.alphafloor_WhenTextChanged);
-			// 
-			// floorportalrenderstylelabel
-			// 
 			this.floorportalrenderstylelabel.AutoSize = true;
 			this.floorportalrenderstylelabel.Location = new System.Drawing.Point(9, 25);
 			this.floorportalrenderstylelabel.Name = "floorportalrenderstylelabel";
@@ -1851,9 +1503,6 @@
 			this.floorportalrenderstylelabel.Tag = "";
 			this.floorportalrenderstylelabel.Text = "Render style:";
 			this.floorportalrenderstylelabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// floorportalrenderstyle
-			// 
 			this.floorportalrenderstyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.floorportalrenderstyle.FormattingEnabled = true;
 			this.floorportalrenderstyle.Location = new System.Drawing.Point(84, 22);
@@ -1861,9 +1510,6 @@
 			this.floorportalrenderstyle.Size = new System.Drawing.Size(103, 21);
 			this.floorportalrenderstyle.TabIndex = 55;
 			this.floorportalrenderstyle.Tag = "portal_floor_overlaytype";
-			// 
-			// groupBox6
-			// 
 			this.groupBox6.Controls.Add(this.resetalphaceiling);
 			this.groupBox6.Controls.Add(this.ceilportalflags);
 			this.groupBox6.Controls.Add(this.label21);
@@ -1876,9 +1522,6 @@
 			this.groupBox6.TabIndex = 2;
 			this.groupBox6.TabStop = false;
 			this.groupBox6.Text = " Ceiling portal ";
-			// 
-			// resetalphaceiling
-			// 
 			this.resetalphaceiling.Image = ((System.Drawing.Image)(resources.GetObject("resetalphaceiling.Image")));
 			this.resetalphaceiling.Location = new System.Drawing.Point(149, 49);
 			this.resetalphaceiling.Name = "resetalphaceiling";
@@ -1888,9 +1531,6 @@
 			this.tooltip.SetToolTip(this.resetalphaceiling, "Reset");
 			this.resetalphaceiling.UseVisualStyleBackColor = true;
 			this.resetalphaceiling.Click += new System.EventHandler(this.resetalphaceiling_Click);
-			// 
-			// ceilportalflags
-			// 
 			this.ceilportalflags.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -1901,9 +1541,6 @@
 			this.ceilportalflags.Size = new System.Drawing.Size(245, 167);
 			this.ceilportalflags.TabIndex = 59;
 			this.ceilportalflags.VerticalSpacing = 1;
-			// 
-			// label21
-			// 
 			this.label21.AutoSize = true;
 			this.label21.Location = new System.Drawing.Point(41, 54);
 			this.label21.Name = "label21";
@@ -1912,9 +1549,6 @@
 			this.label21.Tag = "";
 			this.label21.Text = "Alpha:";
 			this.label21.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// alphaceiling
-			// 
 			this.alphaceiling.AllowDecimal = true;
 			this.alphaceiling.AllowExpressions = false;
 			this.alphaceiling.AllowNegative = false;
@@ -1932,9 +1566,6 @@
 			this.alphaceiling.TabIndex = 57;
 			this.alphaceiling.Tag = "alphaceiling";
 			this.alphaceiling.WhenTextChanged += new System.EventHandler(this.alphaceiling_WhenTextChanged);
-			// 
-			// ceilportalrenderstylelabel
-			// 
 			this.ceilportalrenderstylelabel.AutoSize = true;
 			this.ceilportalrenderstylelabel.Location = new System.Drawing.Point(9, 25);
 			this.ceilportalrenderstylelabel.Name = "ceilportalrenderstylelabel";
@@ -1943,9 +1574,6 @@
 			this.ceilportalrenderstylelabel.Tag = "";
 			this.ceilportalrenderstylelabel.Text = "Render style:";
 			this.ceilportalrenderstylelabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// ceilportalrenderstyle
-			// 
 			this.ceilportalrenderstyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.ceilportalrenderstyle.FormattingEnabled = true;
 			this.ceilportalrenderstyle.Location = new System.Drawing.Point(84, 22);
@@ -1953,9 +1581,6 @@
 			this.ceilportalrenderstyle.Size = new System.Drawing.Size(103, 21);
 			this.ceilportalrenderstyle.TabIndex = 55;
 			this.ceilportalrenderstyle.Tag = "portal_ceil_overlaytype";
-			// 
-			// gbFloorSlope
-			// 
 			this.gbFloorSlope.Controls.Add(this.floorslopecontrol);
 			this.gbFloorSlope.Location = new System.Drawing.Point(3, 261);
 			this.gbFloorSlope.Name = "gbFloorSlope";
@@ -1963,9 +1588,6 @@
 			this.gbFloorSlope.TabIndex = 1;
 			this.gbFloorSlope.TabStop = false;
 			this.gbFloorSlope.Text = " Floor slope ";
-			// 
-			// floorslopecontrol
-			// 
 			this.floorslopecontrol.Location = new System.Drawing.Point(4, 19);
 			this.floorslopecontrol.Name = "floorslopecontrol";
 			this.floorslopecontrol.Size = new System.Drawing.Size(290, 178);
@@ -1975,9 +1597,6 @@
 			this.floorslopecontrol.OnUseLineAnglesChanged += new System.EventHandler(this.floorslopecontrol_OnUseLineAnglesChanged);
 			this.floorslopecontrol.OnPivotModeChanged += new System.EventHandler(this.floorslopecontrol_OnPivotModeChanged);
 			this.floorslopecontrol.OnResetClicked += new System.EventHandler(this.floorslopecontrol_OnResetClicked);
-			// 
-			// gbCeilingSLope
-			// 
 			this.gbCeilingSLope.Controls.Add(this.ceilingslopecontrol);
 			this.gbCeilingSLope.Location = new System.Drawing.Point(3, 3);
 			this.gbCeilingSLope.Name = "gbCeilingSLope";
@@ -1985,9 +1604,6 @@
 			this.gbCeilingSLope.TabIndex = 0;
 			this.gbCeilingSLope.TabStop = false;
 			this.gbCeilingSLope.Text = " Ceiling slope ";
-			// 
-			// ceilingslopecontrol
-			// 
 			this.ceilingslopecontrol.Location = new System.Drawing.Point(4, 19);
 			this.ceilingslopecontrol.Name = "ceilingslopecontrol";
 			this.ceilingslopecontrol.Size = new System.Drawing.Size(290, 178);
@@ -1997,9 +1613,6 @@
 			this.ceilingslopecontrol.OnUseLineAnglesChanged += new System.EventHandler(this.ceilingslopecontrol_OnUseLineAnglesChanged);
 			this.ceilingslopecontrol.OnPivotModeChanged += new System.EventHandler(this.ceilingslopecontrol_OnPivotModeChanged);
 			this.ceilingslopecontrol.OnResetClicked += new System.EventHandler(this.ceilingslopecontrol_OnResetClicked);
-			// 
-			// tabcomment
-			// 
 			this.tabcomment.Controls.Add(this.commenteditor);
 			this.tabcomment.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.tabcomment.Location = new System.Drawing.Point(4, 22);
@@ -2008,17 +1621,11 @@
 			this.tabcomment.TabIndex = 4;
 			this.tabcomment.Text = "Comment";
 			this.tabcomment.UseVisualStyleBackColor = true;
-			// 
-			// commenteditor
-			// 
 			this.commenteditor.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.commenteditor.Location = new System.Drawing.Point(0, 0);
 			this.commenteditor.Name = "commenteditor";
 			this.commenteditor.Size = new System.Drawing.Size(570, 526);
 			this.commenteditor.TabIndex = 0;
-			// 
-			// tabcustom
-			// 
 			this.tabcustom.Controls.Add(this.fieldslist);
 			this.tabcustom.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.tabcustom.Location = new System.Drawing.Point(4, 22);
@@ -2029,9 +1636,6 @@
 			this.tabcustom.Text = "Custom";
 			this.tabcustom.UseVisualStyleBackColor = true;
 			this.tabcustom.MouseEnter += new System.EventHandler(this.tabcustom_MouseEnter);
-			// 
-			// fieldslist
-			// 
 			this.fieldslist.AllowInsert = true;
 			this.fieldslist.AutoInsertUserPrefix = true;
 			this.fieldslist.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
@@ -2047,9 +1651,6 @@
 			this.fieldslist.TypeColumnVisible = true;
 			this.fieldslist.TypeColumnWidth = 100;
 			this.fieldslist.ValueColumnVisible = true;
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(474, 566);
@@ -2059,9 +1660,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(356, 566);
 			this.apply.Name = "apply";
@@ -2070,16 +1668,10 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// tooltip
-			// 
 			this.tooltip.AutomaticDelay = 10;
 			this.tooltip.AutoPopDelay = 10000;
 			this.tooltip.InitialDelay = 10;
 			this.tooltip.ReshowDelay = 100;
-			// 
-			// SectorEditFormUDMF
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

@@ -23,7 +23,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 		public NodeInfoType Type { get { return type; } }
 		public string Comment { get { return GetComment(); } set { SetComment(value); } }
 
-		//constructor
 		public NodeInfo(Thing t) 
 		{
 			type = NodeInfoType.THING;
@@ -66,7 +65,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				defaultname = "Linedef";
 		}
 
-		// Copy constructor
 		public NodeInfo(NodeInfo other, int neweffect)
 		{
 			this.type = other.type;
@@ -99,7 +97,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			}
 		}
 
-		//methods
 		private UniFields GetFields() 
 		{
 			if(type == NodeInfoType.THING) 
@@ -118,7 +115,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			return (l == null ? null : l.Fields);
 		}
 
-//comment
 		private void SetComment(string comment) 
 		{
 			UniFields fields = GetFields();
@@ -134,7 +130,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 				return;
 			}
 
-			//create undo stuff
 			General.Map.UndoRedo.CreateUndo("Set comment");
 			fields.BeforeFieldsChange();
 
@@ -152,7 +147,6 @@ namespace CodeImp.DoomBuilder.TagExplorer
 			return fields["comment"].Value.ToString();
 		}
 
-//naming
 		public string GetName(ref string comment, string sortMode) 
 		{
 			if(type == NodeInfoType.THING) 
@@ -199,13 +193,13 @@ namespace CodeImp.DoomBuilder.TagExplorer
 
 			switch(sortmode) 
 			{
-				case SortMode.SORT_BY_ACTION: //action name is already shown as category name, so we'll show tag here
+				case SortMode.SORT_BY_ACTION:
 					return (tag > 0 ? "Tag " + tag + ": " : "") + name + ", Index " + index;
 
 				case SortMode.SORT_BY_INDEX:
 					return index + ": " + name + (tag > 0 ? ", Tag " + tag : "") + (action > 0 ? ", Action " + action : "");
 
-				case SortMode.SORT_BY_TAG: //tag is already shown as category name, so we'll show action here
+				case SortMode.SORT_BY_TAG:
 					return (action > 0 ? "Action " + action + ": " : "") + name + ", Index " + index;
 
 				case SortMode.SORT_BY_POLYOBJ_NUMBER:

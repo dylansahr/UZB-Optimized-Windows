@@ -29,22 +29,15 @@
 #include "Precomp.h"
 #include "vpo_local.h"
 
-// #include "r_sky.h"
 
 namespace vpo
 {
 
 
-// Fineangles in the SCREENWIDTH wide window.
 #define FIELDOFVIEW		2048	
 
 
 
-//
-// R_AddPointToBox
-// Expand a given bbox
-// so that it encloses a given point.
-//
 void Context::R_AddPointToBox ( int  x, int  y, fixed_t* box )
 {
     if (x< box[BOXLEFT])
@@ -58,12 +51,6 @@ void Context::R_AddPointToBox ( int  x, int  y, fixed_t* box )
 }
 
 
-//
-// R_PointOnSide
-// Traverse BSP (sub) tree,
-//  check point against partition plane.
-// Returns side 0 (front) or 1 (back).
-//
 int Context::R_PointOnSide ( fixed_t	x, fixed_t	y, node_t*	node )
 {
     fixed_t	dx;
@@ -89,12 +76,10 @@ int Context::R_PointOnSide ( fixed_t	x, fixed_t	y, node_t*	node )
     dx = (x - node->x);
     dy = (y - node->y);
 	
-    // Try to quickly decide by looking at sign bits.
     if ( (node->dy ^ node->dx ^ dx ^ dy)&0x80000000 )
     {
 	if  ( (node->dy ^ dx) & 0x80000000 )
 	{
-	    // (left is negative)
 	    return 1;
 	}
 	return 0;
@@ -105,10 +90,8 @@ int Context::R_PointOnSide ( fixed_t	x, fixed_t	y, node_t*	node )
 	
     if (right < left)
     {
-	// front side
 	return 0;
     }
-    // back side
     return 1;			
 }
 
@@ -148,12 +131,10 @@ int Context::R_PointOnSegSide ( fixed_t	x, fixed_t	y, seg_t*	line )
     dx = (x - lx);
     dy = (y - ly);
 	
-    // Try to quickly decide by looking at sign bits.
     if ( (ldy ^ ldx ^ dx ^ dy)&0x80000000 )
     {
 	if  ( (ldy ^ dx) & 0x80000000 )
 	{
-	    // (left is negative)
 	    return 1;
 	}
 	return 0;
@@ -164,22 +145,12 @@ int Context::R_PointOnSegSide ( fixed_t	x, fixed_t	y, seg_t*	line )
 	
     if (right < left)
     {
-	// front side
 	return 0;
     }
-    // back side
     return 1;			
 }
 
 
-//
-// R_PointToAngle
-// To get a global angle from cartesian coordinates,
-//  the coordinates are flipped until they are in
-//  the first octant of the coordinate system, then
-//  the y (<=x) is scaled and divided by x to get a
-//  tangent (slope) value which is looked up in the
-//  tantoangle[] table.
 
 angle_t Context::R_PointToAngle ( fixed_t	x, fixed_t	y )
 {	
@@ -191,71 +162,57 @@ angle_t Context::R_PointToAngle ( fixed_t	x, fixed_t	y )
 
     if (x>= 0)
     {
-	// x >=0
 	if (y>= 0)
 	{
-	    // y>= 0
 
 	    if (x>y)
 	    {
-		// octant 0
 		return tantoangle[ SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		// octant 1
 		return ANG90-1-tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
 	else
 	{
-	    // y<0
 	    y = -y;
 
 	    if (x>y)
 	    {
-		// octant 8
 		return -tantoangle[SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		// octant 7
 		return ANG270+tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
     }
     else
     {
-	// x<0
 	x = -x;
 
 	if (y>= 0)
 	{
-	    // y>= 0
 	    if (x>y)
 	    {
-		// octant 3
 		return ANG180-1-tantoangle[ SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		// octant 2
 		return ANG90+ tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
 	else
 	{
-	    // y<0
 	    y = -y;
 
 	    if (x>y)
 	    {
-		// octant 4
 		return ANG180+tantoangle[ SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		 // octant 5
 		return ANG270-1-tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
@@ -292,7 +249,6 @@ fixed_t Context::R_PointToDist ( fixed_t	x, fixed_t	y )
 	dy = temp;
     }
 
-    // Fix crashes in udm1.wad
 
     if (dx != 0)
     {
@@ -305,20 +261,12 @@ fixed_t Context::R_PointToDist ( fixed_t	x, fixed_t	y )
 	
     angle = (tantoangle[frac>>DBITS]+ANG90) >> ANGLETOFINESHIFT;
 
-    // use as cosine
     dist = FixedDiv (dx, finesine[angle] );	
 	
     return dist;
 }
 
 
-//
-// R_ScaleFromGlobalAngle
-// Returns the texture mapping scale
-//  for the current line (horizontal span)
-//  at the given angle.
-// rw_distance must be calculated first.
-//
 fixed_t Context::R_ScaleFromGlobalAngle (angle_t visangle)
 {
     fixed_t		scale;
@@ -329,7 +277,6 @@ fixed_t Context::R_ScaleFromGlobalAngle (angle_t visangle)
     fixed_t		num;
     int			den;
 
-    // UNUSED
 #if 0
 {
     fixed_t		dist;
@@ -349,7 +296,6 @@ fixed_t Context::R_ScaleFromGlobalAngle (angle_t visangle)
     anglea = ANG90 + (visangle-viewangle);
     angleb = ANG90 + (visangle-rw_normalangle);
 
-    // both sines are allways positive
     sinea = finesine[anglea>>ANGLETOFINESHIFT];	
     sineb = finesine[angleb>>ANGLETOFINESHIFT];
     num = FixedMul(projection,sineb)<<0;
@@ -375,39 +321,29 @@ void Context::R_InitBuffer ( int		width, int		height )
 { 
     int		i;
 	
-    // Handle resize,
-    //  e.g. smaller view windows
-    //  with border and/or status bar.
     viewwindowx = (SCREENWIDTH-width) >> 1; 
     viewwindowy = 0; 
 
-    // this was from R_InitSprites
     for (i=0 ; i<SCREENWIDTH ; i++)
     {
       negonearray[i] = -1;
     }
 
 #if 0
-    // Column offset. For windows.
     for (i=0 ; i<width ; i++) 
 	columnofs[i] = viewwindowx + i;
 
-    // Samw with base row offset.
     if (width == SCREENWIDTH) 
 	viewwindowy = 0; 
     else 
 	viewwindowy = (SCREENHEIGHT-SBARHEIGHT-height) >> 1; 
 
-    // Preclaculate all row offsets.
     for (i=0 ; i<height ; i++) 
 	ylookup[i] = screens[0] + (i+viewwindowy)*SCREENWIDTH; 
 #endif
 } 
 
 
-//
-// R_InitTextureMapping
-//
 void Context::R_InitTextureMapping (void)
 {
     int			i;
@@ -415,12 +351,6 @@ void Context::R_InitTextureMapping (void)
     int			t;
     fixed_t		focallength;
     
-    // Use tangent table to generate viewangletox:
-    //  viewangletox will give the next greatest x
-    //  after the view angle.
-    //
-    // Calc focallength
-    //  so FIELDOFVIEW angles covers SCREENWIDTH.
     focallength = FixedDiv (centerxfrac,
 			    finetangent[FINEANGLES/4+FIELDOFVIEW/2] );
 	
@@ -443,9 +373,6 @@ void Context::R_InitTextureMapping (void)
 	viewangletox[i] = t;
     }
     
-    // Scan viewangletox[] to generate xtoviewangle[]:
-    //  xtoviewangle will give the smallest view angle
-    //  that maps to x.	
     for (x=0;x<=viewwidth;x++)
     {
 	i = 0;
@@ -454,7 +381,6 @@ void Context::R_InitTextureMapping (void)
 	xtoviewangle[x] = (i<<ANGLETOFINESHIFT)-ANG90;
     }
     
-    // Take out the fencepost cases from viewangletox.
     for (i=0 ; i<FINEANGLES/2 ; i++)
     {
 	t = FixedMul (finetangent[i], focallength);
@@ -471,9 +397,6 @@ void Context::R_InitTextureMapping (void)
 
 
 
-//
-// R_SetViewSize
-//
 void Context::R_SetViewSize ( int  blocks, int  detail )
 {
     fixed_t	cosadj;
@@ -503,15 +426,12 @@ void Context::R_SetViewSize ( int  blocks, int  detail )
 	
     R_InitTextureMapping ();
 
-    // psprite scales
     pspritescale = FRACUNIT*viewwidth/SCREENWIDTH;
     pspriteiscale = FRACUNIT*SCREENWIDTH/viewwidth;
     
-    // thing clipping
     for (i=0 ; i<viewwidth ; i++)
 	screenheightarray[i] = viewheight;
     
-    // planes
     for (i=0 ; i<viewheight ; i++)
     {
 	dy = ((i-viewheight/2)<<FRACBITS)+FRACUNIT/2;
@@ -529,9 +449,6 @@ void Context::R_SetViewSize ( int  blocks, int  detail )
 
 
 
-//
-// R_Init
-//
 void Context::R_Init (void)
 {
     R_SetViewSize (11, 0);
@@ -540,16 +457,12 @@ void Context::R_Init (void)
 }
 
 
-//
-// R_PointInSubsector
-//
 subsector_t* Context::R_PointInSubsector ( fixed_t	x, fixed_t	y )
 {
     node_t*	node;
     int		side;
     int		nodenum;
 
-    // single subsector is a special case
     if (!numnodes)				
 	return subsectors;
 		
@@ -566,9 +479,6 @@ subsector_t* Context::R_PointInSubsector ( fixed_t	x, fixed_t	y )
 }
 
 
-//
-// R_SetupFrame
-//
 void Context::R_SetupFrame (fixed_t x, fixed_t y, fixed_t z, angle_t angle)
 {		
     viewx = x;
@@ -587,23 +497,17 @@ void Context::R_SetupFrame (fixed_t x, fixed_t y, fixed_t z, angle_t angle)
 }
 
 
-//
-// R_RenderView
-//
 void Context::R_RenderView (fixed_t x, fixed_t y, fixed_t z, angle_t angle)
 {	
     R_SetupFrame (x, y, z, angle);
 
-    // Clear buffers.
     R_ClearClipSegs ();
     R_ClearDrawSegs ();
     R_ClearPlanes ();
-///  R_ClearSprites ();
     
-    // The head node is the last node output.
     R_RenderBSPNode (numnodes - 1);
 }
 
 
-} // namespace vpo
+}
 

@@ -220,54 +220,36 @@ namespace CodeImp.DoomBuilder.Controls
 			((System.ComponentModel.ISupportInitialize)(this.backmidtex)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.backlowtex)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// actionlabel
-			// 
 			this.actionlabel.Location = new System.Drawing.Point(8, 19);
 			this.actionlabel.Name = "actionlabel";
 			this.actionlabel.Size = new System.Drawing.Size(58, 14);
 			this.actionlabel.TabIndex = 0;
 			this.actionlabel.Text = "Action:";
 			this.actionlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// activationlabel
-			// 
 			this.activationlabel.Location = new System.Drawing.Point(78, 34);
 			this.activationlabel.Name = "activationlabel";
 			this.activationlabel.Size = new System.Drawing.Size(100, 14);
 			this.activationlabel.TabIndex = 30;
 			this.activationlabel.Text = "Activation:";
 			this.activationlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// taglabel
-			// 
 			this.taglabel.Location = new System.Drawing.Point(8, 79);
 			this.taglabel.Name = "taglabel";
 			this.taglabel.Size = new System.Drawing.Size(58, 14);
 			this.taglabel.TabIndex = 4;
 			this.taglabel.Text = "Tag:";
 			this.taglabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// anglelabel
-			// 
 			this.anglelabel.Location = new System.Drawing.Point(8, 64);
 			this.anglelabel.Name = "anglelabel";
 			this.anglelabel.Size = new System.Drawing.Size(58, 14);
 			this.anglelabel.TabIndex = 3;
 			this.anglelabel.Text = "Angle:";
 			this.anglelabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// lengthlabel
-			// 
 			this.lengthlabel.Location = new System.Drawing.Point(8, 49);
 			this.lengthlabel.Name = "lengthlabel";
 			this.lengthlabel.Size = new System.Drawing.Size(58, 14);
 			this.lengthlabel.TabIndex = 2;
 			this.lengthlabel.Text = "Length:";
 			this.lengthlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// infopanel
-			// 
 			this.infopanel.Controls.Add(this.activation);
 			this.infopanel.Controls.Add(this.activationlabel);
 			this.infopanel.Controls.Add(this.unpegged);
@@ -315,9 +297,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.infopanel.TabIndex = 1;
 			this.infopanel.TabStop = false;
 			this.infopanel.Text = " Linedef ";
-			// 
-			// activation
-			// 
 			this.activation.AutoSize = true;
 			this.activation.BackColor = System.Drawing.Color.Transparent;
 			this.activation.Location = new System.Drawing.Point(180, 34);
@@ -326,9 +305,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.activation.TabIndex = 31;
 			this.activation.Text = "0 - When player does a barrel roll";
 			this.activation.UseMnemonic = false;
-			// 
-			// unpegged
-			// 
 			this.unpegged.AutoSize = true;
 			this.unpegged.Location = new System.Drawing.Point(180, 49);
 			this.unpegged.Name = "unpegged";
@@ -336,18 +312,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.unpegged.TabIndex = 29;
 			this.unpegged.Text = "None";
 			this.unpegged.UseMnemonic = false;
-			// 
-			// peglabel
-			// 
 			this.peglabel.AutoSize = true;
 			this.peglabel.Location = new System.Drawing.Point(118, 49);
 			this.peglabel.Name = "peglabel";
 			this.peglabel.Size = new System.Drawing.Size(60, 13);
 			this.peglabel.TabIndex = 28;
 			this.peglabel.Text = "Unpegged:";
-			// 
-			// arg5
-			// 
 			this.arg5.AutoEllipsis = true;
 			this.arg5.Location = new System.Drawing.Point(373, 69);
 			this.arg5.Name = "arg5";
@@ -355,9 +325,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg5.TabIndex = 27;
 			this.arg5.Text = "Arg 1:";
 			this.arg5.UseMnemonic = false;
-			// 
-			// arglbl5
-			// 
 			this.arglbl5.AutoEllipsis = true;
 			this.arglbl5.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl5.Location = new System.Drawing.Point(246, 69);
@@ -367,9 +334,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl5.Text = "Arg 1:";
 			this.arglbl5.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl5.UseMnemonic = false;
-			// 
-			// arglbl4
-			// 
 			this.arglbl4.AutoEllipsis = true;
 			this.arglbl4.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl4.Location = new System.Drawing.Point(246, 54);
@@ -379,9 +343,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl4.Text = "Arg 1:";
 			this.arglbl4.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl4.UseMnemonic = false;
-			// 
-			// arg4
-			// 
 			this.arg4.AutoEllipsis = true;
 			this.arg4.Location = new System.Drawing.Point(373, 54);
 			this.arg4.Name = "arg4";
@@ -389,9 +350,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg4.TabIndex = 26;
 			this.arg4.Text = "Arg 1:";
 			this.arg4.UseMnemonic = false;
-			// 
-			// arglbl3
-			// 
 			this.arglbl3.AutoEllipsis = true;
 			this.arglbl3.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl3.Location = new System.Drawing.Point(246, 39);
@@ -401,9 +359,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl3.Text = "Arg 1:";
 			this.arglbl3.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl3.UseMnemonic = false;
-			// 
-			// arglbl2
-			// 
 			this.arglbl2.AutoEllipsis = true;
 			this.arglbl2.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl2.Location = new System.Drawing.Point(246, 24);
@@ -413,9 +368,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl2.Text = "Arg 1:";
 			this.arglbl2.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl2.UseMnemonic = false;
-			// 
-			// arg3
-			// 
 			this.arg3.AutoEllipsis = true;
 			this.arg3.Location = new System.Drawing.Point(373, 39);
 			this.arg3.Name = "arg3";
@@ -423,9 +375,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg3.TabIndex = 25;
 			this.arg3.Text = "Arg 1:";
 			this.arg3.UseMnemonic = false;
-			// 
-			// arglbl1
-			// 
 			this.arglbl1.AutoEllipsis = true;
 			this.arglbl1.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl1.Location = new System.Drawing.Point(246, 9);
@@ -435,9 +384,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl1.Text = "Arg 1:";
 			this.arglbl1.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl1.UseMnemonic = false;
-			// 
-			// arg2
-			// 
 			this.arg2.AutoEllipsis = true;
 			this.arg2.Location = new System.Drawing.Point(373, 24);
 			this.arg2.Name = "arg2";
@@ -445,18 +391,12 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg2.TabIndex = 24;
 			this.arg2.Text = "Arg 1:";
 			this.arg2.UseMnemonic = false;
-			// 
-			// backoffset
-			// 
 			this.backoffset.AutoSize = true;
 			this.backoffset.Location = new System.Drawing.Point(180, 79);
 			this.backoffset.Name = "backoffset";
 			this.backoffset.Size = new System.Drawing.Size(49, 13);
 			this.backoffset.TabIndex = 17;
 			this.backoffset.Text = "100, 100";
-			// 
-			// arg1
-			// 
 			this.arg1.AutoEllipsis = true;
 			this.arg1.Location = new System.Drawing.Point(373, 9);
 			this.arg1.Name = "arg1";
@@ -464,63 +404,42 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg1.TabIndex = 23;
 			this.arg1.Text = "Arg 1:";
 			this.arg1.UseMnemonic = false;
-			// 
-			// backoffsetlabel
-			// 
 			this.backoffsetlabel.Location = new System.Drawing.Point(107, 79);
 			this.backoffsetlabel.Name = "backoffsetlabel";
 			this.backoffsetlabel.Size = new System.Drawing.Size(70, 14);
 			this.backoffsetlabel.TabIndex = 14;
 			this.backoffsetlabel.Text = "Back offset:";
 			this.backoffsetlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontoffset
-			// 
 			this.frontoffset.AutoSize = true;
 			this.frontoffset.Location = new System.Drawing.Point(180, 64);
 			this.frontoffset.Name = "frontoffset";
 			this.frontoffset.Size = new System.Drawing.Size(49, 13);
 			this.frontoffset.TabIndex = 11;
 			this.frontoffset.Text = "100, 100";
-			// 
-			// frontoffsetlabel
-			// 
 			this.frontoffsetlabel.Location = new System.Drawing.Point(107, 64);
 			this.frontoffsetlabel.Name = "frontoffsetlabel";
 			this.frontoffsetlabel.Size = new System.Drawing.Size(70, 14);
 			this.frontoffsetlabel.TabIndex = 8;
 			this.frontoffsetlabel.Text = "Front offset:";
 			this.frontoffsetlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// tag
-			// 
 			this.tag.AutoSize = true;
 			this.tag.Location = new System.Drawing.Point(66, 79);
 			this.tag.Name = "tag";
 			this.tag.Size = new System.Drawing.Size(13, 13);
 			this.tag.TabIndex = 7;
 			this.tag.Text = "0";
-			// 
-			// angle
-			// 
 			this.angle.AutoSize = true;
 			this.angle.Location = new System.Drawing.Point(66, 64);
 			this.angle.Name = "angle";
 			this.angle.Size = new System.Drawing.Size(25, 13);
 			this.angle.TabIndex = 6;
 			this.angle.Text = "360";
-			// 
-			// length
-			// 
 			this.length.AutoSize = true;
 			this.length.Location = new System.Drawing.Point(66, 49);
 			this.length.Name = "length";
 			this.length.Size = new System.Drawing.Size(31, 13);
 			this.length.TabIndex = 5;
 			this.length.Text = "1024";
-			// 
-			// action
-			// 
 			this.action.AutoSize = true;
 			this.action.BackColor = System.Drawing.Color.Transparent;
 			this.action.Location = new System.Drawing.Point(66, 19);
@@ -529,9 +448,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.action.TabIndex = 1;
 			this.action.Text = "0 - Big Door that goes Wobbly Wobbly";
 			this.action.UseMnemonic = false;
-			// 
-			// frontpanel
-			// 
 			this.frontpanel.Controls.Add(this.flowLayoutPanelFront);
 			this.frontpanel.Location = new System.Drawing.Point(464, 0);
 			this.frontpanel.Margin = new System.Windows.Forms.Padding(0, 0, 3, 0);
@@ -540,9 +456,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.frontpanel.TabIndex = 2;
 			this.frontpanel.TabStop = false;
 			this.frontpanel.Text = " Front ";
-			// 
-			// flowLayoutPanelFront
-			// 
 			this.flowLayoutPanelFront.Controls.Add(this.panelFrontTop);
 			this.flowLayoutPanelFront.Controls.Add(this.panelFrontMid);
 			this.flowLayoutPanelFront.Controls.Add(this.panelFrontLow);
@@ -552,9 +465,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.flowLayoutPanelFront.Size = new System.Drawing.Size(484, 82);
 			this.flowLayoutPanelFront.TabIndex = 13;
 			this.flowLayoutPanelFront.WrapContents = false;
-			// 
-			// panelFrontTop
-			// 
 			this.panelFrontTop.Controls.Add(this.labelTextureFrontTop);
 			this.panelFrontTop.Controls.Add(this.fronthightex);
 			this.panelFrontTop.Controls.Add(this.frontTopUDMFOffsetLabel);
@@ -567,9 +477,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelFrontTop.Name = "panelFrontTop";
 			this.panelFrontTop.Size = new System.Drawing.Size(160, 82);
 			this.panelFrontTop.TabIndex = 5;
-			// 
-			// labelTextureFrontTop
-			// 
 			this.labelTextureFrontTop.AutoSize = true;
 			this.labelTextureFrontTop.BackColor = System.Drawing.Color.Black;
 			this.labelTextureFrontTop.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -580,9 +487,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelTextureFrontTop.Size = new System.Drawing.Size(48, 13);
 			this.labelTextureFrontTop.TabIndex = 0;
 			this.labelTextureFrontTop.Text = "128x128";
-			// 
-			// fronthightex
-			// 
 			this.fronthightex.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.fronthightex.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.fronthightex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -597,45 +501,30 @@ namespace CodeImp.DoomBuilder.Controls
 			this.fronthightex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.fronthightex.TabIndex = 11;
 			this.fronthightex.TabStop = false;
-			// 
-			// frontTopUDMFOffsetLabel
-			// 
 			this.frontTopUDMFOffsetLabel.Location = new System.Drawing.Point(71, 3);
 			this.frontTopUDMFOffsetLabel.Name = "frontTopUDMFOffsetLabel";
 			this.frontTopUDMFOffsetLabel.Size = new System.Drawing.Size(41, 14);
 			this.frontTopUDMFOffsetLabel.TabIndex = 7;
 			this.frontTopUDMFOffsetLabel.Text = "Offset:";
 			this.frontTopUDMFOffsetLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontTopUDMFOffset
-			// 
 			this.frontTopUDMFOffset.AutoSize = true;
 			this.frontTopUDMFOffset.Location = new System.Drawing.Point(118, 2);
 			this.frontTopUDMFOffset.Name = "frontTopUDMFOffset";
 			this.frontTopUDMFOffset.Size = new System.Drawing.Size(25, 13);
 			this.frontTopUDMFOffset.TabIndex = 9;
 			this.frontTopUDMFOffset.Text = "--, --";
-			// 
-			// frontTopUDMFScaleLabel
-			// 
 			this.frontTopUDMFScaleLabel.Location = new System.Drawing.Point(71, 20);
 			this.frontTopUDMFScaleLabel.Name = "frontTopUDMFScaleLabel";
 			this.frontTopUDMFScaleLabel.Size = new System.Drawing.Size(41, 14);
 			this.frontTopUDMFScaleLabel.TabIndex = 8;
 			this.frontTopUDMFScaleLabel.Text = "Scale:";
 			this.frontTopUDMFScaleLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontTopUDMFScale
-			// 
 			this.frontTopUDMFScale.AutoSize = true;
 			this.frontTopUDMFScale.Location = new System.Drawing.Point(118, 20);
 			this.frontTopUDMFScale.Name = "frontTopUDMFScale";
 			this.frontTopUDMFScale.Size = new System.Drawing.Size(25, 13);
 			this.frontTopUDMFScale.TabIndex = 10;
 			this.frontTopUDMFScale.Text = "--, --";
-			// 
-			// fronthighname
-			// 
 			this.fronthighname.AutoSize = true;
 			this.fronthighname.BackColor = System.Drawing.SystemColors.Control;
 			this.fronthighname.Location = new System.Drawing.Point(3, 67);
@@ -644,9 +533,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.fronthighname.TabIndex = 1;
 			this.fronthighname.Text = "BROWNHUG";
 			this.fronthighname.UseMnemonic = false;
-			// 
-			// panelFrontMid
-			// 
 			this.panelFrontMid.Controls.Add(this.frontMidUDMFOffsetLabel);
 			this.panelFrontMid.Controls.Add(this.frontMidUDMFOffset);
 			this.panelFrontMid.Controls.Add(this.frontMidUDMFScaleLabel);
@@ -659,45 +545,30 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelFrontMid.Name = "panelFrontMid";
 			this.panelFrontMid.Size = new System.Drawing.Size(160, 82);
 			this.panelFrontMid.TabIndex = 7;
-			// 
-			// frontMidUDMFOffsetLabel
-			// 
 			this.frontMidUDMFOffsetLabel.Location = new System.Drawing.Point(71, 3);
 			this.frontMidUDMFOffsetLabel.Name = "frontMidUDMFOffsetLabel";
 			this.frontMidUDMFOffsetLabel.Size = new System.Drawing.Size(41, 14);
 			this.frontMidUDMFOffsetLabel.TabIndex = 7;
 			this.frontMidUDMFOffsetLabel.Text = "Offset:";
 			this.frontMidUDMFOffsetLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontMidUDMFOffset
-			// 
 			this.frontMidUDMFOffset.AutoSize = true;
 			this.frontMidUDMFOffset.Location = new System.Drawing.Point(118, 3);
 			this.frontMidUDMFOffset.Name = "frontMidUDMFOffset";
 			this.frontMidUDMFOffset.Size = new System.Drawing.Size(25, 13);
 			this.frontMidUDMFOffset.TabIndex = 9;
 			this.frontMidUDMFOffset.Text = "--, --";
-			// 
-			// frontMidUDMFScaleLabel
-			// 
 			this.frontMidUDMFScaleLabel.Location = new System.Drawing.Point(71, 20);
 			this.frontMidUDMFScaleLabel.Name = "frontMidUDMFScaleLabel";
 			this.frontMidUDMFScaleLabel.Size = new System.Drawing.Size(41, 14);
 			this.frontMidUDMFScaleLabel.TabIndex = 8;
 			this.frontMidUDMFScaleLabel.Text = "Scale:";
 			this.frontMidUDMFScaleLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontMidUDMFScale
-			// 
 			this.frontMidUDMFScale.AutoSize = true;
 			this.frontMidUDMFScale.Location = new System.Drawing.Point(118, 20);
 			this.frontMidUDMFScale.Name = "frontMidUDMFScale";
 			this.frontMidUDMFScale.Size = new System.Drawing.Size(25, 13);
 			this.frontMidUDMFScale.TabIndex = 10;
 			this.frontMidUDMFScale.Text = "--, --";
-			// 
-			// labelTextureFrontMid
-			// 
 			this.labelTextureFrontMid.AutoSize = true;
 			this.labelTextureFrontMid.BackColor = System.Drawing.Color.Black;
 			this.labelTextureFrontMid.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -708,9 +579,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelTextureFrontMid.Size = new System.Drawing.Size(48, 13);
 			this.labelTextureFrontMid.TabIndex = 1;
 			this.labelTextureFrontMid.Text = "128x128";
-			// 
-			// frontmidtex
-			// 
 			this.frontmidtex.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.frontmidtex.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.frontmidtex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -725,9 +593,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.frontmidtex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.frontmidtex.TabIndex = 9;
 			this.frontmidtex.TabStop = false;
-			// 
-			// frontmidname
-			// 
 			this.frontmidname.AutoSize = true;
 			this.frontmidname.BackColor = System.Drawing.SystemColors.Control;
 			this.frontmidname.Location = new System.Drawing.Point(3, 67);
@@ -736,9 +601,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.frontmidname.TabIndex = 3;
 			this.frontmidname.Text = "BROWNHUG";
 			this.frontmidname.UseMnemonic = false;
-			// 
-			// panelFrontLow
-			// 
 			this.panelFrontLow.Controls.Add(this.labelTextureFrontBottom);
 			this.panelFrontLow.Controls.Add(this.frontlowtex);
 			this.panelFrontLow.Controls.Add(this.frontBottomUDMFOffsetLabel);
@@ -751,9 +613,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelFrontLow.Name = "panelFrontLow";
 			this.panelFrontLow.Size = new System.Drawing.Size(160, 82);
 			this.panelFrontLow.TabIndex = 12;
-			// 
-			// labelTextureFrontBottom
-			// 
 			this.labelTextureFrontBottom.AutoSize = true;
 			this.labelTextureFrontBottom.BackColor = System.Drawing.Color.Black;
 			this.labelTextureFrontBottom.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -764,9 +623,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelTextureFrontBottom.Size = new System.Drawing.Size(48, 13);
 			this.labelTextureFrontBottom.TabIndex = 2;
 			this.labelTextureFrontBottom.Text = "128x128";
-			// 
-			// frontlowtex
-			// 
 			this.frontlowtex.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.frontlowtex.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.frontlowtex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -781,45 +637,30 @@ namespace CodeImp.DoomBuilder.Controls
 			this.frontlowtex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.frontlowtex.TabIndex = 11;
 			this.frontlowtex.TabStop = false;
-			// 
-			// frontBottomUDMFOffsetLabel
-			// 
 			this.frontBottomUDMFOffsetLabel.Location = new System.Drawing.Point(71, 3);
 			this.frontBottomUDMFOffsetLabel.Name = "frontBottomUDMFOffsetLabel";
 			this.frontBottomUDMFOffsetLabel.Size = new System.Drawing.Size(41, 14);
 			this.frontBottomUDMFOffsetLabel.TabIndex = 7;
 			this.frontBottomUDMFOffsetLabel.Text = "Offset:";
 			this.frontBottomUDMFOffsetLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontBottomUDMFOffset
-			// 
 			this.frontBottomUDMFOffset.AutoSize = true;
 			this.frontBottomUDMFOffset.Location = new System.Drawing.Point(118, 3);
 			this.frontBottomUDMFOffset.Name = "frontBottomUDMFOffset";
 			this.frontBottomUDMFOffset.Size = new System.Drawing.Size(25, 13);
 			this.frontBottomUDMFOffset.TabIndex = 9;
 			this.frontBottomUDMFOffset.Text = "--, --";
-			// 
-			// frontBottomUDMFScaleLabel
-			// 
 			this.frontBottomUDMFScaleLabel.Location = new System.Drawing.Point(71, 20);
 			this.frontBottomUDMFScaleLabel.Name = "frontBottomUDMFScaleLabel";
 			this.frontBottomUDMFScaleLabel.Size = new System.Drawing.Size(41, 14);
 			this.frontBottomUDMFScaleLabel.TabIndex = 8;
 			this.frontBottomUDMFScaleLabel.Text = "Scale:";
 			this.frontBottomUDMFScaleLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// frontBottomUDMFScale
-			// 
 			this.frontBottomUDMFScale.AutoSize = true;
 			this.frontBottomUDMFScale.Location = new System.Drawing.Point(118, 20);
 			this.frontBottomUDMFScale.Name = "frontBottomUDMFScale";
 			this.frontBottomUDMFScale.Size = new System.Drawing.Size(25, 13);
 			this.frontBottomUDMFScale.TabIndex = 10;
 			this.frontBottomUDMFScale.Text = "--, --";
-			// 
-			// frontlowname
-			// 
 			this.frontlowname.AutoSize = true;
 			this.frontlowname.BackColor = System.Drawing.SystemColors.Control;
 			this.frontlowname.Location = new System.Drawing.Point(3, 67);
@@ -828,9 +669,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.frontlowname.TabIndex = 5;
 			this.frontlowname.Text = "BROWNHUG";
 			this.frontlowname.UseMnemonic = false;
-			// 
-			// backpanel
-			// 
 			this.backpanel.Controls.Add(this.flowLayoutPanelBack);
 			this.backpanel.Location = new System.Drawing.Point(962, 0);
 			this.backpanel.Margin = new System.Windows.Forms.Padding(0, 0, 3, 0);
@@ -839,9 +677,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backpanel.TabIndex = 3;
 			this.backpanel.TabStop = false;
 			this.backpanel.Text = " Back ";
-			// 
-			// flowLayoutPanelBack
-			// 
 			this.flowLayoutPanelBack.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
 			this.flowLayoutPanelBack.Controls.Add(this.panelBackTop);
 			this.flowLayoutPanelBack.Controls.Add(this.panelBackMid);
@@ -851,9 +686,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.flowLayoutPanelBack.Size = new System.Drawing.Size(484, 82);
 			this.flowLayoutPanelBack.TabIndex = 4;
 			this.flowLayoutPanelBack.WrapContents = false;
-			// 
-			// panelBackTop
-			// 
 			this.panelBackTop.Controls.Add(this.labelTextureBackTop);
 			this.panelBackTop.Controls.Add(this.backhightex);
 			this.panelBackTop.Controls.Add(this.backTopUDMFOffsetLabel);
@@ -866,45 +698,30 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelBackTop.Name = "panelBackTop";
 			this.panelBackTop.Size = new System.Drawing.Size(160, 82);
 			this.panelBackTop.TabIndex = 5;
-			// 
-			// backTopUDMFOffsetLabel
-			// 
 			this.backTopUDMFOffsetLabel.Location = new System.Drawing.Point(71, 3);
 			this.backTopUDMFOffsetLabel.Name = "backTopUDMFOffsetLabel";
 			this.backTopUDMFOffsetLabel.Size = new System.Drawing.Size(41, 14);
 			this.backTopUDMFOffsetLabel.TabIndex = 7;
 			this.backTopUDMFOffsetLabel.Text = "Offset:";
 			this.backTopUDMFOffsetLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// backTopUDMFOffset
-			// 
 			this.backTopUDMFOffset.AutoSize = true;
 			this.backTopUDMFOffset.Location = new System.Drawing.Point(118, 3);
 			this.backTopUDMFOffset.Name = "backTopUDMFOffset";
 			this.backTopUDMFOffset.Size = new System.Drawing.Size(25, 13);
 			this.backTopUDMFOffset.TabIndex = 9;
 			this.backTopUDMFOffset.Text = "--, --";
-			// 
-			// backTopUDMFScaleLabel
-			// 
 			this.backTopUDMFScaleLabel.Location = new System.Drawing.Point(71, 20);
 			this.backTopUDMFScaleLabel.Name = "backTopUDMFScaleLabel";
 			this.backTopUDMFScaleLabel.Size = new System.Drawing.Size(41, 14);
 			this.backTopUDMFScaleLabel.TabIndex = 8;
 			this.backTopUDMFScaleLabel.Text = "Scale:";
 			this.backTopUDMFScaleLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// backTopUDMFScale
-			// 
 			this.backTopUDMFScale.AutoSize = true;
 			this.backTopUDMFScale.Location = new System.Drawing.Point(118, 20);
 			this.backTopUDMFScale.Name = "backTopUDMFScale";
 			this.backTopUDMFScale.Size = new System.Drawing.Size(25, 13);
 			this.backTopUDMFScale.TabIndex = 10;
 			this.backTopUDMFScale.Text = "--, --";
-			// 
-			// labelTextureBackTop
-			// 
 			this.labelTextureBackTop.AutoSize = true;
 			this.labelTextureBackTop.BackColor = System.Drawing.Color.Black;
 			this.labelTextureBackTop.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -915,9 +732,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelTextureBackTop.Size = new System.Drawing.Size(48, 13);
 			this.labelTextureBackTop.TabIndex = 3;
 			this.labelTextureBackTop.Text = "128x128";
-			// 
-			// backhighname
-			// 
 			this.backhighname.AutoSize = true;
 			this.backhighname.BackColor = System.Drawing.SystemColors.Control;
 			this.backhighname.Location = new System.Drawing.Point(3, 67);
@@ -926,9 +740,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backhighname.TabIndex = 1;
 			this.backhighname.Text = "BROWNHUG";
 			this.backhighname.UseMnemonic = false;
-			// 
-			// panelBackMid
-			// 
 			this.panelBackMid.Controls.Add(this.labelTextureBackMid);
 			this.panelBackMid.Controls.Add(this.backmidtex);
 			this.panelBackMid.Controls.Add(this.backMidUDMFOffsetLabel);
@@ -941,45 +752,30 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelBackMid.Name = "panelBackMid";
 			this.panelBackMid.Size = new System.Drawing.Size(160, 82);
 			this.panelBackMid.TabIndex = 7;
-			// 
-			// backMidUDMFOffsetLabel
-			// 
 			this.backMidUDMFOffsetLabel.Location = new System.Drawing.Point(71, 3);
 			this.backMidUDMFOffsetLabel.Name = "backMidUDMFOffsetLabel";
 			this.backMidUDMFOffsetLabel.Size = new System.Drawing.Size(41, 14);
 			this.backMidUDMFOffsetLabel.TabIndex = 7;
 			this.backMidUDMFOffsetLabel.Text = "Offset:";
 			this.backMidUDMFOffsetLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// backMidUDMFOffset
-			// 
 			this.backMidUDMFOffset.AutoSize = true;
 			this.backMidUDMFOffset.Location = new System.Drawing.Point(118, 3);
 			this.backMidUDMFOffset.Name = "backMidUDMFOffset";
 			this.backMidUDMFOffset.Size = new System.Drawing.Size(25, 13);
 			this.backMidUDMFOffset.TabIndex = 9;
 			this.backMidUDMFOffset.Text = "--, --";
-			// 
-			// backMidUDMFScaleLabel
-			// 
 			this.backMidUDMFScaleLabel.Location = new System.Drawing.Point(71, 20);
 			this.backMidUDMFScaleLabel.Name = "backMidUDMFScaleLabel";
 			this.backMidUDMFScaleLabel.Size = new System.Drawing.Size(41, 14);
 			this.backMidUDMFScaleLabel.TabIndex = 8;
 			this.backMidUDMFScaleLabel.Text = "Scale:";
 			this.backMidUDMFScaleLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// backMidUDMFScale
-			// 
 			this.backMidUDMFScale.AutoSize = true;
 			this.backMidUDMFScale.Location = new System.Drawing.Point(118, 20);
 			this.backMidUDMFScale.Name = "backMidUDMFScale";
 			this.backMidUDMFScale.Size = new System.Drawing.Size(25, 13);
 			this.backMidUDMFScale.TabIndex = 10;
 			this.backMidUDMFScale.Text = "--, --";
-			// 
-			// labelTextureBackMid
-			// 
 			this.labelTextureBackMid.AutoSize = true;
 			this.labelTextureBackMid.BackColor = System.Drawing.Color.Black;
 			this.labelTextureBackMid.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -990,9 +786,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelTextureBackMid.Size = new System.Drawing.Size(48, 13);
 			this.labelTextureBackMid.TabIndex = 2;
 			this.labelTextureBackMid.Text = "128x128";
-			// 
-			// backmidname
-			// 
 			this.backmidname.AutoSize = true;
 			this.backmidname.BackColor = System.Drawing.SystemColors.Control;
 			this.backmidname.Location = new System.Drawing.Point(3, 67);
@@ -1001,9 +794,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backmidname.TabIndex = 3;
 			this.backmidname.Text = "BROWNHUG";
 			this.backmidname.UseMnemonic = false;
-			// 
-			// panelBackLow
-			// 
 			this.panelBackLow.Controls.Add(this.labelTextureBackBottom);
 			this.panelBackLow.Controls.Add(this.backlowtex);
 			this.panelBackLow.Controls.Add(this.backBottomUDMFOffsetLabel);
@@ -1016,45 +806,30 @@ namespace CodeImp.DoomBuilder.Controls
 			this.panelBackLow.Name = "panelBackLow";
 			this.panelBackLow.Size = new System.Drawing.Size(160, 82);
 			this.panelBackLow.TabIndex = 12;
-			// 
-			// backBottomUDMFOffsetLabel
-			// 
 			this.backBottomUDMFOffsetLabel.Location = new System.Drawing.Point(71, 3);
 			this.backBottomUDMFOffsetLabel.Name = "backBottomUDMFOffsetLabel";
 			this.backBottomUDMFOffsetLabel.Size = new System.Drawing.Size(41, 14);
 			this.backBottomUDMFOffsetLabel.TabIndex = 7;
 			this.backBottomUDMFOffsetLabel.Text = "Offset:";
 			this.backBottomUDMFOffsetLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// backBottomUDMFOffset
-			// 
 			this.backBottomUDMFOffset.AutoSize = true;
 			this.backBottomUDMFOffset.Location = new System.Drawing.Point(118, 3);
 			this.backBottomUDMFOffset.Name = "backBottomUDMFOffset";
 			this.backBottomUDMFOffset.Size = new System.Drawing.Size(25, 13);
 			this.backBottomUDMFOffset.TabIndex = 9;
 			this.backBottomUDMFOffset.Text = "--, --";
-			// 
-			// backBottomUDMFScaleLabel
-			// 
 			this.backBottomUDMFScaleLabel.Location = new System.Drawing.Point(71, 20);
 			this.backBottomUDMFScaleLabel.Name = "backBottomUDMFScaleLabel";
 			this.backBottomUDMFScaleLabel.Size = new System.Drawing.Size(41, 14);
 			this.backBottomUDMFScaleLabel.TabIndex = 8;
 			this.backBottomUDMFScaleLabel.Text = "Scale:";
 			this.backBottomUDMFScaleLabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// backBottomUDMFScale
-			// 
 			this.backBottomUDMFScale.AutoSize = true;
 			this.backBottomUDMFScale.Location = new System.Drawing.Point(118, 20);
 			this.backBottomUDMFScale.Name = "backBottomUDMFScale";
 			this.backBottomUDMFScale.Size = new System.Drawing.Size(25, 13);
 			this.backBottomUDMFScale.TabIndex = 10;
 			this.backBottomUDMFScale.Text = "--, --";
-			// 
-			// labelTextureBackBottom
-			// 
 			this.labelTextureBackBottom.AutoSize = true;
 			this.labelTextureBackBottom.BackColor = System.Drawing.Color.Black;
 			this.labelTextureBackBottom.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -1065,9 +840,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.labelTextureBackBottom.Size = new System.Drawing.Size(48, 13);
 			this.labelTextureBackBottom.TabIndex = 3;
 			this.labelTextureBackBottom.Text = "128x128";
-			// 
-			// backlowname
-			// 
 			this.backlowname.AutoSize = true;
 			this.backlowname.BackColor = System.Drawing.SystemColors.Control;
 			this.backlowname.Location = new System.Drawing.Point(3, 67);
@@ -1076,9 +848,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backlowname.TabIndex = 5;
 			this.backlowname.Text = "BROWNHUG";
 			this.backlowname.UseMnemonic = false;
-			// 
-			// flowLayoutPanel1
-			// 
 			this.flowLayoutPanel1.Controls.Add(this.infopanel);
 			this.flowLayoutPanel1.Controls.Add(this.frontpanel);
 			this.flowLayoutPanel1.Controls.Add(this.backpanel);
@@ -1090,9 +859,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.flowLayoutPanel1.Size = new System.Drawing.Size(2000, 100);
 			this.flowLayoutPanel1.TabIndex = 4;
 			this.flowLayoutPanel1.WrapContents = false;
-			// 
-			// flagsPanel
-			// 
 			this.flagsPanel.Controls.Add(this.flags);
 			this.flagsPanel.Location = new System.Drawing.Point(1460, 0);
 			this.flagsPanel.Margin = new System.Windows.Forms.Padding(0, 0, 3, 0);
@@ -1101,9 +867,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.flagsPanel.TabIndex = 8;
 			this.flagsPanel.TabStop = false;
 			this.flagsPanel.Text = " Flags";
-			// 
-			// flags
-			// 
 			this.flags.BackColor = System.Drawing.SystemColors.Control;
 			this.flags.BorderStyle = System.Windows.Forms.BorderStyle.None;
 			this.flags.CheckBoxes = true;
@@ -1116,9 +879,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.flags.TabIndex = 0;
 			this.flags.UseCompatibleStateImageBehavior = false;
 			this.flags.View = System.Windows.Forms.View.List;
-			// 
-			// backhightex
-			// 
 			this.backhightex.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.backhightex.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.backhightex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -1133,9 +893,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backhightex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.backhightex.TabIndex = 12;
 			this.backhightex.TabStop = false;
-			// 
-			// backmidtex
-			// 
 			this.backmidtex.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.backmidtex.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.backmidtex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -1150,9 +907,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backmidtex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.backmidtex.TabIndex = 13;
 			this.backmidtex.TabStop = false;
-			// 
-			// backlowtex
-			// 
 			this.backlowtex.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.backlowtex.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.backlowtex.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -1167,9 +921,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.backlowtex.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.backlowtex.TabIndex = 14;
 			this.backlowtex.TabStop = false;
-			// 
-			// arglbl6
-			// 
 			this.arglbl6.AutoEllipsis = true;
 			this.arglbl6.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl6.Location = new System.Drawing.Point(436, 9);
@@ -1179,9 +930,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl6.Text = "Arg 1:";
 			this.arglbl6.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl6.UseMnemonic = false;
-			// 
-			// arglbl7
-			// 
 			this.arglbl7.AutoEllipsis = true;
 			this.arglbl7.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl7.Location = new System.Drawing.Point(436, 24);
@@ -1191,9 +939,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl7.Text = "Arg 1:";
 			this.arglbl7.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl7.UseMnemonic = false;
-			// 
-			// arglbl8
-			// 
 			this.arglbl8.AutoEllipsis = true;
 			this.arglbl8.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl8.Location = new System.Drawing.Point(436, 39);
@@ -1203,9 +948,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl8.Text = "Arg 1:";
 			this.arglbl8.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl8.UseMnemonic = false;
-			// 
-			// arglbl9
-			// 
 			this.arglbl9.AutoEllipsis = true;
 			this.arglbl9.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl9.Location = new System.Drawing.Point(436, 54);
@@ -1215,9 +957,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl9.Text = "Arg 1:";
 			this.arglbl9.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl9.UseMnemonic = false;
-			// 
-			// arglbl10
-			// 
 			this.arglbl10.AutoEllipsis = true;
 			this.arglbl10.BackColor = System.Drawing.Color.Transparent;
 			this.arglbl10.Location = new System.Drawing.Point(436, 69);
@@ -1227,9 +966,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arglbl10.Text = "Arg 1:";
 			this.arglbl10.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arglbl10.UseMnemonic = false;
-			// 
-			// arg6
-			// 
 			this.arg6.AutoEllipsis = true;
 			this.arg6.Location = new System.Drawing.Point(562, 9);
 			this.arg6.Name = "arg6";
@@ -1237,9 +973,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg6.TabIndex = 27;
 			this.arg6.Text = "Arg 1:";
 			this.arg6.UseMnemonic = false;
-			// 
-			// arg7
-			// 
 			this.arg7.AutoEllipsis = true;
 			this.arg7.Location = new System.Drawing.Point(562, 24);
 			this.arg7.Name = "arg7";
@@ -1247,9 +980,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg7.TabIndex = 27;
 			this.arg7.Text = "Arg 1:";
 			this.arg7.UseMnemonic = false;
-			// 
-			// arg8
-			// 
 			this.arg8.AutoEllipsis = true;
 			this.arg8.Location = new System.Drawing.Point(562, 39);
 			this.arg8.Name = "arg8";
@@ -1257,9 +987,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg8.TabIndex = 27;
 			this.arg8.Text = "Arg 1:";
 			this.arg8.UseMnemonic = false;
-			// 
-			// arg9
-			// 
 			this.arg9.AutoEllipsis = true;
 			this.arg9.Location = new System.Drawing.Point(562, 54);
 			this.arg9.Name = "arg9";
@@ -1267,9 +994,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg9.TabIndex = 27;
 			this.arg9.Text = "Arg 1:";
 			this.arg9.UseMnemonic = false;
-			// 
-			// arg10
-			// 
 			this.arg10.AutoEllipsis = true;
 			this.arg10.Location = new System.Drawing.Point(562, 69);
 			this.arg10.Name = "arg10";
@@ -1277,27 +1001,18 @@ namespace CodeImp.DoomBuilder.Controls
 			this.arg10.TabIndex = 27;
 			this.arg10.Text = "Arg 1:";
 			this.arg10.UseMnemonic = false;
-			// 
-			// stringarg1
-			// 
 			this.stringarg1.AutoEllipsis = true;
 			this.stringarg1.Location = new System.Drawing.Point(373, 84);
 			this.stringarg1.Name = "stringarg1";
 			this.stringarg1.Size = new System.Drawing.Size(105, 14);
 			this.stringarg1.TabIndex = 37;
 			this.stringarg1.Text = "String arg. 1:";
-			// 
-			// stringarg2
-			// 
 			this.stringarg2.AutoEllipsis = true;
 			this.stringarg2.Location = new System.Drawing.Point(562, 84);
 			this.stringarg2.Name = "stringarg2";
 			this.stringarg2.Size = new System.Drawing.Size(105, 14);
 			this.stringarg2.TabIndex = 37;
 			this.stringarg2.Text = "String arg. 2:";
-			// 
-			// stringarglbl1
-			// 
 			this.stringarglbl1.AutoEllipsis = true;
 			this.stringarglbl1.BackColor = System.Drawing.Color.Transparent;
 			this.stringarglbl1.Location = new System.Drawing.Point(246, 84);
@@ -1306,9 +1021,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.stringarglbl1.TabIndex = 37;
 			this.stringarglbl1.Text = "String arg. 1:";
 			this.stringarglbl1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// stringarglbl2
-			// 
 			this.stringarglbl2.AutoEllipsis = true;
 			this.stringarglbl2.BackColor = System.Drawing.Color.Transparent;
 			this.stringarglbl2.Location = new System.Drawing.Point(436, 84);
@@ -1317,9 +1029,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.stringarglbl2.TabIndex = 37;
 			this.stringarglbl2.Text = "String arg. 2:";
 			this.stringarglbl2.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// LinedefInfoPanel
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.flowLayoutPanel1);

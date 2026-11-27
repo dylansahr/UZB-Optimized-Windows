@@ -32,13 +32,11 @@ using CodeImp.DoomBuilder.Editing;
 
 namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 {
-	//[EditMode(DisplayName = "Stair Sector Builder",
-	//          Volatile = true)]
 
 	[EditMode(DisplayName = "Stair Sector Builder Mode",
-			  SwitchAction = "stairsectorbuildermode",		// Action name used to switch to this mode
-			  ButtonImage = "StairIcon.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 500,	// Position of the button (lower is more to the left)
+			  SwitchAction = "stairsectorbuildermode",
+			  ButtonImage = "StairIcon.png",
+			  ButtonOrder = int.MinValue + 500,
 			  ButtonGroup = "000_editing",
 			  UseByDefault = true,
 			  SafeStartMode = false,
@@ -59,8 +57,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 		private StairSectorBuilderForm stairsectorbuilderform;
         private List<StairInfo> stairsectors;
-		// private List<Vector2D> controlpoints;
-		// private List<Vector2D> tangents;
 		private List<CatmullRomSplineGroup> catmullromsplinegroups;
 		private int numcontrolpoints;
 		private ControlpointPointer selectedcontrolpoint;
@@ -115,7 +111,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 		#region ================== Properties
 
-		// Just keep the base mode button checked
 		public override string EditModeButtonName { get { return General.Editing.PreviousStableMode.Name; } }
 
 		#endregion
@@ -147,8 +142,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				Vector2D s2 = stairsectorbuilderform.Flipping == 2 ? sourceld[l2].End.Position : sourceld[l2].Start.Position;
 				Vector2D e2 = stairsectorbuilderform.Flipping == 2 ? sourceld[l2].Start.Position : sourceld[l2].End.Position;
 
-				//innerline = new Line2D(sourceld[l2].Start.Position, sourceld[l1].Start.Position);
-				//outerline = new Line2D(sourceld[l1].End.Position, sourceld[l2].End.Position);
 
 				Line2D innerline = new Line2D(s2, s1);
 				Line2D outerline = new Line2D(e1, e2);
@@ -189,7 +182,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			}
 		}
 
-		// Modifies the number of control points on the splines
 		public void ModifyControlpointNumber(int num)
 		{
 			if(catmullromsplinegroups == null) return;
@@ -206,18 +198,14 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 						catmullromsplinegroups[crsg].splines[s].controlpoints.Add(v);
 					}
 
-					// catmullromsplinegroups[crsg].splines[s].controlpoints.Add(catmullromsplinegroups[crsg].splines[s].line.v1);
 
-					// New tangents of the control points have to be calculated
 					ComputeTangents(ref catmullromsplinegroups[crsg].splines[s]);
 				}
 			}
 		}
 
-		// Create the sector data depending on the selected tab
 		public void UpdateVertexData()
 		{
-			// Straight stair
 			if(stairsectorbuilderform.Tabs.SelectedIndex == 0)
 			{
 				if(General.Map.Map.SelectedSectorsCount == 0)
@@ -229,12 +217,10 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					stairsectors = CreateStraightStairSectorsFromSectors(new List<Sector>(General.Map.Map.GetSelectedSectors(true)));
 				}
 			}
-			// Curved stair
 			else if(stairsectorbuilderform.Tabs.SelectedIndex == 1)
 			{
 				stairsectors = CreateCurvedStairSectors();
 			}
-			// Catmull Rom stair
 			else if(stairsectorbuilderform.Tabs.SelectedIndex == 2)
 			{
 				if(oldflipping != stairsectorbuilderform.Flipping)
@@ -254,26 +240,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			}
 		}
 
-		/*private bool CheckConnectedLines()
-		{
-			//List<Linedef> sourceld = new List<Linedef>();
-
-			//if(General.Map.Map.GetSelectedLinedefs(true).Count <= 0 && General.Map.Map.SelectedSectorsCount <= 0)
-			//{
-			//    return false;
-			//}
-
-			// connectedlinedefs = new List<ConnectedLinedefs>();
-
-			//foreach(Linedef ld in General.Map.Map.GetSelectedLinedefs(true))
-			//{
-			//    sourceld.Add(ld);
-			//}
-
-			// GetConnectedLines(ref sourceld, -1);
-
-			return true;
-		}*/
 
 		private void GetConnectedLines(ref List<Linedef> sourceld, int sector)
 		{
@@ -284,7 +250,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			while(sourceld.Count > 0)
 			{
-				// List is empty
 				if(connectedld.Count == 0)
 				{
 					connectedld.Add(sourceld[0]);
@@ -292,17 +257,14 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					sourceld.RemoveAt(0);
 				}
 
-				// Find all connected linedefs starting from the start of the current linedef
 				while(currentld != null)
 				{
 					bool found = false;
 
 					foreach(Linedef ld in sourceld)
 					{
-						// if(currentld.Start.Linedefs.Contains(ld))
 						if(ld.Start == currentld.Start || ld.End == currentld.Start)
 						{
-							// add the connected linedef to the beginning of the list
 							connectedld.Insert(0, ld);
 							currentld = ld;
 							sourceld.Remove(ld);
@@ -316,17 +278,14 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 				currentld = connectedld[connectedld.Count - 1];
 
-				// Find all connected linedefs starting from the end of the current linedef
 				while(currentld != null)
 				{
 					bool found = false;
 
 					foreach(Linedef ld in sourceld)
 					{
-						// if(currentld.End.Linedefs.Contains(ld))
 						if(ld.Start == currentld.End || ld.End == currentld.End)
 						{
-							// add the connected linedef to the end of the list
 							connectedld.Add(ld);
 							currentld = ld;
 							sourceld.Remove(ld);
@@ -359,7 +318,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 						}
 					}
 
-					// if(connectedvertices[0] == cld.firstlinedef.End.Position && connectedvertices[connectedvertices.Count-1] == cld.firstlinedef.Start.Position) {
 				}
 				else
 				{
@@ -372,7 +330,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			}
 		}
 
-		// Computes the tangents of the control points of a Catmull Rom spline
 		private void ComputeTangents(ref CatmullRomSplineData spline)
 		{
 			float f = 2.0f;
@@ -383,8 +340,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			else
 				spline.tangents.Clear();
 
-			// Special case for the first control point
-			// spline.tangents.Add(new Vector2D((spline.controlpoints[1] - spline.controlpoints[0]) / f));
 			spline.tangents.Add(new Vector2D(spline.controlpoints[1] - spline.controlpoints[0]));
 
 			for(i = 1; i < spline.controlpoints.Count - 1; i++)
@@ -392,12 +347,9 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				spline.tangents.Add(new Vector2D((spline.controlpoints[i + 1] - spline.controlpoints[i - 1]) / f));
 			}
 
-			// Special case for the last control point
-			//spline.tangents.Add(new Vector2D((spline.controlpoints[i] - spline.controlpoints[i - 1]) / f));
 			spline.tangents.Add(new Vector2D(spline.controlpoints[i] - spline.controlpoints[i - 1]));
 		}
 
-		// Creates sectors for a curved stair
         private List<StairInfo> CreateCurvedStairSectors()
 		{
 			List<List<Vector2D>> secs = new List<List<Vector2D>>();
@@ -416,16 +368,13 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				return null;
 			}
 
-			// Add all selected linedefs to a source linedef list
 			foreach(Linedef ld in General.Map.Map.GetSelectedLinedefs(true))
 			{
 				sourceld.Add(ld);
 			}
 
-			// Go through all source linedefs
 			for(int l1 = 0; l1 < sourceld.Count - 1; l1++)
 			{
-				// A curve will always be made in the order the lines were selected
 				int l2 = l1 + 1;
 				float distance = 128;
 				bool fixedcurve = true;
@@ -443,14 +392,13 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					innerline = new Line2D(s2, s1);
 					outerline = new Line2D(e1, e2);
 				}
-				else // Counter clockwise
+				else
 				{
 					clockwise = false;
 					innerline = new Line2D(e1, e2);
 					outerline = new Line2D(s2, s1);
 				}
 
-				// Compute the angle of the inner and outer line
 				double innerangle, outerangle;
 				if(sourceld[l1].Angle == sourceld[l2].Angle && stairsectorbuilderform.Flipping != 1 && stairsectorbuilderform.Flipping != 2)
 				{
@@ -497,17 +445,14 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					}
 				}
 
-				// Generate the vertices on the curve, and add the start and end vertices of the inner line to the list
 				List<Vector2D> innervertices = GenerateCurve(innerline, numsteps * innervertexmultiplier - 1, innerangle, false, distance, fixedcurve);
 				innervertices.Insert(0, innerline.v1);
 				innervertices.Add(innerline.v2);
 
-				// Generate the vertices on the curve, and add the start and end vertices of the outer line to the list
 				List<Vector2D> outervertices = GenerateCurve(outerline, numsteps * outervertexmultiplier - 1, outerangle, true, distance, fixedcurve);
 				outervertices.Insert(0, outerline.v1);
 				outervertices.Add(outerline.v2);
 
-                // If the vertices were created in counter-clockwise order turn them into clockwise order
                 if(!clockwise)
                 {
 	                List<Vector2D> tmpvertices = innervertices;
@@ -520,27 +465,20 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
                     outervertexmultiplier = tmpmultiplier;
                 }
 
-				// Create the sectors from the created vertices
 			    for(int i = 0; i < numsteps; i++)
 			    {
 					List<Vector2D> newsec = new List<Vector2D>();
 
-					// Depending on the outer and innter vertex multipliers more
-					// vertices from the curve have to be added to the new sector
                     for(int k = 0; k <= outervertexmultiplier; k++)
                     {
                         newsec.Add(outervertices[i * outervertexmultiplier + k]);
                     }
 
-					// Depending on the outer and innter vertex multipliers more
-					// vertices from the curve have to be added to the new sector
                     for(int k = 0; k <= innervertexmultiplier; k++)
                     {
                         newsec.Add(innervertices[(numsteps - 1 - i) * innervertexmultiplier + k]);
                     }
 
-					// Don't forget the add the first vertex again, to actually have
-					// a whole sector
                     newsec.Add(outervertices[i * outervertexmultiplier]);
 
 					sisecs.Add(newsec);
@@ -558,29 +496,14 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			return stairinfo;
 		}
 
-		/*private List<Vector2D> GenerateCurve(Line2D line, int vertices, float angle, bool backwards)
-		{
-			return GenerateCurve(line, vertices, angle, backwards, 128, true);
-		}*/
 
-		// This generates the vertices to split the line with, from start to end
 		private static List<Vector2D> GenerateCurve(Line2D line, int vertices, double angle, bool backwards, double distance, bool fixedcurve)
 		{
 
-			// Make list
 			List<Vector2D> points = new List<Vector2D>(vertices);
 
-			//Added by Anders Åstrand 2008-05-18
-			//The formulas used are taken from http://mathworld.wolfram.com/CircularSegment.html
-			//c and theta are known (length of line and angle parameter). d, R and h are
-			//calculated from those two
-			//If the curve is not supposed to be a circular segment it's simply deformed to fit
-			//the value set for distance.
 
-			//The vertices are generated to be evenly distributed (by angle) along the curve
-			//and lastly they are rotated and moved to fit with the original line
 
-			//calculate some identities of a circle segment (refer to the graph in the url above)
 			double c = line.GetLength();
 			double theta = angle;
 
@@ -593,30 +516,22 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			for(int v = 1; v <= vertices; v++)
 			{
-				//calculate the angle for this vertex
-				//the curve starts at PI/2 - theta/2 and is segmented into vertices+1 segments
-				//this assumes the line is horisontal and on y = 0, the point is rotated and moved later
 
 				double a = (Math.PI - theta) / 2 + v * (theta / (vertices + 1));
 
-				//calculate the coordinates of the point, and distort the y coordinate
-				//using the deform factor calculated above
 				double x = Math.Cos(a) * R;
 				double y = (Math.Sin(a) * R - d) * yDeform;
 
-				//rotate and transform to fit original line
 				Vector2D vertex = new Vector2D((float)x, (float)y).GetRotated(line.GetAngle() + Angle2D.PIHALF);
 				vertex = vertex.GetTransformed(line.GetCoordinatesAt(0.5f).x, line.GetCoordinatesAt(0.5f).y, 1, 1);
 
 				points.Add(vertex);
 			}
 
-			// Done
 			return points;
 		}
 
 
-		// Creates stair sectors from two Catmull Rom splines
         private List<StairInfo> CreateCatmullRomStairSectors()
 		{
 			List<List<Vector2D>> secs = new List<List<Vector2D>>();
@@ -632,17 +547,13 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			foreach(CatmullRomSplineGroup crsg in catmullromsplinegroups)
 			{
-				// Generate the vertices for both the inner and outer spline
 				List<Vector2D> innervertices = GenerateCatmullRom(crsg.splines[INNER_SPLINE], numsteps * innervertexmultiplier);
 				List<Vector2D> outervertices = GenerateCatmullRom(crsg.splines[OUTER_SPLINE], numsteps * outervertexmultiplier);
 
-				// Create the data to build complete sectors from the splines
 				for(int i = 0; i < numsteps; i++)
 				{
 					List<Vector2D> newsec = new List<Vector2D>();
 
-					// Depending on the outer and innter vertex multipliers more
-					// vertices from the splines have to be added to the new sector
 					for(int k = 0; k <= outervertexmultiplier; k++)
 					{
 						newsec.Add(outervertices[i * outervertexmultiplier + k]);
@@ -653,8 +564,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 						newsec.Add(innervertices[(numsteps - 1 - i) * innervertexmultiplier + k]);
 					}
 
-					// Don't forget the add the first vertex again, to actually have
-					// a whole sector
 					newsec.Add(outervertices[i * outervertexmultiplier]);
 
 					sisecs.Add(newsec);
@@ -714,29 +623,23 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			GetConnectedLines(ref selectedlinedefs, -1);
 
-            // Build an independend set of steps from each selected line
 			if(!stairsectorbuilderform.SingleSteps.Checked)
 			{
-				// Go through each selected line
 				for(int k = 0; k < sourceld.Count; k++)
 				{
                     List<List<Vector2D>> sisecs = new List<List<Vector2D>>();
 
-                    // Get the direction to build the stair to. "Flip" the vector depending on the selected build direction modifier
                     Vector2D direction = sourceld[k].Line.GetPerpendicular().GetNormal() * (stairsectorbuilderform.SideFront ? -1 : 1);
 
 					for(int i = 0; i < numsteps; i++)
 					{
-						//List<DrawnVertex> vertices = new List<DrawnVertex>();
 						List<Vector2D> newsec = new List<Vector2D>();
 
-                        // Compute the position of the vertices that form the line opposite the source line
                         Vector2D v1 = sourceld[k].Start.Position + direction * depth * i;
                         Vector2D v2 = sourceld[k].End.Position + direction * depth * i;
 						Vector2D v3 = v1 + direction * depth;
 						Vector2D v4 = v2 + direction * depth;
 
-                        // Apply spacing to each vertex
                         if(spacing > 0)
                         {
                             v1 += (direction * spacing) * i;
@@ -745,7 +648,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
                             v4 += (direction * spacing) * i;
                         }
 
-                        // v1 is added twice so it will actually draw a complete sector
 						newsec.Add(v1);
 						newsec.Add(v3);
 						newsec.Add(v4);
@@ -902,11 +804,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
                             newsec.Add(connectedvertices[k] + direction * length * (i + 1) + (direction * spacing) * i);
 
-							// Add lines to draw after the stair has been created, if desired
 							if (stairsectorbuilderform.DistinctSectors.Checked)
 							{
-								// Skip last and first vertex if vertices are not in a loop, the line would
-								// just draw over existing lines anyway
 								if (closed || (!closed && (k != connectedvertices.Count - 1 && k != 0)))
 								{
 									sipostlines.Add(new List<Vector2D>() {
@@ -922,8 +821,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 						else
 							newsec.Add(newsec[0]);
 
-						// If the steps are drawn on the back side the vertices are in counter-clockwise
-						// order, so reverse their order
 						if(!stairsectorbuilderform.SideFront) newsec.Reverse();
 
 						sisecs.Add(newsec);
@@ -943,28 +840,12 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			return stairinfo;
 		}
 
-		// Generats the Catmull Rom spline from the given control points and their tangents.
-		// Returns a list of Vector2D.
-		// The line between two control points is a "section". There is always one section
-		// less than there are control points.
-		// A "hop" is the distance between two to-be-created vertices. The distance is not
-		// in map units, but a relative indication where on the line between two control
-		// points the vertex will be.
-		// First it is calculated in which section the vertex will be in, then the relative
-		// position on the line between the control points of this section is calculated.
-		// This value will be from 0.0 to 0.99999...
-		// A workaround has to be done for the last vertex, which will inevitably be exactly
-		// on the last control point, thus computing the wrong section and relative position
 		private List<Vector2D> GenerateCatmullRom(CatmullRomSplineData crsd, int numverts)
 		{
 			List<Vector2D> vertices = new List<Vector2D>();
-			//int sections = crsd.controlpoints.Count - 1;
-			//double hop = (double)sections / numverts;
 			double distance = 0.0f;
 			List<double> cpdistance = new List<double>();
 
-			// Compute the length of the whole spline and the length of the parts on the
-			// spline between the control points
 			for(int i = 0; i < crsd.controlpoints.Count-1; i++)
 			{
 				int h = (int)Vector2D.Distance(crsd.controlpoints[i], crsd.controlpoints[i + 1]);
@@ -1002,13 +883,11 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				double distancefromstart = i * unithop;
 				double max = 0.0f;
 
-				// Find out what section the vertex is in
 				while(max < distancefromstart)
 				{
 					max += cpdistance[s];
 					if(max < distancefromstart) s++;
 
-					// Work around for rounding errors
 					if(s > cpdistance.Count-1)
 					{
 						s = cpdistance.Count - 1;
@@ -1016,8 +895,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					}
 				}
 
-				// Compute the u component with special cases for the first
-				// and last vertex
 				if(distancefromstart == 0)
 					u = 0.0f;
 				else if(distancefromstart == distance)
@@ -1032,38 +909,13 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				vertices.Add(Tools.HermiteSpline(p0, t0, p1, t1, (float)u));
 			}
 
-			// OLD CODE
-			//for(int x = 0; x <= numverts; x++)
-			//{
-			//    // Compute the section the vertex will be in
-			//    int s = (int)(x * hop);
-			//    double u;
 
-			//    // Workaround for the last vertex
-			//    if((x * hop) - s < 0.00001f && s == sections)
-			//    {
-			//        u = 1.0f;
-			//        s--;
-			//    }
-			//    else
-			//    {
-			//        //u = (summe - x * unithop) / Vector2D.Distance(crsd.controlpoints[cs], crsd.controlpoints[cs+1]);
-			//        u = (x * hop) - s;
-			//    }
 
-			//    if(u > 1.0f) u = 1.0f;
 
-			//    Vector2D p0 = crsd.controlpoints[s];
-			//    Vector2D p1 = crsd.controlpoints[s + 1];
-			//    Vector2D t0 = crsd.tangents[s];
-			//    Vector2D t1 = crsd.tangents[s + 1];
-			//    vertices.Add(Tools.HermiteSpline(p0, t0, p1, t1, (float)u));
-			//}
 
 			return vertices;
 		}
 
-		// Turns a position into a DrawnVertex and returns it
 		private DrawnVertex SectorVertex(double x, double y)
 		{
 			DrawnVertex v = new DrawnVertex();
@@ -1081,10 +933,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			return SectorVertex(v.x, v.y);
 		}
 
-		// Remember info for floor and ceiling height. The info is retrieved
-		// from either front or back of the source line, depending in what
-		// direction the it should build
-		// Also set the upper/lower textures to use if they aren't already
 		private void GetSetTextureAndHeightInfo(Linedef ld, out StairInfo siout)
 		{
 			StairInfo si = new StairInfo();
@@ -1155,10 +1003,10 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			siout = si;
 		}
 
-		/// <summary>
-		/// Get the base heights from a linedef. If there are no sidedefs it uses the default values.
-		/// </summary>
-		/// <param name="ld">Linedef to the the base heights from</param>
+		
+
+
+
 		private void GetSetBaseHeights(Linedef ld)
 		{
 			if(baseheightset) return;
@@ -1218,24 +1066,18 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			General.ShowHelp("e_curvelinedefs.html");
 		}
 
-		// Cancelled
 		public override void OnCancel()
 		{
-			// Cancel base class
 			base.OnCancel();
 
-			// stairsectorbuilderform.Close();
 
-			// Return to base mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 
-            // If no lines are selected nothing can be done, so exit this mode immediately
             if(General.Map.Map.SelectedLinedefsCount == 0 && General.Map.Map.SelectedSectorsCount == 0)
             {
 				General.ToastManager.ShowToast(ToastMessages.ENGAGEFAILED, ToastType.ERROR, "Failed to start Stair Sector Builder Mode", "You need to select at least one linedef or sector to enter Stair Sector Builder Mode");
@@ -1245,11 +1087,10 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			renderer.SetPresentation(Presentation.Standard);
 
-			linesconnected = true; //CheckConnectedLines();
+			linesconnected = true;
 
 			LoadPrefabs();
 
-            // stairsectorbuilderform = BuilderPlug.Me.StairSectorBuilderForm;
 
             stairsectorbuilderform = new StairSectorBuilderForm();
 
@@ -1263,26 +1104,21 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			stairsectorbuilderform.DistinctBaseHeights.Checked = (General.Map.Map.SelectedLinedefsCount != 1);
 
 
-			// Show toolbox window
-            // stairsectorbuilderform.Show();
             stairsectorbuilderform.Show((Form)General.Interface);
 		}
 
-		// Disenagaging
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
 			SavePrefabs();
 
-			// Sort of work around so that the DB2 window won't lose focus
 			General.Interface.Focus();
 
 			if(stairsectorbuilderform != null)
 			    stairsectorbuilderform.Hide();
 		}
 
-		// This applies the curves and returns to the base mode
 		public override void OnAccept()
 		{
 			string uppertexture = stairsectorbuilderform.UpperTextureTexture;
@@ -1295,10 +1131,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			if(stairsectors == null) return;
 
-			// Create undo
 			General.Map.UndoRedo.CreateUndo("Build stair sectors");
 
-            // Get the default settings and remember the default texture
             General.Settings.FindDefaultDrawSettings();
 
 			if(stairsectorbuilderform.MiddleTexture)
@@ -1307,8 +1141,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				General.Map.Options.DefaultWallTexture = "-";
 			}
 
-    		// This creates the geometry. Uses exactly the same data used
-			// for the preview
 			try
 			{
 				foreach(StairInfo si in stairsectors)
@@ -1318,7 +1150,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					foreach(List<Vector2D> lv in si.sectors)
 					{
 						List<Sector> oldsectors = new List<Sector>(General.Map.Map.Sectors);
-						//List<Sector> newsectors = new List<Sector>();
 						List<DrawnVertex> vertices = new List<DrawnVertex>();
 
 						for(int i = 0; i < lv.Count; i++)
@@ -1326,44 +1157,36 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 							vertices.Add(SectorVertex(lv[i]));
 						}
 
-						// Draw the new sector
 						if(!Tools.DrawLines(vertices)) throw new Exception("Failed drawing lines");
 
-						// Update newly created sector(s) with the given textures and heights
 						foreach(Sector s in General.Map.Map.Sectors)
 						{
 							if(!oldsectors.Contains(s))
 							{
 								allnewsectors.Add(s);
 
-								// Apply floor heights if necessary
 								if(stairsectorbuilderform.FloorHeight)
 								{
-									// Should each stair use individual base height or the global one?
 									if(stairsectorbuilderform.DistinctBaseHeights.Checked && stairsectorbuilderform.StairType == 0)
 										s.FloorHeight = si.floorheight + stairsectorbuilderform.FloorHeightModification * stepcounter;
 									else
 										s.FloorHeight = stairsectorbuilderform.FloorBase + stairsectorbuilderform.FloorHeightModification * stepcounter;
 								}
 
-								// Apply ceiling heights if necessary
 								if(stairsectorbuilderform.CeilingHeight)
 								{
-									// Should each stair use individual base height or the global one?
 									if(stairsectorbuilderform.DistinctBaseHeights.Checked && stairsectorbuilderform.StairType == 0)
 										s.CeilHeight = si.ceilingheight + stairsectorbuilderform.CeilingHeightModification * stepcounter;
 									else
 										s.CeilHeight = stairsectorbuilderform.CeilingBase + stairsectorbuilderform.CeilingHeightModification * stepcounter;
 								}
 
-								// Apply floor and ceiling textures if necessary
 								if(stairsectorbuilderform.FloorFlat)
 									s.SetFloorTexture(stairsectorbuilderform.FloorFlatTexture);
 
 								if(stairsectorbuilderform.CeilingFlat)
 									s.SetCeilTexture(stairsectorbuilderform.CeilingFlatTexture);
 
-								// Fix missing textures
 								foreach(Sidedef sd in s.Sidedefs)
 								{
 									if(!newlinedefs.Contains(sd.Line)) newlinedefs.Add(sd.Line);
@@ -1395,7 +1218,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					}
 				}
 
-				// Draw post lines
 				foreach (StairInfo si in stairsectors)
 				{
 					if (si.postlines != null)
@@ -1408,10 +1230,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 							for (int i = 0; i < lv.Count; i++)
 								vertices.Add(SectorVertex(lv[i]));
 
-							// Draw the new sector
 							if (!Tools.DrawLines(vertices)) throw new Exception("Failed drawing lines");
 
-							// Find new sectors
 							foreach (Sector s in General.Map.Map.Sectors)
 								if (!oldsectors.Contains(s))
 									allnewsectors.Add(s);
@@ -1422,11 +1242,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				if (stairsectorbuilderform.MiddleTexture)
 				General.Map.Options.DefaultWallTexture = olddefaulttexture;
 
-				// Snap to map format accuracy
 				General.Map.Map.SnapAllToAccuracy();
 
-				// Clean the map up. Merge all vertices that share the same position and
-				// remove looped linedefs
 				foreach(Sector s in allnewsectors)
 				{
 					if(s.Sidedefs == null) continue;
@@ -1444,10 +1261,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 				MapSet.RemoveLoopedLinedefs(newlinedefs);
 
-				// Update textures
 				General.Map.Data.UpdateUsedTextures();
 
-				// Update caches
 				General.Map.Map.Update();
 				General.Map.IsChanged = true;
 			}
@@ -1457,11 +1272,9 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				General.Map.UndoRedo.WithdrawUndo();
 			}
 
-			// Return to base mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Redrawing display
 		public override void OnRedrawDisplay()
 		{
 			if(!stairsectorbuilderform.FullyLoaded) return;
@@ -1470,7 +1283,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			renderer.RedrawSurface();
 
-			// Render lines
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -1478,7 +1290,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.Map.Things, General.Settings.ActiveThingsAlpha);
@@ -1486,7 +1297,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				renderer.Finish();
 			}
 
-			// Render overlay
 			if(renderer.StartOverlay(true))
 			{
 				if(stairsectorbuilderform.Tabs.SelectedIndex == 2 && numcontrolpoints != stairsectorbuilderform.NumControlPoints)
@@ -1495,10 +1305,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					numcontrolpoints = stairsectorbuilderform.NumControlPoints;
 				}
 
-                // Create sector info based on the settings...
 				UpdateVertexData();
 
-				// Render the control points if the Catmull Rom spline tab is selected
 				if(stairsectorbuilderform.Tabs.SelectedIndex == 2)
 				{
 					foreach(List<Vector2D> lv in exactsplines)
@@ -1522,13 +1330,11 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 								if(i == 0) renderer.RenderRectangle(rect, 2, new PixelColor(128, 255, 0, 0), true);
 								else if(i == c.controlpoints.Count -1) renderer.RenderRectangle(rect, 2, new PixelColor(128, 0, 255, 0), true);
 								else renderer.RenderRectangle(rect, 2, General.Colors.Indication, true);
-								//renderer.RenderLine(c.controlpoints[i], c.controlpoints[i] + c.tangents[i], LINE_THICKNESS, new PixelColor(255, 128, 128, 128), true);
 							}
 						}
 					}
 				}
 
-				// ... and draw the preview
 				foreach(StairInfo si in stairsectors)
 				{
 					foreach(List<Vector2D> lv in si.sectors)
@@ -1550,8 +1356,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 							{
 								renderer.RenderLine(lv[i], lv[i + 1], LINE_THICKNESS, General.Colors.Highlight, true);
 
-								//RectangleF rect = new RectangleF(lv[i].x - CONTROLPOINT_SIZE / 2, lv[i].y - CONTROLPOINT_SIZE / 2, 10.0f, 10.0f);
-								//renderer.RenderRectangle(rect, 2, new PixelColor(128, 255, 0, 0), true);
 							}
 						}
 					}
@@ -1569,20 +1373,14 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 			if(stairsectorbuilderform.Tabs.SelectedIndex != 2) return;
 
-			// Go through all Catmull Rom Spline Groups
 			for(int crsg = 0; crsg < catmullromsplinegroups.Count; crsg++)
 			{
-				// Check inner and outer splines
 				for(int crsd = 0; crsd < 2; crsd++)
 				{
-					// Check all control points except the first and last, they belong to the linedefs
-					// and may not be moved
 					for(int cp = 1; cp < catmullromsplinegroups[crsg].splines[crsd].controlpoints.Count-1; cp++)
 					{
 						Vector2D p = catmullromsplinegroups[crsg].splines[crsd].controlpoints[cp];
 
-						// If the mouse is inside a control point, set the info about that control point
-						// in the selectedcontrolpoint struct
 						if(mousemappos.x >= p.x - CONTROLPOINT_SIZE / 2 && mousemappos.x <= p.x + CONTROLPOINT_SIZE / 2 && mousemappos.y >= p.y - CONTROLPOINT_SIZE / 2 && mousemappos.y <= p.y + CONTROLPOINT_SIZE / 2)
 						{
 							selectedcontrolpoint.cp = cp;
@@ -1594,27 +1392,22 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 			}
 		}
 
-		// When selected button is released
 		protected override void OnSelectEnd()
 		{
 			base.OnSelectEnd();
 
-			// No control point is selected
 			selectedcontrolpoint.cp = -1;
 			selectedcontrolpoint.crsd = -1;
 			selectedcontrolpoint.crsg = -1;
 
-			// Redraw
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
-			// If a control point is selected move it around
 			if(selectedcontrolpoint.cp != -1)
 			{
 				if(General.Interface.ShiftState ^ General.Interface.SnapToGrid)
@@ -1626,7 +1419,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					catmullromsplinegroups[selectedcontrolpoint.crsg].splines[selectedcontrolpoint.crsd].controlpoints[selectedcontrolpoint.cp] = new Vector2D(mousemappos.x, mousemappos.y);
 				}
 
-				// New tangents of the control points have to be calculated
 				ComputeTangents(ref catmullromsplinegroups[selectedcontrolpoint.crsg].splines[selectedcontrolpoint.crsd]);
 
 				General.Interface.RedrawDisplay();
@@ -1657,10 +1449,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 				data.Add("numberofcontrolpoints", p.numberofcontrolpoints);
 				data.Add("applyfloormod", p.applyfloormod);
 				data.Add("floormod", p.floormod);
-				//data.Add("floorbase", p.floorbase);
 				data.Add("applyceilingmod", p.applyceilingmod);
 				data.Add("ceilingmod", p.ceilingmod);
-				//data.Add("ceilingbase", p.ceilingbase);
 				data.Add("applyfloortexture", p.applyfloortexture);
 				data.Add("floortexture", p.floortexture);
 				data.Add("applyceilingtexture", p.applyceilingtexture);
@@ -1684,7 +1474,6 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 
 		private void LoadPrefabs()
 		{
-			// load the light info from the .dbs
 			ListDictionary prefabdata = (ListDictionary)General.Map.Options.ReadPluginSetting("prefabs", new ListDictionary());
 
 			BuilderPlug.Me.Prefabs.Clear();
@@ -1711,10 +1500,8 @@ namespace CodeImp.DoomBuilder.StairSectorBuilderMode
 					if((string)entry.Key == "numberofcontrolpoints") p.numberofcontrolpoints = (int)entry.Value;
 					if((string)entry.Key == "applyfloormod") p.applyfloormod = (bool)entry.Value;
 					if((string)entry.Key == "floormod") p.floormod = (int)entry.Value;
-					//if((string)entry.Key == "floorbase") p.floorbase = (int)entry.Value;
 					if((string)entry.Key == "applyceilingmod") p.applyceilingmod = (bool)entry.Value;
 					if((string)entry.Key == "ceilingmod") p.ceilingmod = (int)entry.Value;
-					//if((string)entry.Key == "ceilingbase") p.ceilingbase = (int)entry.Value;
 					if((string)entry.Key == "applyfloortexture") p.applyfloortexture = (bool)entry.Value;
 					if((string)entry.Key == "floortexture") p.floortexture = (string)entry.Value;
 					if((string)entry.Key == "applyceilingtexture") p.applyceilingtexture = (bool)entry.Value;

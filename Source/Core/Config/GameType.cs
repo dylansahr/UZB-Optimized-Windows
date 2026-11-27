@@ -18,7 +18,7 @@ namespace CodeImp.DoomBuilder.Config
 			{ HERETIC, "HTICDEFS" },
 			{ HEXEN, "HEXNDEFS" },
 			{ STRIFE, "STRFDEFS" },
-			{ CHEX, "DOOMDEFS" }, // Is that so?..
+			{ CHEX, "DOOMDEFS" },
 		};
 	}
 }

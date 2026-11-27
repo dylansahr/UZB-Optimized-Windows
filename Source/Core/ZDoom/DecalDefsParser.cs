@@ -75,7 +75,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return true;
 			}
 
-			// Cannot process?
 			if (!base.Parse(data, clearerrors)) return false;
 
 			while(SkipWhitespace(true))
@@ -105,7 +104,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 						token = ReadToken();
 
-						// Try to read the optional decal id
 						if (token == "{")
 						{
 							datastream.Seek(-token.Length - 1, SeekOrigin.Current);
@@ -125,9 +123,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 						if(decals.ContainsKey(decalname))
 						{
-							// TODO: report problem
 
-							// Overwrite existing decal with new one (who knows if that's the correct way do handle duplicate entries?)
 							decals[decalname] = di;
 						}
 						else

@@ -30,7 +30,7 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Variables
 
-		private readonly Dictionary<string, Dictionary<string, string>> hints; //<classname, <group, hints as rtf string>>
+		private readonly Dictionary<string, Dictionary<string, string>> hints;
 
 		#endregion
 
@@ -45,24 +45,19 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Hints
 
-		//Hints.cfg is dev-only stuff so bare minimum of boilerplate is present 
-		//(e.g. create your Hints.cfg exactly the way it's done in the main project). 
 		internal void LoadHints(Assembly asm) 
 		{
-			// Find a resource named Hints.cfg
 			string[] resnames = asm.GetManifestResourceNames();
 			string asmname = asm.GetName().Name.ToLowerInvariant() + "_";
 
 			foreach(string rn in resnames) 
 			{
-				// Found one?
 				if(rn.EndsWith(HINTS_RESOURCE, StringComparison.OrdinalIgnoreCase)) 
 				{
 					string classname = string.Empty;
 					string groupname = string.Empty;
 					List<string> lines = new List<string>(2);
 					
-					// Get a stream from the resource
 					Stream data = asm.GetManifestResourceStream(rn);
 					if(data == null) return;
 					using(StreamReader reader = new StreamReader(data, Encoding.ASCII)) 
@@ -78,7 +73,6 @@ namespace CodeImp.DoomBuilder.Actions
 						if(string.IsNullOrEmpty(line) || line.StartsWith("//"))
 							continue;
 
-						//class declaration?
 						if(line.StartsWith(CLASS_MARKER)) 
 						{
 							if(!string.IsNullOrEmpty(classname)) 
@@ -92,7 +86,6 @@ namespace CodeImp.DoomBuilder.Actions
 							continue;
 						}
 
-						//group declaration?
 						if(line.StartsWith(GROUP_MARKER)) 
 						{
 							groupname = line.Substring(6, line.Length - 6);
@@ -100,10 +93,8 @@ namespace CodeImp.DoomBuilder.Actions
 							continue;
 						}
 
-						//regular lines
 						line = line.Replace("\"", string.Empty).Replace("<b>", "{\\b ").Replace("</b>", "}").Replace("<br>", "\\par ");
 
-						//replace action names with keys
 						int start = line.IndexOf("<k>");
 						while(start != -1) 
 						{
@@ -116,7 +107,6 @@ namespace CodeImp.DoomBuilder.Actions
 						group[groupname].Add(line);
 					}
 
-					//add the last class
 					hints.Add(asmname + classname, ProcessHints(group));
 					return;
 				}

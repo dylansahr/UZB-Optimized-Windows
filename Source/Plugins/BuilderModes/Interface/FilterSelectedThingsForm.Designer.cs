@@ -2,15 +2,15 @@
 {
 	partial class FilterSelectedThingsForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing) 
 		{
 			if(disposing && (components != null)) 
@@ -22,10 +22,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() 
 		{
 			System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -40,9 +40,6 @@
 			this.ThingCount = new System.Windows.Forms.DataGridViewTextBoxColumn();
 			((System.ComponentModel.ISupportInitialize)(this.dataGridView)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(268, 213);
@@ -52,9 +49,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(172, 213);
 			this.apply.Name = "apply";
@@ -63,9 +57,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// textBox1
-			// 
 			this.textBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.textBox1.BackColor = System.Drawing.SystemColors.Control;
@@ -76,9 +67,6 @@
 			this.textBox1.Size = new System.Drawing.Size(154, 35);
 			this.textBox1.TabIndex = 11;
 			this.textBox1.Text = "Select thing types you want to keep selected";
-			// 
-			// dataGridView
-			// 
 			this.dataGridView.AllowUserToAddRows = false;
 			this.dataGridView.AllowUserToDeleteRows = false;
 			this.dataGridView.AllowUserToResizeColumns = false;
@@ -111,9 +99,6 @@
 			this.dataGridView.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
 			this.dataGridView.Size = new System.Drawing.Size(346, 189);
 			this.dataGridView.TabIndex = 8;
-			// 
-			// ThingType
-			// 
 			this.ThingType.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.ThingType.DefaultCellStyle = dataGridViewCellStyle2;
@@ -121,27 +106,18 @@
 			this.ThingType.Name = "ThingType";
 			this.ThingType.ReadOnly = true;
 			this.ThingType.Width = 56;
-			// 
-			// ThingTitle
-			// 
 			this.ThingTitle.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
 			dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
 			this.ThingTitle.DefaultCellStyle = dataGridViewCellStyle3;
 			this.ThingTitle.HeaderText = "Title";
 			this.ThingTitle.Name = "ThingTitle";
 			this.ThingTitle.ReadOnly = true;
-			// 
-			// ThingCount
-			// 
 			this.ThingCount.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			this.ThingCount.HeaderText = "Count";
 			this.ThingCount.Name = "ThingCount";
 			this.ThingCount.ReadOnly = true;
 			this.ThingCount.Resizable = System.Windows.Forms.DataGridViewTriState.False;
 			this.ThingCount.Width = 60;
-			// 
-			// FilterSelectedThingsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

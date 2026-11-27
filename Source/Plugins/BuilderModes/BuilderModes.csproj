@@ -359,6 +359,7 @@
     <Compile Include="ErrorChecks\CheckUnknownTextures.cs" />
     <Compile Include="ErrorChecks\CheckUnknownThings.cs" />
     <Compile Include="ErrorChecks\CheckUnusedTextures.cs" />
+    <Compile Include="ErrorChecks\SRB2TextureUsage.cs" />
     <Compile Include="ErrorChecks\CheckUnusedThings.cs" />
     <Compile Include="ErrorChecks\ResultInvalidPolyobjectLines.cs" />
     <Compile Include="ErrorChecks\ResultInvalidPolyobjectThings.cs" />
@@ -784,13 +785,6 @@
     <None Include="Resources\SpringGuides-source.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
   <PropertyGroup>
     <PreBuildEvent>
     </PreBuildEvent>

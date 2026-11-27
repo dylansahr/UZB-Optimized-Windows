@@ -3,7 +3,6 @@ using System.Windows.Forms;
 
 namespace CodeImp.DoomBuilder.Controls
 {
-	//mxd. Label, which ignores mouse events
 	internal class TransparentLabel : Label
 	{
 		private const int WM_NCHITTEST = 0x0084;

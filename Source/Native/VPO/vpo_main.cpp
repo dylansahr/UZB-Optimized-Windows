@@ -45,7 +45,6 @@ const char *VPO_GetError(VPOContext ctx)
 }
 
 
-//------------------------------------------------------------------------
 
 VPOContext VPO_NewContext()
 {
@@ -64,7 +63,6 @@ int VPO_LoadWAD(VPOContext ctx, const char *wad_filename)
 
 	context->ClearError();
 
-	// free any previously loaded wad
 	VPO_FreeWAD(ctx);
 
 	context->R_Init();
@@ -75,7 +73,7 @@ int VPO_LoadWAD(VPOContext ctx, const char *wad_filename)
 		return -1;
 	}
 
-	return 0;  // OK !
+	return 0;
 }
 
 
@@ -83,7 +81,6 @@ int VPO_OpenMap(VPOContext ctx, const char *map_name, bool *is_hexen)
 {
 	vpo::Context* context = (vpo::Context*)ctx;
 
-	// check a wad is loaded
 	if (context->numlumps <= 0)
 	{
 		context->SetError("VPO_OpenMap called without any loaded wad");
@@ -92,7 +89,6 @@ int VPO_OpenMap(VPOContext ctx, const char *map_name, bool *is_hexen)
 
 	context->ClearError();
 
-	// close any previously loaded map
 	VPO_CloseMap(ctx);
 
 	const char *err_msg = context->P_SetupLevel(map_name, is_hexen);
@@ -103,7 +99,7 @@ int VPO_OpenMap(VPOContext ctx, const char *map_name, bool *is_hexen)
 		return -1;
 	}
 
-	return 0;  // OK !
+	return 0;
 }
 
 
@@ -144,7 +140,6 @@ const char * VPO_GetMapName(VPOContext ctx, unsigned int index, bool *is_hexen)
 
 		if (index == 0)
 		{
-			// found it
 			memcpy(buffer, context->lumpinfo[lump_i].name, 8);
 			buffer[8] = 0;
 
@@ -157,7 +152,6 @@ const char * VPO_GetMapName(VPOContext ctx, unsigned int index, bool *is_hexen)
 		index--;
 	}
 
-	// not found
 	return NULL;
 }
 
@@ -230,14 +224,14 @@ void VPO_OpenDoorSectors(VPOContext ctx, int dir)
 		if (sec->is_door == 0)
 			continue;
 
-		if (dir > 0)  // open them
+		if (dir > 0)
 		{
 			if (sec->is_door > 0)
 				sec->ceilingheight = sec->alt_height;
 			else
 				sec->floorheight = sec->alt_height;
 		}
-		else if (dir < 0)  // close them
+		else if (dir < 0)
 		{
 			if (sec->is_door > 0)
 				sec->ceilingheight = sec->floorheight;
@@ -248,7 +242,6 @@ void VPO_OpenDoorSectors(VPOContext ctx, int dir)
 }
 
 
-//------------------------------------------------------------------------
 
 int VPO_TestSpot(VPOContext ctx, int x, int y, int dz, int angle,
                  int *num_visplanes, int *num_drawsegs,
@@ -256,13 +249,9 @@ int VPO_TestSpot(VPOContext ctx, int x, int y, int dz, int angle,
 {
 	vpo::Context* context = (vpo::Context*)ctx;
 
-	// the actual spot we will use
-	// (this prevents issues with X_SectorForPoint getting the wrong
-	//  value when the casted ray hits a vertex)
 	vpo::fixed_t rx = (x << FRACBITS) + (FRACUNIT / 2);
 	vpo::fixed_t ry = (y << FRACBITS) + (FRACUNIT / 2);
 
-	// check if spot is outside the map
 	if (rx < context->Map_bbox[vpo::BOXLEFT]   ||
 	    rx > context->Map_bbox[vpo::BOXRIGHT]  ||
 	    ry < context->Map_bbox[vpo::BOXBOTTOM] ||
@@ -271,7 +260,6 @@ int VPO_TestSpot(VPOContext ctx, int x, int y, int dz, int angle,
 		return RESULT_IN_VOID;
 	}
 
-	// optimization: we cache the last sector lookup
 	vpo::sector_t *sec;
 
 	if (x == context->last_x && y == context->last_y)
@@ -298,7 +286,6 @@ int VPO_TestSpot(VPOContext ctx, int x, int y, int dz, int angle,
 	if (rz <= sec->floorheight || rz >= sec->ceilingheight)
 		return RESULT_BAD_Z;
 
-	// convert angle to the 32-bit BAM representation
 	if (angle == 360)
 		angle = 0;
 
@@ -308,7 +295,6 @@ int VPO_TestSpot(VPOContext ctx, int x, int y, int dz, int angle,
 
 	int result = RESULT_OK;
 
-	// perform a no-draw render and see how many visplanes were needed
 	try
 	{
 		context->R_RenderView(rx, ry, rz, r_ang);
@@ -327,11 +313,9 @@ int VPO_TestSpot(VPOContext ctx, int x, int y, int dz, int angle,
 }
 
 
-//------------------------------------------------------------------------
 
-#if 0 // VPO_TEST_PROGRAM
+#if 0
 
-// NOTE: this is out of date and will not compile
 
 #define EYE_HEIGHT  41
 
@@ -392,7 +376,5 @@ int main(int argc, char **argv)
 	return 0;
 }
 
-#endif // VPO_TEST_PROGRAM
+#endif
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab

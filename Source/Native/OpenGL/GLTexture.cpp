@@ -1,23 +1,3 @@
-/*
-**  BuilderNative Renderer
-**  Copyright (c) 2019 Magnus Norddahl
-**
-**  This software is provided 'as-is', without any express or implied
-**  warranty.  In no event will the authors be held liable for any damages
-**  arising from the use of this software.
-**
-**  Permission is granted to anyone to use this software for any purpose,
-**  including commercial applications, and to alter it and redistribute it
-**  freely, subject to the following restrictions:
-**
-**  1. The origin of this software must not be misrepresented; you must not
-**     claim that you wrote the original software. If you use this software
-**     in a product, an acknowledgment in the product documentation would be
-**     appreciated but is not required.
-**  2. Altered source versions must be plainly marked as such, and must not be
-**     misrepresented as being the original software.
-**  3. This notice may not be removed or altered from any source distribution.
-*/
 
 #include "Precomp.h"
 #include "GLTexture.h"
@@ -41,7 +21,6 @@ void GLTexture::Finalize()
 
 void GLTexture::Set2DImage(int width, int height, PixelFormat format)
 {
-	// This really shouldn't be here. The calling code should send valid input and this should throw an error.
 	if (width < 1) width = 16;
 	if (height < 1) height = 16;
 	mCubeTexture = false;
@@ -69,7 +48,6 @@ bool GLTexture::SetPixels(GLRenderDevice* device, const void* data)
 	GLint oldBinding = 0;
 	glGetIntegerv(GL_TEXTURE_BINDING_2D, &oldBinding);
 
-	//
 	
 	glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 	glBindTexture(GL_TEXTURE_2D, mTexture);
@@ -77,7 +55,6 @@ bool GLTexture::SetPixels(GLRenderDevice* device, const void* data)
 	if (data != nullptr) 
 		glGenerateMipmap(GL_TEXTURE_2D);
 
-	//
 
 	glBindTexture(GL_TEXTURE_2D, oldBinding);
 	glActiveTexture(oldActiveTex);
@@ -102,7 +79,6 @@ bool GLTexture::SetCubePixels(GLRenderDevice* device, CubeMapFace face, const vo
 	GLint oldBinding = 0;
 	glGetIntegerv(GL_TEXTURE_BINDING_CUBE_MAP, &oldBinding);
 
-	//
 
 	glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, mTexture);
@@ -110,7 +86,6 @@ bool GLTexture::SetCubePixels(GLRenderDevice* device, CubeMapFace face, const vo
 	if (data != nullptr && face == CubeMapFace::NegativeZ)
 		glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
 
-	//
 
 	glBindTexture(GL_TEXTURE_CUBE_MAP, oldBinding);
 	glActiveTexture(oldActiveTex);
@@ -208,7 +183,7 @@ GLuint GLTexture::GetFramebuffer(GLRenderDevice* device, bool usedepthbuffer)
 
 			glGenRenderbuffers(1, &mDepthRenderbuffer);
 			glBindRenderbuffer(GL_RENDERBUFFER, mDepthRenderbuffer);
-			glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, mWidth, mHeight);
+			glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT32F, mWidth, mHeight);
 			glBindRenderbuffer(GL_RENDERBUFFER, 0);
 		}
 
@@ -218,7 +193,7 @@ GLuint GLTexture::GetFramebuffer(GLRenderDevice* device, bool usedepthbuffer)
 			glGenFramebuffers(1, &mFramebuffer);
 			glBindFramebuffer(GL_FRAMEBUFFER, mFramebuffer);
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
-			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, mDepthRenderbuffer);
+			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, mDepthRenderbuffer);
 			if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 				throw std::runtime_error("glCheckFramebufferStatus did not return GL_FRAMEBUFFER_COMPLETE");
 			glBindFramebuffer(GL_FRAMEBUFFER, 0);

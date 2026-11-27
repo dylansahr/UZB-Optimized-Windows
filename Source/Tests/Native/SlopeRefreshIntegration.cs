@@ -152,8 +152,6 @@ static class SlopeRefreshIntegration
         Check(!Updated(root), "Registering a later slope invalidates data evaluated during graph assembly");
         Call(copy, "AddEffectSRB2CopySlope", slope, null);
 
-        // The source owns an FOF driven by its copy, creating a real effect cycle.
-        // Slopes must run before that FOF can inspect the in-progress source data.
         Linedef fof = Line(copied); Set(fof, "action", 100); fof.Args[1] = 255;
         Call(root, "AddEffect3DFloor", fof);
         IList effects = (IList)Get(root, "alleffects");

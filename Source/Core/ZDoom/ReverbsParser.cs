@@ -25,17 +25,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 		
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true)) 
 			{
 				string token = ReadToken();
@@ -44,7 +41,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				{
 					if(token == "{") 
 					{
-						// Skip inner properties
 						do 
 						{
 							SkipWhitespace(true);
@@ -53,7 +49,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					}
 					else 
 					{
-						//this should be reverb name and args
 						string name = StripQuotes(token);
 
 						if(string.IsNullOrEmpty(name))
@@ -62,7 +57,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return false;
 						}
 
-						// Read first part of the ID
 						SkipWhitespace(true);
 						token = ReadToken();
 						int arg1;
@@ -72,7 +66,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return false;
 						}
 
-						// Read second part of the ID
 						SkipWhitespace(true);
 						token = ReadToken();
 						int arg2;
@@ -92,7 +85,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						{
 							combinedargs.Add(combined);
 							
-							// Add to collections
 							if(names.Contains(name)) 
 							{
 								LogWarning("\"" + name + "\" sound environment is double defined");

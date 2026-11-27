@@ -15,7 +15,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 	{
 		#region ================== Variables
 
-		// private Vector2D pos;
 		private double x;
 		private double y;
 		private double z;
@@ -36,19 +35,16 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			this.z = 0;
 			this.selected = false;
 
-			// Read the x, y and z values
 			foreach (string str in list)
 			{
 				identifier = String.Format("user_svg{0}_v{1}_{2}", svgid, vertexid, str);
 
-				// Use reflection to set the variable to the value
 				type.GetField(str, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, sector.Fields.GetValue(identifier, 0.0));
 			}
 		}
 
 		public SlopeVertex(Vector2D p, double z)
 		{
-			// this.pos = new Vector2D(p);
 			this.x = p.x;
 			this.y = p.y;
 			this.z = z;
@@ -78,15 +74,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				{ "z", z }
 			};
 
-			// Make sure the field work with undo/redo
 			sector.Fields.BeforeFieldsChange();
 
-			// Process the x, y and z fields
 			foreach (KeyValuePair<string, double> kvp in dict)
 			{
 				identifier = String.Format("user_svg{0}_v{1}_{2}", svgid, vertexid, kvp.Key);
 
-				// Add or update the vertex field
 				if (sector.Fields.ContainsKey(identifier))
 					sector.Fields[identifier] = new UniValue(UniversalType.Float, kvp.Value);
 				else

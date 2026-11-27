@@ -11,7 +11,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 {
 	internal sealed class NearestLineBlockmap : BlockMap<BlockEntry>
 	{
-		// Constructor
 		public NearestLineBlockmap(RectangleF range) : base(range)
 		{
 			List<Linedef> singlesided = new List<Linedef>(General.Map.Map.Linedefs.Count);
@@ -19,7 +18,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 				if(ld.Back == null) singlesided.Add(ld);
 			AddLinedefsSet(singlesided);
 
-			// Blocks that do not have any linedefs in them must get the nearest line in them!
 			for(int x = 0; x < size.Width; x++)
 			{
 				for(int y = 0; y < size.Height; y++)

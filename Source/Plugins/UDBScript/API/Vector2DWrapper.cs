@@ -398,7 +398,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 		/// <returns>The dot product of the two vectors</returns>
 		public static double dotProduct(Vector2DWrapper a, Vector2DWrapper b)
 		{
-			// Calculate and return the dot product
 			return a._x * b._x + a._y * b._y;
 		}
 

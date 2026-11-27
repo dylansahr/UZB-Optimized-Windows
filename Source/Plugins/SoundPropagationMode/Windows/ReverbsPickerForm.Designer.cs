@@ -2,15 +2,15 @@
 {
 	partial class ReverbsPickerForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing) {
 			if(disposing && (components != null)) {
 				components.Dispose();
@@ -20,10 +20,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() {
 			this.groupBox1 = new System.Windows.Forms.GroupBox();
 			this.list = new System.Windows.Forms.ListBox();
@@ -32,9 +32,6 @@
 			this.cbactiveenv = new System.Windows.Forms.CheckBox();
 			this.groupBox1.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -45,9 +42,6 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = " Sound Environments: ";
-			// 
-			// list
-			// 
 			this.list.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.list.FormattingEnabled = true;
 			this.list.Location = new System.Drawing.Point(3, 16);
@@ -56,9 +50,6 @@
 			this.list.TabIndex = 0;
 			this.list.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.list_MouseDoubleClick);
 			this.list.SelectedIndexChanged += new System.EventHandler(this.list_SelectedIndexChanged);
-			// 
-			// accept
-			// 
 			this.accept.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.accept.Enabled = false;
 			this.accept.Location = new System.Drawing.Point(14, 394);
@@ -68,9 +59,6 @@
 			this.accept.Text = "OK";
 			this.accept.UseVisualStyleBackColor = true;
 			this.accept.Click += new System.EventHandler(this.accept_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(111, 394);
@@ -79,9 +67,6 @@
 			this.cancel.TabIndex = 1;
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
-			// 
-			// cbactiveenv
-			// 
 			this.cbactiveenv.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.cbactiveenv.AutoSize = true;
 			this.cbactiveenv.Location = new System.Drawing.Point(15, 369);
@@ -90,9 +75,6 @@
 			this.cbactiveenv.TabIndex = 1;
 			this.cbactiveenv.Text = "Active Sound Environment";
 			this.cbactiveenv.UseVisualStyleBackColor = true;
-			// 
-			// ReverbsPickerForm
-			// 
 			this.AcceptButton = this.accept;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

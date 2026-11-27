@@ -58,9 +58,6 @@
 			this.tabAction.SuspendLayout();
 			this.tabActivation.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(573, 428);
@@ -70,9 +67,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(455, 428);
 			this.apply.Name = "apply";
@@ -81,9 +75,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// moveup
-			// 
 			this.moveup.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.moveup.Image = global::CodeImp.DoomBuilder.Properties.Resources.ArrowUp;
 			this.moveup.Location = new System.Drawing.Point(162, 424);
@@ -92,9 +83,6 @@
 			this.moveup.TabIndex = 12;
 			this.moveup.UseVisualStyleBackColor = true;
 			this.moveup.Click += new System.EventHandler(this.moveup_Click);
-			// 
-			// movedown
-			// 
 			this.movedown.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.movedown.Image = global::CodeImp.DoomBuilder.Properties.Resources.ArrowDown;
 			this.movedown.Location = new System.Drawing.Point(189, 424);
@@ -103,9 +91,6 @@
 			this.movedown.TabIndex = 11;
 			this.movedown.UseVisualStyleBackColor = true;
 			this.movedown.Click += new System.EventHandler(this.movedown_Click);
-			// 
-			// deletepreset
-			// 
 			this.deletepreset.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
 			this.deletepreset.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.deletepreset.Location = new System.Drawing.Point(87, 424);
@@ -116,9 +101,6 @@
 			this.deletepreset.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.deletepreset.UseVisualStyleBackColor = true;
 			this.deletepreset.Click += new System.EventHandler(this.deletepreset_Click);
-			// 
-			// addpreset
-			// 
 			this.addpreset.Image = global::CodeImp.DoomBuilder.Properties.Resources.Add;
 			this.addpreset.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.addpreset.Location = new System.Drawing.Point(12, 424);
@@ -129,9 +111,6 @@
 			this.addpreset.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.addpreset.UseVisualStyleBackColor = true;
 			this.addpreset.Click += new System.EventHandler(this.addpreset_Click);
-			// 
-			// curpresetgroup
-			// 
 			this.curpresetgroup.Controls.Add(this.errordescription);
 			this.curpresetgroup.Controls.Add(this.erroricon);
 			this.curpresetgroup.Controls.Add(this.presetsettings);
@@ -144,9 +123,6 @@
 			this.curpresetgroup.TabIndex = 13;
 			this.curpresetgroup.TabStop = false;
 			this.curpresetgroup.Text = " Selected Preset ";
-			// 
-			// errordescription
-			// 
 			this.errordescription.AutoSize = true;
 			this.errordescription.ForeColor = System.Drawing.Color.DarkRed;
 			this.errordescription.Location = new System.Drawing.Point(31, 396);
@@ -155,9 +131,6 @@
 			this.errordescription.TabIndex = 20;
 			this.errordescription.Text = "Teh Error occured!";
 			this.errordescription.Visible = false;
-			// 
-			// erroricon
-			// 
 			this.erroricon.BackColor = System.Drawing.SystemColors.Window;
 			this.erroricon.Image = global::CodeImp.DoomBuilder.Properties.Resources.Warning;
 			this.erroricon.Location = new System.Drawing.Point(11, 394);
@@ -166,9 +139,6 @@
 			this.erroricon.TabIndex = 19;
 			this.erroricon.TabStop = false;
 			this.erroricon.Visible = false;
-			// 
-			// presetsettings
-			// 
 			this.presetsettings.Controls.Add(this.tabFlags);
 			this.presetsettings.Controls.Add(this.tabAction);
 			this.presetsettings.Controls.Add(this.tabActivation);
@@ -179,9 +149,6 @@
 			this.presetsettings.SelectedIndex = 0;
 			this.presetsettings.Size = new System.Drawing.Size(453, 334);
 			this.presetsettings.TabIndex = 18;
-			// 
-			// tabFlags
-			// 
 			this.tabFlags.Controls.Add(this.flags);
 			this.tabFlags.Controls.Add(this.useflags);
 			this.tabFlags.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -192,9 +159,6 @@
 			this.tabFlags.TabIndex = 0;
 			this.tabFlags.Text = "Flags";
 			this.tabFlags.UseVisualStyleBackColor = true;
-			// 
-			// useflags
-			// 
 			this.useflags.AutoSize = true;
 			this.useflags.Location = new System.Drawing.Point(6, 6);
 			this.useflags.Name = "useflags";
@@ -203,9 +167,6 @@
 			this.useflags.Text = "Use flags";
 			this.useflags.UseVisualStyleBackColor = true;
 			this.useflags.CheckedChanged += new System.EventHandler(this.useflags_CheckedChanged);
-			// 
-			// tabAction
-			// 
 			this.tabAction.Controls.Add(this.action);
 			this.tabAction.Controls.Add(this.useaction);
 			this.tabAction.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -216,9 +177,6 @@
 			this.tabAction.TabIndex = 1;
 			this.tabAction.Text = "Action";
 			this.tabAction.UseVisualStyleBackColor = true;
-			// 
-			// useaction
-			// 
 			this.useaction.AutoSize = true;
 			this.useaction.Location = new System.Drawing.Point(6, 6);
 			this.useaction.Name = "useaction";
@@ -227,9 +185,6 @@
 			this.useaction.Text = "Use Action";
 			this.useaction.UseVisualStyleBackColor = true;
 			this.useaction.CheckedChanged += new System.EventHandler(this.useaction_CheckedChanged);
-			// 
-			// tabActivation
-			// 
 			this.tabActivation.Controls.Add(this.activation);
 			this.tabActivation.Controls.Add(this.useactivation);
 			this.tabActivation.Controls.Add(this.udmfactivates);
@@ -240,9 +195,6 @@
 			this.tabActivation.TabIndex = 2;
 			this.tabActivation.Text = "Activation type";
 			this.tabActivation.UseVisualStyleBackColor = true;
-			// 
-			// activation
-			// 
 			this.activation.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.activation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -252,9 +204,6 @@
 			this.activation.Size = new System.Drawing.Size(439, 21);
 			this.activation.TabIndex = 0;
 			this.activation.SelectedIndexChanged += new System.EventHandler(this.activation_SelectedIndexChanged);
-			// 
-			// useactivation
-			// 
 			this.useactivation.AutoSize = true;
 			this.useactivation.Location = new System.Drawing.Point(6, 6);
 			this.useactivation.Name = "useactivation";
@@ -263,9 +212,6 @@
 			this.useactivation.Text = "Use activation";
 			this.useactivation.UseVisualStyleBackColor = true;
 			this.useactivation.CheckedChanged += new System.EventHandler(this.useactivation_CheckedChanged);
-			// 
-			// presetname
-			// 
 			this.presetname.Location = new System.Drawing.Point(92, 24);
 			this.presetname.MaxLength = 50;
 			this.presetname.Name = "presetname";
@@ -273,18 +219,12 @@
 			this.presetname.TabIndex = 17;
 			this.presetname.Enter += new System.EventHandler(this.presetname_Enter);
 			this.presetname.Validating += new System.ComponentModel.CancelEventHandler(this.presetname_Validating);
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(48, 27);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(38, 13);
 			this.label1.TabIndex = 16;
 			this.label1.Text = "Name:";
-			// 
-			// flags
-			// 
 			this.flags.AutoScroll = true;
 			this.flags.Columns = 2;
 			this.flags.Location = new System.Drawing.Point(6, 29);
@@ -292,9 +232,6 @@
 			this.flags.Size = new System.Drawing.Size(433, 273);
 			this.flags.TabIndex = 5;
 			this.flags.VerticalSpacing = 1;
-			// 
-			// action
-			// 
 			this.action.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.action.BackColor = System.Drawing.Color.Transparent;
@@ -308,9 +245,6 @@
 			this.action.TabIndex = 6;
 			this.action.Value = 0;
 			this.action.ValueChanges += new System.EventHandler(this.action_ValueChanges);
-			// 
-			// udmfactivates
-			// 
 			this.udmfactivates.AutoScroll = true;
 			this.udmfactivates.Columns = 2;
 			this.udmfactivates.Location = new System.Drawing.Point(6, 29);
@@ -318,9 +252,6 @@
 			this.udmfactivates.Size = new System.Drawing.Size(435, 276);
 			this.udmfactivates.TabIndex = 5;
 			this.udmfactivates.VerticalSpacing = 1;
-			// 
-			// presetcolor
-			// 
 			this.presetcolor.BackColor = System.Drawing.Color.Transparent;
 			this.presetcolor.Label = "Linedef color:";
 			this.presetcolor.Location = new System.Drawing.Point(319, 23);
@@ -330,9 +261,6 @@
 			this.presetcolor.Size = new System.Drawing.Size(132, 23);
 			this.presetcolor.TabIndex = 0;
 			this.presetcolor.ColorChanged += new System.EventHandler(this.presetcolor_ColorChanged);
-			// 
-			// colorpresets
-			// 
 			this.colorpresets.Location = new System.Drawing.Point(12, 12);
 			this.colorpresets.Name = "colorpresets";
 			this.colorpresets.Size = new System.Drawing.Size(202, 409);
@@ -340,9 +268,6 @@
 			this.colorpresets.WarningIcon = global::CodeImp.DoomBuilder.Properties.Resources.Warning;
 			this.colorpresets.SelectedIndexChanged += new System.EventHandler(this.colorpresets_SelectedIndexChanged);
 			this.colorpresets.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.colorpresets_ItemCheck);
-			// 
-			// LinedefColorPresetsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

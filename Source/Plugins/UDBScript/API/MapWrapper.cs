@@ -126,7 +126,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			}
 		}
 
-		// Big hack!
 		internal object WrapObject(object o)
 		{
 			if (o is Dictionary<string, object> dict)
@@ -185,7 +184,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			map = General.Map.Map;
 			visualcamera = new VisualCameraWrapper();
 
-			// If the main window loses focus before the script is running General.Editing.Mode.HighlightedObject will always be null, so cache it here
 			highlightedobject = General.Editing.Mode.HighlightedObject;
 
 			if (General.Editing.Mode is ClassicMode)
@@ -500,13 +498,10 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 			bool success = Tools.DrawLines(vertices);
 
-			// Snap to map format accuracy
 			General.Map.Map.SnapAllToAccuracy();
 
-			// Update map. This has to run on the UI thread
 			BuilderPlug.Me.ScriptRunnerForm.RunAction(() => General.Map.Map.Update());
 
-			// Update textures
 			General.Map.Data.UpdateUsedTextures();
 
 			return success;
@@ -1011,35 +1006,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			return new LinedefWrapper[] { };
 		}
 
-		/*
-		public LinedefWrapper[] getAnyLinedefs()
-		{
-			if (General.Map.Map.SelectedLinedefsCount > 0)
-			{
-				List<LinedefWrapper> linedefs = new List<LinedefWrapper>();
-
-				foreach (Linedef ld in General.Map.Map.Linedefs)
-					if (ld.Selected)
-						linedefs.Add(new LinedefWrapper(ld));
-
-				return linedefs.ToArray();
-			}
-			else if (General.Editing.Mode.HighlightedObject != null && General.Editing.Mode.HighlightedObject is Linedef)
-			{
-				return new LinedefWrapper[] { new LinedefWrapper((Linedef)General.Editing.Mode.HighlightedObject) };
-			}
-			else
-			{
-				List<LinedefWrapper> linedefs = new List<LinedefWrapper>();
-
-				foreach (Linedef ld in General.Map.Map.Linedefs)
-					if (ld.Selected)
-						linedefs.Add(new LinedefWrapper(ld));
-
-				return linedefs.ToArray();
-			}
-		}
-		*/
 
 		/// <summary>
 		/// Gets all `Sidedef`s from the selected `Linedef`s.
@@ -1081,7 +1047,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			if(sidedefs.Count > 0)
 				return sidedefs.ToArray();
 
-			// Nothing selected, so let's see if anything is highlighted
 			LinedefWrapper highlight = getHighlightedLinedef();
 			if (highlight != null)
 			{
@@ -1231,13 +1196,10 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			JoinMergeSectors(secs, true);
 		}
 
-		// Helper method for joining/merging sectors. Pretty much a direct copy from sectors mode
 		private void JoinMergeSectors(List<Sector> sectors, bool removelines)
 		{
-			// Remove lines in betwen joining sectors?
 			if (removelines)
 			{
-				// Go for all selected linedefs
 				List<Linedef> selectedlines = new List<Linedef>();
 				foreach (Sector s in sectors)
 					foreach (Sidedef sd in s.Sidedefs)
@@ -1246,32 +1208,25 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				foreach (Linedef ld in selectedlines)
 				{
-					// Front and back side?
 					if ((ld.Front != null) && (ld.Back != null))
 					{
-						// Both a selected sector, but not the same?
 						if (sectors.Contains(ld.Front.Sector) && sectors.Contains(ld.Back.Sector) &&
 						   (ld.Front.Sector != ld.Back.Sector))
 						{
-							// Remove this line
 							ld.Dispose();
 						}
 					}
 				}
 			}
 
-			// Find the first sector that is not disposed
-			//List<Sector> orderedselection = new List<Sector>(General.Map.Map.GetSelectedSectors(true));
 			Sector first = null;
 			foreach (Sector s in sectors)
 				if (!s.IsDisposed) { first = s; break; }
 
-			// Join all selected sectors with the first
 			for (int i = 0; i < sectors.Count; i++)
 				if ((sectors[i] != first) && !sectors[i].IsDisposed)
 					sectors[i].Join(first);
 
-			// Update
 			BuilderPlug.Me.ScriptRunnerForm.RunAction(() => General.Map.Map.Update());
 		}
 

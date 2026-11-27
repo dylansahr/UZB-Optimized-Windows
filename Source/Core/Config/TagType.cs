@@ -25,6 +25,6 @@ namespace CodeImp.DoomBuilder.Config
 		None = 0,
 		Sector = 1,
 		Thing = 2,
-		Linedef = 3		// Implement this?
+		Linedef = 3
 	}
 }

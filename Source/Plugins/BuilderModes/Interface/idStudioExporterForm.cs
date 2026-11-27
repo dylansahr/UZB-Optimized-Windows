@@ -89,7 +89,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			}
 
 			MapFlats.Remove("-");
-			MapFlats.Remove(""); // For some reason the empty string is a texture when exporting Hordemax maps
+			MapFlats.Remove("");
 			MapTextures.Remove("-");
 			MapTextures.Remove("");
 
@@ -116,7 +116,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void evt_ButtonExport(object sender, EventArgs e)
 		{
-			// Validate mapname
 			{
 				string mname = gui_MapName.Text;
 				bool validname = true;

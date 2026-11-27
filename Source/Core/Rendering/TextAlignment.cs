@@ -20,7 +20,6 @@
 
 namespace CodeImp.DoomBuilder.Rendering
 {
-	// This enumeration defines horizontal alignment
 	public enum TextAlignmentX : int
 	{
 		Left = 0,
@@ -28,7 +27,6 @@ namespace CodeImp.DoomBuilder.Rendering
 		Right = 2
 	}
 
-	// This enumeration defines vertical alignment
 	public enum TextAlignmentY : int
 	{
 		Top = 0,

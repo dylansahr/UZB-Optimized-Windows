@@ -8,7 +8,7 @@ namespace CodeImp.DoomBuilder
 {
 	internal static class FileLockChecker
 	{
-		internal class FileLockCheckResult //mxd
+		internal class FileLockCheckResult
 		{
 			public string Error;
 			public List<Process> Processes = new List<Process>();
@@ -88,7 +88,6 @@ namespace CodeImp.DoomBuilder
 		/// </remarks>
 		static public FileLockCheckResult CheckFile(string path)
 		{
-			//mxd. Do it the clunky way? (non-Windows)
 			if(Environment.OSVersion.Platform == PlatformID.Unix)
 			{
 				bool locked = false;
@@ -106,10 +105,17 @@ namespace CodeImp.DoomBuilder
 				return new FileLockCheckResult { Error = (locked ? "Unable to save the map. Map file is locked by another process." : string.Empty) };
 			}
 
-			//mxd. Needs Vista or newer...
+			try
+			{
+				using(File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+				return new FileLockCheckResult();
+			}
+			catch(IOException) { }
+			catch(UnauthorizedAccessException) { }
+
 			uint handle;
 			string key = Guid.NewGuid().ToString();
-			FileLockCheckResult result = new FileLockCheckResult(); //mxd
+			FileLockCheckResult result = new FileLockCheckResult();
 			string errorstart = "Unable to save the map: target file is locked by another process."
 			                    + Environment.NewLine + "Also, unable to get the name of the offending process:"
 			                    + Environment.NewLine + Environment.NewLine;
@@ -117,8 +123,8 @@ namespace CodeImp.DoomBuilder
 			int res = RmStartSession(out handle, 0, key);
 			if(res != 0)
 			{
-				RmEndSession(handle); //mxd
-				result.Error = errorstart + "Error " + res + ". Could not begin restart session. Unable to determine file locker."; //mxd
+				RmEndSession(handle);
+				result.Error = errorstart + "Error " + res + ". Could not begin restart session. Unable to determine file locker.";
 				return result;
 			}
 
@@ -129,31 +135,25 @@ namespace CodeImp.DoomBuilder
 					 pnProcInfo = 0,
 					 lpdwRebootReasons = RmRebootReasonNone;
 
-				string[] resources = new[] { path }; // Just checking on one resource.
+				string[] resources = new[] { path };
 				res = RmRegisterResources(handle, (uint)resources.Length, resources, 0, null, 0, null);
 				if(res != 0)
 				{
-					result.Error = errorstart + "Error " + res + ". Could not register resource."; //mxd
+					result.Error = errorstart + "Error " + res + ". Could not register resource.";
 					return result;
 				}
 
-				//Note: there's a race condition here -- the first call to RmGetList() returns
-				//      the total number of process. However, when we call RmGetList() again to get
-				//      the actual processes this number may have increased.
 				res = RmGetList(handle, out pnProcInfoNeeded, ref pnProcInfo, null, ref lpdwRebootReasons);
 				if(res == ERROR_MORE_DATA)
 				{
-					// Create an array to store the process results
 					RM_PROCESS_INFO[] processInfo = new RM_PROCESS_INFO[pnProcInfoNeeded];
 					pnProcInfo = pnProcInfoNeeded;
 
-					// Get the list
 					res = RmGetList(handle, out pnProcInfoNeeded, ref pnProcInfo, processInfo, ref lpdwRebootReasons);
 					if(res == 0)
 					{
 						result.Processes = new List<Process>((int)pnProcInfo);
 
-						// Enumerate all of the results and add them to the list to be returned
 						for(int i = 0; i < pnProcInfo; i++)
 						{
 							try
@@ -161,11 +161,9 @@ namespace CodeImp.DoomBuilder
 								Process process = Process.GetProcessById(processInfo[i].Process.dwProcessId);
 								result.Processes.Add(process);
 							}
-							// catch the error -- in case the process is no longer running
 							catch(ArgumentException) {}
 						}
 
-						//mxd
 						if(result.Processes.Count > 0)
 						{
 							result.Error = "Unable to save the map: target file is locked by the following process"
@@ -177,7 +175,6 @@ namespace CodeImp.DoomBuilder
 								string processpath = string.Empty;
 								try
 								{
-									// All manner of exceptions are possible here...
 									processpath = process.MainModule.FileName;
 								}catch {}
 								
@@ -190,13 +187,13 @@ namespace CodeImp.DoomBuilder
 					}
 					else
 					{
-						result.Error = "Error " + res + ". Could not list processes locking the resource."; //mxd
+						result.Error = "Error " + res + ". Could not list processes locking the resource.";
 						return result;
 					}
 				}
 				else if(res != 0)
 				{
-					result.Error = "Error " + res + ". Could not list processes locking resource. Failed to get result size."; //mxd
+					result.Error = "Error " + res + ". Could not list processes locking resource. Failed to get result size.";
 					return result;
 				}
 			}

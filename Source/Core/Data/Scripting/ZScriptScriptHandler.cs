@@ -13,7 +13,6 @@ namespace CodeImp.DoomBuilder.Data.Scripting
     {
         #region ================== Methods
 
-        //TODO: Remove ScriptDocumentTab from here
         public override List<CompilerError> UpdateFunctionBarItems(ScriptDocumentTab tab, MemoryStream stream, ComboBox target)
         {
             List<CompilerError> result = new List<CompilerError>();

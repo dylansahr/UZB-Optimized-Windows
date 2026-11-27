@@ -312,7 +312,6 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			get
 			{
-				// Create a SelectedNodesCollection to return, and add event handlers to catch actions on it
 				NodesCollection selectedNodesCollection = new NodesCollection();
 				foreach(TreeNode tn in htblSelectedNodes.Values)
 				{
@@ -337,7 +336,6 @@ namespace CodeImp.DoomBuilder.Controls
 			blnSelectionChanged = false;
 
 			SelectNode(tn, true, TreeViewAction.Unknown);
-			//ProcessNodeRange(null, tn, new MouseEventArgs(MouseButtons.Left, 1, Cursor.Position.X,  Cursor.Position.Y, 0), Keys.None, TreeViewAction.ByKeyboard, false); 
 
 			OnSelectionsChanged();
 		}
@@ -402,8 +400,7 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="tva">Specifies the action that caused the selection change.</param>
 		private void UnselectAllNodesNotBelongingToLevel(int level, TreeViewAction tva)
 		{
-			// First, build list of nodes that need to be unselected
-			List<TreeNode> arrNodesToDeselect = new List<TreeNode>(); //mxd
+			List<TreeNode> arrNodesToDeselect = new List<TreeNode>();
 			foreach(TreeNode selectedTreeNode in htblSelectedNodes.Values)
 			{
 				if(GetNodeLevel(selectedTreeNode) != level)
@@ -412,7 +409,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Do the actual unselect
 			foreach(TreeNode tnToDeselect in arrNodesToDeselect)
 			{
 				SelectNode(tnToDeselect, false, tva);
@@ -426,8 +422,7 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="tva">Specifies the action that caused the selection change.</param>
 		private void UnselectAllNodesNotBelongingDirectlyToParent(TreeNode parent, TreeViewAction tva)
 		{
-			// First, build list of nodes that need to be unselected
-			List<TreeNode> arrNodesToDeselect = new List<TreeNode>(); //mxd
+			List<TreeNode> arrNodesToDeselect = new List<TreeNode>();
 			foreach(TreeNode selectedTreeNode in htblSelectedNodes.Values)
 			{
 				if(selectedTreeNode.Parent != parent)
@@ -436,7 +431,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Do the actual unselect
 			foreach(TreeNode tnToDeselect in arrNodesToDeselect)
 			{
 				SelectNode(tnToDeselect, false, tva);
@@ -450,8 +444,7 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="tva">Specifies the action that caused the selection change.</param>
 		private void UnselectAllNodesNotBelongingToParent(TreeNode parent, TreeViewAction tva)
 		{
-			// First, build list of nodes that need to be unselected
-			List<TreeNode> arrNodesToDeselect = new List<TreeNode>(); //mxd
+			List<TreeNode> arrNodesToDeselect = new List<TreeNode>();
 			foreach(TreeNode selectedTreeNode in htblSelectedNodes.Values)
 			{
 				if(!IsChildOf(selectedTreeNode, parent))
@@ -460,7 +453,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Do the actual unselect
 			foreach(TreeNode tnToDeselect in arrNodesToDeselect)
 			{
 				SelectNode(tnToDeselect, false, tva);
@@ -474,8 +466,7 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="tva">Specifies the action that caused the selection change.</param>
 		private void UnselectAllNodesExceptNode(TreeNode nodeKeepSelected, TreeViewAction tva)
 		{
-			// First, build list of nodes that need to be unselected
-			List<TreeNode> arrNodesToDeselect = new List<TreeNode>(); //mxd
+			List<TreeNode> arrNodesToDeselect = new List<TreeNode>();
 			foreach(TreeNode selectedTreeNode in htblSelectedNodes.Values)
 			{
 				if(nodeKeepSelected == null)
@@ -488,7 +479,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 			}
 
-			// Do the actual unselect
 			foreach(TreeNode tnToDeselect in arrNodesToDeselect)
 			{
 				SelectNode(tnToDeselect, false, tva);
@@ -501,9 +491,6 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="e">TreeViewCancelEventArgs.</param>
 		protected override void OnBeforeSelect(TreeViewCancelEventArgs e)
 		{
-			// We don't want the base TreeView to handle the selection, because it can only handle single selection. 
-			// Instead, we'll handle the selection ourselves by keeping track of the selected nodes and drawing the 
-			// selection ourselves.
 			e.Cancel = true;
 		}
 
@@ -525,9 +512,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 			if(htblSelectedNodesOrigColors.ContainsKey(tn.GetHashCode()))
 			{
-				//				Color[] color = (Color[])htblSelectedNodesOrigColors[tn.GetHashCode()];
-				//				color[0]=tn.BackColor;
-				//				color[1]=tn.ForeColor;
 			}
 			else
 			{
@@ -551,22 +535,19 @@ namespace CodeImp.DoomBuilder.Controls
 
 			if(select)
 			{
-				// Only try to select node if it was not already selected																		
 				if(!IsNodeSelected(tn))
 				{
-					// Check if node selection is cancelled
 					TreeViewCancelEventArgs tvcea = new TreeViewCancelEventArgs(tn, false, tva);
 					base.OnBeforeSelect(tvcea);
 					if(tvcea.Cancel)
 					{
-						// This node selection was cancelled!						
 						return false;
 					}
 
 					PreserveNodeColors(tn);
 
-					tn.BackColor = SelectionBackColor; // GKM moved from above
-					tn.ForeColor = BackColor; // GKM moved from above									
+					tn.BackColor = SelectionBackColor;
+					tn.ForeColor = BackColor;
 
 					htblSelectedNodes.Add(tn.GetHashCode(), tn);
 					blnSelected = true;
@@ -579,7 +560,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			else
 			{
-				// Only unselect node if it was selected
 				if(IsNodeSelected(tn))
 				{
 					OnBeforeDeselect(tn);
@@ -591,9 +571,8 @@ namespace CodeImp.DoomBuilder.Controls
 						blnSelectionChanged = true;
 						htblSelectedNodesOrigColors.Remove(tn.GetHashCode());
 
-						// GKM - Restore original node colors
-						tn.BackColor = originalColors[0]; // GKM - was BackColor;
-						tn.ForeColor = originalColors[1]; // GKM - was ForeColor;
+						tn.BackColor = originalColors[0];
+						tn.ForeColor = originalColors[1];
 					}
 
 					OnAfterDeselect(tn);
@@ -611,7 +590,6 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="tva">Specifies the action that caused the selection change.</param>
 		private void SelectNodesInsideRange(TreeNode startNode, TreeNode endNode, TreeViewAction tva)
 		{
-			// Calculate start node and end node
 			TreeNode firstNode, lastNode;
 			if(startNode.Bounds.Y < endNode.Bounds.Y)
 			{
@@ -624,7 +602,6 @@ namespace CodeImp.DoomBuilder.Controls
 				lastNode = startNode;
 			}
 
-			// Select each node in range
 			SelectNode(firstNode, true, tva);
 			TreeNode tnTemp = firstNode;
 			while(tnTemp != lastNode)
@@ -646,7 +623,6 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="tva">Specifies the action that caused the selection change.</param>
 		private void UnselectNodesOutsideRange(TreeNode startNode, TreeNode endNode, TreeViewAction tva)
 		{
-			// Calculate start node and end node
 			TreeNode firstNode, lastNode;
 			if(startNode.Bounds.Y < endNode.Bounds.Y)
 			{
@@ -659,7 +635,6 @@ namespace CodeImp.DoomBuilder.Controls
 				lastNode = startNode;
 			}
 
-			// Unselect each node outside range
 			TreeNode tnTemp = firstNode;
 			while(tnTemp != null)
 			{
@@ -709,11 +684,8 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			if(tn == null) return false;
 
-			// GKM
-			// Determine the rightmost position we'll process clicks (so that the click has to be on the node's bounds, 
-			// like the .NET treeview
 			int rightMostX = tn.Bounds.X + tn.Bounds.Width;
-			return (tn != null && e.X < rightMostX); // GKM
+			return (tn != null && e.X < rightMostX);
 		}
 
 		/// <summary>
@@ -908,8 +880,8 @@ namespace CodeImp.DoomBuilder.Controls
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			DoubleBuffered = true; //mxd
-			SetStyle(ControlStyles.OptimizedDoubleBuffer, true); //mxd
+			DoubleBuffered = true;
+			SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
 		}
 
 		#endregion
@@ -930,9 +902,6 @@ namespace CodeImp.DoomBuilder.Controls
 				{
 					TreeNode tn = this.GetNodeAt(e.X, e.Y);
 
-					// Mouse click has not been handled by the mouse down event, so do it here. This is the case when
-					// a selected node was clicked again; in that case we handle that click here because in case the
-					// user is dragging the node, we should not put it in edit mode.					
 
 					if(IsClickOnNode(tn, e))
 					{
@@ -947,8 +916,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			catch(Exception ex)
 			{
-				// GKM - Untrapped exceptions were killing me for debugging purposes.
-				// It probably shouldn't be here permanently, but it was causing real trouble for me.
 				MessageBox.Show(this, ex.ToString());
 			}
 #endif
@@ -970,28 +937,18 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			tnKeysStartNode = null;
 
-			// Store number of mouse clicks in OnMouseDown event, because here we also get e.Clicks = 2 when an item was doubleclicked
-			// in OnMouseUp we seem to get always e.Clicks = 1, also when item is doubleclicked
 			intMouseClicks = e.Clicks;
 
 			TreeNode tn = this.GetNodeAt(e.X, e.Y);
 
 			if(tn == null) return;
 
-			// Preserve colors here, because if you do it later then it will already have selected colors 
-			// Don't know why...!
 			PreserveNodeColors(tn);
 
-			// If +/- was clicked, we should not process the node.
 			if(!IsPlusMinusClicked(tn, e))
 			{
-				// If mouse down on a node that is already selected, then we should process this node in the mouse up event, because we
-				// might want to drag it and it should not be put in edit mode.
-				// Also, only process node if click was in node's bounds.
 				if((tn != null) && (IsClickOnNode(tn, e)) && (!IsNodeSelected(tn)))
 				{
-					// Flash node. In case the node selection is cancelled by the user, this gives the effect that it
-					// was selected and unselected again.
 					tnToFlash = tn;
 					System.Threading.Thread t = new System.Threading.Thread(new System.Threading.ThreadStart(FlashNode));
 					t.Start();
@@ -1021,7 +978,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 
 			TreeNode tn = tnToFlash;
-			// Only flash node is it's not yet selected
 			if(!IsNodeSelected(tn))
 			{
 				tn.BackColor = SelectionBackColor;
@@ -1032,7 +988,6 @@ namespace CodeImp.DoomBuilder.Controls
 				System.Threading.Thread.Sleep(200);
 			}
 
-			// If node is not selected yet, restore default colors to end flashing
 			if(!IsNodeSelected(tn))
 			{
 				tn.BackColor = BackColor;
@@ -1074,7 +1029,7 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="allowStartEdit">True if node can go to edit mode, false if not.</param>
 		private void ProcessNodeRange(TreeNode startNode, TreeNode endNode, MouseEventArgs e, Keys keys, TreeViewAction tva, bool allowStartEdit)
 		{
-			blnSelectionChanged = false; // prepare for OnSelectionsChanged
+			blnSelectionChanged = false;
 
 			if(e.Button == MouseButtons.Left)
 			{
@@ -1085,11 +1040,9 @@ namespace CodeImp.DoomBuilder.Controls
 
 				if(((keys & Keys.Control) == 0) && ((keys & Keys.Shift) == 0))
 				{
-					// CTRL and SHIFT not held down							
 					tnSelectionMirrorPoint = endNode;
 					int intNumberOfSelectedNodes = SelectedNodes.Count;
 
-					// If it was a double click, select node and suspend further processing					
 					if(blnWasDoubleClick)
 					{
 						base.OnMouseDown(e);
@@ -1106,7 +1059,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 						if((blnNodeWasSelected) && (LabelEdit) && (allowStartEdit) && (!blnWasDoubleClick) && (intNumberOfSelectedNodes <= 1))
 						{
-							// Node should be put in edit mode					
 							tnNodeToStartEditOn = endNode;
 							System.Threading.Thread t = new System.Threading.Thread(new System.Threading.ThreadStart(StartEdit));
 							t.Start();
@@ -1115,7 +1067,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else if(((keys & Keys.Control) != 0) && ((keys & Keys.Shift) == 0))
 				{
-					// CTRL held down
 					tnSelectionMirrorPoint = null;
 
 					if(!IsNodeSelected(endNode))
@@ -1156,7 +1107,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else if(((keys & Keys.Control) == 0) && ((keys & Keys.Shift) != 0))
 				{
-					// SHIFT pressed
 					if(tnSelectionMirrorPoint == null)
 					{
 						tnSelectionMirrorPoint = startNode;
@@ -1172,7 +1122,6 @@ namespace CodeImp.DoomBuilder.Controls
 						case TreeViewSelectionMode.MultiSelectSameRootBranch:
 							TreeNode tnAbsoluteParentStartNode = GetRootParent(startNode);
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1195,7 +1144,6 @@ namespace CodeImp.DoomBuilder.Controls
 						case TreeViewSelectionMode.MultiSelectSameLevel:
 							intNodeLevelStart = GetNodeLevel(startNode);
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1219,7 +1167,6 @@ namespace CodeImp.DoomBuilder.Controls
 							TreeNode tnAbsoluteParentStart = GetRootParent(startNode);
 							intNodeLevelStart = GetNodeLevel(startNode);
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1249,7 +1196,6 @@ namespace CodeImp.DoomBuilder.Controls
 						case TreeViewSelectionMode.MultiSelectSameParent:
 							TreeNode tnParentStartNode = startNode.Parent;
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1272,7 +1218,6 @@ namespace CodeImp.DoomBuilder.Controls
 				}
 				else if(((keys & Keys.Control) != 0) && ((keys & Keys.Shift) != 0))
 				{
-					// SHIFT AND CTRL pressed
 					switch(selectionMode)
 					{
 						case TreeViewSelectionMode.SingleSelect:
@@ -1283,7 +1228,6 @@ namespace CodeImp.DoomBuilder.Controls
 						case TreeViewSelectionMode.MultiSelectSameRootBranch:
 							TreeNode tnAbsoluteParentStartNode = GetRootParent(startNode);
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1305,7 +1249,6 @@ namespace CodeImp.DoomBuilder.Controls
 						case TreeViewSelectionMode.MultiSelectSameLevel:
 							intNodeLevelStart = GetNodeLevel(startNode);
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1328,7 +1271,6 @@ namespace CodeImp.DoomBuilder.Controls
 							TreeNode tnAbsoluteParentStart = GetRootParent(startNode);
 							intNodeLevelStart = GetNodeLevel(startNode);
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1351,7 +1293,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 						case TreeViewSelectionMode.MultiSelect:
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1368,7 +1309,6 @@ namespace CodeImp.DoomBuilder.Controls
 						case TreeViewSelectionMode.MultiSelectSameParent:
 							TreeNode tnParentStartNode = startNode.Parent;
 							tnTemp = startNode;
-							// Check each visible node from startNode to endNode and select it if needed
 							while((tnTemp != null) && (tnTemp != endNode))
 							{
 								if(startNode.Bounds.Y > endNode.Bounds.Y)
@@ -1391,7 +1331,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			else if(e.Button == MouseButtons.Right)
 			{
-				// if right mouse button clicked, clear selection and select right-clicked node
 				if(!IsNodeSelected(endNode))
 				{
 					UnselectAllNodes(tva);
@@ -1411,9 +1350,8 @@ namespace CodeImp.DoomBuilder.Controls
 		/// <param name="e"></param>
 		protected override void OnBeforeLabelEdit(NodeLabelEditEventArgs e)
 		{
-			blnSelectionChanged = false; // prepare for OnSelectionsChanged
+			blnSelectionChanged = false;
 
-			// Make sure that it's the only selected node
 			SelectNode(e.Node, true, TreeViewAction.ByMouse);
 			UnselectAllNodesExceptNode(e.Node, TreeViewAction.ByMouse);
 
@@ -1496,7 +1434,7 @@ namespace CodeImp.DoomBuilder.Controls
 					break;
 
 				default:
-					base.OnKeyDown(e); // GKM
+					base.OnKeyDown(e);
 					return;
 			}
 
@@ -1508,7 +1446,6 @@ namespace CodeImp.DoomBuilder.Controls
 				SetFocusToNode(tnMostRecentSelectedNode, true);
 			}
 
-			// Ensure visibility
 			if(tnMostRecentSelectedNode != null)
 			{
 				TreeNode tnToMakeVisible = null;
@@ -1557,7 +1494,6 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			blnSelectionChanged = false;
 
-			// All child nodes should be deselected
 			bool blnChildSelected = false;
 			foreach(TreeNode tn in e.Node.Nodes)
 			{

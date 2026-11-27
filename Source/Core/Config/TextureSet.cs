@@ -51,13 +51,11 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Methods
 		
-		// This returns the name
 		public override string ToString()
 		{
 			return name;
 		}
 		
-		// Comparer for sorting alphabetically
 		public int CompareTo(TextureSet other)
 		{
 			return string.Compare(this.name, other.name);

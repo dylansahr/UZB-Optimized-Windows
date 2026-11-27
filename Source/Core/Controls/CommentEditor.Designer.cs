@@ -37,9 +37,6 @@
 			this.panel1 = new System.Windows.Forms.Panel();
 			this.panel1.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// textbox
-			// 
 			this.textbox.Location = new System.Drawing.Point(3, 29);
 			this.textbox.Multiline = true;
 			this.textbox.Name = "textbox";
@@ -51,9 +48,6 @@
 			this.textbox.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.textbox_PreviewKeyDown);
 			this.textbox.Leave += new System.EventHandler(this.textbox_Leave);
 			this.textbox.Enter += new System.EventHandler(this.textbox_Enter);
-			// 
-			// clear
-			// 
 			this.clear.Image = global::CodeImp.DoomBuilder.Properties.Resources.Clear;
 			this.clear.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.clear.Location = new System.Drawing.Point(424, 2);
@@ -64,18 +58,12 @@
 			this.clear.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.clear.UseVisualStyleBackColor = true;
 			this.clear.Click += new System.EventHandler(this.clear_Click);
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(6, 8);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(80, 13);
 			this.label1.TabIndex = 2;
 			this.label1.Text = "Comment type: ";
-			// 
-			// radioButton1
-			// 
 			this.radioButton1.Image = global::CodeImp.DoomBuilder.Properties.Resources.CommentRegular;
 			this.radioButton1.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.radioButton1.Location = new System.Drawing.Point(3, -1);
@@ -86,9 +74,6 @@
 			this.radioButton1.Tag = 0;
 			this.radioButton1.UseVisualStyleBackColor = true;
 			this.radioButton1.CheckedChanged += new System.EventHandler(this.radiobutton_CheckedChanged);
-			// 
-			// radioButton2
-			// 
 			this.radioButton2.Image = global::CodeImp.DoomBuilder.Properties.Resources.CommentInfo;
 			this.radioButton2.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.radioButton2.Location = new System.Drawing.Point(45, -1);
@@ -99,9 +84,6 @@
 			this.radioButton2.Tag = 1;
 			this.radioButton2.UseVisualStyleBackColor = true;
 			this.radioButton2.CheckedChanged += new System.EventHandler(this.radiobutton_CheckedChanged);
-			// 
-			// radioButton3
-			// 
 			this.radioButton3.Image = global::CodeImp.DoomBuilder.Properties.Resources.CommentQuestion;
 			this.radioButton3.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.radioButton3.Location = new System.Drawing.Point(87, -1);
@@ -112,9 +94,6 @@
 			this.radioButton3.Tag = 2;
 			this.radioButton3.UseVisualStyleBackColor = true;
 			this.radioButton3.CheckedChanged += new System.EventHandler(this.radiobutton_CheckedChanged);
-			// 
-			// radioButton4
-			// 
 			this.radioButton4.Image = global::CodeImp.DoomBuilder.Properties.Resources.CommentProblem;
 			this.radioButton4.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.radioButton4.Location = new System.Drawing.Point(129, -1);
@@ -125,9 +104,6 @@
 			this.radioButton4.Tag = 3;
 			this.radioButton4.UseVisualStyleBackColor = true;
 			this.radioButton4.CheckedChanged += new System.EventHandler(this.radiobutton_CheckedChanged);
-			// 
-			// radioButton5
-			// 
 			this.radioButton5.Image = global::CodeImp.DoomBuilder.Properties.Resources.CommentSmile;
 			this.radioButton5.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.radioButton5.Location = new System.Drawing.Point(171, -1);
@@ -138,9 +114,6 @@
 			this.radioButton5.Tag = 4;
 			this.radioButton5.UseVisualStyleBackColor = true;
 			this.radioButton5.CheckedChanged += new System.EventHandler(this.radiobutton_CheckedChanged);
-			// 
-			// panel1
-			// 
 			this.panel1.Controls.Add(this.radioButton1);
 			this.panel1.Controls.Add(this.radioButton2);
 			this.panel1.Controls.Add(this.radioButton3);
@@ -150,9 +123,6 @@
 			this.panel1.Name = "panel1";
 			this.panel1.Size = new System.Drawing.Size(330, 23);
 			this.panel1.TabIndex = 8;
-			// 
-			// CommentEditor
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.clear);

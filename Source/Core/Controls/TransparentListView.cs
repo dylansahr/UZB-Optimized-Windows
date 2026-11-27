@@ -9,7 +9,7 @@ namespace CodeImp.DoomBuilder.Controls
 			get
 			{
 				CreateParams cp = base.CreateParams;
-				cp.ExStyle |= 0x00000020; //WS_EX_TRANSPARENT
+				cp.ExStyle |= 0x00000020;
 
 				return cp;
 			}
@@ -17,7 +17,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		protected override void OnPaintBackground(PaintEventArgs pevent)
 		{
-			// Don't paint background
 		}
 	}
 }

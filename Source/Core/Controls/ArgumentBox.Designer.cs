@@ -34,9 +34,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.scrollbuttons = new System.Windows.Forms.VScrollBar();
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.SuspendLayout();
-			// 
-			// combobox
-			// 
 			this.combobox.DropDownWidth = 130;
 			this.combobox.ForeColor = System.Drawing.SystemColors.HotTrack;
 			this.combobox.Location = new System.Drawing.Point(0, 2);
@@ -48,9 +45,6 @@ namespace CodeImp.DoomBuilder.Controls
 					"ntally set given value.");
 			this.combobox.Validating += new System.ComponentModel.CancelEventHandler(this.combobox_Validating);
 			this.combobox.TextChanged += new System.EventHandler(this.combobox_TextChanged);
-			// 
-			// button
-			// 
 			this.button.Image = global::CodeImp.DoomBuilder.Properties.Resources.treeview;
 			this.button.Location = new System.Drawing.Point(153, 0);
 			this.button.Name = "button";
@@ -59,9 +53,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button.UseVisualStyleBackColor = true;
 			this.button.Visible = false;
 			this.button.Click += new System.EventHandler(this.button_Click);
-			// 
-			// scrollbuttons
-			// 
 			this.scrollbuttons.LargeChange = 10000;
 			this.scrollbuttons.Location = new System.Drawing.Point(186, -1);
 			this.scrollbuttons.Maximum = 10000;
@@ -71,9 +62,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.scrollbuttons.TabIndex = 2;
 			this.scrollbuttons.Visible = false;
 			this.scrollbuttons.ValueChanged += new System.EventHandler(this.scrollbuttons_ValueChanged);
-			// 
-			// ArgumentBox
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.scrollbuttons);

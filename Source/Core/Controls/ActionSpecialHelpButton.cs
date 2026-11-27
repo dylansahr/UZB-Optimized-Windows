@@ -16,7 +16,6 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			action = newaction;
 
-			//Can we display help?
 			this.Enabled = (action != 0 
 				&& !string.IsNullOrEmpty(General.Map.Config.ActionSpecialHelp)
 				&& General.Map.Config.LinedefActions.ContainsKey(action)

@@ -63,13 +63,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public NodesViewerMode()
 		{
-			// Make a list of distict colors we can use to
-			// display multiple things on the screen
-			// Note that black and white are not in this list, because
-			// these are the most likely colors for the user's background
 			distinctcolors = new List<PixelColor> {
 				PixelColor.FromColor(Color.Blue), 
 				PixelColor.FromColor(Color.Orange), 
@@ -92,14 +87,13 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Methods
 
-		/// <summary>
-		/// This loads all nodes structures data from the lumps
-		/// </summary>
+		
+
+
 		private bool LoadClassicStructures()
 		{
 			List<byte[]> unsupportedheaders = new List<byte[]>() { Encoding.ASCII.GetBytes("ZNOD"), Encoding.ASCII.GetBytes("XNOD") };
 
-			// Load the nodes structure
 			MemoryStream nodesstream = General.Map.GetLumpData("NODES");
 
 			if(nodesstream.Length < 4)
@@ -111,8 +105,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 			BinaryReader nodesreader = new BinaryReader(nodesstream);
 
-			// Compare the byte arrays. We can't do it by comparing strings, since the data read from the NODES
-			// lump might be interpreted as some UTF value. See https://github.com/jewalky/UltimateDoomBuilder/issues/827
 			byte[] header = nodesreader.ReadBytes(4);
 			if(unsupportedheaders.Where(e => Enumerable.SequenceEqual(e, header)).Any())
 			{
@@ -121,15 +113,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				return false;
 			}
 
-			// Rewind stream position
 			nodesreader.BaseStream.Position = 0;
 
 			int numnodes = (int)nodesstream.Length / 28;
 
-			//mxd. Boilerplate!
 			if (numnodes < 1)
 			{
-				// Cancel mode
 				MessageBox.Show("The map has only one subsector. Please add more sectors, then try running this mode again.", "THY NODETH ARETH BROKH!", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				General.Editing.CancelMode();
 				return false;
@@ -162,33 +151,26 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 			nodesreader.Close();
 
-			// Add additional properties to nodes
 			nodes[nodes.Length - 1].parent = -1;
-			SetupNodes(); //mxd
+			SetupNodes();
 
-			// Load the segs structure
 			MemoryStream segsstream = General.Map.GetLumpData("SEGS");
 			BinaryReader segsreader = new BinaryReader(segsstream);
 			int numsegs = (int)segsstream.Length / 12;
 
-			//mxd. Boilerplate!
 			if(numsegs < 1) 
 			{
-				// Cancel mode
 				MessageBox.Show("The map has empty SEGS lump. Please rebuild the nodes, then try running this mode again.", "THY SEGS HATH SINNETH!", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				General.Editing.CancelMode();
 				return false;
 			}
 
-			//mxd. ZDoom SEGS overflow error
 			if(numsegs >= ushort.MaxValue)
 			{
-				// Cancel mode
 				MessageBox.Show("The map has too many SEGS (" + numsegs + "/" + ushort.MaxValue + ").\nIt won't load in Vanilla-style source ports\nand may not load in some enhanced source ports.", "THY SEGS ARETH WAAAY TOO PHAT!", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				General.Editing.CancelMode();
 				return false;
 			}
-			//mxd. Vanilla SEGS overflow warning
 			else if(numsegs >= short.MaxValue)
 			{
 				MessageBox.Show("The map has too many SEGS (" + numsegs + "/" + short.MaxValue + ").\nIt won't load in Vanilla-style source ports.", "THY SEGS ARETH TOO PHAT!", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -199,22 +181,19 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			{
 				segs[i].startvertex = segsreader.ReadUInt16();
 				segs[i].endvertex = segsreader.ReadUInt16();
-				segs[i].angle = Angle2D.DegToRad(General.ClampAngle(segsreader.ReadInt16() / 182 + 90)); //mxd 182 == 65536 / 360; 
+				segs[i].angle = Angle2D.DegToRad(General.ClampAngle(segsreader.ReadInt16() / 182 + 90));
 				segs[i].lineindex = segsreader.ReadUInt16();
 				segs[i].leftside = segsreader.ReadInt16() != 0;
 				segs[i].offset = segsreader.ReadInt16();
 			}
 			segsreader.Close();
 
-			// Load the vertexes structure
 			MemoryStream vertsstream = General.Map.GetLumpData("VERTEXES");
 			BinaryReader vertsreader = new BinaryReader(vertsstream);
 			int numverts = (int)vertsstream.Length / 4;
 
-			//mxd. Boilerplate!
 			if(numverts < 1) 
 			{
-				// Cancel mode
 				MessageBox.Show("The map has empty VERTEXES lump. Please rebuild the nodes, then try running this mode again.", "THY VERTEXES ARETH FOUL!", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				General.Editing.CancelMode();
 				return false;
@@ -228,15 +207,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 			vertsreader.Close();
 
-			// Load the subsectors structure
 			MemoryStream ssecstream = General.Map.GetLumpData("SSECTORS");
 			BinaryReader ssecreader = new BinaryReader(ssecstream);
 			int numssec = (int)ssecstream.Length / 4;
 
-			//mxd. Boilerplate!
 			if(numssec < 1) 
 			{
-				// Cancel mode
 				MessageBox.Show("The map has empty SSECTORS lump. Please rebuild the nodes, then try running this mode again.", "THY SSECTORS ARETH HERETYSH!", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				General.Editing.CancelMode();
 				return false;
@@ -245,12 +221,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			ssectors = new Subsector[numssec];
 			for(int i = 0; i < ssectors.Length; i++)
 			{
-				ssectors[i].numsegs = ssecreader.ReadUInt16(); //TECH: these are short in Doom, ushort in ZDoom/PRBoom+
+				ssectors[i].numsegs = ssecreader.ReadUInt16();
 				ssectors[i].firstseg = ssecreader.ReadUInt16();
 			}
 			ssecreader.Close();
 
-			// Link all segs to their subsectors
 			for(int i = 0; i < ssectors.Length; i++)
 			{
 				int lastseg = ssectors[i].firstseg + ssectors[i].numsegs - 1;
@@ -263,13 +238,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			return true;
 		}
 
-		//mxd. This loads all data from the ZNODES lump
 		private bool LoadZNodes() 
 		{
 			List<string> supportedformats = new List<string> { "XNOD", "XGLN", "XGL2", "XGL3" };
 			MemoryStream stream = General.Map.GetLumpData("ZNODES");
 
-			// Boilerplate...
 			if(stream.Length < 4) 
 			{
 				MessageBox.Show("ZNODES lump is empty.", "Nodes Viewer mode", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -281,7 +254,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			{
 				using(BinaryReader reader = new BinaryReader(stream))
 				{
-				// Read signature
 				nodesformat = new string(reader.ReadChars(4));
 				if(!supportedformats.Contains(nodesformat)) 
 				{
@@ -297,17 +269,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					return false;
 				}
 
-				// Boilerplate...
 				if(vertscount != General.Map.Map.Vertices.Count) 
 				{
 					MessageBox.Show("Error while reading ZNODES: vertices count in ZNODES lump (" + vertscount + ") doesn't match with map's vertices count (" + General.Map.Map.Vertices.Count + ")!", "Nodes Viewer mode", MessageBoxButtons.OK, MessageBoxIcon.Error);
 					return false;
 				}
 
-				// ZDBSP rewrites UDMF vertices into its own order, while ZNODES only
-				// stores coordinates for the additional split vertices. Use the exact
-				// original-vertex order captured from the builder output instead of the
-				// editable MapSet array, whose order changes after a deletion.
 				verts = new Vector2D[vertscount + newvertscount];
 				Vector2D[] orderedverts = General.Map.GetNodebuilderVertexOrder((int)vertscount);
 				if(General.Map.UDMF && orderedverts == null)
@@ -327,14 +294,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					foreach(Vertex v in General.Map.Map.Vertices) verts[counter++] = v.Position;
 				}
 
-				// Read extra vertices
 				for(int i = counter; i < counter + newvertscount; i++) 
 				{
 					verts[i].x = reader.ReadInt32() / 65536.0f;
 					verts[i].y = reader.ReadInt32() / 65536.0f;
 				}
 
-				// Read subsectors
 				uint sseccount = reader.ReadUInt32();
 				if(sseccount > int.MaxValue)
 				{
@@ -357,7 +322,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					firstseg += ssectors[i].numsegs;
 				}
 
-				// Read segments. Offset and angle are unused anyway
 				uint segscount = reader.ReadUInt32();
 				if(segscount > int.MaxValue || segscount != (uint)firstseg)
 				{
@@ -372,7 +336,7 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 						for(int i = 0; i < segs.Length; i++) 
 						{
 							segs[i].startvertex = (int)reader.ReadUInt32();
-							reader.BaseStream.Position += 4; //skip partner
+							reader.BaseStream.Position += 4;
 							ushort lineindex = reader.ReadUInt16();
 							segs[i].lineindex = (lineindex == 0xFFFF ? -1 : lineindex);
 							segs[i].leftside = reader.ReadBoolean();
@@ -384,7 +348,7 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 						for(int i = 0; i < segs.Length; i++) 
 						{
 							segs[i].startvertex = (int)reader.ReadUInt32();
-							reader.BaseStream.Position += 4; //skip partner
+							reader.BaseStream.Position += 4;
 							uint lineindex = reader.ReadUInt32();
 							segs[i].lineindex = (lineindex == 0xFFFFFFFF ? -1 : (int)lineindex);
 							segs[i].leftside = reader.ReadBoolean();
@@ -402,23 +366,18 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 						break;
 				}
 
-				// GL nodes omit the end vertex; it is the next segment's start.
 				if(nodesformat == "XGLN" || nodesformat == "XGL2" || nodesformat == "XGL3")
 				{
 					foreach(Subsector ss in ssectors)
 					{
-						// Set the last vert
 						int lastseg = ss.firstseg + ss.numsegs - 1;
 						segs[lastseg].endvertex = segs[ss.firstseg].startvertex;
 
-						// Set the rest
 						for(int i = ss.firstseg + 1; i <= lastseg; i++) segs[i - 1].endvertex = segs[i].startvertex;
 
 					}
 				}
 
-				// Validate all vertex references before the polygon builder sees them,
-				// and fill properties shared by GL and non-GL extended nodes.
 				for(int index = 0; index < ssectors.Length; index++)
 				{
 					Subsector ss = ssectors[index];
@@ -436,10 +395,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					}
 				}
 
-				// Read nodes
 				uint nodescount = reader.ReadUInt32();
 
-				// Boilerplate...
 				if(nodescount < 1)
 				{
 					MessageBox.Show("The map has only one subsector.\nPlease add more sectors before using this mode.", "Why are you doing this, Stanley?..", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -490,9 +447,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					nodes[i].leftsubsector = (leftindex & 0x80000000) != 0;
 				}
 
-				// ZDBSP writes child nodes before their parents. Enforcing that order
-				// catches corrupt/cyclic trees before they can recurse forever or index
-				// outside the arrays. Every subsector must occur exactly once as a leaf.
 				bool[] seenleaves = new bool[ssectors.Length];
 				bool[] seennodes = new bool[nodes.Length];
 				for(int i = 0; i < nodes.Length; i++)
@@ -523,9 +477,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					}
 				}
 
-				// Add additional properties to nodes
 				nodes[nodes.Length - 1].parent = -1;
-				SetupNodes(); //mxd
+				SetupNodes();
 				}
 			}
 			catch(Exception e)
@@ -551,28 +504,14 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			return true;
 		}
 
-		/// <summary>
-		/// This recursively sets up the nodes structure with additional properties
-		/// </summary>
-		/*private void RecursiveSetupNodes(int nodeindex)
-		{
-			Node n = nodes[nodeindex];
-			if(!n.leftsubsector)
-			{
-				nodes[n.leftchild].parent = nodeindex;
-				RecursiveSetupNodes(n.leftchild);
-			}
-			if(!n.rightsubsector)
-			{
-				nodes[n.rightchild].parent = nodeindex;
-				RecursiveSetupNodes(n.rightchild);
-			}
-		}*/
+		
 
-		/// <summary>
-		/// This sets up the nodes structure with additional properties
-		/// </summary>
-		private void SetupNodes() //mxd. StackOverflowless implementation :)
+
+
+		
+
+
+		private void SetupNodes()
 		{
 			for(int i = nodes.Length - 1; i > -1; i--)
 			{
@@ -582,12 +521,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		/// <summary>
-		/// This builds the polygons for all subsectors without recursing through
-		/// the BSP tree. Pathological node trees can be thousands of levels deep;
-		/// walking parent links keeps those maps from overflowing the UI thread's
-		/// stack while reusing one split list for the whole build.
-		/// </summary>
+		
+
+
+
+
+
 		private void BuildSubsectorPolygons()
 		{
 			int[] leafparents = new int[ssectors.Length];
@@ -633,14 +572,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		/// <summary>
-		/// Build the polygon for a specific subsector
-		/// </summary>
+		
+
+
 		private void BuildSubsectorPoly(int ss, IEnumerable<Split> nodesplits)
 		{
-			// Start with the full coordinate range, as the original Nodes Viewer did.
-			// The actual node path and every seg below trim this into the exact convex
-			// subsector stored in the node lump.
 			List<Vector2D> poly = new List<Vector2D>(16)
 			{
 				new Vector2D(-General.Map.FormatInterface.MaxCoordinate, General.Map.FormatInterface.MaxCoordinate),
@@ -649,19 +585,13 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				new Vector2D(-General.Map.FormatInterface.MaxCoordinate, -General.Map.FormatInterface.MaxCoordinate)
 			};
 
-			// Crop the polygon by the node tree splits
 			foreach(Split s in nodesplits) CropPolygon(poly, s);
 
-			// Use the exact seg fragments from the generated node data. Replacing a
-			// split seg with its complete source linedef, or dropping GL minisegs,
-			// makes cells leak into their neighbours and produces the huge false
-			// triangles that the viewer used to show around curves.
 			for(int i = 0; i < ssectors[ss].numsegs; i++)
 			{
 				Split s;
 				Seg sg = segs[ssectors[ss].firstseg + i];
 
-				//mxd. Sanity check, because some segs in Doom maps refer to non-existing verts.  
 				if(sg.startvertex > verts.Length - 1 || sg.endvertex > verts.Length - 1) continue;
 
 				s.pos = verts[sg.startvertex];
@@ -671,7 +601,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 			if(poly.Count > 1)
 			{
-				// Remove any zero-length lines
 				Vector2D prevpoint = poly[0];
 				for(int i = poly.Count - 1; i >= 0; i--)
 				{
@@ -684,7 +613,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 			ssectors[ss].points = poly.ToArray();
 
-			// Setup vertices for rendering
 			if(poly.Count >= 3)
 			{
 				FlatVertex[] fverts = new FlatVertex[(poly.Count - 2) * 3];
@@ -707,10 +635,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		// Combines the overview triangles into two immutable batches. The old
-		// renderer issued one draw call (and, for colored mode, one allocation)
-		// per subsector on every redraw. Large maps can contain thousands of
-		// subsectors, so that made panning and hovering unnecessarily choppy.
 		private void BuildOverviewGeometry()
 		{
 			long total = 0;
@@ -742,9 +666,9 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		/// <summary>
-		/// Crop a polygon by a split line
-		/// </summary>
+		
+
+
 		private static void CropPolygon(List<Vector2D> poly, Split split)
 		{
 			if(poly.Count == 0) return;
@@ -754,16 +678,13 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			List<Vector2D> newp = new List<Vector2D>(poly.Count);
 			for(int i = 0; i < poly.Count; i++)
 			{
-				// Fetch vertex and determine side
 				Vector2D cur = poly[i];
 				double side2 = (cur.y - split.pos.y) * split.delta.x - (cur.x - split.pos.x) * split.delta.y;
 
-				// Front?
 				if(side2 < -EPSILON)
 				{
 					if(side1 > EPSILON)
 					{
-						// Split line with plane and insert the vertex
 						Line2D.GetIntersection(split.pos, split.pos + split.delta, prev.x, prev.y, cur.x, cur.y, out double u, false);
 						Vector2D newv = prev + (cur - prev) * u;
 						newp.Add(newv);
@@ -771,12 +692,10 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 					newp.Add(cur);
 				}
-				// Back?
 				else if(side2 > EPSILON)
 				{
 					if(side1 < -EPSILON)
 					{
-						// Split line with plane and insert the vertex
 						Line2D.GetIntersection(split.pos, split.pos + split.delta, prev.x, prev.y, cur.x, cur.y, out double u, false);
 						Vector2D newv = prev + (cur - prev) * u;
 						newp.Add(newv);
@@ -784,130 +703,25 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				}
 				else
 				{
-					// On the plane
 					newp.Add(cur);
 				}
 
-				// Next
 				prev = cur;
 				side1 = side2;
 			}
 			poly.Clear();
 			poly.AddRange(newp);
 
-			// The code below would be more efficient, because it modifies the polygon in place...
-			// but it has a bug, some polygons are corrupted.
 
-			/*
-			bool prevremoved = false;
-			float prevside = (prev.y - split.pos.y) * split.delta.x - (prev.x - split.pos.x) * split.delta.y;
-			int i = 0;
-			while(i < poly.Count)
-			{
-				Vector2D cur = poly[i];
-				float curside = (cur.y - split.pos.y) * split.delta.x - (cur.x - split.pos.x) * split.delta.y;
-				
-				// Point is in FRONT of the split?
-				if(curside < -EPSILON)
-				{
-					if(prevside > EPSILON)
-					{
-						// Previous point was BEHIND the split
-						// Line crosses the split, we need to add the intersection point
-						float u;
-						Line2D.GetIntersection(split.pos, split.pos + split.delta, prev.x, prev.y, cur.x, cur.y, out u);
-						Vector2D newv = prev + (cur - prev) * u;
-						poly.Insert(i, newv);
-						i++;
-					}
-					else if(prevside < -EPSILON)
-					{
-						// Previous point was also in FRONT of the split
-						// We don't need to do anything
-					}
-					else
-					{
-						// Previous point was ON the split
-						// If the previous point was removed, we have to add it again
-						if(prevremoved)
-						{
-							poly.Insert(i, prev);
-							i++;
-						}
-					}
-					
-					i++;
-					prevremoved = false;
-				}
-				// Point is BEHIND the split?
-				else if(curside > EPSILON)
-				{
-					if(prevside < -EPSILON)
-					{
-						// Previous point was in FRONT of the split
-						// Line crosses the split, so we must add the intersection point
-						float u;
-						Line2D.GetIntersection(split.pos, split.pos + split.delta, prev.x, prev.y, cur.x, cur.y, out u);
-						Vector2D newv = prev + (cur - prev) * u;
-						poly.Insert(i, newv);
-						i++;
-					}
-					else if(prevside > EPSILON)
-					{
-						// Previous point was also BEHIND the split
-						// We don't need to do anything, this point will be removed
-					}
-					else
-					{
-						// Previous point was ON the split
-						// We don't need to do anything, this point will be removed
-					}
-					
-					poly.RemoveAt(i);
-					prevremoved = true;
-				}
-				// Point is ON the split?
-				else
-				{
-					if(prevside > EPSILON)
-					{
-						// Previous point was BEHIND the split
-						// Remove this point
-						poly.RemoveAt(i);
-						prevremoved = true;
-					}
-					else if(prevside < -EPSILON)
-					{
-						// Previous point was in FRONT of the split
-						// We want to keep this point
-						prevremoved = false;
-						i++;
-					}
-					else
-					{
-						// Previous point is ON the split
-						// Only if the previous point was also removed, we remove this one as well
-						if(prevremoved)
-							poly.RemoveAt(i);
-						else
-							i++;
-					}
-				}
-				
-				prev = cur;
-				prevside = curside;
-			}
-			*/
 		}
 
-		/// <summary>
-		/// This tests if the given coordinate is inside the specified subsector.
-		/// </summary>
+		
+
+
 		private bool PointInSubsector(int index, Vector2D p) 
 		{
-			if(ssectors[index].points.Length == 0) return false; //mxd
+			if(ssectors[index].points.Length == 0) return false;
 			
-			// Subsectors are convex, so we can simply test if the point is on the front side of all lines.
 			Vector2D[] points = ssectors[index].points;
 			Vector2D prevpoint = points[points.Length - 1];
 			for(int i = 0; i < points.Length; i++)
@@ -919,30 +733,25 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			return true;
 		}
 
-		// For rendering
 		private void DrawSubsectorArea(FlatVertex[] vertices, PixelColor color)
 		{
 			if(vertices == null) return;
 			if(vertices.Length < 3) return;
 
-			// Copy array and change color
 			FlatVertex[] poly = new FlatVertex[vertices.Length];
 			vertices.CopyTo(poly, 0);
 			int intcolor = color.WithAlpha(100).ToInt();
 			for(int i = 0; i < poly.Length; i++) poly[i].c = intcolor;
 
-			// Draw
 			renderer.RenderGeometry(poly, null, true);
 		}
 
-		// For rendering
 		private void DrawSubsectorArea(FlatVertex[] vertices)
 		{
 			if(vertices == null || vertices.Length < 3) return;
 			renderer.RenderGeometry(vertices, null, true);
 		}
 
-		// For rendering
 		private void PlotSubsectorLines(Vector2D[] points, PixelColor color)
 		{
 			if(points.Length < 2) return;
@@ -954,12 +763,10 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		// For rendering
 		private void DrawSplitArea(RectangleF bbox, int nodeindex, bool left, PixelColor color)
 		{
 			Node node = nodes[nodeindex];
 
-			// Begin with a square bounding box polygon
 			List<Vector2D> poly = new List<Vector2D>(16)
 			{
 				new Vector2D(bbox.Left, bbox.Top),
@@ -968,13 +775,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				new Vector2D(bbox.Left, bbox.Bottom)
 			};
 
-			// Remove everything behind the split from the area
 			if(left)
 				CropPolygon(poly, new Split(node.linestart, -node.linedelta));
 			else
 				CropPolygon(poly, new Split(node.linestart, node.linedelta));
 
-			// Remove everything behind parent splits from the area
 			int prevnode = nodeindex;
 			int parentnode = node.parent;
 			while(parentnode > -1)
@@ -990,7 +795,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 			if(poly.Count >= 3)
 			{
-				// Create render vertices
 				FlatVertex[] fverts = new FlatVertex[(poly.Count - 2) * 3];
 				int intcolor = color.ToInt();
 				int pi = 0;
@@ -1008,7 +812,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					pi += 3;
 				}
 
-				// Draw
 				renderer.RenderGeometry(fverts, null, true);
 			}
 		}
@@ -1017,7 +820,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Events
 
-		// Mode starts
 		public override void OnEngage()
 		{
 			Cursor.Current = Cursors.WaitCursor;
@@ -1030,7 +832,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				return;
 			}
 
-			//mxd
 			bool haveNodes = General.Map.LumpExists("NODES");
 			bool haveZnodes = General.Map.LumpExists("ZNODES");
 			bool haveSectors = General.Map.LumpExists("SSECTORS");
@@ -1043,7 +844,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 			if(nodesAreOutOfDate || (!haveZnodes && !haveClassicNodes) || needUdmfVertexOrder)
 			{
-				// We need to build the nodes!
 				if (!General.Map.RebuildNodes(General.Map.ConfigSettings.NodebuilderSave, true))
 				{
 					General.ToastManager.ShowToast(ToastMessages.NODESVIEWER, ToastType.ERROR, "Failed to engage Nodes Viewer Mode", "Failed to rebuild the nodes.", "Failed to engage Nodes Viewer Mode: failed to rebuild the nodes");
@@ -1051,7 +851,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					return;
 				}
 
-				//mxd. Update nodes availability
 				haveNodes = General.Map.LumpExists("NODES");
 				haveZnodes = General.Map.LumpExists("ZNODES");
 				haveSectors = General.Map.LumpExists("SSECTORS");
@@ -1059,12 +858,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				haveVerts = General.Map.LumpExists("VERTEXES");
 			}
 
-			//mxd
 			if(haveZnodes)
 			{
-				// ZDBSP may reorder original UDMF vertices in the TEXTMAP it writes.
-				// LoadZNodes pairs the node lump with the exact order captured from that
-				// build, preventing deletions from scrambling the displayed subsectors.
 				General.Interface.DisplayStatus(StatusType.Busy, "Reading map nodes...");
 				if(!LoadZNodes())
 				{
@@ -1112,7 +907,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				}
 			}
 			
-			// Setup presentation
 			CustomPresentation presentation = new CustomPresentation();
 			presentation.AddLayer(new PresentLayer(RendererLayer.Background, BlendingMode.Mask, General.Settings.BackgroundAlpha));
 			presentation.AddLayer(new PresentLayer(RendererLayer.Grid, BlendingMode.Mask));
@@ -1134,7 +928,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				+ emptysubsectors + " empty, " + (overviewgrayvertices.Length / 3) + " batched triangles in "
 				+ polygonwatch.ElapsedMilliseconds + " ms.");
 
-			// Load and display dialog window
 			form = new NodesForm(this);
 			form.Text += " (" + nodesformat + " format)";
 			form.Show((Form)General.Interface);
@@ -1144,7 +937,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			General.Interface.RedrawDisplay();
 		}
 
-		// Mode ends
 		public override void OnDisengage()
 		{
 			if(form != null)
@@ -1156,18 +948,13 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			base.OnDisengage();
 		}
 
-		// Cancelled
 		public override void OnCancel()
 		{
-			// Cancel base class
 			base.OnCancel();
 
-			// Return to the previous classic mode, or a safe available 2D fallback
-			// when this volatile viewer was restored directly at map startup.
 			General.Editing.ReturnToPreviousClassicMode();
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
@@ -1177,14 +964,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			{
 				int newssector = -1;
 
-				// Traverse the tree to find the subsector we could be in
 				Node n = nodes[nodes.Length - 1];
 				do
 				{
 					double side = (mousemappos.y - n.linestart.y) * n.linedelta.x - (mousemappos.x - n.linestart.x) * n.linedelta.y;
 					if(side > 0f)
 					{
-						// Mouse is on the left side of this split
 						if(n.leftsubsector)
 							newssector = n.leftchild;
 						else
@@ -1192,7 +977,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					}
 					else
 					{
-						// Mouse is on the right side of this split
 						if(n.rightsubsector)
 							newssector = n.rightchild;
 						else
@@ -1201,11 +985,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				}
 				while(newssector == -1);
 
-				// The mouse could be outside the map (which can't be determined through the BSP tree).
-				// So here we check if the mouse is really inside the subsector.
 				if((newssector > -1) && !PointInSubsector(newssector, mousemappos)) newssector = -1;
 				
-				// Update?
 				if(newssector != mouseinssector)
 				{
 					mouseinssector = newssector;
@@ -1214,7 +995,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
@@ -1222,7 +1002,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			General.Interface.RedrawDisplay();
 		}
 
-		// Mouse clicks to select a subsector
 		protected override void OnSelectBegin()
 		{
 			base.OnSelectBegin();
@@ -1232,7 +1011,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		// Draw the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
@@ -1243,7 +1021,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			{
 				if(form.SelectedTab == 0)
 				{
-					// Render all subsectors in original color
 					for(int si = 0; si < ssectors.Length; si++) 
 					{
 						Subsector s = ssectors[si];
@@ -1255,7 +1032,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 						PlotSubsectorLines(ssectors[mouseinssector].points, General.Colors.Highlight);
 					}
 
-					// Draw additional vertices
 					if(form.ShowSegsVertices)
 					{
 						for(int i = General.Map.Map.Vertices.Count; i < verts.Length; i++)
@@ -1267,12 +1043,10 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				{
 					renderer.PlotLinedefSet(General.Map.Map.Linedefs);
 
-					// Render selected node split
 					if((form.ViewSplitIndex >= 0) && (form.ViewSplitIndex < nodes.Length))
 					{
 						Node n = nodes[form.ViewSplitIndex];
 
-						// Draw parent splits
 						int parentsplit = n.parent;
 						while(parentsplit > -1)
 						{
@@ -1281,7 +1055,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 							parentsplit = pn.parent;
 						}
 
-						// Draw this split
 						renderer.PlotLine(n.linestart, n.linestart + n.linedelta, General.Colors.Highlight);
 					}
 				}
@@ -1290,14 +1063,12 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				{
 					renderer.PlotLinedefSet(General.Map.Map.Linedefs);
 
-					// Render selected subsector
 					if((form.ViewSubsectorIndex >= 0) && (form.ViewSubsectorIndex < ssectors.Length))
 					{
 						Subsector s = ssectors[form.ViewSubsectorIndex];
 						PlotSubsectorLines(s.points, General.Colors.Highlight);
 					}
 
-					// Draw selected segment
 					if(form.ViewSegIndex > -1)
 					{
 						Seg sg = segs[form.ViewSegIndex];
@@ -1315,13 +1086,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 					case 0:
 						if(mouseinssector > -1)
 						{
-							// Render every subsector in one cached draw call.
 							DrawSubsectorArea(overviewgrayvertices);
 							DrawSubsectorArea(ssectors[mouseinssector].vertices, General.Colors.Highlight);
 						}
 						else
 						{
-							// Distinct colors are precomputed once when the mode is engaged.
 							DrawSubsectorArea(overviewcoloredvertices);
 						}
 						break;
@@ -1331,11 +1100,9 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 						{
 							Node n = nodes[form.ViewSplitIndex];
 
-							// Draw areas. We draw these first, because they would otherwise erase any splits we want to show.
 							DrawSplitArea(n.leftbox, form.ViewSplitIndex, true, new PixelColor(100, 50, 80, 255));
 							DrawSplitArea(n.rightbox, form.ViewSplitIndex, false, new PixelColor(100, 20, 220, 20));
 
-							// Draw parent splits
 							int parentsplit = n.parent;
 							while(parentsplit > -1)
 							{
@@ -1344,7 +1111,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 								parentsplit = pn.parent;
 							}
 
-							// Draw this split
 							renderer.RenderLine(n.linestart, n.linestart + n.linedelta, 1f, General.Colors.Highlight, true);
 						}
 						break;
@@ -1354,10 +1120,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 						{
 							Subsector s = ssectors[form.ViewSubsectorIndex];
 
-							// Draw area
 							DrawSubsectorArea(s.vertices, General.Colors.Highlight);
 
-							// Draw selected segment
 							if(form.ViewSegIndex > -1)
 							{
 								Seg sg = segs[form.ViewSegIndex];

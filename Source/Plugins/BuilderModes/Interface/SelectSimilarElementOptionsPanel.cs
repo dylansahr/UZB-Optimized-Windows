@@ -28,14 +28,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			InitializeComponent();
 
-			//apply window size and location
 			if(!location.IsEmpty) 
 			{
 				this.StartPosition = FormStartPosition.Manual;
 				this.Location = location;
 			}
 
-			//create a collection
 			typecontrols = new Dictionary<CheckboxArrayControl, object>
 			{
 				{ sectorflags, flags[0] },
@@ -50,7 +48,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			this.mode = mode;
 
-			//which tabs should we display?
 			TabPage[] activetabs = null;
 			if(General.Editing.Mode is ThingsMode)
 			{
@@ -75,13 +72,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(activetabs == null) return SetupFailed("This action doesn't support current editing mode...");
 
-			//fill flags
 			showntabs = new List<TabPage>();
 			int maxheight = int.MinValue;
 			foreach(TabPage page in activetabs) 
 			{
 				CheckboxArrayControl curControl = page.Controls[0] as CheckboxArrayControl;
-				if(curControl == null) continue; //just a piece of boilerplate...
+				if(curControl == null) continue;
 
 				FieldInfo[] props = typecontrols[curControl].GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
 				foreach(var prop in props) 
@@ -102,21 +98,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					curControl.PositionCheckboxes();
 					showntabs.Add(page);
 
-					// Store height
 					maxheight = Math.Max(maxheight, curControl.GetHeight());
 				}
 			}
 
-			// Apply height
 			if(maxheight != int.MinValue)
 			{
 				this.Height += maxheight - activetabs[0].Controls[0].Height;
 			}
 
-			// Got anything to show?
 			if(showntabs.Count == 0) return SetupFailed("This action doesn't support current editing mode...");
 
-			// Hide unused tab pages
 			tabControl.TabPages.Clear();
 			tabControl.TabPages.AddRange(showntabs.ToArray());
 			tabControl.SelectTab(showntabs[0]);
@@ -138,7 +130,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private void enableall_Click(object sender, EventArgs e) 
 		{
 			CheckboxArrayControl curControl = tabControl.SelectedTab.Controls[0] as CheckboxArrayControl;
-			if(curControl == null) return; //just a piece of boilerplate...
+			if(curControl == null) return;
 			bool enable = !curControl.Checkboxes[0].Checked;
 			foreach(var cb in curControl.Checkboxes) cb.Checked = enable;
 		}
@@ -150,11 +142,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void apply_Click(object sender, EventArgs e) 
 		{
-			//save flags states
 			foreach(TabPage page in showntabs)
 			{
 				CheckboxArrayControl curControl = page.Controls[0] as CheckboxArrayControl;
-				if(curControl == null) continue; //just a piece of boilerplate...
+				if(curControl == null) continue;
 
 				FieldInfo[] props = typecontrols[curControl].GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
 				var fields = new Dictionary<string, FieldInfo>(props.Length);
@@ -162,7 +153,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				foreach(CheckBox cb in curControl.Checkboxes) fields[cb.Tag.ToString()].SetValue(typecontrols[curControl], cb.Checked);
 			}
 
-			//perform selection
 			if(mode is ThingsMode) 
 			{
 				ICollection<Thing> selected = General.Map.Map.GetSelectedThings(true);

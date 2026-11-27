@@ -1,4 +1,3 @@
-/// <reference path="../../../udbscript.d.ts" />
 
 `#version 4`;
 
@@ -20,7 +19,6 @@ operation
 }
 `;
 
-// Get the selected things
 let selected = UDB.Map.getSelectedThings();
 
 if (selected.length != 1)

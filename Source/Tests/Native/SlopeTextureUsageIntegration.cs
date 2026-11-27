@@ -39,6 +39,7 @@ static class SlopeTextureUsageIntegration
 		Sector sector = (Sector)Raw(typeof(Sector));
 		Set(sector, "floorheight", floor);
 		Set(sector, "ceilheight", ceiling);
+		Set(sector, "tags", new List<int> { 0 });
 		Set(sector, "floortexname", "FLOOR");
 		Set(sector, "ceiltexname", "CEILING");
 		Set(sector, "sidedefs", new LinkedList<Sidedef>());
@@ -85,6 +86,7 @@ static class SlopeTextureUsageIntegration
 		Set(manager, "maploading", true);
 		GameConfiguration config = (GameConfiguration)Raw(typeof(GameConfiguration));
 		Set(config, "universalmapformat", true);
+		Set(config, "enginename", "srb2");
 		Set(config, "skyflatname", "F_SKY1");
 		Set(manager, "config", config);
 		ProgramConfiguration settings = (ProgramConfiguration)Raw(typeof(ProgramConfiguration));
@@ -142,6 +144,51 @@ static class SlopeTextureUsageIntegration
 
 		Linedef single = Line(Vertex(0, 0), Vertex(64, 0), Sector(0, 128), null);
 		Check(single.Front.MiddleRequired() && !single.Front.LowRequired() && !single.Front.HighRequired(), "Single-sided wall behavior is preserved");
+
+		Check(single.Front.MiddleRequiredForWarning(), "A visible single-sided wall still requires a middle texture");
+		Check(!shared.Front.MiddleRequiredForWarning(), "A two-sided line does not require a middle texture");
+
+		Sector closed = Sector(-272, -272);
+		Linedef closedwall = Line(Vertex(0, 0), Vertex(64, 0), closed, null);
+		Check(!closedwall.Front.MiddleRequiredForWarning() && closedwall.Front.MiddleRequired(),
+			"A zero-height sector skips only the missing-middle warning");
+		Set(closed, "ceilheight", -264);
+		Check(closedwall.Front.MiddleRequiredForWarning(), "Lifting the ceiling restores the missing-wall warning");
+		Set(closed, "ceilheight", -272);
+		Check(!closedwall.Front.MiddleRequiredForWarning(), "Closing the wall removes the warning again");
+
+		Plane wedge = new Plane(new Vector3D(0, 0, -272), new Vector3D(64, 0, -264), new Vector3D(0, 64, -272), false);
+		Set(closed, "ceilslope", wedge.Normal);
+		Set(closed, "ceiloffset", wedge.Offset);
+		Check(closedwall.Front.MiddleRequiredForWarning(), "A sloped opening at one endpoint still requires a texture");
+		Set(closed, "ceilslope", new Vector3D());
+
+		closed.Tags.Add(17);
+		Check(closedwall.Front.MiddleRequiredForWarning(), "A tagged closed sector retains its warning");
+		closed.Tags.Remove(17);
+		Linedef control = Line(Vertex(0, 64), Vertex(0, 0), closed, null);
+		Set(control, "action", 400);
+		Check(closedwall.Front.MiddleRequiredForWarning(), "An action on another boundary keeps the closed sector warning");
+
+		Sector closedstep = Sector(0, 0);
+		Linedef lowerstep = Line(Vertex(0, 0), Vertex(64, 0), closedstep, Sector(2, 128));
+		Linedef upperstep = Line(Vertex(64, 0), Vertex(64, 64), Sector(-128, -2), closedstep);
+		Check(lowerstep.Front.LowRequired() && !lowerstep.Front.LowRequiredForWarning(),
+			"A closed front sector does not show a missing lower texture");
+		Check(upperstep.Back.HighRequired() && !upperstep.Back.HighRequiredForWarning(),
+			"A closed back sector does not show a missing upper texture");
+		Check(lowerstep.Back.HighRequiredForWarning() && upperstep.Front.LowRequiredForWarning(),
+			"The open neighbors still warn about their exposed walls");
+		Set(closedstep, "ceilheight", 1);
+		Check(lowerstep.Front.LowRequiredForWarning(), "A one-unit opening restores the lower texture warning");
+		Set(closedstep, "ceilheight", 0);
+		Set(closedstep, "floorheight", -1);
+		Check(upperstep.Back.HighRequiredForWarning(), "A one-unit opening restores the upper texture warning");
+		Set(closedstep, "floorheight", 0);
+		Plane slopedopening = new Plane(new Vector3D(0, 0, 0), new Vector3D(64, 0, 2), new Vector3D(0, 64, 0), false);
+		Set(closedstep, "ceilslope", slopedopening.Normal);
+		Set(closedstep, "ceiloffset", slopedopening.Offset);
+		Check(lowerstep.Front.LowRequiredForWarning(), "Matching base heights still warn where a slope opens the wall");
 
 		Sector flat = Sector(0, 128), neighbor = Sector(0, 128);
 		Linedef flatcontrol = Line(Vertex(128, 128), Vertex(128, 0), flat, neighbor);

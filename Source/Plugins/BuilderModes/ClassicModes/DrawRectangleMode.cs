@@ -17,9 +17,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Draw Rectangle Mode",
 			  SwitchAction = "drawrectanglemode",
-			  ButtonImage = "DrawRectangleMode.png", //mxd	
-			  ButtonOrder = int.MinValue + 3, //mxd
-			  ButtonGroup = "000_drawing", //mxd
+			  ButtonImage = "DrawRectangleMode.png",
+			  ButtonOrder = int.MinValue + 3,
+			  ButtonGroup = "000_drawing",
 			  AllowCopyPaste = false,
 			  Volatile = true,
 			  Optional = false)]
@@ -49,7 +49,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private bool blockupdate;
 
-		// Interface
 		private DrawRectangleOptionsPanel panel;
 
 		#endregion
@@ -65,13 +64,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public override void Dispose() 
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				if(hintlabel != null) hintlabel.Dispose();
 
-				// Done
 				base.Dispose();
 			}
 		}
@@ -86,12 +82,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			maxsubdivisions = 16;
 			minpointscount = 4;
 
-			// Load stored settings
 			subdivisions = General.Clamp(General.Settings.ReadPluginSetting("drawrectanglemode.subdivisions", 0), minsubdivisions, maxsubdivisions);
 			bevelwidth = General.Settings.ReadPluginSetting("drawrectanglemode.bevelwidth", 0);
 			currentbevelwidth = bevelwidth;
 
-			//Add options docker
 			panel = new DrawRectangleOptionsPanel();
 			panel.MaxSubdivisions = maxsubdivisions;
 			panel.MinSubdivisions = minsubdivisions;
@@ -105,7 +99,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			panel.OnRadialDrawingChanged += OnRadialDrawingChanged;
 			panel.OnPlaceThingsAtVerticesChanged += OnPlaceThingsAtVerticesChanged;
 
-			// Needs to be set after adding the OnContinuousDrawingChanged event...
 			panel.ContinuousDrawing = General.Settings.ReadPluginSetting("drawrectanglemode.continuousdrawing", false);
 			panel.ShowGuidelines = General.Settings.ReadPluginSetting("drawrectanglemode.showguidelines", false);
 			panel.RadialDrawing = General.Settings.ReadPluginSetting("drawrectanglemode.radialdrawing", false);
@@ -119,7 +112,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected override void RemoveInterface()
 		{
-			// Store settings
 			General.Settings.WritePluginSetting("drawrectanglemode.subdivisions", subdivisions);
 			General.Settings.WritePluginSetting("drawrectanglemode.bevelwidth", bevelwidth);
 			General.Settings.WritePluginSetting("drawrectanglemode.continuousdrawing", panel.ContinuousDrawing);
@@ -127,7 +119,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Settings.WritePluginSetting("drawrectanglemode.radialdrawing", panel.RadialDrawing);
 			General.Settings.WritePluginSetting("drawrectanglemode.placethingsatvertices", panel.PlaceThingsAtVertices);
 
-			// Remove the buttons
 			panel.Unregister();
 		}
 
@@ -142,7 +133,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PixelColor stitchcolor = General.Colors.Highlight;
 			PixelColor losecolor = General.Colors.Selection;
 
-			snaptocardinaldirection = General.Interface.ShiftState && General.Interface.AltState; //mxd
+			snaptocardinaldirection = General.Interface.ShiftState && General.Interface.AltState;
 			snaptogrid = (snaptocardinaldirection || General.Interface.ShiftState ^ General.Interface.SnapToGrid);
 			snaptonearest = General.Interface.CtrlState ^ General.Interface.AutoMerge;
 
@@ -152,7 +143,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			curp.pos = curp.pos.GetRotated(-General.Map.Grid.GridRotate);
 
-			// Render drawing lines
 			if(renderer.StartOverlay(true)) 
 			{
 				PixelColor color = snaptonearest ? stitchcolor : losecolor;
@@ -166,35 +156,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					Vector2D startrotated = start.GetRotated(General.Map.Grid.GridRotate);
 					Vector2D endrotated = end.GetRotated(General.Map.Grid.GridRotate);
 
-					// Rotate the shape to fit the grid rotation
 					for (int i = 0; i < shape.Length; i++)
 						shape[i] = shape[i].GetRotated(General.Map.Grid.GridRotate);
 
-					// Render guidelines
 					if(showguidelines)
 						RenderGuidelines(startrotated, endrotated, General.Colors.Guideline.WithAlpha(80), -General.Map.Grid.GridRotate);
 
-					//render shape
 					if (!placethingsatvertices)
 					{
 						for (int i = 1; i < shape.Length; i++)
 							renderer.RenderLine(shape[i - 1], shape[i], LINE_THICKNESS, color, true);
 					}
 
-					//vertices
 					for(int i = 0; i < shape.Length; i++)
 						renderer.RenderRectangleFilled(new RectangleF((float)(shape[i].x - vsize), (float)(shape[i].y - vsize), vsize * 2.0f, vsize * 2.0f), color, true);
 
-					//and labels
 					if(shape.Length == 2)
 					{
-						// Render label for line
 						labels[0].Move(startrotated, endrotated);
 						renderer.RenderText(labels[0].TextLabel);
 					}
 					else if(shape.Length > 3)
 					{
-						// Render labels for rectangle
 						Vector2D[] labelCoords = { startrotated, new Vector2D(end.x, start.y).GetRotated(General.Map.Grid.GridRotate), endrotated, new Vector2D(start.x, end.y).GetRotated(General.Map.Grid.GridRotate), startrotated };
 
 						for (int i = 1; i < 5; i++) 
@@ -203,10 +186,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							renderer.RenderText(labels[i - 1].TextLabel);
 						}
 
-						//got beveled corners? 
 						if(alwaysrendershapehints || shape.Length > minpointscount + 1)
 						{
-							//render hint
 							if(width > 64 * vsize && height > 16 * vsize)
 							{
 								hintlabel.Move(startrotated, endrotated);
@@ -214,55 +195,46 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								renderer.RenderText(hintlabel.TextLabel);
 							}
 
-							//and shape corners
 							for(int i = 0; i < 4; i++)
 								renderer.RenderRectangleFilled(new RectangleF((float)(labelCoords[i].x - vsize), (float)(labelCoords[i].y - vsize), vsize * 2.0f, vsize * 2.0f), General.Colors.InfoLine, true);
 						}
 					}
 					else
 					{
-						// Render vertex at points[0]
 						renderer.RenderRectangleFilled(new RectangleF((float)(start.x - vsize), (float)(start.y - vsize), vsize * 2.0f, vsize * 2.0f), General.Colors.InfoLine, true);
 					}
 				} 
 				else 
 				{
-					// Render vertex at cursor
 					renderer.RenderRectangleFilled(new RectangleF((float)(curvertexpos.x - vsize), (float)(curvertexpos.y - vsize), vsize * 2.0f, vsize * 2.0f), color, true);
 				}
 
-				// Done
 				renderer.Finish();
 			}
 
-			// Done
 			renderer.Present();
 		}
 
 		protected virtual Vector2D[] GetShape(Vector2D pStart, Vector2D pEnd) 
 		{
-			//no shape
 			if(pStart == pEnd) 
 			{
 				currentbevelwidth = 0;
 				return new Vector2D[0];
 			}
 
-			//line
 			if(pEnd.x == pStart.x || pEnd.y == pStart.y) 
 			{
 				currentbevelwidth = 0;
 				return new[] { pStart, pEnd };
 			}
 
-			//no corners
 			if(bevelwidth == 0) 
 			{
 				currentbevelwidth = 0;
 				return new[] { pStart, new Vector2D(pStart.x, pEnd.y), pEnd, new Vector2D(pEnd.x, pStart.y), pStart };
 			}
 
-			//got corners. TODO: check point order
 			bool reverse = false;
 			currentbevelwidth = Math.Min(Math.Abs(bevelwidth), Math.Min(width, height) / 2);
 			
@@ -274,19 +246,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			List<Vector2D> shape = new List<Vector2D>();
 
-			//top-left corner
 			shape.AddRange(GetCornerPoints(pStart, currentbevelwidth, currentbevelwidth, !reverse));
 
-			//top-right corner
 			shape.AddRange(GetCornerPoints(new Vector2D(pEnd.x, pStart.y), -currentbevelwidth, currentbevelwidth, reverse));
 
-			//bottom-right corner
 			shape.AddRange(GetCornerPoints(pEnd, -currentbevelwidth, -currentbevelwidth, !reverse));
 
-			//bottom-left corner
 			shape.AddRange(GetCornerPoints(new Vector2D(pStart.x, pEnd.y), currentbevelwidth, -currentbevelwidth, reverse));
 
-			//closing point
 			shape.Add(shape[0]);
 
 			return shape.ToArray();
@@ -321,7 +288,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return string.Join("; ", result.ToArray());
 		}
 
-		// Update top-left and bottom-right points, which define drawing shape
 		private void UpdateReferencePoints(DrawnVertex p1, DrawnVertex p2) 
 		{
 			if(!p1.pos.IsFinite() || !p2.pos.IsFinite()) return;
@@ -332,7 +298,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				p1.pos -= delta;
 			}
 
-			// Make sure start always stays at left and up from the end
 			if (p1.pos.x < p2.pos.x) 
 			{
 				start.x = p1.pos.x;
@@ -355,12 +320,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				end.y = p1.pos.y;
 			}
 
-			// Update size
 			width = (int)Math.Round(end.x - start.x);
 			height = (int)Math.Round(end.y - start.y);
 		}
 
-		// This draws a point at a specific location
 		override public bool DrawPointAt(Vector2D pos, bool stitch, bool stitchline) 
 		{
 			if(pos.x < General.Map.Config.LeftBoundary || pos.x > General.Map.Config.RightBoundary ||
@@ -369,34 +332,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			DrawnVertex newpoint = new DrawnVertex();
 			newpoint.pos = pos.GetRotated(-General.Map.Grid.GridRotate);
-			newpoint.stitch = true; //stitch
+			newpoint.stitch = true;
 			newpoint.stitchline = stitchline;
 			points.Add(newpoint);
 
-			if (points.Count == 1) //add point and labels
+			if (points.Count == 1)
 			{ 
 				labels.AddRange(new[] { new LineLengthLabel(false, true), new LineLengthLabel(false, true), new LineLengthLabel(false, true), new LineLengthLabel(false, true) });
 				hintlabel = new HintLabel(General.Colors.InfoLine);
 				Update();
 			} 
-			else if(points[0].pos == points[1].pos) //nothing is drawn
+			else if(points[0].pos == points[1].pos)
 			{ 
 				points = new List<DrawnVertex>();
 				FinishDraw();
 			} 
 			else 
 			{
-				//create vertices for final shape. 
 				UpdateReferencePoints(points[0], newpoint);
-				points = new List<DrawnVertex>(); //clear points
+				points = new List<DrawnVertex>();
 				Vector2D[] shape = GetShape(start, end);
 
-				// Rotate the shape to fit the grid rotation
 				for (int i = 0; i < shape.Length; i++)
 					shape[i] = shape[i].GetRotated(General.Map.Grid.GridRotate);
 
-				// We don't want base.DrawPointAt to call Update() here, because it will mess labels[] 
-				// and trigger shape.Count number of display redraws...
 				blockupdate = true;
 				foreach(Vector2D t in shape) base.DrawPointAt(t, true, true);
 				blockupdate = false;
@@ -427,13 +386,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Cursor.Current = Cursors.AppStarting;
 			General.Settings.FindDefaultDrawSettings();
 
-			// When we have a rectangle or a line
 			if(points.Count > minpointscount || points.Count == 2) 
 			{
-				// Make undo for the draw
 				General.Map.UndoRedo.CreateUndo(undoname);
 
-				// Make an analysis and show info
 				string[] adjectives = new[]
 				{ "beautiful", "lovely", "romantic", "stylish", "cheerful", "comical",
 				  "awesome", "accurate", "adorable", "adventurous", "attractive", "cute",
@@ -444,7 +400,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				General.Interface.DisplayStatus(StatusType.Action, "Created " + a + word + " " + shapename + ".");
 
-				// Make the drawing
 				if (placethingsatvertices) 
 				{
 					List<Vector2D> verts = new List<Vector2D>();
@@ -453,71 +408,53 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					PlaceThingsAtPositions(verts);
 
-					// Snap to map format accuracy
 					General.Map.Map.SnapAllToAccuracy();
 
-					// Clear selection
 					General.Map.Map.ClearAllSelected();
 
-					// Update cached values
 					General.Map.Map.Update();
 
-					// Map is changed
 					General.Map.IsChanged = true;
 				}
 				else if (Tools.DrawLines(points, true, BuilderPlug.Me.AutoAlignTextureOffsetsOnCreate))
 				{
-					// Snap to map format accuracy
 					General.Map.Map.SnapAllToAccuracy();
 
-					// Clear selection
 					General.Map.Map.ClearAllSelected();
 
-					// Update cached values
 					General.Map.Map.Update();
 
-					//mxd. Outer sectors may require some splittin...
 					if(General.Settings.SplitJoinedSectors) Tools.SplitOuterSectors(General.Map.Map.GetMarkedLinedefs(true));
 
-					// Edit new sectors?
 					List<Sector> newsectors = General.Map.Map.GetMarkedSectors(true);
 					if(BuilderPlug.Me.EditNewSector && (newsectors.Count > 0))
 						General.Interface.ShowEditSectors(newsectors);
 
-					// Update the used textures
 					General.Map.Data.UpdateUsedTextures();
 
-					//mxd
 					General.Map.Renderer2D.UpdateExtraFloorFlag();
 
-					// Map is changed
 					General.Map.IsChanged = true;
 				}
 				else
 				{
-					// Drawing failed
-					// NOTE: I have to call this twice, because the first time only cancels this volatile mode
 					General.Map.UndoRedo.WithdrawUndo();
 					General.Map.UndoRedo.WithdrawUndo();
 				}
 			}
 
-			// Done
 			Cursor.Current = Cursors.Default;
 
 			if(continuousdrawing)
 			{
-				// Reset settings
 				points.Clear();
 				labels.Clear();
 				drawingautoclosed = false;
 
-				// Redraw display
 				General.Interface.RedrawDisplay();
 			}
 			else
 			{
-				// Return to original mode
 				General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 			}
 		}

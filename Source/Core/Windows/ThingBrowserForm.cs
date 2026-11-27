@@ -25,26 +25,19 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	public partial class ThingBrowserForm : DelayedForm
 	{
-		// Variables
 		private int selectedtype;
 		
-		// Properties
 		public int SelectedType { get { return selectedtype; } }
 		
-		// Constructor
 		public ThingBrowserForm(int type)
 		{
 			InitializeComponent();
 
-			// Setup list
 			thingslist.Setup();
 
-			// Select given type
 			thingslist.SelectType(type);
 		}
 
-		// This browses for a thing type
-		// Returns the new thing type or the same thing type when cancelled
 		public static int BrowseThing(IWin32Window owner, int type)
 		{
 			ThingBrowserForm f = new ThingBrowserForm(type);
@@ -53,33 +46,25 @@ namespace CodeImp.DoomBuilder.Windows
 			return type;
 		}
 		
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// Get the result
 			selectedtype = thingslist.GetResult(selectedtype);
 
-			// Done
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Leave
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// Double-clicked an item
 		private void thingslist_OnTypeDoubleClicked()
 		{
-			// OK
 			apply_Click(this, EventArgs.Empty);
 		}
 
-		//mxd
 		private void ThingBrowserForm_Shown(object sender, EventArgs e)
 		{
 			thingslist.FocusTextbox();

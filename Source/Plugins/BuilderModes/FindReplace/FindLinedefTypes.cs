@@ -55,7 +55,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue)
 		{
 			int num;
@@ -63,7 +62,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return General.Interface.BrowseLinedefActions(BuilderPlug.Me.FindReplaceForm, num, true).ToString();
 		}
 
-		//mxd. This is called when the browse replace button is pressed
 		public override string BrowseReplace(string initialvalue)
 		{
 			int num;
@@ -72,23 +70,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		}
 
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Interpret the replacement
 			int replaceaction = 0;
-			string replacearg0str = string.Empty; //mxd
-			int[] replaceargs = null; //mxd
+			string replacearg0str = string.Empty;
+			int[] replaceargs = null;
 			if(replace)
 			{
 				string[] replaceparts = replacewith.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 				
-				// If it cannot be interpreted, set replacewith to null (not replacing at all)
-				if(replaceparts.Length == 0) replacewith = null; //mxd
+				if(replaceparts.Length == 0) replacewith = null;
 				if(!int.TryParse(replaceparts[0], out replaceaction)) replacewith = null;
 				if(replaceaction < 0) replacewith = null;
 				if(replaceaction > Int16.MaxValue) replacewith = null;
@@ -98,13 +91,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					return objs.ToArray();
 				}
 
-				//mxd. Now try parsing the args
 				if(replaceparts.Length > 1)
 				{
 					replaceargs = new[] { int.MinValue, int.MinValue, int.MinValue, int.MinValue, int.MinValue };
 					int i = 1;
 
-					//mxd. Named script search support...
 					if(General.Map.UDMF)
 					{
                         string possiblescriptname = replaceparts[1].Trim();
@@ -119,41 +110,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					for(; i < replaceparts.Length && i < replaceargs.Length + 1; i++) 
 					{
 						int argout;
-						if(replaceparts[i].Trim() == "*") continue; //mxd. Any arg value support
+						if(replaceparts[i].Trim() == "*") continue;
 						if(int.TryParse(replaceparts[i].Trim(), out argout)) replaceargs[i - 1] = argout;
 					}
 				}
 			}
 
-			// Interpret the number given
 			int action;
 			string[] parts = value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-			//For the search, the user may make the following queries:
-			//	action arg0 arg1 arg2 arg3 arg4
-			//	action arg0str arg1 arg2 arg3 arg4
-			//
-			//this allows users to search for lines that contain actions with specific arguments.
-			//useful for locating script lines
 
 			if(int.TryParse(parts[0], out action))
 			{
 				int[] args = null;
-				string arg0str = string.Empty; //mxd
+				string arg0str = string.Empty;
 
                 bool isacs = Array.IndexOf(GZGeneral.ACS_SPECIALS, action) != -1;
 
-                //parse the arg values out
                 if (parts.Length > 1) 
 				{
 					args = new[] { int.MinValue, int.MinValue, int.MinValue, int.MinValue, int.MinValue };
 					int i = 1;
 
-                    //mxd. Named script search support...
                     if (General.Map.UDMF)
 					{
-                        // [ZZ] edit: we can enclose number with "" to signify a named script called "1".
-                        //      this is achieved by trying to parse the number before removing "'s.
                         string possiblescriptname = parts[1].Trim();
                         int tmp;
                         if (!string.IsNullOrEmpty(possiblescriptname) && possiblescriptname != "*" && !int.TryParse(possiblescriptname, out tmp))
@@ -166,33 +146,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					for(; i < parts.Length && i < args.Length + 1; i++)
 					{
 						int argout;
-						if(parts[i].Trim() == "*") continue; //mxd. Any arg value support
+						if(parts[i].Trim() == "*") continue;
 						if(int.TryParse(parts[i].Trim(), out argout)) args[i - 1] = argout;
 					}
 				}
 
-				//mxd
 				HashSet<int> expectedbits = GetGeneralizedBits(action);
 
-				// Where to search?
 				ICollection<Linedef> list = withinselection ? General.Map.Map.GetSelectedLinedefs(true) : General.Map.Map.Linedefs;
 
-				// Go for all linedefs
 				foreach(Linedef l in list)
 				{
-					// Action matches? -1 means any action (mxd)
 					if((action == -1 && l.Action == 0) || (action > -1 && (l.Action != action && !BitsMatch(l.Action, expectedbits)))) continue;
 
 					bool match = true;
 					string argtext = "";
 
-					//if args were specified, then process them
 					if(args != null) 
 					{
 						int x = 0;
 						argtext = ". Args: ";
 
-						//mxd. Check script name...
 						if(!string.IsNullOrEmpty(arg0str))
 						{
 							string s = l.Fields.GetValue("arg0str", string.Empty);
@@ -214,23 +188,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							argtext += (x == 0 ? "" : ", ") + l.Args[x];
 						}
 					}
-					//mxd. Add action args
 					else
 					{
 						List<string> argslist = new List<string>();
 						LinedefActionInfo info = General.Map.Config.GetLinedefActionInfo(l.Action);
 
-						// Process args
 						for (int i = l.Args.Length - 1; i >= 0; i--)
 						{
 							if (info.Args[i].Used)
 								argslist.Insert(0, l.Args[i].ToString());
-							else if(argslist.Count != 0) // Show unused args as "-" if they are not at the last args
+							else if(argslist.Count != 0)
 								argslist.Insert(0, "-");
 						}
 
-						// Process arg0str...
-						//if(Array.IndexOf(GZGeneral.ACS_SPECIALS, l.Action) != -1)
 						{
 							string s = l.Fields.GetValue("arg0str", string.Empty);
 							if(!string.IsNullOrEmpty(s))
@@ -242,7 +212,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							}
 						}
 
-						// Create args string
 						if(argslist.Count > 0)
 						{
 							argtext = ". Args: " + string.Join(", ", argslist.ToArray());
@@ -251,7 +220,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					if(match) 
 					{
-                        // Replace
                         LinedefActionInfo info = General.Map.Config.GetLinedefActionInfo(l.Action);
 
                         if (replace)
@@ -259,11 +227,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							l.Action = replaceaction;
                             info = General.Map.Config.GetLinedefActionInfo(l.Action);
 
-                            //mxd. Replace args as well?
                             if (replaceargs != null)
 							{
 								int i = 0;
-								if(!string.IsNullOrEmpty(replacearg0str) && info.Args[0].Str) // [ZZ] make sure that arg0str is supported for this special.
+								if(!string.IsNullOrEmpty(replacearg0str) && info.Args[0].Str)
 								{
 									l.Fields["arg0str"] = new UniValue(UniversalType.String, replacearg0str);
 									i = 1;
@@ -276,7 +243,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							}
 						}
 
-						// Add to list
 						if(!info.IsNull)
 							objs.Add(new FindReplaceObject(l, "Linedef " + l.Index + " (" + info.Title + argtext + ")"));
 						else
@@ -288,7 +254,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return objs.ToArray();
 		}
 
-		//mxd
 		private static HashSet<int> GetGeneralizedBits(int action) 
 		{
 			if(!General.Map.Config.GeneralizedActions) return new HashSet<int>();
@@ -311,7 +276,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return bits;
 		}
 
-		//mxd
 		private static bool BitsMatch(int action, HashSet<int> expectedbits) 
 		{
 			if(!General.Map.Config.GeneralizedActions || expectedbits.Count == 0) return false;

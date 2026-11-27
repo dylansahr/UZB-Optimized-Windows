@@ -39,9 +39,11 @@ namespace CodeImp.DoomBuilder.Windows
 			System.Windows.Forms.Label label1;
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PreferencesForm));
 			this.autolaunchontest = new System.Windows.Forms.CheckBox();
+			this.openmapsdirectly = new System.Windows.Forms.CheckBox();
 			this.texturesizesbelow = new System.Windows.Forms.CheckBox();
 			this.blackbrowsers = new System.Windows.Forms.CheckBox();
 			this.checkforupdates = new System.Windows.Forms.CheckBox();
+			this.autoinstallupdates = new System.Windows.Forms.CheckBox();
 			this.cbStoreEditTab = new System.Windows.Forms.CheckBox();
 			this.locatetexturegroup = new System.Windows.Forms.CheckBox();
 			this.showsubfolderentries = new System.Windows.Forms.CheckBox();
@@ -350,13 +352,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox10.SuspendLayout();
 			this.gbToastPosition.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// groupBox1
-			// 
 			groupBox1.Controls.Add(this.autolaunchontest);
+			groupBox1.Controls.Add(this.openmapsdirectly);
 			groupBox1.Controls.Add(this.texturesizesbelow);
 			groupBox1.Controls.Add(this.blackbrowsers);
 			groupBox1.Controls.Add(this.checkforupdates);
+			groupBox1.Controls.Add(this.autoinstallupdates);
 			groupBox1.Controls.Add(this.cbStoreEditTab);
 			groupBox1.Controls.Add(this.locatetexturegroup);
 			groupBox1.Controls.Add(this.showsubfolderentries);
@@ -383,9 +384,6 @@ namespace CodeImp.DoomBuilder.Windows
 			groupBox1.TabIndex = 0;
 			groupBox1.TabStop = false;
 			groupBox1.Text = " Options ";
-			// 
-			// autolaunchontest
-			// 
 			this.autolaunchontest.AutoSize = true;
 			this.autolaunchontest.Location = new System.Drawing.Point(16, 415);
 			this.autolaunchontest.Name = "autolaunchontest";
@@ -393,9 +391,13 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autolaunchontest.TabIndex = 50;
 			this.autolaunchontest.Text = "Automatically launch engine when test parameters change";
 			this.autolaunchontest.UseVisualStyleBackColor = true;
-			// 
-			// texturesizesbelow
-			// 
+			this.openmapsdirectly.AutoSize = true;
+			this.openmapsdirectly.Location = new System.Drawing.Point(16, 437);
+			this.openmapsdirectly.Name = "openmapsdirectly";
+			this.openmapsdirectly.TabIndex = 51;
+			this.openmapsdirectly.Text = "Open Maps Automatically";
+			this.openmapsdirectly.UseVisualStyleBackColor = true;
+			this.toolTip1.SetToolTip(this.openmapsdirectly, "Open single-map WADs and PK3s automatically. In a PK3 with multiple maps, click the map you want.");
 			this.texturesizesbelow.AutoSize = true;
 			this.texturesizesbelow.Location = new System.Drawing.Point(16, 254);
 			this.texturesizesbelow.Name = "texturesizesbelow";
@@ -403,9 +405,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.texturesizesbelow.TabIndex = 49;
 			this.texturesizesbelow.Text = "Show sizes below flat/texture names";
 			this.texturesizesbelow.UseVisualStyleBackColor = true;
-			// 
-			// blackbrowsers
-			// 
 			this.blackbrowsers.AutoSize = true;
 			this.blackbrowsers.Location = new System.Drawing.Point(16, 323);
 			this.blackbrowsers.Name = "blackbrowsers";
@@ -413,10 +412,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.blackbrowsers.TabIndex = 10;
 			this.blackbrowsers.Text = "Black background in image browser";
 			this.blackbrowsers.UseVisualStyleBackColor = true;
-			// 
-			// checkforupdates
-			// 
-			this.checkforupdates.Enabled = false;
 			this.checkforupdates.AutoSize = true;
 			this.checkforupdates.Location = new System.Drawing.Point(16, 392);
 			this.checkforupdates.Name = "checkforupdates";
@@ -424,9 +419,13 @@ namespace CodeImp.DoomBuilder.Windows
 			this.checkforupdates.TabIndex = 14;
 			this.checkforupdates.Text = "Check for updates at startup";
 			this.checkforupdates.UseVisualStyleBackColor = true;
-			// 
-			// cbStoreEditTab
-			// 
+			this.autoinstallupdates.AutoSize = true;
+			this.autoinstallupdates.Location = new System.Drawing.Point(183, 392);
+			this.autoinstallupdates.Name = "autoinstallupdates";
+			this.autoinstallupdates.TabIndex = 52;
+			this.autoinstallupdates.Text = "Install automatically";
+			this.autoinstallupdates.UseVisualStyleBackColor = true;
+			this.toolTip1.SetToolTip(this.autoinstallupdates, "Install UZB updates automatically. If a map is open, installation waits until you close the editor.");
 			this.cbStoreEditTab.AutoSize = true;
 			this.cbStoreEditTab.Location = new System.Drawing.Point(16, 369);
 			this.cbStoreEditTab.Name = "cbStoreEditTab";
@@ -434,9 +433,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbStoreEditTab.TabIndex = 13;
 			this.cbStoreEditTab.Text = "Edit windows remember selected tabs";
 			this.cbStoreEditTab.UseVisualStyleBackColor = true;
-			// 
-			// locatetexturegroup
-			// 
 			this.locatetexturegroup.AutoSize = true;
 			this.locatetexturegroup.Location = new System.Drawing.Point(16, 277);
 			this.locatetexturegroup.Name = "locatetexturegroup";
@@ -446,9 +442,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.locatetexturegroup, "When enabled, the group current texture belongs to\r\nwill be selected when opening" +
         " image browsers.\r\nWhen disabled, \"All\" texture group will be selected.");
 			this.locatetexturegroup.UseVisualStyleBackColor = true;
-			// 
-			// showsubfolderentries
-			// 
 			this.showsubfolderentries.AutoSize = true;
 			this.showsubfolderentries.Location = new System.Drawing.Point(16, 300);
 			this.showsubfolderentries.Name = "showsubfolderentries";
@@ -456,9 +449,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.showsubfolderentries.TabIndex = 10;
 			this.showsubfolderentries.Text = "Show subfolder entries of selected texture group";
 			this.showsubfolderentries.UseVisualStyleBackColor = true;
-			// 
-			// recentFiles
-			// 
 			this.recentFiles.BackColor = System.Drawing.Color.Transparent;
 			this.recentFiles.LargeChange = 1;
 			this.recentFiles.Location = new System.Drawing.Point(127, 156);
@@ -470,18 +460,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.recentFiles.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.recentFiles.Value = 8;
 			this.recentFiles.ValueChanged += new System.EventHandler(this.recentFiles_ValueChanged);
-			// 
-			// labelRecentFiles
-			// 
 			this.labelRecentFiles.AutoSize = true;
 			this.labelRecentFiles.Location = new System.Drawing.Point(249, 168);
 			this.labelRecentFiles.Name = "labelRecentFiles";
 			this.labelRecentFiles.Size = new System.Drawing.Size(13, 13);
 			this.labelRecentFiles.TabIndex = 48;
 			this.labelRecentFiles.Text = "8";
-			// 
-			// label25
-			// 
 			this.label25.AutoSize = true;
 			this.label25.Location = new System.Drawing.Point(31, 169);
 			this.label25.Name = "label25";
@@ -489,18 +473,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label25.TabIndex = 47;
 			this.label25.Text = "Max. recent files:";
 			this.toolTip1.SetToolTip(this.label25, "Controls how many recent files \r\nare shown in the \"File\" menu.");
-			// 
-			// vertexScaleLabel
-			// 
 			this.vertexScaleLabel.AutoSize = true;
 			this.vertexScaleLabel.Location = new System.Drawing.Point(249, 131);
 			this.vertexScaleLabel.Name = "vertexScaleLabel";
 			this.vertexScaleLabel.Size = new System.Drawing.Size(74, 13);
 			this.vertexScaleLabel.TabIndex = 45;
 			this.vertexScaleLabel.Text = "100% (default)";
-			// 
-			// label22
-			// 
 			this.label22.AutoSize = true;
 			this.label22.Location = new System.Drawing.Point(26, 131);
 			this.label22.Name = "label22";
@@ -508,9 +486,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label22.TabIndex = 44;
 			this.label22.Text = "Vertex scale (2D):";
 			this.toolTip1.SetToolTip(this.label22, "Sets the size of vertex handles\r\nin 2D modes");
-			// 
-			// vertexScale
-			// 
 			this.vertexScale.BackColor = System.Drawing.Color.Transparent;
 			this.vertexScale.LargeChange = 1;
 			this.vertexScale.Location = new System.Drawing.Point(127, 119);
@@ -523,9 +498,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.vertexScale.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.vertexScale.Value = 1;
 			this.vertexScale.ValueChanged += new System.EventHandler(this.vertexScale_ValueChanged);
-			// 
-			// cbSynchCameras
-			// 
 			this.cbSynchCameras.AutoSize = true;
 			this.cbSynchCameras.Location = new System.Drawing.Point(16, 346);
 			this.cbSynchCameras.Name = "cbSynchCameras";
@@ -533,9 +505,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbSynchCameras.TabIndex = 12;
 			this.cbSynchCameras.Text = "Synchronize camera position between 2D and 3D modes";
 			this.cbSynchCameras.UseVisualStyleBackColor = true;
-			// 
-			// showtexturesizes
-			// 
 			this.showtexturesizes.AutoSize = true;
 			this.showtexturesizes.Location = new System.Drawing.Point(16, 231);
 			this.showtexturesizes.Name = "showtexturesizes";
@@ -543,9 +512,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.showtexturesizes.TabIndex = 7;
 			this.showtexturesizes.Text = "Show texture and flat sizes in browsers";
 			this.showtexturesizes.UseVisualStyleBackColor = true;
-			// 
-			// scriptontop
-			// 
 			this.scriptontop.AutoSize = true;
 			this.scriptontop.Location = new System.Drawing.Point(16, 208);
 			this.scriptontop.Name = "scriptontop";
@@ -553,9 +519,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptontop.TabIndex = 6;
 			this.scriptontop.Text = "Script Editor always on top of main window";
 			this.scriptontop.UseVisualStyleBackColor = true;
-			// 
-			// zoomfactor
-			// 
 			this.zoomfactor.BackColor = System.Drawing.Color.Transparent;
 			this.zoomfactor.LargeChange = 1;
 			this.zoomfactor.Location = new System.Drawing.Point(127, 82);
@@ -566,27 +529,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.zoomfactor.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.zoomfactor.Value = 3;
 			this.zoomfactor.ValueChanged += new System.EventHandler(this.zoomfactor_ValueChanged);
-			// 
-			// zoomfactorlabel
-			// 
 			this.zoomfactorlabel.AutoSize = true;
 			this.zoomfactorlabel.Location = new System.Drawing.Point(249, 94);
 			this.zoomfactorlabel.Name = "zoomfactorlabel";
 			this.zoomfactorlabel.Size = new System.Drawing.Size(27, 13);
 			this.zoomfactorlabel.TabIndex = 39;
 			this.zoomfactorlabel.Text = "30%";
-			// 
-			// label19
-			// 
 			this.label19.AutoSize = true;
 			this.label19.Location = new System.Drawing.Point(52, 94);
 			this.label19.Name = "label19";
 			this.label19.Size = new System.Drawing.Size(67, 13);
 			this.label19.TabIndex = 38;
 			this.label19.Text = "Zoom factor:";
-			// 
-			// autoscrollspeed
-			// 
 			this.autoscrollspeed.BackColor = System.Drawing.Color.Transparent;
 			this.autoscrollspeed.LargeChange = 1;
 			this.autoscrollspeed.Location = new System.Drawing.Point(127, 45);
@@ -596,36 +550,24 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autoscrollspeed.TabIndex = 2;
 			this.autoscrollspeed.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.autoscrollspeed.ValueChanged += new System.EventHandler(this.autoscrollspeed_ValueChanged);
-			// 
-			// autoscrollspeedlabel
-			// 
 			this.autoscrollspeedlabel.AutoSize = true;
 			this.autoscrollspeedlabel.Location = new System.Drawing.Point(249, 57);
 			this.autoscrollspeedlabel.Name = "autoscrollspeedlabel";
 			this.autoscrollspeedlabel.Size = new System.Drawing.Size(21, 13);
 			this.autoscrollspeedlabel.TabIndex = 36;
 			this.autoscrollspeedlabel.Text = "Off";
-			// 
-			// label15
-			// 
 			this.label15.AutoSize = true;
 			this.label15.Location = new System.Drawing.Point(26, 57);
 			this.label15.Name = "label15";
 			this.label15.Size = new System.Drawing.Size(91, 13);
 			this.label15.TabIndex = 35;
 			this.label15.Text = "Auto-scroll speed:";
-			// 
-			// label14
-			// 
 			this.label14.AutoSize = true;
 			this.label14.Location = new System.Drawing.Point(50, 20);
 			this.label14.Name = "label14";
 			this.label14.Size = new System.Drawing.Size(69, 13);
 			this.label14.TabIndex = 14;
 			this.label14.Text = "Default view:";
-			// 
-			// defaultviewmode
-			// 
 			this.defaultviewmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.defaultviewmode.FormattingEnabled = true;
 			this.defaultviewmode.Items.AddRange(new object[] {
@@ -637,27 +579,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.defaultviewmode.Name = "defaultviewmode";
 			this.defaultviewmode.Size = new System.Drawing.Size(145, 21);
 			this.defaultviewmode.TabIndex = 0;
-			// 
-			// label7
-			// 
 			label7.AutoSize = true;
 			label7.Location = new System.Drawing.Point(20, 172);
 			label7.Name = "label7";
 			label7.Size = new System.Drawing.Size(182, 13);
 			label7.TabIndex = 7;
 			label7.Text = "Or select a special input control here:";
-			// 
-			// label5
-			// 
 			label5.AutoSize = true;
 			label5.Location = new System.Drawing.Point(20, 122);
 			label5.Name = "label5";
 			label5.Size = new System.Drawing.Size(195, 13);
 			label5.TabIndex = 4;
 			label5.Text = "Press the desired key combination here:";
-			// 
-			// label29
-			// 
 			label29.AutoSize = true;
 			label29.Location = new System.Drawing.Point(95, 338);
 			label29.Name = "label29";
@@ -665,9 +598,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label29.TabIndex = 38;
 			label29.Text = "Edge anti-aliasing:";
 			label29.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label27
-			// 
 			label27.AutoSize = true;
 			label27.Location = new System.Drawing.Point(90, 293);
 			label27.Name = "label27";
@@ -675,9 +605,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label27.TabIndex = 35;
 			label27.Text = "Anisotropic filtering:";
 			label27.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label18
-			// 
 			label18.AutoSize = true;
 			label18.Location = new System.Drawing.Point(80, 248);
 			label18.Name = "label18";
@@ -687,9 +614,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label18.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.toolTip1.SetToolTip(label18, "Controls how many dynamic lights could be \r\nrendered simultaneously in Visual mod" +
         "e ");
-			// 
-			// label1
-			// 
 			label1.AutoSize = true;
 			label1.Location = new System.Drawing.Point(44, 203);
 			label1.Name = "label1";
@@ -697,9 +621,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label1.TabIndex = 20;
 			label1.Text = "Textures and flats brightness:";
 			label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// resetscreenshotsdir
-			// 
 			this.resetscreenshotsdir.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reset;
 			this.resetscreenshotsdir.Location = new System.Drawing.Point(301, 17);
 			this.resetscreenshotsdir.Name = "resetscreenshotsdir";
@@ -708,9 +629,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.resetscreenshotsdir, "Use Default Screenshots Folder");
 			this.resetscreenshotsdir.UseVisualStyleBackColor = true;
 			this.resetscreenshotsdir.Click += new System.EventHandler(this.resetscreenshotsdir_Click);
-			// 
-			// browsescreenshotsdir
-			// 
 			this.browsescreenshotsdir.Image = global::CodeImp.DoomBuilder.Properties.Resources.FolderExplore;
 			this.browsescreenshotsdir.Location = new System.Drawing.Point(275, 17);
 			this.browsescreenshotsdir.Name = "browsescreenshotsdir";
@@ -719,9 +637,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.browsescreenshotsdir, "Browse Screenshots Folder");
 			this.browsescreenshotsdir.UseVisualStyleBackColor = true;
 			this.browsescreenshotsdir.Click += new System.EventHandler(this.browsescreenshotsdir_Click);
-			// 
-			// label26
-			// 
 			this.label26.AutoSize = true;
 			this.label26.Location = new System.Drawing.Point(16, 145);
 			this.label26.Name = "label26";
@@ -729,9 +644,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label26.TabIndex = 32;
 			this.label26.Text = "Vertex scale (3D):";
 			this.toolTip1.SetToolTip(this.label26, "Sets the size of vertex handles\r\nin 3D mode");
-			// 
-			// label31
-			// 
 			this.label31.AutoSize = true;
 			this.label31.Location = new System.Drawing.Point(12, 68);
 			this.label31.Name = "label31";
@@ -740,9 +652,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label31.Text = "Things transparency (Things mode):";
 			this.label31.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.toolTip1.SetToolTip(this.label31, "Sets Things transparency in all classic\r\nmodes except Things mode");
-			// 
-			// cbMarkExtraFloors
-			// 
 			this.cbMarkExtraFloors.AutoSize = true;
 			this.cbMarkExtraFloors.Location = new System.Drawing.Point(18, 442);
 			this.cbMarkExtraFloors.Name = "cbMarkExtraFloors";
@@ -752,9 +661,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.cbMarkExtraFloors, "When enabled, linedefs of sectors with 3d floors will be marked using \"3D Floors\"" +
         " color.");
 			this.cbMarkExtraFloors.UseVisualStyleBackColor = true;
-			// 
-			// cbFlatShadeVertices
-			// 
 			this.cbFlatShadeVertices.AutoSize = true;
 			this.cbFlatShadeVertices.Location = new System.Drawing.Point(18, 465);
 			this.cbFlatShadeVertices.Name = "cbFlatShadeVertices";
@@ -764,9 +670,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.cbFlatShadeVertices, "When enabled, vertices in classic mode will be drawn with flat shading instead of" +
         " a raised border.");
 			this.cbFlatShadeVertices.UseVisualStyleBackColor = true;
-			// 
-			// label32
-			// 
 			this.label32.AutoSize = true;
 			this.label32.Location = new System.Drawing.Point(49, 158);
 			this.label32.Name = "label32";
@@ -775,9 +678,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label32.Text = "Hidden things transparency:";
 			this.label32.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.toolTip1.SetToolTip(this.label32, "Sets transparency of things hidden \r\nby Things Filter in Things mode");
-			// 
-			// label30
-			// 
 			this.label30.AutoSize = true;
 			this.label30.Location = new System.Drawing.Point(15, 113);
 			this.label30.Name = "label30";
@@ -786,9 +686,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label30.Text = "Things transparency (other modes):";
 			this.label30.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.toolTip1.SetToolTip(this.label30, "Sets Things transparency in all classic\r\nmodes except Things mode");
-			// 
-			// cbOldHighlightMode
-			// 
 			this.cbOldHighlightMode.AutoSize = true;
 			this.cbOldHighlightMode.Location = new System.Drawing.Point(229, 419);
 			this.cbOldHighlightMode.Name = "cbOldHighlightMode";
@@ -798,9 +695,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.cbOldHighlightMode, "If enabled, selected surfaces will be highlighted in Visual mode\r\neven if \"Show h" +
         "ighlight\" mode is disabled \r\n(Doom Builder 2 behaviour).");
 			this.cbOldHighlightMode.UseVisualStyleBackColor = true;
-			// 
-			// cbStretchView
-			// 
 			this.cbStretchView.AutoSize = true;
 			this.cbStretchView.Location = new System.Drawing.Point(229, 373);
 			this.cbStretchView.Name = "cbStretchView";
@@ -810,9 +704,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.cbStretchView, "When enabled, visual mode will emulate \r\n(G)ZDoom\'s way of rendering by increasin" +
         "g\r\nvertical scale of the world geometry and \r\nsprites by 15%.\r\n");
 			this.cbStretchView.UseVisualStyleBackColor = true;
-			// 
-			// scriptautoclosebrackets
-			// 
 			this.scriptautoclosebrackets.AutoSize = true;
 			this.scriptautoclosebrackets.Location = new System.Drawing.Point(19, 72);
 			this.scriptautoclosebrackets.Name = "scriptautoclosebrackets";
@@ -822,9 +713,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.scriptautoclosebrackets, "When enabled, the editor will automatically\r\ninsert closing bracket if opening br" +
         "acket was typed.");
 			this.scriptautoclosebrackets.UseVisualStyleBackColor = true;
-			// 
-			// scriptallmanstyle
-			// 
 			this.scriptallmanstyle.AutoSize = true;
 			this.scriptallmanstyle.Location = new System.Drawing.Point(19, 95);
 			this.scriptallmanstyle.Name = "scriptallmanstyle";
@@ -833,9 +721,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptallmanstyle.Text = "Allman-style bracing";
 			this.toolTip1.SetToolTip(this.scriptallmanstyle, resources.GetString("scriptallmanstyle.ToolTip"));
 			this.scriptallmanstyle.UseVisualStyleBackColor = true;
-			// 
-			// cbParallelizedLinedefPlotting
-			// 
 			this.cbParallelizedLinedefPlotting.AutoSize = true;
 			this.cbParallelizedLinedefPlotting.Location = new System.Drawing.Point(229, 465);
 			this.cbParallelizedLinedefPlotting.Name = "cbParallelizedLinedefPlotting";
@@ -844,9 +729,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbParallelizedLinedefPlotting.Text = "Parallelized linedef plotting";
 			this.toolTip1.SetToolTip(this.cbParallelizedLinedefPlotting, "Parallelizes linedef plotting over all logical CPU cores.");
 			this.cbParallelizedLinedefPlotting.UseVisualStyleBackColor = true;
-			// 
-			// cbParallelizedVertexPlotting
-			// 
 			this.cbParallelizedVertexPlotting.AutoSize = true;
 			this.cbParallelizedVertexPlotting.Location = new System.Drawing.Point(18, 488);
 			this.cbParallelizedVertexPlotting.Name = "cbParallelizedVertexPlotting";
@@ -856,13 +738,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolTip1.SetToolTip(this.cbParallelizedVertexPlotting, "Parallelizes vertex plotting over all logical CPU cores. Can result in vertices c" +
         "lose to each other flickering when panning the view");
 			this.cbParallelizedVertexPlotting.UseVisualStyleBackColor = true;
-			// 
-			// browseScreenshotsFolderDialog
-			// 
 			this.browseScreenshotsFolderDialog.Description = "Select a Folder to Save Screenshots Into";
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(467, 596);
 			this.apply.Name = "apply";
@@ -871,9 +747,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(585, 596);
@@ -883,9 +756,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -905,9 +775,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabs.Size = new System.Drawing.Size(688, 575);
 			this.tabs.TabIndex = 0;
 			this.tabs.SelectedIndexChanged += new System.EventHandler(this.tabs_SelectedIndexChanged);
-			// 
-			// tabinterface
-			// 
 			this.tabinterface.Controls.Add(this.groupBox11);
 			this.tabinterface.Controls.Add(this.groupBox3);
 			this.tabinterface.Controls.Add(this.groupBox5);
@@ -922,9 +789,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabinterface.TabIndex = 0;
 			this.tabinterface.Text = "Interface";
 			this.tabinterface.UseVisualStyleBackColor = true;
-			// 
-			// groupBox11
-			// 
 			this.groupBox11.Controls.Add(this.label28);
 			this.groupBox11.Controls.Add(this.textlabelfontname);
 			this.groupBox11.Controls.Add(this.textlabelfontbold);
@@ -936,18 +800,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox11.TabIndex = 5;
 			this.groupBox11.TabStop = false;
 			this.groupBox11.Text = " Text Labels ";
-			// 
-			// label28
-			// 
 			this.label28.AutoSize = true;
 			this.label28.Location = new System.Drawing.Point(16, 28);
 			this.label28.Name = "label28";
 			this.label28.Size = new System.Drawing.Size(31, 13);
 			this.label28.TabIndex = 32;
 			this.label28.Text = "Font:";
-			// 
-			// textlabelfontname
-			// 
 			this.textlabelfontname.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.textlabelfontname.FormattingEnabled = true;
 			this.textlabelfontname.Location = new System.Drawing.Point(53, 24);
@@ -955,9 +813,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.textlabelfontname.Size = new System.Drawing.Size(132, 21);
 			this.textlabelfontname.Sorted = true;
 			this.textlabelfontname.TabIndex = 29;
-			// 
-			// textlabelfontbold
-			// 
 			this.textlabelfontbold.AutoSize = true;
 			this.textlabelfontbold.Location = new System.Drawing.Point(279, 27);
 			this.textlabelfontbold.Name = "textlabelfontbold";
@@ -965,18 +820,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.textlabelfontbold.TabIndex = 31;
 			this.textlabelfontbold.Text = "Bold";
 			this.textlabelfontbold.UseVisualStyleBackColor = true;
-			// 
-			// label33
-			// 
 			this.label33.AutoSize = true;
 			this.label33.Location = new System.Drawing.Point(191, 28);
 			this.label33.Name = "label33";
 			this.label33.Size = new System.Drawing.Size(30, 13);
 			this.label33.TabIndex = 33;
 			this.label33.Text = "Size:";
-			// 
-			// textlabelfontsize
-			// 
 			this.textlabelfontsize.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.textlabelfontsize.FormattingEnabled = true;
 			this.textlabelfontsize.Items.AddRange(new object[] {
@@ -1000,9 +849,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.textlabelfontsize.Name = "textlabelfontsize";
 			this.textlabelfontsize.Size = new System.Drawing.Size(45, 21);
 			this.textlabelfontsize.TabIndex = 30;
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Controls.Add(this.resetscreenshotsdir);
 			this.groupBox3.Controls.Add(this.browsescreenshotsdir);
 			this.groupBox3.Controls.Add(this.screenshotsfolderpath);
@@ -1012,16 +858,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox3.TabIndex = 4;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = " Screenshots Folder ";
-			// 
-			// screenshotsfolderpath
-			// 
 			this.screenshotsfolderpath.Location = new System.Drawing.Point(6, 19);
 			this.screenshotsfolderpath.Name = "screenshotsfolderpath";
 			this.screenshotsfolderpath.Size = new System.Drawing.Size(264, 20);
 			this.screenshotsfolderpath.TabIndex = 0;
-			// 
-			// groupBox5
-			// 
 			this.groupBox5.Controls.Add(this.toolbar_gzdoom);
 			this.groupBox5.Controls.Add(this.toolbar_file);
 			this.groupBox5.Controls.Add(this.toolbar_testing);
@@ -1038,9 +878,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox5.TabIndex = 3;
 			this.groupBox5.TabStop = false;
 			this.groupBox5.Text = " Toolbar Buttons ";
-			// 
-			// toolbar_gzdoom
-			// 
 			this.toolbar_gzdoom.AutoSize = true;
 			this.toolbar_gzdoom.Location = new System.Drawing.Point(160, 102);
 			this.toolbar_gzdoom.Name = "toolbar_gzdoom";
@@ -1048,9 +885,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_gzdoom.TabIndex = 9;
 			this.toolbar_gzdoom.Text = "Rendering";
 			this.toolbar_gzdoom.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_file
-			// 
 			this.toolbar_file.AutoSize = true;
 			this.toolbar_file.Location = new System.Drawing.Point(14, 22);
 			this.toolbar_file.Name = "toolbar_file";
@@ -1058,9 +892,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_file.TabIndex = 0;
 			this.toolbar_file.Text = "New / Open / Save";
 			this.toolbar_file.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_testing
-			// 
 			this.toolbar_testing.AutoSize = true;
 			this.toolbar_testing.Location = new System.Drawing.Point(160, 82);
 			this.toolbar_testing.Name = "toolbar_testing";
@@ -1068,9 +899,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_testing.TabIndex = 8;
 			this.toolbar_testing.Text = "Testing";
 			this.toolbar_testing.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_geometry
-			// 
 			this.toolbar_geometry.AutoSize = true;
 			this.toolbar_geometry.Location = new System.Drawing.Point(160, 62);
 			this.toolbar_geometry.Name = "toolbar_geometry";
@@ -1078,9 +906,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_geometry.TabIndex = 7;
 			this.toolbar_geometry.Text = "Snap / Merge";
 			this.toolbar_geometry.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_viewmodes
-			// 
 			this.toolbar_viewmodes.AutoSize = true;
 			this.toolbar_viewmodes.Location = new System.Drawing.Point(160, 42);
 			this.toolbar_viewmodes.Name = "toolbar_viewmodes";
@@ -1088,9 +913,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_viewmodes.TabIndex = 6;
 			this.toolbar_viewmodes.Text = "View Modes";
 			this.toolbar_viewmodes.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_filter
-			// 
 			this.toolbar_filter.AutoSize = true;
 			this.toolbar_filter.Location = new System.Drawing.Point(160, 22);
 			this.toolbar_filter.Name = "toolbar_filter";
@@ -1098,9 +920,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_filter.TabIndex = 5;
 			this.toolbar_filter.Text = "Things Filter / Linedef Colors";
 			this.toolbar_filter.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_prefabs
-			// 
 			this.toolbar_prefabs.AutoSize = true;
 			this.toolbar_prefabs.Location = new System.Drawing.Point(14, 102);
 			this.toolbar_prefabs.Name = "toolbar_prefabs";
@@ -1108,9 +927,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_prefabs.TabIndex = 4;
 			this.toolbar_prefabs.Text = "Prefabs";
 			this.toolbar_prefabs.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_copy
-			// 
 			this.toolbar_copy.AutoSize = true;
 			this.toolbar_copy.Location = new System.Drawing.Point(14, 82);
 			this.toolbar_copy.Name = "toolbar_copy";
@@ -1118,9 +934,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_copy.TabIndex = 3;
 			this.toolbar_copy.Text = "Cut / Copy / Paste";
 			this.toolbar_copy.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_undo
-			// 
 			this.toolbar_undo.AutoSize = true;
 			this.toolbar_undo.Location = new System.Drawing.Point(14, 62);
 			this.toolbar_undo.Name = "toolbar_undo";
@@ -1128,9 +941,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_undo.TabIndex = 2;
 			this.toolbar_undo.Text = "Undo / Redo";
 			this.toolbar_undo.UseVisualStyleBackColor = true;
-			// 
-			// toolbar_script
-			// 
 			this.toolbar_script.AutoSize = true;
 			this.toolbar_script.Location = new System.Drawing.Point(14, 42);
 			this.toolbar_script.Name = "toolbar_script";
@@ -1138,21 +948,15 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar_script.TabIndex = 1;
 			this.toolbar_script.Text = "Script Editor";
 			this.toolbar_script.UseVisualStyleBackColor = true;
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.collapsedockers);
 			this.groupBox4.Controls.Add(this.dockersposition);
 			this.groupBox4.Controls.Add(this.label17);
-			this.groupBox4.Location = new System.Drawing.Point(8, 449);
+			this.groupBox4.Location = new System.Drawing.Point(8, 476);
 			this.groupBox4.Name = "groupBox4";
 			this.groupBox4.Size = new System.Drawing.Size(331, 48);
 			this.groupBox4.TabIndex = 1;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = " Side Panels ";
-			// 
-			// collapsedockers
-			// 
 			this.collapsedockers.AutoSize = true;
 			this.collapsedockers.Location = new System.Drawing.Point(188, 20);
 			this.collapsedockers.Name = "collapsedockers";
@@ -1160,9 +964,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.collapsedockers.TabIndex = 2;
 			this.collapsedockers.Text = "Auto hide";
 			this.collapsedockers.UseVisualStyleBackColor = true;
-			// 
-			// dockersposition
-			// 
 			this.dockersposition.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.dockersposition.FormattingEnabled = true;
 			this.dockersposition.Items.AddRange(new object[] {
@@ -1173,18 +974,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.dockersposition.Name = "dockersposition";
 			this.dockersposition.Size = new System.Drawing.Size(85, 21);
 			this.dockersposition.TabIndex = 1;
-			// 
-			// label17
-			// 
 			this.label17.AutoSize = true;
 			this.label17.Location = new System.Drawing.Point(29, 21);
 			this.label17.Name = "label17";
 			this.label17.Size = new System.Drawing.Size(47, 13);
 			this.label17.TabIndex = 0;
 			this.label17.Text = "Position:";
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.vertexScale3D);
 			this.groupBox2.Controls.Add(this.vertexScale3DLabel);
 			this.groupBox2.Controls.Add(this.label26);
@@ -1207,9 +1002,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox2.TabIndex = 2;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Visual Modes ";
-			// 
-			// vertexScale3D
-			// 
 			this.vertexScale3D.BackColor = System.Drawing.Color.Transparent;
 			this.vertexScale3D.LargeChange = 1;
 			this.vertexScale3D.Location = new System.Drawing.Point(116, 133);
@@ -1221,18 +1013,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.vertexScale3D.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.vertexScale3D.Value = 10;
 			this.vertexScale3D.ValueChanged += new System.EventHandler(this.vertexScale3D_ValueChanged);
-			// 
-			// vertexScale3DLabel
-			// 
 			this.vertexScale3DLabel.AutoSize = true;
 			this.vertexScale3DLabel.Location = new System.Drawing.Point(272, 145);
 			this.vertexScale3DLabel.Name = "vertexScale3DLabel";
 			this.vertexScale3DLabel.Size = new System.Drawing.Size(33, 13);
 			this.vertexScale3DLabel.TabIndex = 33;
 			this.vertexScale3DLabel.Text = "100%";
-			// 
-			// viewdistance
-			// 
 			this.viewdistance.BackColor = System.Drawing.Color.Transparent;
 			this.viewdistance.LargeChange = 2;
 			this.viewdistance.Location = new System.Drawing.Point(116, 169);
@@ -1245,9 +1031,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.viewdistance.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.viewdistance.Value = 1;
 			this.viewdistance.ValueChanged += new System.EventHandler(this.viewdistance_ValueChanged);
-			// 
-			// movespeed
-			// 
 			this.movespeed.BackColor = System.Drawing.Color.Transparent;
 			this.movespeed.Location = new System.Drawing.Point(116, 96);
 			this.movespeed.Maximum = 20;
@@ -1258,9 +1041,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.movespeed.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.movespeed.Value = 1;
 			this.movespeed.ValueChanged += new System.EventHandler(this.movespeed_ValueChanged);
-			// 
-			// mousespeed
-			// 
 			this.mousespeed.BackColor = System.Drawing.Color.Transparent;
 			this.mousespeed.Location = new System.Drawing.Point(116, 57);
 			this.mousespeed.Maximum = 20;
@@ -1271,9 +1051,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.mousespeed.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.mousespeed.Value = 1;
 			this.mousespeed.ValueChanged += new System.EventHandler(this.mousespeed_ValueChanged);
-			// 
-			// fieldofview
-			// 
 			this.fieldofview.BackColor = System.Drawing.Color.Transparent;
 			this.fieldofview.LargeChange = 1;
 			this.fieldofview.Location = new System.Drawing.Point(116, 20);
@@ -1285,27 +1062,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.fieldofview.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.fieldofview.Value = 5;
 			this.fieldofview.ValueChanged += new System.EventHandler(this.fieldofview_ValueChanged);
-			// 
-			// viewdistancelabel
-			// 
 			this.viewdistancelabel.AutoSize = true;
 			this.viewdistancelabel.Location = new System.Drawing.Point(272, 181);
 			this.viewdistancelabel.Name = "viewdistancelabel";
 			this.viewdistancelabel.Size = new System.Drawing.Size(42, 13);
 			this.viewdistancelabel.TabIndex = 30;
 			this.viewdistancelabel.Text = "200 mp";
-			// 
-			// label13
-			// 
 			this.label13.AutoSize = true;
 			this.label13.Location = new System.Drawing.Point(30, 182);
 			this.label13.Name = "label13";
 			this.label13.Size = new System.Drawing.Size(76, 13);
 			this.label13.TabIndex = 28;
 			this.label13.Text = "View distance:";
-			// 
-			// invertyaxis
-			// 
 			this.invertyaxis.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.invertyaxis.AutoSize = true;
 			this.invertyaxis.Location = new System.Drawing.Point(32, 215);
@@ -1314,63 +1082,42 @@ namespace CodeImp.DoomBuilder.Windows
 			this.invertyaxis.TabIndex = 5;
 			this.invertyaxis.Text = "Invert mouse Y axis";
 			this.invertyaxis.UseVisualStyleBackColor = true;
-			// 
-			// movespeedlabel
-			// 
 			this.movespeedlabel.AutoSize = true;
 			this.movespeedlabel.Location = new System.Drawing.Point(272, 108);
 			this.movespeedlabel.Name = "movespeedlabel";
 			this.movespeedlabel.Size = new System.Drawing.Size(25, 13);
 			this.movespeedlabel.TabIndex = 25;
 			this.movespeedlabel.Text = "100";
-			// 
-			// label11
-			// 
 			this.label11.AutoSize = true;
 			this.label11.Location = new System.Drawing.Point(41, 108);
 			this.label11.Name = "label11";
 			this.label11.Size = new System.Drawing.Size(69, 13);
 			this.label11.TabIndex = 23;
 			this.label11.Text = "Move speed:";
-			// 
-			// mousespeedlabel
-			// 
 			this.mousespeedlabel.AutoSize = true;
 			this.mousespeedlabel.Location = new System.Drawing.Point(272, 69);
 			this.mousespeedlabel.Name = "mousespeedlabel";
 			this.mousespeedlabel.Size = new System.Drawing.Size(25, 13);
 			this.mousespeedlabel.TabIndex = 22;
 			this.mousespeedlabel.Text = "100";
-			// 
-			// label9
-			// 
 			this.label9.AutoSize = true;
 			this.label9.Location = new System.Drawing.Point(35, 69);
 			this.label9.Name = "label9";
 			this.label9.Size = new System.Drawing.Size(74, 13);
 			this.label9.TabIndex = 20;
 			this.label9.Text = "Mouse speed:";
-			// 
-			// fieldofviewlabel
-			// 
 			this.fieldofviewlabel.AutoSize = true;
 			this.fieldofviewlabel.Location = new System.Drawing.Point(272, 32);
 			this.fieldofviewlabel.Name = "fieldofviewlabel";
 			this.fieldofviewlabel.Size = new System.Drawing.Size(23, 13);
 			this.fieldofviewlabel.TabIndex = 19;
 			this.fieldofviewlabel.Text = "50°";
-			// 
-			// label4
-			// 
 			this.label4.AutoSize = true;
 			this.label4.Location = new System.Drawing.Point(38, 32);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(69, 13);
 			this.label4.TabIndex = 17;
 			this.label4.Text = "Field of view:";
-			// 
-			// tabkeys
-			// 
 			this.tabkeys.Controls.Add(this.bClearActionFilter);
 			this.tabkeys.Controls.Add(this.tbFilterActions);
 			this.tabkeys.Controls.Add(this.label24);
@@ -1384,9 +1131,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabkeys.TabIndex = 1;
 			this.tabkeys.Text = "Controls";
 			this.tabkeys.UseVisualStyleBackColor = true;
-			// 
-			// bClearActionFilter
-			// 
 			this.bClearActionFilter.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
 			this.bClearActionFilter.Location = new System.Drawing.Point(227, 10);
 			this.bClearActionFilter.Name = "bClearActionFilter";
@@ -1395,27 +1139,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.bClearActionFilter.TabStop = false;
 			this.bClearActionFilter.UseVisualStyleBackColor = true;
 			this.bClearActionFilter.Click += new System.EventHandler(this.bClearActionFilter_Click);
-			// 
-			// tbFilterActions
-			// 
 			this.tbFilterActions.Location = new System.Drawing.Point(55, 13);
 			this.tbFilterActions.Name = "tbFilterActions";
 			this.tbFilterActions.Size = new System.Drawing.Size(166, 20);
 			this.tbFilterActions.TabIndex = 11;
 			this.tbFilterActions.TabStop = false;
 			this.tbFilterActions.TextChanged += new System.EventHandler(this.tbFilterActions_TextChanged);
-			// 
-			// label24
-			// 
 			this.label24.AutoSize = true;
 			this.label24.Location = new System.Drawing.Point(17, 16);
 			this.label24.Name = "label24";
 			this.label24.Size = new System.Drawing.Size(32, 13);
 			this.label24.TabIndex = 10;
 			this.label24.Text = "Filter:";
-			// 
-			// listactions
-			// 
 			this.listactions.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -1438,19 +1173,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.listactions.ItemSelectionChanged += new System.Windows.Forms.ListViewItemSelectionChangedEventHandler(this.listactions_ItemSelectionChanged);
 			this.listactions.KeyUp += new System.Windows.Forms.KeyEventHandler(this.listactions_KeyUp);
 			this.listactions.MouseUp += new System.Windows.Forms.MouseEventHandler(this.listactions_MouseUp);
-			// 
-			// columncontrolaction
-			// 
 			this.columncontrolaction.Text = "Action";
 			this.columncontrolaction.Width = 200;
-			// 
-			// columncontrolkey
-			// 
 			this.columncontrolkey.Text = "Key";
 			this.columncontrolkey.Width = 130;
-			// 
-			// actioncontrolpanel
-			// 
 			this.actioncontrolpanel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.actioncontrolpanel.Controls.Add(this.actiondescription);
@@ -1471,9 +1197,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actioncontrolpanel.TabIndex = 9;
 			this.actioncontrolpanel.TabStop = false;
 			this.actioncontrolpanel.Text = " Action control ";
-			// 
-			// actiondescription
-			// 
 			this.actiondescription.BorderStyle = System.Windows.Forms.BorderStyle.None;
 			this.actiondescription.Location = new System.Drawing.Point(20, 47);
 			this.actiondescription.Multiline = true;
@@ -1481,9 +1204,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actiondescription.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
 			this.actiondescription.Size = new System.Drawing.Size(253, 72);
 			this.actiondescription.TabIndex = 12;
-			// 
-			// keyusedlist
-			// 
 			this.keyusedlist.BackColor = System.Drawing.SystemColors.Control;
 			this.keyusedlist.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
 			this.keyusedlist.FormattingEnabled = true;
@@ -1495,9 +1215,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.keyusedlist.Sorted = true;
 			this.keyusedlist.TabIndex = 11;
 			this.keyusedlist.Visible = false;
-			// 
-			// keyusedlabel
-			// 
 			this.keyusedlabel.AutoSize = true;
 			this.keyusedlabel.Location = new System.Drawing.Point(20, 287);
 			this.keyusedlabel.Name = "keyusedlabel";
@@ -1505,9 +1222,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.keyusedlabel.TabIndex = 10;
 			this.keyusedlabel.Text = "Key combination also used by these actions:";
 			this.keyusedlabel.Visible = false;
-			// 
-			// disregardshiftlabel
-			// 
 			this.disregardshiftlabel.Location = new System.Drawing.Point(20, 224);
 			this.disregardshiftlabel.Name = "disregardshiftlabel";
 			this.disregardshiftlabel.Size = new System.Drawing.Size(253, 47);
@@ -1517,9 +1231,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.disregardshiftlabel.Text = "The selected action uses Shift, Alt and Control to modify its behavior. These mod" +
     "ifiers can not be used in a key combination for this action.";
 			this.disregardshiftlabel.Visible = false;
-			// 
-			// actioncontrol
-			// 
 			this.actioncontrol.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.actioncontrol.FormattingEnabled = true;
 			this.actioncontrol.ImeMode = System.Windows.Forms.ImeMode.Off;
@@ -1529,9 +1240,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actioncontrol.TabIndex = 8;
 			this.actioncontrol.TabStop = false;
 			this.actioncontrol.SelectedIndexChanged += new System.EventHandler(this.actioncontrol_SelectedIndexChanged);
-			// 
-			// actiontitle
-			// 
 			this.actiontitle.AutoSize = true;
 			this.actiontitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.actiontitle.Location = new System.Drawing.Point(17, 29);
@@ -1540,9 +1248,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actiontitle.TabIndex = 1;
 			this.actiontitle.Text = "(select an action from the list)";
 			this.actiontitle.UseMnemonic = false;
-			// 
-			// actioncontrolclear
-			// 
 			this.actioncontrolclear.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
 			this.actioncontrolclear.Location = new System.Drawing.Point(193, 137);
 			this.actioncontrolclear.Name = "actioncontrolclear";
@@ -1551,9 +1256,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actioncontrolclear.TabStop = false;
 			this.actioncontrolclear.UseVisualStyleBackColor = true;
 			this.actioncontrolclear.Click += new System.EventHandler(this.actioncontrolclear_Click);
-			// 
-			// actionkey
-			// 
 			this.actionkey.ImeMode = System.Windows.Forms.ImeMode.Off;
 			this.actionkey.Location = new System.Drawing.Point(23, 140);
 			this.actionkey.Name = "actionkey";
@@ -1561,9 +1263,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.actionkey.TabIndex = 5;
 			this.actionkey.TabStop = false;
 			this.actionkey.KeyDown += new System.Windows.Forms.KeyEventHandler(this.actionkey_KeyDown);
-			// 
-			// tabcolors
-			// 
 			this.tabcolors.Controls.Add(this.appearancegroup1);
 			this.tabcolors.Controls.Add(this.colorsgroup1);
 			this.tabcolors.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -1574,9 +1273,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabcolors.TabIndex = 2;
 			this.tabcolors.Text = "Appearance";
 			this.tabcolors.UseVisualStyleBackColor = true;
-			// 
-			// appearancegroup1
-			// 
 			this.appearancegroup1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -1624,18 +1320,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.appearancegroup1.TabIndex = 2;
 			this.appearancegroup1.TabStop = false;
 			this.appearancegroup1.Text = " Rendering ";
-			// 
-			// activethingsalphalabel
-			// 
 			this.activethingsalphalabel.AutoSize = true;
 			this.activethingsalphalabel.Location = new System.Drawing.Point(359, 68);
 			this.activethingsalphalabel.Name = "activethingsalphalabel";
 			this.activethingsalphalabel.Size = new System.Drawing.Size(21, 13);
 			this.activethingsalphalabel.TabIndex = 48;
 			this.activethingsalphalabel.Text = "0%";
-			// 
-			// activethingsalpha
-			// 
 			this.activethingsalpha.BackColor = System.Drawing.Color.Transparent;
 			this.activethingsalpha.LargeChange = 3;
 			this.activethingsalpha.Location = new System.Drawing.Point(199, 57);
@@ -1644,36 +1334,24 @@ namespace CodeImp.DoomBuilder.Windows
 			this.activethingsalpha.TabIndex = 1;
 			this.activethingsalpha.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.activethingsalpha.ValueChanged += new System.EventHandler(this.activethingsalpha_ValueChanged);
-			// 
-			// hiddenthingsalphalabel
-			// 
 			this.hiddenthingsalphalabel.AutoSize = true;
 			this.hiddenthingsalphalabel.Location = new System.Drawing.Point(359, 158);
 			this.hiddenthingsalphalabel.Name = "hiddenthingsalphalabel";
 			this.hiddenthingsalphalabel.Size = new System.Drawing.Size(21, 13);
 			this.hiddenthingsalphalabel.TabIndex = 45;
 			this.hiddenthingsalphalabel.Text = "0%";
-			// 
-			// inactivethingsalphalabel
-			// 
 			this.inactivethingsalphalabel.AutoSize = true;
 			this.inactivethingsalphalabel.Location = new System.Drawing.Point(359, 113);
 			this.inactivethingsalphalabel.Name = "inactivethingsalphalabel";
 			this.inactivethingsalphalabel.Size = new System.Drawing.Size(21, 13);
 			this.inactivethingsalphalabel.TabIndex = 42;
 			this.inactivethingsalphalabel.Text = "0%";
-			// 
-			// labelantialiasing
-			// 
 			this.labelantialiasing.AutoSize = true;
 			this.labelantialiasing.Location = new System.Drawing.Point(359, 338);
 			this.labelantialiasing.Name = "labelantialiasing";
 			this.labelantialiasing.Size = new System.Drawing.Size(54, 13);
 			this.labelantialiasing.TabIndex = 39;
 			this.labelantialiasing.Text = "8 samples";
-			// 
-			// antialiasing
-			// 
 			this.antialiasing.BackColor = System.Drawing.Color.Transparent;
 			this.antialiasing.LargeChange = 1;
 			this.antialiasing.Location = new System.Drawing.Point(199, 327);
@@ -1684,18 +1362,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.antialiasing.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.antialiasing.Value = 3;
 			this.antialiasing.ValueChanged += new System.EventHandler(this.antialiasing_ValueChanged);
-			// 
-			// labelanisotropicfiltering
-			// 
 			this.labelanisotropicfiltering.AutoSize = true;
 			this.labelanisotropicfiltering.Location = new System.Drawing.Point(359, 293);
 			this.labelanisotropicfiltering.Name = "labelanisotropicfiltering";
 			this.labelanisotropicfiltering.Size = new System.Drawing.Size(24, 13);
 			this.labelanisotropicfiltering.TabIndex = 36;
 			this.labelanisotropicfiltering.Text = "16x";
-			// 
-			// anisotropicfiltering
-			// 
 			this.anisotropicfiltering.BackColor = System.Drawing.Color.Transparent;
 			this.anisotropicfiltering.LargeChange = 1;
 			this.anisotropicfiltering.Location = new System.Drawing.Point(199, 282);
@@ -1706,9 +1378,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.anisotropicfiltering.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.anisotropicfiltering.Value = 4;
 			this.anisotropicfiltering.ValueChanged += new System.EventHandler(this.anisotropicfiltering_ValueChanged);
-			// 
-			// cbShowFPS
-			// 
 			this.cbShowFPS.AutoSize = true;
 			this.cbShowFPS.Location = new System.Drawing.Point(229, 442);
 			this.cbShowFPS.Name = "cbShowFPS";
@@ -1716,9 +1385,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbShowFPS.TabIndex = 15;
 			this.cbShowFPS.Text = "Show FPS in Visual Mode";
 			this.cbShowFPS.UseVisualStyleBackColor = true;
-			//
-			// visualmodefpslimitlabel
-			//
 			this.visualmodefpslimitlabel.AutoSize = true;
 			this.visualmodefpslimitlabel.Location = new System.Drawing.Point(229, 491);
 			this.visualmodefpslimitlabel.Name = "visualmodefpslimitlabel";
@@ -1726,9 +1392,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.visualmodefpslimitlabel.TabIndex = 51;
 			this.visualmodefpslimitlabel.Text = "FPS cap:";
 			this.toolTip1.SetToolTip(this.visualmodefpslimitlabel, "Visual Mode frame-rate limit. Set to 0 for unlimited rendering.");
-			//
-			// visualmodefpslimit
-			//
 			this.visualmodefpslimit.Location = new System.Drawing.Point(283, 487);
 			this.visualmodefpslimit.Maximum = new decimal(new int[] {
 			1000,
@@ -1744,9 +1407,6 @@ namespace CodeImp.DoomBuilder.Windows
 			0,
 			0});
 			this.toolTip1.SetToolTip(this.visualmodefpslimit, "Visual Mode frame-rate limit. Set to 0 for unlimited rendering.");
-			//
-			// cbVisualModeVSync
-			//
 			this.cbVisualModeVSync.AutoSize = true;
 			this.cbVisualModeVSync.Location = new System.Drawing.Point(352, 489);
 			this.cbVisualModeVSync.Name = "cbVisualModeVSync";
@@ -1755,18 +1415,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbVisualModeVSync.Text = "VSync";
 			this.toolTip1.SetToolTip(this.cbVisualModeVSync, "Synchronize Visual Mode to the monitor refresh rate. Driver settings may override this option.");
 			this.cbVisualModeVSync.UseVisualStyleBackColor = true;
-			//
-			// doublesidedalphalabel
-			// 
 			this.doublesidedalphalabel.AutoSize = true;
 			this.doublesidedalphalabel.Location = new System.Drawing.Point(359, 23);
 			this.doublesidedalphalabel.Name = "doublesidedalphalabel";
 			this.doublesidedalphalabel.Size = new System.Drawing.Size(21, 13);
 			this.doublesidedalphalabel.TabIndex = 16;
 			this.doublesidedalphalabel.Text = "0%";
-			// 
-			// qualitydisplay
-			// 
 			this.qualitydisplay.AutoSize = true;
 			this.qualitydisplay.Location = new System.Drawing.Point(18, 373);
 			this.qualitydisplay.Name = "qualitydisplay";
@@ -1774,9 +1428,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.qualitydisplay.TabIndex = 10;
 			this.qualitydisplay.Text = "High quality rendering";
 			this.qualitydisplay.UseVisualStyleBackColor = true;
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(47, 23);
 			this.label2.Name = "label2";
@@ -1784,18 +1435,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label2.TabIndex = 14;
 			this.label2.Text = "Passable lines transparency:";
 			this.label2.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// labelDynLightCount
-			// 
 			this.labelDynLightCount.AutoSize = true;
 			this.labelDynLightCount.Location = new System.Drawing.Point(359, 248);
 			this.labelDynLightCount.Name = "labelDynLightCount";
 			this.labelDynLightCount.Size = new System.Drawing.Size(19, 13);
 			this.labelDynLightCount.TabIndex = 26;
 			this.labelDynLightCount.Text = "16";
-			// 
-			// tbDynLightCount
-			// 
 			this.tbDynLightCount.BackColor = System.Drawing.Color.Transparent;
 			this.tbDynLightCount.LargeChange = 1;
 			this.tbDynLightCount.Location = new System.Drawing.Point(199, 237);
@@ -1807,9 +1452,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tbDynLightCount.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.tbDynLightCount.Value = 1;
 			this.tbDynLightCount.ValueChanged += new System.EventHandler(this.tbDynLightCount_ValueChanged);
-			// 
-			// imagebrightness
-			// 
 			this.imagebrightness.BackColor = System.Drawing.Color.Transparent;
 			this.imagebrightness.LargeChange = 3;
 			this.imagebrightness.Location = new System.Drawing.Point(199, 192);
@@ -1818,9 +1460,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.imagebrightness.TabIndex = 4;
 			this.imagebrightness.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.imagebrightness.ValueChanged += new System.EventHandler(this.imagebrightness_ValueChanged);
-			// 
-			// animatevisualselection
-			// 
 			this.animatevisualselection.AutoSize = true;
 			this.animatevisualselection.Location = new System.Drawing.Point(229, 396);
 			this.animatevisualselection.Name = "animatevisualselection";
@@ -1828,9 +1467,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.animatevisualselection.TabIndex = 14;
 			this.animatevisualselection.Text = "Animated selection in visual modes";
 			this.animatevisualselection.UseVisualStyleBackColor = true;
-			// 
-			// hiddenthingsalpha
-			// 
 			this.hiddenthingsalpha.BackColor = System.Drawing.Color.Transparent;
 			this.hiddenthingsalpha.LargeChange = 3;
 			this.hiddenthingsalpha.Location = new System.Drawing.Point(199, 147);
@@ -1839,9 +1475,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.hiddenthingsalpha.TabIndex = 3;
 			this.hiddenthingsalpha.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.hiddenthingsalpha.ValueChanged += new System.EventHandler(this.hiddenthingsalpha_ValueChanged);
-			// 
-			// inactivethingsalpha
-			// 
 			this.inactivethingsalpha.BackColor = System.Drawing.Color.Transparent;
 			this.inactivethingsalpha.LargeChange = 3;
 			this.inactivethingsalpha.Location = new System.Drawing.Point(199, 102);
@@ -1850,9 +1483,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.inactivethingsalpha.TabIndex = 2;
 			this.inactivethingsalpha.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.inactivethingsalpha.ValueChanged += new System.EventHandler(this.inactivethingsalpha_ValueChanged);
-			// 
-			// doublesidedalpha
-			// 
 			this.doublesidedalpha.BackColor = System.Drawing.Color.Transparent;
 			this.doublesidedalpha.LargeChange = 3;
 			this.doublesidedalpha.Location = new System.Drawing.Point(199, 12);
@@ -1861,9 +1491,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.doublesidedalpha.TabIndex = 0;
 			this.doublesidedalpha.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.doublesidedalpha.ValueChanged += new System.EventHandler(this.doublesidedalpha_ValueChanged);
-			// 
-			// visualbilinear
-			// 
 			this.visualbilinear.AutoSize = true;
 			this.visualbilinear.Location = new System.Drawing.Point(18, 419);
 			this.visualbilinear.Name = "visualbilinear";
@@ -1871,9 +1498,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.visualbilinear.TabIndex = 12;
 			this.visualbilinear.Text = "Bilinear filtering in visual modes";
 			this.visualbilinear.UseVisualStyleBackColor = true;
-			// 
-			// classicbilinear
-			// 
 			this.classicbilinear.AutoSize = true;
 			this.classicbilinear.Location = new System.Drawing.Point(18, 396);
 			this.classicbilinear.Name = "classicbilinear";
@@ -1881,18 +1505,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.classicbilinear.TabIndex = 11;
 			this.classicbilinear.Text = "Bilinear filtering in classic modes";
 			this.classicbilinear.UseVisualStyleBackColor = true;
-			// 
-			// imagebrightnesslabel
-			// 
 			this.imagebrightnesslabel.AutoSize = true;
 			this.imagebrightnesslabel.Location = new System.Drawing.Point(360, 203);
 			this.imagebrightnesslabel.Name = "imagebrightnesslabel";
 			this.imagebrightnesslabel.Size = new System.Drawing.Size(30, 13);
 			this.imagebrightnesslabel.TabIndex = 22;
 			this.imagebrightnesslabel.Text = "+ 0 y";
-			// 
-			// colorsgroup1
-			// 
 			this.colorsgroup1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
 			this.colorsgroup1.Controls.Add(this.colorguidelines);
@@ -1914,9 +1532,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorsgroup1.TabStop = false;
 			this.colorsgroup1.Text = " Colors ";
 			this.colorsgroup1.Visible = false;
-			// 
-			// colorguidelines
-			// 
 			this.colorguidelines.BackColor = System.Drawing.Color.Transparent;
 			this.colorguidelines.Label = "Guidelines:";
 			this.colorguidelines.Location = new System.Drawing.Point(15, 307);
@@ -1925,9 +1540,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorguidelines.Name = "colorguidelines";
 			this.colorguidelines.Size = new System.Drawing.Size(168, 23);
 			this.colorguidelines.TabIndex = 11;
-			// 
-			// color3dFloors
-			// 
 			this.color3dFloors.BackColor = System.Drawing.Color.Transparent;
 			this.color3dFloors.Label = "3D Floors:";
 			this.color3dFloors.Location = new System.Drawing.Point(15, 336);
@@ -1936,9 +1548,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.color3dFloors.Name = "color3dFloors";
 			this.color3dFloors.Size = new System.Drawing.Size(168, 23);
 			this.color3dFloors.TabIndex = 10;
-			// 
-			// colorInfo
-			// 
 			this.colorInfo.BackColor = System.Drawing.Color.Transparent;
 			this.colorInfo.Label = "Event lines:";
 			this.colorInfo.Location = new System.Drawing.Point(15, 278);
@@ -1947,9 +1556,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorInfo.Name = "colorInfo";
 			this.colorInfo.Size = new System.Drawing.Size(168, 23);
 			this.colorInfo.TabIndex = 9;
-			// 
-			// colorMD3
-			// 
 			this.colorMD3.BackColor = System.Drawing.Color.Transparent;
 			this.colorMD3.Label = "Model wireframe:";
 			this.colorMD3.Location = new System.Drawing.Point(15, 249);
@@ -1958,9 +1564,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorMD3.Name = "colorMD3";
 			this.colorMD3.Size = new System.Drawing.Size(168, 23);
 			this.colorMD3.TabIndex = 8;
-			// 
-			// colorgrid64
-			// 
 			this.colorgrid64.BackColor = System.Drawing.Color.Transparent;
 			this.colorgrid64.Label = "64 Block grid:";
 			this.colorgrid64.Location = new System.Drawing.Point(15, 220);
@@ -1969,9 +1572,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorgrid64.Name = "colorgrid64";
 			this.colorgrid64.Size = new System.Drawing.Size(168, 23);
 			this.colorgrid64.TabIndex = 7;
-			// 
-			// colorgrid
-			// 
 			this.colorgrid.BackColor = System.Drawing.Color.Transparent;
 			this.colorgrid.Label = "Custom grid:";
 			this.colorgrid.Location = new System.Drawing.Point(15, 191);
@@ -1980,9 +1580,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorgrid.Name = "colorgrid";
 			this.colorgrid.Size = new System.Drawing.Size(168, 23);
 			this.colorgrid.TabIndex = 6;
-			// 
-			// colorindication
-			// 
 			this.colorindication.BackColor = System.Drawing.Color.Transparent;
 			this.colorindication.Label = "Indications:";
 			this.colorindication.Location = new System.Drawing.Point(15, 162);
@@ -1991,9 +1588,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorindication.Name = "colorindication";
 			this.colorindication.Size = new System.Drawing.Size(168, 23);
 			this.colorindication.TabIndex = 5;
-			// 
-			// colorbackcolor
-			// 
 			this.colorbackcolor.BackColor = System.Drawing.Color.Transparent;
 			this.colorbackcolor.Label = "Background:";
 			this.colorbackcolor.Location = new System.Drawing.Point(15, 17);
@@ -2002,9 +1596,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorbackcolor.Name = "colorbackcolor";
 			this.colorbackcolor.Size = new System.Drawing.Size(168, 23);
 			this.colorbackcolor.TabIndex = 0;
-			// 
-			// colorselection
-			// 
 			this.colorselection.BackColor = System.Drawing.Color.Transparent;
 			this.colorselection.Label = "Selection:";
 			this.colorselection.Location = new System.Drawing.Point(15, 133);
@@ -2013,9 +1604,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorselection.Name = "colorselection";
 			this.colorselection.Size = new System.Drawing.Size(168, 23);
 			this.colorselection.TabIndex = 4;
-			// 
-			// colorvertices
-			// 
 			this.colorvertices.BackColor = System.Drawing.Color.Transparent;
 			this.colorvertices.Label = "Vertices:";
 			this.colorvertices.Location = new System.Drawing.Point(15, 46);
@@ -2024,9 +1612,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorvertices.Name = "colorvertices";
 			this.colorvertices.Size = new System.Drawing.Size(168, 23);
 			this.colorvertices.TabIndex = 1;
-			// 
-			// colorhighlight
-			// 
 			this.colorhighlight.BackColor = System.Drawing.Color.Transparent;
 			this.colorhighlight.Label = "Highlight:";
 			this.colorhighlight.Location = new System.Drawing.Point(15, 104);
@@ -2035,9 +1620,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorhighlight.Name = "colorhighlight";
 			this.colorhighlight.Size = new System.Drawing.Size(168, 23);
 			this.colorhighlight.TabIndex = 3;
-			// 
-			// colorlinedefs
-			// 
 			this.colorlinedefs.BackColor = System.Drawing.Color.Transparent;
 			this.colorlinedefs.Label = "Common lines:";
 			this.colorlinedefs.Location = new System.Drawing.Point(15, 75);
@@ -2046,9 +1628,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorlinedefs.Name = "colorlinedefs";
 			this.colorlinedefs.Size = new System.Drawing.Size(168, 23);
 			this.colorlinedefs.TabIndex = 2;
-			// 
-			// tabscripteditor
-			// 
 			this.tabscripteditor.Controls.Add(this.groupBox9);
 			this.tabscripteditor.Controls.Add(this.groupBox8);
 			this.tabscripteditor.Controls.Add(this.groupBox7);
@@ -2061,9 +1640,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabscripteditor.TabIndex = 4;
 			this.tabscripteditor.Text = "Script Editor";
 			this.tabscripteditor.UseVisualStyleBackColor = true;
-			// 
-			// groupBox9
-			// 
 			this.groupBox9.Controls.Add(this.scriptshowfolding);
 			this.groupBox9.Controls.Add(this.scriptshowlinenumbers);
 			this.groupBox9.Location = new System.Drawing.Point(217, 260);
@@ -2072,9 +1648,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox9.TabIndex = 3;
 			this.groupBox9.TabStop = false;
 			this.groupBox9.Text = " Appearance ";
-			// 
-			// scriptshowfolding
-			// 
 			this.scriptshowfolding.AutoSize = true;
 			this.scriptshowfolding.Location = new System.Drawing.Point(19, 49);
 			this.scriptshowfolding.Name = "scriptshowfolding";
@@ -2083,9 +1656,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptshowfolding.Text = "Enable code folding";
 			this.scriptshowfolding.UseVisualStyleBackColor = true;
 			this.scriptshowfolding.CheckedChanged += new System.EventHandler(this.scriptshowfolding_CheckedChanged);
-			// 
-			// scriptshowlinenumbers
-			// 
 			this.scriptshowlinenumbers.AutoSize = true;
 			this.scriptshowlinenumbers.Location = new System.Drawing.Point(19, 26);
 			this.scriptshowlinenumbers.Name = "scriptshowlinenumbers";
@@ -2094,9 +1664,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptshowlinenumbers.Text = "Show line numbers";
 			this.scriptshowlinenumbers.UseVisualStyleBackColor = true;
 			this.scriptshowlinenumbers.CheckedChanged += new System.EventHandler(this.scriptshowlinenumbers_CheckedChanged);
-			// 
-			// groupBox8
-			// 
 			this.groupBox8.Controls.Add(this.scriptautoshowautocompletion);
 			this.groupBox8.Controls.Add(this.scriptautoclosebrackets);
 			this.groupBox8.Controls.Add(this.scriptusetabs);
@@ -2110,9 +1677,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox8.TabIndex = 2;
 			this.groupBox8.TabStop = false;
 			this.groupBox8.Text = " Formatting ";
-			// 
-			// scriptautoshowautocompletion
-			// 
 			this.scriptautoshowautocompletion.AutoSize = true;
 			this.scriptautoshowautocompletion.Location = new System.Drawing.Point(19, 118);
 			this.scriptautoshowautocompletion.Name = "scriptautoshowautocompletion";
@@ -2120,9 +1684,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptautoshowautocompletion.TabIndex = 5;
 			this.scriptautoshowautocompletion.Text = "Auto show auto-completion list";
 			this.scriptautoshowautocompletion.UseVisualStyleBackColor = true;
-			// 
-			// scriptusetabs
-			// 
 			this.scriptusetabs.AutoSize = true;
 			this.scriptusetabs.Location = new System.Drawing.Point(19, 26);
 			this.scriptusetabs.Name = "scriptusetabs";
@@ -2130,18 +1691,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptusetabs.TabIndex = 0;
 			this.scriptusetabs.Text = "Use tabs";
 			this.scriptusetabs.UseVisualStyleBackColor = true;
-			// 
-			// label10
-			// 
 			this.label10.AutoSize = true;
 			this.label10.Location = new System.Drawing.Point(121, 27);
 			this.label10.Name = "label10";
 			this.label10.Size = new System.Drawing.Size(57, 13);
 			this.label10.TabIndex = 30;
 			this.label10.Text = "Tab width:";
-			// 
-			// scriptautoindent
-			// 
 			this.scriptautoindent.AutoSize = true;
 			this.scriptautoindent.Location = new System.Drawing.Point(19, 49);
 			this.scriptautoindent.Name = "scriptautoindent";
@@ -2149,9 +1704,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptautoindent.TabIndex = 2;
 			this.scriptautoindent.Text = "Auto indent";
 			this.scriptautoindent.UseVisualStyleBackColor = true;
-			// 
-			// scripttabwidth
-			// 
 			this.scripttabwidth.AllowDecimal = false;
 			this.scripttabwidth.AllowExpressions = false;
 			this.scripttabwidth.AllowNegative = false;
@@ -2168,9 +1720,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scripttabwidth.StepValues = null;
 			this.scripttabwidth.TabIndex = 1;
 			this.scripttabwidth.WhenTextChanged += new System.EventHandler(this.scripttabwidth_WhenTextChanged);
-			// 
-			// groupBox7
-			// 
 			this.groupBox7.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox7.Controls.Add(this.label3);
@@ -2184,18 +1733,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox7.TabIndex = 1;
 			this.groupBox7.TabStop = false;
 			this.groupBox7.Text = " Font ";
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(16, 27);
 			this.label3.Name = "label3";
 			this.label3.Size = new System.Drawing.Size(31, 13);
 			this.label3.TabIndex = 24;
 			this.label3.Text = "Font:";
-			// 
-			// scriptfontname
-			// 
 			this.scriptfontname.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.scriptfontname.FormattingEnabled = true;
 			this.scriptfontname.Location = new System.Drawing.Point(53, 24);
@@ -2204,9 +1747,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptfontname.Sorted = true;
 			this.scriptfontname.TabIndex = 0;
 			this.scriptfontname.SelectedIndexChanged += new System.EventHandler(this.scriptfontname_SelectedIndexChanged);
-			// 
-			// scriptfontbold
-			// 
 			this.scriptfontbold.AutoSize = true;
 			this.scriptfontbold.Location = new System.Drawing.Point(165, 56);
 			this.scriptfontbold.Name = "scriptfontbold";
@@ -2215,18 +1755,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptfontbold.Text = "Bold";
 			this.scriptfontbold.UseVisualStyleBackColor = true;
 			this.scriptfontbold.CheckedChanged += new System.EventHandler(this.scriptfontbold_CheckedChanged);
-			// 
-			// label8
-			// 
 			this.label8.AutoSize = true;
 			this.label8.Location = new System.Drawing.Point(16, 56);
 			this.label8.Name = "label8";
 			this.label8.Size = new System.Drawing.Size(30, 13);
 			this.label8.TabIndex = 28;
 			this.label8.Text = "Size:";
-			// 
-			// scriptfontsize
-			// 
 			this.scriptfontsize.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.scriptfontsize.FormattingEnabled = true;
 			this.scriptfontsize.Items.AddRange(new object[] {
@@ -2252,9 +1786,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptfontsize.Size = new System.Drawing.Size(94, 21);
 			this.scriptfontsize.TabIndex = 1;
 			this.scriptfontsize.SelectedIndexChanged += new System.EventHandler(this.scriptfontsize_SelectedIndexChanged);
-			// 
-			// groupBox6
-			// 
 			this.groupBox6.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
 			this.groupBox6.Controls.Add(this.colorproperties);
@@ -2283,9 +1814,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox6.TabIndex = 0;
 			this.groupBox6.TabStop = false;
 			this.groupBox6.Text = " Colors ";
-			// 
-			// colorproperties
-			// 
 			this.colorproperties.BackColor = System.Drawing.Color.Transparent;
 			this.colorproperties.Label = "Keywords:";
 			this.colorproperties.Location = new System.Drawing.Point(15, 169);
@@ -2295,18 +1823,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorproperties.Size = new System.Drawing.Size(168, 21);
 			this.colorproperties.TabIndex = 6;
 			this.colorproperties.ColorChanged += new System.EventHandler(this.colorproperties_ColorChanged);
-			// 
-			// label23
-			// 
 			this.label23.AutoSize = true;
 			this.label23.Location = new System.Drawing.Point(15, 22);
 			this.label23.Name = "label23";
 			this.label23.Size = new System.Drawing.Size(40, 13);
 			this.label23.TabIndex = 40;
 			this.label23.Text = "Preset:";
-			// 
-			// scriptcolorpresets
-			// 
 			this.scriptcolorpresets.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.scriptcolorpresets.FormattingEnabled = true;
 			this.scriptcolorpresets.Items.AddRange(new object[] {
@@ -2318,9 +1840,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptcolorpresets.Size = new System.Drawing.Size(122, 21);
 			this.scriptcolorpresets.TabIndex = 0;
 			this.scriptcolorpresets.SelectedIndexChanged += new System.EventHandler(this.scriptcolorpresets_SelectedIndexChanged);
-			// 
-			// colorfoldback
-			// 
 			this.colorfoldback.BackColor = System.Drawing.Color.Transparent;
 			this.colorfoldback.Label = "Fold BG:";
 			this.colorfoldback.Location = new System.Drawing.Point(15, 457);
@@ -2330,9 +1849,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorfoldback.Size = new System.Drawing.Size(168, 21);
 			this.colorfoldback.TabIndex = 18;
 			this.colorfoldback.ColorChanged += new System.EventHandler(this.colorfoldback_ColorChanged);
-			// 
-			// colorfoldfore
-			// 
 			this.colorfoldfore.BackColor = System.Drawing.Color.Transparent;
 			this.colorfoldfore.Label = "Fold:";
 			this.colorfoldfore.Location = new System.Drawing.Point(15, 433);
@@ -2342,9 +1858,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorfoldfore.Size = new System.Drawing.Size(168, 21);
 			this.colorfoldfore.TabIndex = 17;
 			this.colorfoldfore.ColorChanged += new System.EventHandler(this.colorfoldfore_ColorChanged);
-			// 
-			// colorindicator
-			// 
 			this.colorindicator.BackColor = System.Drawing.Color.Transparent;
 			this.colorindicator.Label = "Matching word:";
 			this.colorindicator.Location = new System.Drawing.Point(15, 337);
@@ -2354,9 +1867,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorindicator.Size = new System.Drawing.Size(168, 21);
 			this.colorindicator.TabIndex = 13;
 			this.colorindicator.ColorChanged += new System.EventHandler(this.colorindicator_ColorChanged);
-			// 
-			// colorwhitespace
-			// 
 			this.colorwhitespace.BackColor = System.Drawing.Color.Transparent;
 			this.colorwhitespace.Label = "Whitespace:";
 			this.colorwhitespace.Location = new System.Drawing.Point(15, 409);
@@ -2366,9 +1876,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorwhitespace.Size = new System.Drawing.Size(168, 21);
 			this.colorwhitespace.TabIndex = 16;
 			this.colorwhitespace.ColorChanged += new System.EventHandler(this.colorwhitespace_ColorChanged);
-			// 
-			// colorbracebad
-			// 
 			this.colorbracebad.BackColor = System.Drawing.Color.Transparent;
 			this.colorbracebad.Label = "Mismatching brace:";
 			this.colorbracebad.Location = new System.Drawing.Point(15, 385);
@@ -2378,9 +1885,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorbracebad.Size = new System.Drawing.Size(168, 21);
 			this.colorbracebad.TabIndex = 15;
 			this.colorbracebad.ColorChanged += new System.EventHandler(this.colorbracebad_ColorChanged);
-			// 
-			// colorbrace
-			// 
 			this.colorbrace.BackColor = System.Drawing.Color.Transparent;
 			this.colorbrace.Label = "Matching brace:";
 			this.colorbrace.Location = new System.Drawing.Point(15, 361);
@@ -2390,9 +1894,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorbrace.Size = new System.Drawing.Size(168, 21);
 			this.colorbrace.TabIndex = 14;
 			this.colorbrace.ColorChanged += new System.EventHandler(this.colorbrace_ColorChanged);
-			// 
-			// colorselectionback
-			// 
 			this.colorselectionback.BackColor = System.Drawing.Color.Transparent;
 			this.colorselectionback.Label = "Selection BG:";
 			this.colorselectionback.Location = new System.Drawing.Point(15, 313);
@@ -2402,9 +1903,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorselectionback.Size = new System.Drawing.Size(168, 21);
 			this.colorselectionback.TabIndex = 12;
 			this.colorselectionback.ColorChanged += new System.EventHandler(this.colorselectionback_ColorChanged);
-			// 
-			// colorselectionfore
-			// 
 			this.colorselectionfore.BackColor = System.Drawing.Color.Transparent;
 			this.colorselectionfore.Label = "Selection:";
 			this.colorselectionfore.Location = new System.Drawing.Point(15, 289);
@@ -2414,9 +1912,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorselectionfore.Size = new System.Drawing.Size(168, 21);
 			this.colorselectionfore.TabIndex = 11;
 			this.colorselectionfore.ColorChanged += new System.EventHandler(this.colorselectionfore_ColorChanged);
-			// 
-			// colorincludes
-			// 
 			this.colorincludes.BackColor = System.Drawing.Color.Transparent;
 			this.colorincludes.Label = "Includes:";
 			this.colorincludes.Location = new System.Drawing.Point(15, 265);
@@ -2426,9 +1921,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorincludes.Size = new System.Drawing.Size(168, 21);
 			this.colorincludes.TabIndex = 10;
 			this.colorincludes.ColorChanged += new System.EventHandler(this.colorincludes_ColorChanged);
-			// 
-			// colorstrings
-			// 
 			this.colorstrings.BackColor = System.Drawing.Color.Transparent;
 			this.colorstrings.Label = "Strings:";
 			this.colorstrings.Location = new System.Drawing.Point(15, 193);
@@ -2438,9 +1930,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorstrings.Size = new System.Drawing.Size(168, 21);
 			this.colorstrings.TabIndex = 7;
 			this.colorstrings.ColorChanged += new System.EventHandler(this.colorstrings_ColorChanged);
-			// 
-			// colorscriptbackground
-			// 
 			this.colorscriptbackground.BackColor = System.Drawing.Color.Transparent;
 			this.colorscriptbackground.Label = "Background:";
 			this.colorscriptbackground.Location = new System.Drawing.Point(15, 49);
@@ -2450,9 +1939,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorscriptbackground.Size = new System.Drawing.Size(168, 21);
 			this.colorscriptbackground.TabIndex = 1;
 			this.colorscriptbackground.ColorChanged += new System.EventHandler(this.colorscriptbackground_ColorChanged);
-			// 
-			// colorplaintext
-			// 
 			this.colorplaintext.BackColor = System.Drawing.Color.Transparent;
 			this.colorplaintext.Label = "Plain text:";
 			this.colorplaintext.Location = new System.Drawing.Point(15, 97);
@@ -2462,9 +1948,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorplaintext.Size = new System.Drawing.Size(168, 21);
 			this.colorplaintext.TabIndex = 3;
 			this.colorplaintext.ColorChanged += new System.EventHandler(this.colorplaintext_ColorChanged);
-			// 
-			// colorcomments
-			// 
 			this.colorcomments.BackColor = System.Drawing.Color.Transparent;
 			this.colorcomments.Label = "Comments:";
 			this.colorcomments.Location = new System.Drawing.Point(15, 121);
@@ -2474,9 +1957,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorcomments.Size = new System.Drawing.Size(168, 21);
 			this.colorcomments.TabIndex = 4;
 			this.colorcomments.ColorChanged += new System.EventHandler(this.colorcomments_ColorChanged);
-			// 
-			// colorlinenumbers
-			// 
 			this.colorlinenumbers.BackColor = System.Drawing.Color.Transparent;
 			this.colorlinenumbers.Label = "Line numbers:";
 			this.colorlinenumbers.Location = new System.Drawing.Point(15, 73);
@@ -2486,9 +1966,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorlinenumbers.Size = new System.Drawing.Size(168, 21);
 			this.colorlinenumbers.TabIndex = 2;
 			this.colorlinenumbers.ColorChanged += new System.EventHandler(this.colorlinenumbers_ColorChanged);
-			// 
-			// colorkeywords
-			// 
 			this.colorkeywords.BackColor = System.Drawing.Color.Transparent;
 			this.colorkeywords.Label = "Functions:";
 			this.colorkeywords.Location = new System.Drawing.Point(15, 145);
@@ -2498,9 +1975,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorkeywords.Size = new System.Drawing.Size(168, 21);
 			this.colorkeywords.TabIndex = 5;
 			this.colorkeywords.ColorChanged += new System.EventHandler(this.colorkeywords_ColorChanged);
-			// 
-			// colorliterals
-			// 
 			this.colorliterals.BackColor = System.Drawing.Color.Transparent;
 			this.colorliterals.Label = "Numbers:";
 			this.colorliterals.Location = new System.Drawing.Point(15, 217);
@@ -2510,9 +1984,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorliterals.Size = new System.Drawing.Size(168, 21);
 			this.colorliterals.TabIndex = 8;
 			this.colorliterals.ColorChanged += new System.EventHandler(this.colorliterals_ColorChanged);
-			// 
-			// colorconstants
-			// 
 			this.colorconstants.BackColor = System.Drawing.Color.Transparent;
 			this.colorconstants.Label = "Constants:";
 			this.colorconstants.Location = new System.Drawing.Point(15, 241);
@@ -2522,9 +1993,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.colorconstants.Size = new System.Drawing.Size(168, 21);
 			this.colorconstants.TabIndex = 9;
 			this.colorconstants.ColorChanged += new System.EventHandler(this.colorconstants_ColorChanged);
-			// 
-			// previewgroup
-			// 
 			this.previewgroup.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.previewgroup.Controls.Add(this.scriptedit);
@@ -2534,16 +2002,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.previewgroup.TabIndex = 4;
 			this.previewgroup.TabStop = false;
 			this.previewgroup.Text = " Preview ";
-			// 
-			// scriptedit
-			// 
 			this.scriptedit.Location = new System.Drawing.Point(6, 19);
 			this.scriptedit.Name = "scriptedit";
 			this.scriptedit.Size = new System.Drawing.Size(445, 132);
 			this.scriptedit.TabIndex = 0;
-			// 
-			// tabpasting
-			// 
 			this.tabpasting.Controls.Add(this.label16);
 			this.tabpasting.Controls.Add(this.pasteoptions);
 			this.tabpasting.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -2554,9 +2016,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabpasting.TabIndex = 3;
 			this.tabpasting.Text = "Pasting ";
 			this.tabpasting.UseVisualStyleBackColor = true;
-			// 
-			// label16
-			// 
 			this.label16.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.label16.Location = new System.Drawing.Point(11, 15);
@@ -2566,9 +2025,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label16.Text = "These are the default options for pasting geometry. You can also choose these opt" +
     "ions when you use the Paste Special function. These options also apply when inse" +
     "rting prefabs.";
-			// 
-			// pasteoptions
-			// 
 			this.pasteoptions.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -2576,9 +2032,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pasteoptions.Name = "pasteoptions";
 			this.pasteoptions.Size = new System.Drawing.Size(666, 432);
 			this.pasteoptions.TabIndex = 0;
-			// 
-			// tabrecovery
-			// 
 			this.tabrecovery.Controls.Add(this.autosavegroupbox);
 			this.tabrecovery.Location = new System.Drawing.Point(4, 40);
 			this.tabrecovery.Name = "tabrecovery";
@@ -2586,9 +2039,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabrecovery.TabIndex = 6;
 			this.tabrecovery.Text = "Recovery";
 			this.tabrecovery.UseVisualStyleBackColor = true;
-			// 
-			// autosavegroupbox
-			// 
 			this.autosavegroupbox.Controls.Add(this.autosavedisabledwarning);
 			this.autosavegroupbox.Controls.Add(this.autosavecountlabel);
 			this.autosavegroupbox.Controls.Add(this.autosavecount);
@@ -2604,9 +2054,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autosavegroupbox.TabIndex = 0;
 			this.autosavegroupbox.TabStop = false;
 			this.autosavegroupbox.Text = "Autosave";
-			// 
-			// autosavedisabledwarning
-			// 
 			this.autosavedisabledwarning.BackColor = System.Drawing.SystemColors.Info;
 			this.autosavedisabledwarning.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
 			this.autosavedisabledwarning.Controls.Add(this.label34);
@@ -2616,36 +2063,24 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autosavedisabledwarning.Name = "autosavedisabledwarning";
 			this.autosavedisabledwarning.Size = new System.Drawing.Size(240, 24);
 			this.autosavedisabledwarning.TabIndex = 7;
-			// 
-			// label34
-			// 
 			this.label34.AutoSize = true;
 			this.label34.Location = new System.Drawing.Point(25, 4);
 			this.label34.Name = "label34";
 			this.label34.Size = new System.Drawing.Size(214, 13);
 			this.label34.TabIndex = 1;
 			this.label34.Text = "It is not recommended to disable autosaves!";
-			// 
-			// pictureBox1
-			// 
 			this.pictureBox1.Image = global::CodeImp.DoomBuilder.Properties.Resources.Warning;
 			this.pictureBox1.Location = new System.Drawing.Point(3, 3);
 			this.pictureBox1.Name = "pictureBox1";
 			this.pictureBox1.Size = new System.Drawing.Size(16, 16);
 			this.pictureBox1.TabIndex = 0;
 			this.pictureBox1.TabStop = false;
-			// 
-			// autosavecountlabel
-			// 
 			this.autosavecountlabel.AutoSize = true;
 			this.autosavecountlabel.Location = new System.Drawing.Point(285, 104);
 			this.autosavecountlabel.Name = "autosavecountlabel";
 			this.autosavecountlabel.Size = new System.Drawing.Size(13, 13);
 			this.autosavecountlabel.TabIndex = 6;
 			this.autosavecountlabel.Text = "5";
-			// 
-			// autosavecount
-			// 
 			this.autosavecount.BackColor = System.Drawing.Color.Transparent;
 			this.autosavecount.Location = new System.Drawing.Point(125, 92);
 			this.autosavecount.Maximum = 50;
@@ -2657,27 +2092,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autosavecount.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.autosavecount.Value = 1;
 			this.autosavecount.ValueChanged += new System.EventHandler(this.autosavecount_ValueChanged);
-			// 
-			// label21
-			// 
 			this.label21.AutoSize = true;
 			this.label21.Location = new System.Drawing.Point(8, 104);
 			this.label21.Name = "label21";
 			this.label21.Size = new System.Drawing.Size(111, 13);
 			this.label21.TabIndex = 4;
 			this.label21.Text = "Number of autosaves:";
-			// 
-			// autosaveintervallabel
-			// 
 			this.autosaveintervallabel.AutoSize = true;
 			this.autosaveintervallabel.Location = new System.Drawing.Point(285, 53);
 			this.autosaveintervallabel.Name = "autosaveintervallabel";
 			this.autosaveintervallabel.Size = new System.Drawing.Size(52, 13);
 			this.autosaveintervallabel.TabIndex = 3;
 			this.autosaveintervallabel.Text = "5 minutes";
-			// 
-			// autosaveinterval
-			// 
 			this.autosaveinterval.BackColor = System.Drawing.Color.Transparent;
 			this.autosaveinterval.Location = new System.Drawing.Point(125, 41);
 			this.autosaveinterval.Maximum = 60;
@@ -2689,18 +2115,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autosaveinterval.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			this.autosaveinterval.Value = 1;
 			this.autosaveinterval.ValueChanged += new System.EventHandler(this.autosaveinterval_ValueChanged);
-			// 
-			// label20
-			// 
 			this.label20.AutoSize = true;
 			this.label20.Location = new System.Drawing.Point(27, 53);
 			this.label20.Name = "label20";
 			this.label20.Size = new System.Drawing.Size(92, 13);
 			this.label20.TabIndex = 1;
 			this.label20.Text = "Autosave interval:";
-			// 
-			// autosave
-			// 
 			this.autosave.AutoSize = true;
 			this.autosave.Location = new System.Drawing.Point(8, 19);
 			this.autosave.Name = "autosave";
@@ -2709,9 +2129,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.autosave.Text = "Enable Autosave";
 			this.autosave.UseVisualStyleBackColor = true;
 			this.autosave.CheckedChanged += new System.EventHandler(this.autosave_CheckedChanged);
-			// 
-			// tabtoasts
-			// 
 			this.tabtoasts.Controls.Add(this.groupBox10);
 			this.tabtoasts.Controls.Add(this.tbToastDuration);
 			this.tabtoasts.Controls.Add(this.label12);
@@ -2724,9 +2141,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabtoasts.TabIndex = 5;
 			this.tabtoasts.Text = "Toasts";
 			this.tabtoasts.UseVisualStyleBackColor = true;
-			// 
-			// groupBox10
-			// 
 			this.groupBox10.Controls.Add(this.lvToastActions);
 			this.groupBox10.Location = new System.Drawing.Point(11, 164);
 			this.groupBox10.Name = "groupBox10";
@@ -2734,9 +2148,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupBox10.TabIndex = 5;
 			this.groupBox10.TabStop = false;
 			this.groupBox10.Text = "Toasts";
-			// 
-			// lvToastActions
-			// 
 			this.lvToastActions.CheckBoxes = true;
 			this.lvToastActions.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.title,
@@ -2752,17 +2163,8 @@ namespace CodeImp.DoomBuilder.Windows
 			this.lvToastActions.TabIndex = 5;
 			this.lvToastActions.UseCompatibleStateImageBehavior = false;
 			this.lvToastActions.View = System.Windows.Forms.View.Details;
-			// 
-			// title
-			// 
 			this.title.Text = "Title";
-			// 
-			// description
-			// 
 			this.description.Text = "Description";
-			// 
-			// tbToastDuration
-			// 
 			this.tbToastDuration.AllowDecimal = false;
 			this.tbToastDuration.AllowExpressions = false;
 			this.tbToastDuration.AllowNegative = false;
@@ -2779,18 +2181,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tbToastDuration.StepValues = null;
 			this.tbToastDuration.TabIndex = 3;
 			this.tbToastDuration.WhenTextChanged += new System.EventHandler(this.tbToastDuration_WhenTextChanged);
-			// 
-			// label12
-			// 
 			this.label12.AutoSize = true;
 			this.label12.Location = new System.Drawing.Point(217, 50);
 			this.label12.Name = "label12";
 			this.label12.Size = new System.Drawing.Size(99, 13);
 			this.label12.TabIndex = 2;
 			this.label12.Text = "Duration (seconds):";
-			// 
-			// cbToastsEnabled
-			// 
 			this.cbToastsEnabled.AutoSize = true;
 			this.cbToastsEnabled.Location = new System.Drawing.Point(11, 15);
 			this.cbToastsEnabled.Name = "cbToastsEnabled";
@@ -2799,9 +2195,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cbToastsEnabled.Text = "Enable toasts";
 			this.cbToastsEnabled.UseVisualStyleBackColor = true;
 			this.cbToastsEnabled.CheckedChanged += new System.EventHandler(this.cbToastsEnabled_CheckedChanged);
-			// 
-			// gbToastPosition
-			// 
 			this.gbToastPosition.Controls.Add(this.label6);
 			this.gbToastPosition.Controls.Add(this.rbToastPosBR);
 			this.gbToastPosition.Controls.Add(this.rbToastPosBL);
@@ -2812,18 +2205,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.gbToastPosition.Size = new System.Drawing.Size(200, 120);
 			this.gbToastPosition.TabIndex = 0;
 			this.gbToastPosition.TabStop = false;
-			// 
-			// label6
-			// 
 			this.label6.AutoSize = true;
 			this.label6.Location = new System.Drawing.Point(62, 56);
 			this.label6.Name = "label6";
 			this.label6.Size = new System.Drawing.Size(73, 13);
 			this.label6.TabIndex = 4;
 			this.label6.Text = "Toast position";
-			// 
-			// rbToastPosBR
-			// 
 			this.rbToastPosBR.AutoSize = true;
 			this.rbToastPosBR.Location = new System.Drawing.Point(180, 101);
 			this.rbToastPosBR.Name = "rbToastPosBR";
@@ -2832,9 +2219,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.rbToastPosBR.TabStop = true;
 			this.rbToastPosBR.Tag = "3";
 			this.rbToastPosBR.UseVisualStyleBackColor = true;
-			// 
-			// rbToastPosBL
-			// 
 			this.rbToastPosBL.AutoSize = true;
 			this.rbToastPosBL.Location = new System.Drawing.Point(6, 101);
 			this.rbToastPosBL.Name = "rbToastPosBL";
@@ -2843,9 +2227,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.rbToastPosBL.TabStop = true;
 			this.rbToastPosBL.Tag = "4";
 			this.rbToastPosBL.UseVisualStyleBackColor = true;
-			// 
-			// rbToastPosTR
-			// 
 			this.rbToastPosTR.AutoSize = true;
 			this.rbToastPosTR.Location = new System.Drawing.Point(180, 12);
 			this.rbToastPosTR.Name = "rbToastPosTR";
@@ -2854,9 +2235,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.rbToastPosTR.TabStop = true;
 			this.rbToastPosTR.Tag = "2";
 			this.rbToastPosTR.UseVisualStyleBackColor = true;
-			// 
-			// rbToastPosTL
-			// 
 			this.rbToastPosTL.AutoSize = true;
 			this.rbToastPosTL.Location = new System.Drawing.Point(6, 12);
 			this.rbToastPosTL.Name = "rbToastPosTL";
@@ -2865,9 +2243,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.rbToastPosTL.TabStop = true;
 			this.rbToastPosTL.Tag = "1";
 			this.rbToastPosTL.UseVisualStyleBackColor = true;
-			// 
-			// PreferencesForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
@@ -3068,6 +2443,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private System.Windows.Forms.CheckBox showsubfolderentries;
 		private System.Windows.Forms.CheckBox cbStoreEditTab;
 		private System.Windows.Forms.CheckBox checkforupdates;
+		private System.Windows.Forms.CheckBox autoinstallupdates;
 		private System.Windows.Forms.TabPage tabscripteditor;
 		private System.Windows.Forms.GroupBox previewgroup;
 		private System.Windows.Forms.CheckBox scriptallmanstyle;
@@ -3136,6 +2512,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private System.Windows.Forms.NumericUpDown visualmodefpslimit;
 		private System.Windows.Forms.CheckBox cbVisualModeVSync;
 		private System.Windows.Forms.CheckBox autolaunchontest;
+		private System.Windows.Forms.CheckBox openmapsdirectly;
 		private System.Windows.Forms.TabPage tabtoasts;
 		private Controls.ButtonsNumericTextbox tbToastDuration;
 		private System.Windows.Forms.Label label12;

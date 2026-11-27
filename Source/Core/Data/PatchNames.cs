@@ -44,26 +44,20 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Constructor / Disposer
 
-		// Constructor for empty list
 		public PatchNames()
 		{
-			// Create array
 			pnames = new string[0];
 		}
 
-		// Constructor
 		public PatchNames(Stream stream)
 		{
 			BinaryReader reader = new BinaryReader(stream);
 
-			// Read length of array
 			stream.Seek(0, SeekOrigin.Begin);
 			uint length = reader.ReadUInt32();
 			
-			// Create array
 			pnames = new string[length];
 
-			// Read all patch names
 			for(uint i = 0; i < length; i++)
 			{
 				byte[] bytes = reader.ReadBytes(8);

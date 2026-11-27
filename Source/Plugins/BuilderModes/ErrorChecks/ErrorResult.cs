@@ -40,7 +40,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		public string Description { get { return description; } }
 		
-		// Override these properties to create buttons
 		public virtual int Buttons { get { return 0; } }
 		public virtual string Button1Text { get { return ""; } }
 		public virtual string Button2Text { get { return ""; } }
@@ -51,10 +50,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		protected ErrorResult()
 		{
-			// Initialize
 			viewobjects = new List<MapElement>(1);
 		}
 		
@@ -62,51 +59,36 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// When the first button is clicked
-		// Return true when map geometry or things have been added/removed so that the checker can restart
 		public virtual bool Button1Click(bool batchMode)
 		{
 			return false;
 		}
 		
-		// When the second button is clicked
-		// Return true when map geometry or things have been added/removed so that the checker can restart
 		public virtual bool Button2Click(bool batchMode)
 		{
 			return false;
 		}
 		
-		// When the third button is clicked
-		// Return true when map geometry or things have been added/removed so that the checker can restart
 		public virtual bool Button3Click(bool batchMode)
 		{
 			return false;
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Unknown result";
 		}
 
-		// This is called for rendering
 		public virtual void PlotSelection(IRenderer2D renderer) { }
 
-		// This is called for rendering (mxd. And never used!)
-		/*public virtual void RenderThingsSelection(IRenderer2D renderer)
-		{
-		}*/
 
-		// This is called for rendering
 		public virtual void RenderOverlaySelection(IRenderer2D renderer) { }
 		
-		// Call this to zoom in on the given selection
 		public virtual RectangleF GetZoomArea()
 		{
 			List<Vector2D> points = new List<Vector2D>();
 			RectangleF area = MapSet.CreateEmptyArea();
 			
-			// Add all points to a list
 			foreach(MapElement obj in viewobjects)
 			{
 				if(obj is Vertex)
@@ -148,10 +130,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Make a view area from the points
 			foreach(Vector2D p in points) area = MapSet.IncreaseArea(area, p);
 			
-			// Make the area square, using the largest side
 			if(area.Width > area.Height)
 			{
 				float delta = area.Width - area.Height;
@@ -165,14 +145,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				area.Width += delta;
 			}
 			
-			// Add padding
 			area.Inflate(100f, 100f);
 			
-			// Return area
 			return area;
 		}
 
-		internal abstract void Hide(bool hide); //mxd. Marks map elements of this result as hidden in ErrorCheckForm
+		internal abstract void Hide(bool hide);
 
 		#endregion
 	}

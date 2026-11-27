@@ -120,9 +120,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.copypastemenu.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.hint)).BeginInit();
             this.SuspendLayout();
-            // 
-            // label5
-            // 
             label5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             label5.AutoSize = true;
             label5.Location = new System.Drawing.Point(12, 272);
@@ -132,9 +129,6 @@ namespace CodeImp.DoomBuilder.Windows
             label5.AutoSize = true;
             label5.Text = "Drag && drop resources to add them.\r\nDrag items to change order (lower items over" +
     "ride higher items).\r\nUse the context menu to cut, copy, paste or remove items.";
-            // 
-            // label6
-            // 
             label6.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label6.AutoEllipsis = true;
@@ -145,9 +139,6 @@ namespace CodeImp.DoomBuilder.Windows
             label6.AutoSize = true;
             label6.Text = "These are the resources that will be loaded when this configuration is chosen for" +
     " editing. Usually you add your IWAD (like DOOM.WAD or DOOM2.WAD) here.";
-            // 
-            // label3
-            // 
             label3.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label3.AutoEllipsis = true;
@@ -157,9 +148,6 @@ namespace CodeImp.DoomBuilder.Windows
             label3.TabIndex = 22;
             label3.AutoSize = true;
             label3.Text = resources.GetString("label3.Text");
-            // 
-            // label2
-            // 
             label2.AutoSize = true;
             label2.Location = new System.Drawing.Point(12, 86);
             label2.Name = "label2";
@@ -167,9 +155,6 @@ namespace CodeImp.DoomBuilder.Windows
             label2.TabIndex = 24;
             label2.AutoSize = true;
             label2.Text = "Configuration for saving map:";
-            // 
-            // label7
-            // 
             label7.AutoSize = true;
             label7.Location = new System.Drawing.Point(35, 165);
             label7.Name = "label7";
@@ -177,9 +162,6 @@ namespace CodeImp.DoomBuilder.Windows
             label7.TabIndex = 26;
             label7.AutoSize = true;
             label7.Text = "Configuration for testing:";
-            // 
-            // label9
-            // 
             label9.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label9.AutoEllipsis = true;
@@ -190,9 +172,6 @@ namespace CodeImp.DoomBuilder.Windows
             label9.AutoSize = true;
             label9.Text = "Here you can specify the program settings to use for launching a game engine when" +
     " testing the map. Press F1 for help with custom parameters.";
-            // 
-            // label1
-            // 
             label1.AutoSize = true;
             label1.Location = new System.Drawing.Point(15, 89);
             label1.Name = "label1";
@@ -200,9 +179,6 @@ namespace CodeImp.DoomBuilder.Windows
             label1.TabIndex = 24;
             label1.AutoSize = true;
             label1.Text = "Application:";
-            // 
-            // label4
-            // 
             label4.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label4.AutoEllipsis = true;
@@ -214,9 +190,6 @@ namespace CodeImp.DoomBuilder.Windows
             label4.Text = "Texture Sets are a way to group textures and flats into categories, so that you c" +
     "an easily find a texture for the specific style or purpose you need by selecting" +
     " one of the categories.";
-            // 
-            // label10
-            // 
             label10.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label10.AutoEllipsis = true;
@@ -226,9 +199,6 @@ namespace CodeImp.DoomBuilder.Windows
             label10.TabIndex = 25;
             label10.AutoSize = true;
             label10.Text = resources.GetString("label10.Text");
-            // 
-            // linuxpaths
-            // 
             this.linuxpaths.AutoSize = true;
             this.linuxpaths.Location = new System.Drawing.Point(375, 187);
             this.linuxpaths.Name = "linuxpaths";
@@ -238,9 +208,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.linuxpaths.UseVisualStyleBackColor = true;
             this.linuxpaths.Visible = false;
             this.linuxpaths.CheckedChanged += new System.EventHandler(this.Linuxpaths_CheckedChanged);
-            // 
-            // labelparameters
-            // 
             this.labelparameters.AutoSize = true;
             this.labelparameters.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.labelparameters.ForeColor = System.Drawing.SystemColors.HotTrack;
@@ -251,9 +218,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.labelparameters.Text = "Parameters:";
             this.tooltip.SetToolTip(this.labelparameters, resources.GetString("labelparameters.ToolTip"));
             this.labelparameters.Visible = false;
-            // 
-            // cancel
-            // 
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(671, 379);
@@ -263,9 +227,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
             this.cancel.Click += new System.EventHandler(this.cancel_Click);
-            // 
-            // apply
-            // 
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Location = new System.Drawing.Point(553, 379);
             this.apply.Name = "apply";
@@ -274,9 +235,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Click);
-            // 
-            // tabs
-            // 
             this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.tabs.Controls.Add(this.tabresources);
@@ -292,9 +250,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabs.SelectedIndex = 0;
             this.tabs.Size = new System.Drawing.Size(506, 358);
             this.tabs.TabIndex = 1;
-            // 
-            // tabresources
-            // 
             this.tabresources.Controls.Add(label6);
             this.tabresources.Controls.Add(this.configdata);
             this.tabresources.Controls.Add(label5);
@@ -306,9 +261,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabresources.TabIndex = 0;
             this.tabresources.Text = "Resources";
             this.tabresources.UseVisualStyleBackColor = true;
-            // 
-            // configdata
-            // 
             this.configdata.AllowDrop = true;
             this.configdata.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -321,9 +273,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.configdata.TabIndex = 0;
             this.configdata.OnContentChanged += new CodeImp.DoomBuilder.Controls.ResourceListEditor.ContentChanged(this.resourcelocations_OnContentChanged);
             this.configdata.OnWarningsChanged += new CodeImp.DoomBuilder.Controls.ResourceListEditor.WarningsChanged(this.configdata_OnWarningsChanged);
-            // 
-            // tabnodebuilder
-            //
 			this.tabnodebuilder.Controls.Add(this.nodebuildertestdescription);
 			this.tabnodebuilder.Controls.Add(this.nodebuildersavedescription);
             this.tabnodebuilder.Controls.Add(label7);
@@ -339,9 +288,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabnodebuilder.TabIndex = 1;
             this.tabnodebuilder.Text = "Nodebuilder";
             this.tabnodebuilder.UseVisualStyleBackColor = true;
-            //
-			// nodebuildersavedescription
-			//
 			this.nodebuildersavedescription.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 			| System.Windows.Forms.AnchorStyles.Right)));
 			this.nodebuildersavedescription.ForeColor = System.Drawing.SystemColors.GrayText;
@@ -349,9 +295,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.nodebuildersavedescription.Name = "nodebuildersavedescription";
 			this.nodebuildersavedescription.Size = new System.Drawing.Size(313, 39);
 			this.nodebuildersavedescription.TabIndex = 27;
-			//
-			// nodebuildertestdescription
-			//
 			this.nodebuildertestdescription.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 			| System.Windows.Forms.AnchorStyles.Right)));
 			this.nodebuildertestdescription.ForeColor = System.Drawing.SystemColors.GrayText;
@@ -359,9 +302,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.nodebuildertestdescription.Name = "nodebuildertestdescription";
 			this.nodebuildertestdescription.Size = new System.Drawing.Size(313, 39);
 			this.nodebuildertestdescription.TabIndex = 28;
-			//
-            // nodebuildertest
-            // 
             this.nodebuildertest.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.nodebuildertest.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -372,9 +312,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.nodebuildertest.Sorted = true;
             this.nodebuildertest.TabIndex = 1;
             this.nodebuildertest.SelectedIndexChanged += new System.EventHandler(this.nodebuildertest_SelectedIndexChanged);
-            // 
-            // nodebuildersave
-            // 
             this.nodebuildersave.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.nodebuildersave.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -385,9 +322,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.nodebuildersave.Sorted = true;
             this.nodebuildersave.TabIndex = 0;
             this.nodebuildersave.SelectedIndexChanged += new System.EventHandler(this.nodebuildersave_SelectedIndexChanged);
-            // 
-            // tabtesting
-            // 
             this.tabtesting.Controls.Add(this.linuxpaths);
             this.tabtesting.Controls.Add(this.btnRemoveEngine);
             this.tabtesting.Controls.Add(this.btnNewEngine);
@@ -412,9 +346,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabtesting.TabIndex = 2;
             this.tabtesting.Text = "Testing";
             this.tabtesting.UseVisualStyleBackColor = true;
-            // 
-            // btnRemoveEngine
-            // 
             this.btnRemoveEngine.Image = global::CodeImp.DoomBuilder.Properties.Resources.SearchClear;
             this.btnRemoveEngine.Location = new System.Drawing.Point(463, 51);
             this.btnRemoveEngine.Name = "btnRemoveEngine";
@@ -423,9 +354,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tooltip.SetToolTip(this.btnRemoveEngine, "Remove currently selected game engine");
             this.btnRemoveEngine.UseVisualStyleBackColor = true;
             this.btnRemoveEngine.Click += new System.EventHandler(this.btnRemoveEngine_Click);
-            // 
-            // btnNewEngine
-            // 
             this.btnNewEngine.Image = global::CodeImp.DoomBuilder.Properties.Resources.Add;
             this.btnNewEngine.Location = new System.Drawing.Point(433, 51);
             this.btnNewEngine.Name = "btnNewEngine";
@@ -434,9 +362,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tooltip.SetToolTip(this.btnNewEngine, "Add new game engine");
             this.btnNewEngine.UseVisualStyleBackColor = true;
             this.btnNewEngine.Click += new System.EventHandler(this.btnNewEngine_Click);
-            // 
-            // cbEngineSelector
-            // 
             this.cbEngineSelector.FormattingEnabled = true;
             this.cbEngineSelector.Location = new System.Drawing.Point(87, 53);
             this.cbEngineSelector.Name = "cbEngineSelector";
@@ -444,18 +369,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.cbEngineSelector.TabIndex = 38;
             this.cbEngineSelector.DropDown += new System.EventHandler(this.cbEngineSelector_DropDown);
             this.cbEngineSelector.SelectedIndexChanged += new System.EventHandler(this.cbEngineSelector_SelectedIndexChanged);
-            // 
-            // label13
-            // 
             this.label13.AutoSize = true;
             this.label13.Location = new System.Drawing.Point(36, 56);
             this.label13.Name = "label13";
             this.label13.Size = new System.Drawing.Size(43, 13);
             this.label13.TabIndex = 37;
             this.label13.Text = "Engine:";
-            // 
-            // shortpaths
-            // 
             this.shortpaths.AutoSize = true;
             this.shortpaths.Location = new System.Drawing.Point(87, 187);
             this.shortpaths.Name = "shortpaths";
@@ -465,9 +384,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.shortpaths.UseVisualStyleBackColor = true;
             this.shortpaths.Visible = false;
             this.shortpaths.CheckedChanged += new System.EventHandler(this.shortpaths_CheckedChanged);
-            // 
-            // customparameters
-            // 
             this.customparameters.AutoSize = true;
             this.customparameters.Location = new System.Drawing.Point(87, 116);
             this.customparameters.Name = "customparameters";
@@ -476,9 +392,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.customparameters.Text = "Customize parameters";
             this.customparameters.UseVisualStyleBackColor = true;
             this.customparameters.CheckedChanged += new System.EventHandler(this.customparameters_CheckedChanged);
-            // 
-            // browsetestprogram
-            // 
             this.browsetestprogram.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.browsetestprogram.Image = global::CodeImp.DoomBuilder.Properties.Resources.Folder;
             this.browsetestprogram.Location = new System.Drawing.Point(459, 84);
@@ -489,18 +402,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.tooltip.SetToolTip(this.browsetestprogram, "Browse game engine");
             this.browsetestprogram.UseVisualStyleBackColor = true;
             this.browsetestprogram.Click += new System.EventHandler(this.browsetestprogram_Click);
-            // 
-            // noresultlabel
-            // 
             this.noresultlabel.Location = new System.Drawing.Point(84, 214);
             this.noresultlabel.Name = "noresultlabel";
             this.noresultlabel.Size = new System.Drawing.Size(272, 43);
             this.noresultlabel.TabIndex = 32;
             this.noresultlabel.Text = "An example result cannot be displayed, because it requires a map to be loaded.";
             this.noresultlabel.Visible = false;
-            // 
-            // testresult
-            // 
             this.testresult.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.testresult.BackColor = System.Drawing.SystemColors.Control;
@@ -511,9 +418,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.testresult.Size = new System.Drawing.Size(403, 79);
             this.testresult.TabIndex = 6;
             this.testresult.Visible = false;
-            // 
-            // labelresult
-            // 
             this.labelresult.AutoSize = true;
             this.labelresult.Location = new System.Drawing.Point(38, 214);
             this.labelresult.Name = "labelresult";
@@ -521,9 +425,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.labelresult.TabIndex = 30;
             this.labelresult.Text = "Result:";
             this.labelresult.Visible = false;
-            // 
-            // testparameters
-            // 
             this.testparameters.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.testparameters.Location = new System.Drawing.Point(87, 136);
@@ -533,9 +434,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.testparameters.TabIndex = 4;
             this.testparameters.Visible = false;
             this.testparameters.TextChanged += new System.EventHandler(this.testparameters_TextChanged);
-            // 
-            // testapplication
-            // 
             this.testapplication.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.testapplication.Location = new System.Drawing.Point(87, 86);
@@ -544,9 +442,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.testapplication.Size = new System.Drawing.Size(366, 20);
             this.testapplication.TabIndex = 0;
             this.testapplication.TextChanged += new System.EventHandler(this.testapplication_TextChanged);
-            // 
-            // tabtextures
-            // 
             this.tabtextures.Controls.Add(this.exporttexturesets);
             this.tabtextures.Controls.Add(this.importtexturesets);
             this.tabtextures.Controls.Add(this.listtextures);
@@ -564,9 +459,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabtextures.TabIndex = 3;
             this.tabtextures.Text = "Textures";
             this.tabtextures.UseVisualStyleBackColor = true;
-            // 
-            // exporttexturesets
-            // 
             this.exporttexturesets.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.exporttexturesets.Enabled = false;
             this.exporttexturesets.Location = new System.Drawing.Point(414, 282);
@@ -576,9 +468,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.exporttexturesets.Text = "Export";
             this.exporttexturesets.UseVisualStyleBackColor = true;
             this.exporttexturesets.Click += new System.EventHandler(this.exporttexturesets_Click);
-            // 
-            // importtexturesets
-            // 
             this.importtexturesets.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.importtexturesets.Location = new System.Drawing.Point(340, 282);
             this.importtexturesets.Name = "importtexturesets";
@@ -587,9 +476,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.importtexturesets.Text = "Import";
             this.importtexturesets.UseVisualStyleBackColor = true;
             this.importtexturesets.Click += new System.EventHandler(this.importtexturesets_Click);
-            // 
-            // listtextures
-            // 
             this.listtextures.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -606,15 +492,9 @@ namespace CodeImp.DoomBuilder.Windows
             this.listtextures.View = System.Windows.Forms.View.List;
             this.listtextures.SelectedIndexChanged += new System.EventHandler(this.listtextures_SelectedIndexChanged);
             this.listtextures.DoubleClick += new System.EventHandler(this.listtextures_DoubleClick);
-            // 
-            // smallimages
-            // 
             this.smallimages.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("smallimages.ImageStream")));
             this.smallimages.TransparentColor = System.Drawing.Color.Transparent;
             this.smallimages.Images.SetKeyName(0, "KnownTextureSet.ico");
-            // 
-            // restoretexturesets
-            // 
             this.restoretexturesets.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.restoretexturesets.Location = new System.Drawing.Point(15, 282);
             this.restoretexturesets.Name = "restoretexturesets";
@@ -623,9 +503,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.restoretexturesets.Text = "Add Default Sets";
             this.restoretexturesets.UseVisualStyleBackColor = true;
             this.restoretexturesets.Click += new System.EventHandler(this.restoretexturesets_Click);
-            // 
-            // edittextureset
-            // 
             this.edittextureset.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.edittextureset.Enabled = false;
             this.edittextureset.Location = new System.Drawing.Point(88, 244);
@@ -635,9 +512,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.edittextureset.Text = "Edit...";
             this.edittextureset.UseVisualStyleBackColor = true;
             this.edittextureset.Click += new System.EventHandler(this.edittextureset_Click);
-            // 
-            // pastetexturesets
-            // 
             this.pastetexturesets.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.pastetexturesets.Enabled = false;
             this.pastetexturesets.Location = new System.Drawing.Point(414, 244);
@@ -647,9 +521,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.pastetexturesets.Text = "Paste";
             this.pastetexturesets.UseVisualStyleBackColor = true;
             this.pastetexturesets.Click += new System.EventHandler(this.pastetexturesets_Click);
-            // 
-            // copytexturesets
-            // 
             this.copytexturesets.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.copytexturesets.Enabled = false;
             this.copytexturesets.Location = new System.Drawing.Point(340, 244);
@@ -659,9 +530,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.copytexturesets.Text = "Copy";
             this.copytexturesets.UseVisualStyleBackColor = true;
             this.copytexturesets.Click += new System.EventHandler(this.copytexturesets_Click);
-            // 
-            // removetextureset
-            // 
             this.removetextureset.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.removetextureset.Enabled = false;
             this.removetextureset.Location = new System.Drawing.Point(161, 244);
@@ -671,9 +539,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.removetextureset.Text = "Remove";
             this.removetextureset.UseVisualStyleBackColor = true;
             this.removetextureset.Click += new System.EventHandler(this.removetextureset_Click);
-            // 
-            // addtextureset
-            // 
             this.addtextureset.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.addtextureset.Location = new System.Drawing.Point(15, 244);
             this.addtextureset.Name = "addtextureset";
@@ -682,9 +547,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.addtextureset.Text = "Add...";
             this.addtextureset.UseVisualStyleBackColor = true;
             this.addtextureset.Click += new System.EventHandler(this.addtextureset_Click);
-            // 
-            // tabmodes
-            // 
             this.tabmodes.Controls.Add(this.startmode);
             this.tabmodes.Controls.Add(this.label11);
             this.tabmodes.Controls.Add(this.listmodes);
@@ -696,9 +558,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.tabmodes.TabIndex = 4;
             this.tabmodes.Text = "Modes";
             this.tabmodes.UseVisualStyleBackColor = true;
-            // 
-            // startmode
-            // 
             this.startmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.startmode.FormattingEnabled = true;
             this.startmode.Location = new System.Drawing.Point(215, 288);
@@ -706,18 +565,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.startmode.Size = new System.Drawing.Size(267, 21);
             this.startmode.TabIndex = 27;
             this.startmode.SelectedIndexChanged += new System.EventHandler(this.startmode_SelectedIndexChanged);
-            // 
-            // label11
-            // 
             this.label11.AutoSize = true;
             this.label11.Location = new System.Drawing.Point(12, 291);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(197, 13);
             this.label11.TabIndex = 26;
             this.label11.Text = "When opening a map, start in this mode:";
-            // 
-            // listmodes
-            // 
             this.listmodes.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -738,19 +591,10 @@ namespace CodeImp.DoomBuilder.Windows
             this.listmodes.UseCompatibleStateImageBehavior = false;
             this.listmodes.View = System.Windows.Forms.View.Details;
             this.listmodes.ItemChecked += new System.Windows.Forms.ItemCheckedEventHandler(this.listmodes_ItemChecked);
-            // 
-            // colmodename
-            // 
             this.colmodename.Text = "Editing Mode";
             this.colmodename.Width = 179;
-            // 
-            // colmodeplugin
-            // 
             this.colmodeplugin.Text = "Plugin";
             this.colmodeplugin.Width = 221;
-            // 
-            // listconfigs
-            // 
             this.listconfigs.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
             this.listconfigs.CheckBoxes = true;
@@ -770,14 +614,8 @@ namespace CodeImp.DoomBuilder.Windows
             this.listconfigs.View = System.Windows.Forms.View.Details;
             this.listconfigs.KeyUp += new System.Windows.Forms.KeyEventHandler(this.listconfigs_KeyUp);
             this.listconfigs.MouseUp += new System.Windows.Forms.MouseEventHandler(this.listconfigs_MouseUp);
-            // 
-            // columnname
-            // 
             this.columnname.Text = "Configuration";
             this.columnname.Width = 200;
-            // 
-            // copypastemenu
-            // 
             this.copypastemenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.copyall,
             this.toolStripSeparator1,
@@ -788,59 +626,35 @@ namespace CodeImp.DoomBuilder.Windows
             this.copypastemenu.Name = "copypastemenu";
             this.copypastemenu.Size = new System.Drawing.Size(175, 120);
             this.copypastemenu.Opening += new System.ComponentModel.CancelEventHandler(this.copypastemenu_Opening);
-            // 
-            // copyall
-            // 
             this.copyall.Image = global::CodeImp.DoomBuilder.Properties.Resources.Copy;
             this.copyall.Name = "copyall";
             this.copyall.Size = new System.Drawing.Size(174, 22);
             this.copyall.Text = "Copy";
             this.copyall.Click += new System.EventHandler(this.copyall_Click);
-            // 
-            // toolStripSeparator1
-            // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.toolStripSeparator1.Size = new System.Drawing.Size(171, 6);
-            // 
-            // pasteall
-            // 
             this.pasteall.Image = global::CodeImp.DoomBuilder.Properties.Resources.Paste;
             this.pasteall.Name = "pasteall";
             this.pasteall.Size = new System.Drawing.Size(174, 22);
             this.pasteall.Text = "Paste";
             this.pasteall.Click += new System.EventHandler(this.pasteall_Click);
-            // 
-            // pasteresources
-            // 
             this.pasteresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.PasteSpecial;
             this.pasteresources.Name = "pasteresources";
             this.pasteresources.Size = new System.Drawing.Size(174, 22);
             this.pasteresources.Text = "Paste Resources";
             this.pasteresources.Click += new System.EventHandler(this.pasteresources_Click);
-            // 
-            // pasteengines
-            // 
             this.pasteengines.Image = global::CodeImp.DoomBuilder.Properties.Resources.PasteSpecial;
             this.pasteengines.Name = "pasteengines";
             this.pasteengines.Size = new System.Drawing.Size(174, 22);
             this.pasteengines.Text = "Paste Test Engines";
             this.pasteengines.Click += new System.EventHandler(this.pasteengines_Click);
-            // 
-            // pastecolorpresets
-            // 
             this.pastecolorpresets.Image = global::CodeImp.DoomBuilder.Properties.Resources.PasteSpecial;
             this.pastecolorpresets.Name = "pastecolorpresets";
             this.pastecolorpresets.Size = new System.Drawing.Size(174, 22);
             this.pastecolorpresets.Text = "Paste Color Presets";
             this.pastecolorpresets.Click += new System.EventHandler(this.pastecolorpresets_Click);
-            // 
-            // testprogramdialog
-            // 
             this.testprogramdialog.Filter = "Executable Files (*.exe)|*.exe|Batch Files (*.bat)|*.bat";
             this.testprogramdialog.Title = "Browse Test Program";
-            // 
-            // hintlabel
-            // 
             this.hintlabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.hintlabel.AutoSize = true;
             this.hintlabel.Location = new System.Drawing.Point(30, 384);
@@ -848,9 +662,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.hintlabel.Size = new System.Drawing.Size(276, 13);
             this.hintlabel.TabIndex = 6;
             this.hintlabel.Text = "Use the context menu to copy-paste game configurations";
-            // 
-            // hint
-            // 
             this.hint.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.hint.Image = global::CodeImp.DoomBuilder.Properties.Resources.Lightbulb;
             this.hint.Location = new System.Drawing.Point(12, 383);
@@ -858,9 +669,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.hint.Size = new System.Drawing.Size(16, 16);
             this.hint.TabIndex = 5;
             this.hint.TabStop = false;
-            // 
-            // tooltip
-            // 
             this.tooltip.AutomaticDelay = 0;
             this.tooltip.AutoPopDelay = 30000;
             this.tooltip.InitialDelay = 10;
@@ -868,21 +676,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.tooltip.ToolTipTitle = "Supported Placeholders:";
             this.tooltip.UseAnimation = false;
             this.tooltip.UseFading = false;
-            // 
-            // importtexturesetdialog
-            // 
             this.importtexturesetdialog.Filter = "Texture Set Configuration File|*.cfg|All files|*.*";
             this.importtexturesetdialog.RestoreDirectory = true;
-            // 
-            // exporttexturesetdialog
-            // 
             this.exporttexturesetdialog.DefaultExt = "cfg";
             this.exporttexturesetdialog.FileName = "ExportedTextureSets.cfg";
             this.exporttexturesetdialog.Filter = "Texture Set Configuration File|*.cfg|All files|*.*";
             this.exporttexturesetdialog.RestoreDirectory = true;
-            // 
-            // ConfigForm
-            // 
             this.AcceptButton = this.apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

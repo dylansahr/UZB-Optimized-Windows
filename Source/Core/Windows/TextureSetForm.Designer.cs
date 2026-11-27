@@ -57,16 +57,10 @@ namespace CodeImp.DoomBuilder.Windows
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.groupBox3.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // name
-            // 
             this.name.Location = new System.Drawing.Point(36, 19);
             this.name.Name = "name";
             this.name.Size = new System.Drawing.Size(212, 20);
             this.name.TabIndex = 0;
-            // 
-            // filters
-            // 
             this.filters.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -85,41 +79,26 @@ namespace CodeImp.DoomBuilder.Windows
             this.filters.AfterLabelEdit += new System.Windows.Forms.LabelEditEventHandler(this.filters_AfterLabelEdit);
             this.filters.SelectedIndexChanged += new System.EventHandler(this.filters_SelectedIndexChanged);
             this.filters.DoubleClick += new System.EventHandler(this.filters_DoubleClick);
-            // 
-            // filtercolumn
-            // 
             this.filtercolumn.Text = "Filter";
             this.filtercolumn.Width = 192;
-            // 
-            // label2
-            // 
             this.label2.Location = new System.Drawing.Point(18, 28);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(248, 42);
             this.label2.TabIndex = 3;
             this.label2.Text = "Add the names of the textures in this set below. You can use the following wildca" +
     "rds:";
-            // 
-            // label3
-            // 
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(28, 65);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(170, 13);
             this.label3.TabIndex = 4;
             this.label3.Text = "? = matches exactly one character";
-            // 
-            // label4
-            // 
             this.label4.AutoSize = true;
             this.label4.Location = new System.Drawing.Point(28, 83);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(177, 13);
             this.label4.TabIndex = 5;
             this.label4.Text = "* = matches zero or more characters";
-            // 
-            // apply
-            // 
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Location = new System.Drawing.Point(493, 507);
             this.apply.Name = "apply";
@@ -128,9 +107,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Click);
-            // 
-            // cancel
-            // 
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(604, 507);
@@ -140,9 +116,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
             this.cancel.Click += new System.EventHandler(this.cancel_Click);
-            // 
-            // addfilter
-            // 
             this.addfilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.addfilter.Location = new System.Drawing.Point(21, 395);
             this.addfilter.Name = "addfilter";
@@ -151,9 +124,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.addfilter.Text = "Add Texture";
             this.addfilter.UseVisualStyleBackColor = true;
             this.addfilter.Click += new System.EventHandler(this.addfilter_Click);
-            // 
-            // removefilter
-            // 
             this.removefilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.removefilter.Enabled = false;
             this.removefilter.Location = new System.Drawing.Point(138, 395);
@@ -163,9 +133,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.removefilter.Text = "Remove Selection";
             this.removefilter.UseVisualStyleBackColor = true;
             this.removefilter.Click += new System.EventHandler(this.removefilter_Click);
-            // 
-            // groupBox1
-            // 
             this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
             this.groupBox1.Controls.Add(this.removefilter);
@@ -180,14 +147,8 @@ namespace CodeImp.DoomBuilder.Windows
             this.groupBox1.TabIndex = 1;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = " Filters ";
-            // 
-            // filterstimer
-            // 
             this.filterstimer.Interval = 1;
             this.filterstimer.Tick += new System.EventHandler(this.filterstimer_Tick);
-            // 
-            // groupBox2
-            // 
             this.groupBox2.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -201,9 +162,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.groupBox2.TabIndex = 2;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = " Results ";
-            // 
-            // nomatchesbutton
-            // 
             this.nomatchesbutton.Appearance = System.Windows.Forms.Appearance.Button;
             this.nomatchesbutton.Location = new System.Drawing.Point(141, 25);
             this.nomatchesbutton.Name = "nomatchesbutton";
@@ -213,9 +171,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.nomatchesbutton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.nomatchesbutton.UseVisualStyleBackColor = true;
             this.nomatchesbutton.Click += new System.EventHandler(this.matchesbutton_Click);
-            // 
-            // matchesbutton
-            // 
             this.matchesbutton.Appearance = System.Windows.Forms.Appearance.Button;
             this.matchesbutton.Checked = true;
             this.matchesbutton.Location = new System.Drawing.Point(18, 25);
@@ -227,9 +182,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.matchesbutton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.matchesbutton.UseVisualStyleBackColor = true;
             this.matchesbutton.Click += new System.EventHandler(this.matchesbutton_Click);
-            // 
-            // matcheslist
-            // 
             this.matcheslist.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -241,18 +193,12 @@ namespace CodeImp.DoomBuilder.Windows
             this.matcheslist.Size = new System.Drawing.Size(387, 418);
             this.matcheslist.TabIndex = 2;
             this.matcheslist.SelectedItemDoubleClicked += new CodeImp.DoomBuilder.Controls.ImageBrowserControl.SelectedItemDoubleClickDelegate(this.matcheslist_SelectedItemDoubleClicked);
-            // 
-            // noresultlabel
-            // 
             this.noresultlabel.Location = new System.Drawing.Point(15, 28);
             this.noresultlabel.Name = "noresultlabel";
             this.noresultlabel.Size = new System.Drawing.Size(272, 43);
             this.noresultlabel.TabIndex = 33;
             this.noresultlabel.Text = "An example result cannot be displayed, because it requires a map to be loaded.";
             this.noresultlabel.Visible = false;
-            // 
-            // pictureBox1
-            // 
             this.pictureBox1.Image = global::CodeImp.DoomBuilder.Properties.Resources.KnownTextureSet;
             this.pictureBox1.Location = new System.Drawing.Point(11, 21);
             this.pictureBox1.Name = "pictureBox1";
@@ -260,9 +206,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
             this.pictureBox1.TabIndex = 12;
             this.pictureBox1.TabStop = false;
-            // 
-            // groupBox3
-            // 
             this.groupBox3.Controls.Add(this.name);
             this.groupBox3.Controls.Add(this.pictureBox1);
             this.groupBox3.Location = new System.Drawing.Point(12, 12);
@@ -271,9 +214,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.groupBox3.TabIndex = 13;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = " Texture Set Name ";
-            // 
-            // TextureSetForm
-            // 
             this.AcceptButton = this.apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

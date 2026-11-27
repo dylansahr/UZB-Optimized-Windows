@@ -40,7 +40,6 @@ static class AssetLoadingIntegration
     static void Pump() { for(int i=0;i<100&&QueueCount()>0;i++)Call(Window,"ProcessQueuedUIActions"); }
     static void AwaitWorker(ImageData image,int decodeCount) {
         WaitFor(()=>((CountingImage)image).Decodes>=decodeCount && QueueCount()>0);
-        // Let the worker release its active-read marker; its decoded result is still queued on the UI thread.
         Thread.Sleep(25);
     }
     sealed class CountingImage : ImageData {

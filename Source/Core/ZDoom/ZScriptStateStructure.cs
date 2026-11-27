@@ -9,8 +9,6 @@ namespace CodeImp.DoomBuilder.ZDoom
     {
         ZScriptToken TryReadSprite(ZScriptParser parser, Stream stream, ZScriptTokenizer tokenizer)
         {
-            // this is a hack to read #### and ----.
-            // also [\]
             string specialinvalid = "-#";
             string outs = "";
             long cpos = stream.Position;
@@ -54,16 +52,11 @@ namespace CodeImp.DoomBuilder.ZDoom
             ZScriptTokenizer tokenizer = new ZScriptTokenizer(parser.DataReader);
             parser.tokenizer = tokenizer;
 
-            // todo: parse stuff
-            // 
             string[] control_keywords = new string[] { "goto", "loop", "wait", "fail", "stop" };
 			string[] data_types = new string[] { "double", "int", "uint" };
             
             while (true)
             {
-                // expect identifier or string.
-                // if it's an identifier, it can be goto/loop/wait/fail/stop.
-                // if it's a string, it's always a sprite name.
                 tokenizer.SkipWhitespace();
                 long cpos = stream.Position;
                 ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier, ZScriptTokenType.String, ZScriptTokenType.CloseCurly);
@@ -82,20 +75,19 @@ namespace CodeImp.DoomBuilder.ZDoom
                 if (token.Type == ZScriptTokenType.CloseCurly)
                 {
                     stream.Position--;
-                    break; // done
+                    break;
                 }
                 else if (token.Type == ZScriptTokenType.Identifier)
                 {
                     string s_keyword = token.Value.ToLowerInvariant();
                     if (control_keywords.Contains(s_keyword))
                     {
-                        if (s_keyword == "goto") // just use decorate goto here. should work. but check for semicolon!
+                        if (s_keyword == "goto")
                         {
                             gotostate = new ZScriptStateGoto(actor, parser);
                             parser.tokenizer = tokenizer;
                         }
 
-                        //parser.LogWarning(string.Format("keyword {0}", s_keyword));
 
                         tokenizer.SkipWhitespace();
                         token = tokenizer.ExpectToken(ZScriptTokenType.Semicolon);
@@ -108,21 +100,19 @@ namespace CodeImp.DoomBuilder.ZDoom
                         continue;
                     }
 
-					tokenizer.SkipWhitespace(); // Skip whitepace because there might be whitepsace between the state label and the colon. See https://github.com/jewalky/UltimateDoomBuilder/issues/631
+					tokenizer.SkipWhitespace();
 				}
 
-                // make sure it's not a label of the next state. if it is, break out.
-                long cpos2 = stream.Position; // local rewind point
+                long cpos2 = stream.Position;
                 ZScriptToken token2 = tokenizer.ExpectToken(ZScriptTokenType.Colon, ZScriptTokenType.Dot);
                 bool nextstate = (token2 != null && token2.IsValid);
-                stream.Position = cpos2; // rewind to before state label read
+                stream.Position = cpos2;
                 if (nextstate)
                 {
                     stream.Position = cpos;
                     break;
                 }
 
-                // it's a frame definition. read it.
                 string spritename = token.Value.ToLowerInvariant();
                 if (spritename.Length != 4)
                 {
@@ -141,16 +131,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                 string spriteframes = token.Value;
 
-                //parser.LogWarning(string.Format("sprite {0} {1}", spritename, spriteframes));
 
-                // duration
                 int duration;
                 tokenizer.SkipWhitespace();
-                // this can be a function call, or a constant.
                 token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
                 if (token != null && token.IsValid)
                 {
-					// Known data type? Then it's hopefully the .min or .max value (like int.min or int.max)
 					if (data_types.Contains(token.Value))
 					{
 						token = tokenizer.ExpectToken(ZScriptTokenType.Dot);
@@ -181,7 +167,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return;
 						}
 					}
-					else // No known data type
+					else
 					{
 						duration = -1;
 						tokenizer.SkipWhitespace();
@@ -205,19 +191,15 @@ namespace CodeImp.DoomBuilder.ZDoom
                         return;
                 }
 
-                // now, it can also contain BRIGHT, LIGHT(), OFFSET()
                 string[] allspecials = new string[] { "bright", "light", "offset", "fast", "slow", "nodelay", "canraise" };
                 HashSet<string> specials = new HashSet<string>();
-                // maybe something else. I don't know.
                 FrameInfo info = new FrameInfo();
 
-                // Make the sprite name
                 string realspritename = (spritename + spriteframes[0]).ToUpperInvariant();
 
-                // Ignore some odd ZDoom things
-                if (/*!realspritename.StartsWith("TNT1") && */!realspritename.StartsWith("----") && !realspritename.Contains("#")) // [ZZ] some actors have only TNT1 state and receive a random image because of this
+                if ( !realspritename.StartsWith("----") && !realspritename.Contains("#"))
                 {
-                    info.Sprite = realspritename; //mxd
+                    info.Sprite = realspritename;
                     info.Duration = duration;
                     sprites.Add(info);
                 }
@@ -233,23 +215,18 @@ namespace CodeImp.DoomBuilder.ZDoom
                         return;
                     }
 
-                    // if it's opencurly, it means that everything else is an anonymous block.
-                    // skip/parse that.
-                    // if it's semicolon, it means end of the frame.
-                    // if it's BRIGHT, LIGHT() or OFFSET(), it should be processed.
-                    // if it's something else (but identifier), then it's an action function call, process it.
                     if (token.Type == ZScriptTokenType.OpenCurly)
                     {
                         stream.Position--;
                         if (!parser.SkipBlock())
                             return;
-                        break; // this block is done
+                        break;
                     }
                     else if (token.Type == ZScriptTokenType.Semicolon)
                     {
-                        break; // done
+                        break;
                     }
-                    else // identifier
+                    else
                     {
                         string special = token.Value.ToLowerInvariant();
                         if (allspecials.Contains(special))
@@ -285,7 +262,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                                     return;
                                 }
 
-                                // parse the light expression.
                                 if (special == "light")
                                 {
                                     if (tokens.Count != 1 || (tokens[0].Type != ZScriptTokenType.String && tokens[0].Type != ZScriptTokenType.Identifier))
@@ -300,13 +276,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                         }
                         else
                         {
-                            // 
                             stream.Position = cpos2;
                             string actionfunction = parser.ParseDottedIdentifier();
-                            //parser.LogWarning("actionfunction = " + actionfunction);
                             if (actionfunction == null)
                                 return;
-                            // 
                             tokenizer.SkipWhitespace();
                             token = tokenizer.ExpectToken(ZScriptTokenType.OpenParen);
                             if (token != null && token.IsValid)
@@ -320,10 +293,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                                     return;
                                 }
 
-                                // possibly do something with the arguments? not now though.
                             }
 
-                            // expect semicolon and break.
                             tokenizer.SkipWhitespace();
                             token = tokenizer.ExpectToken(ZScriptTokenType.Semicolon);
                             if (token == null || !token.IsValid)
@@ -333,10 +304,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                             }
 
                             break;
-                        } // if not special
-                    } // if identifier
-                } // frame parsing loop (inner)
-            } // state parsing loop (outer)
+                        }
+                    }
+                }
+            }
 
             TrimLeft();
         }

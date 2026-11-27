@@ -2,15 +2,15 @@
 {
 	partial class ScriptRunnerForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.progressbar = new System.Windows.Forms.ProgressBar();
@@ -34,9 +34,6 @@
 			this.btnAction = new System.Windows.Forms.Button();
 			this.tbLog = new System.Windows.Forms.TextBox();
 			this.SuspendLayout();
-			// 
-			// progressbar
-			// 
 			this.progressbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.progressbar.Location = new System.Drawing.Point(12, 25);
@@ -45,18 +42,12 @@
 			this.progressbar.Step = 1;
 			this.progressbar.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
 			this.progressbar.TabIndex = 0;
-			// 
-			// lbStatus
-			// 
 			this.lbStatus.AutoSize = true;
 			this.lbStatus.Location = new System.Drawing.Point(12, 9);
 			this.lbStatus.Name = "lbStatus";
 			this.lbStatus.Size = new System.Drawing.Size(84, 13);
 			this.lbStatus.TabIndex = 1;
 			this.lbStatus.Text = "Running script...";
-			// 
-			// btnAction
-			// 
 			this.btnAction.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.btnAction.Location = new System.Drawing.Point(437, 25);
 			this.btnAction.Name = "btnAction";
@@ -65,9 +56,6 @@
 			this.btnAction.Text = "Cancel";
 			this.btnAction.UseVisualStyleBackColor = true;
 			this.btnAction.Click += new System.EventHandler(this.btnAction_Click);
-			// 
-			// tbLog
-			// 
 			this.tbLog.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -78,9 +66,6 @@
 			this.tbLog.ScrollBars = System.Windows.Forms.ScrollBars.Both;
 			this.tbLog.Size = new System.Drawing.Size(500, 118);
 			this.tbLog.TabIndex = 3;
-			// 
-			// ScriptRunnerForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(524, 184);

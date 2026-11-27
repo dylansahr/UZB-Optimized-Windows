@@ -11,70 +11,59 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	internal class Effect3DFloor : SectorEffect
 	{
-		// Linedef that is used to create this effect
-		// The sector can be found by linedef.Front.Sector
 		private readonly Linedef linedef;
 		
-		// Floor and ceiling planes
         public PixelColor ColorFloor { get; private set; }
 		private SectorLevel floor;
         public PixelColor ColorCeiling { get; private set; }
 		private SectorLevel ceiling;
+		private bool levelsadded;
 
-		// Alpha transparency
 		private int alpha;
 		
-		// Vavoom type?
 		private bool vavoomtype;
 
-		//mxd. Render backsides?
 		private bool renderinside;
 
-		//mxd. Dirty hack to emulate GZDoom behaviour?
 		private bool sloped3dfloor;
 
-		//mxd. Render using Additive pass?
 		private bool renderadditive;
 
-		//mxd. Sidedef should be clipped by floor/ceiling?
 		private bool clipsides;
 
-		// Overlapping translucent FOF sides should be merged when both effects
-		// represent solid volumes. Non-solid effects (water, fog, etc.) must stay
-		// separate so the renderer can composite the surfaces behind them.
 		private bool mergetranslucentsides;
 
-		// Some SRB2 FOF actions can explicitly suppress their vertical walls while
-		// retaining the top/bottom planes. This is independent of RenderInside.
 		private bool rendersides;
+		private bool renderplanes;
+		private bool splat;
+		private bool previewinvisible;
 		private bool water;
 		private bool blocksplayers;
 		private bool blocksfromabove;
 		private bool blocksfrombelow;
 
-		//mxd. Ignore Bottom Height?
 		private bool ignorebottomheight;
 
-		// Properties
 		public int Alpha { get { return alpha; } }
 		public SectorLevel Floor { get { return floor; } }
 		public SectorLevel Ceiling { get { return ceiling; } }
 		public Linedef Linedef { get { return linedef; } }
 		public Sector TargetSector { get { return data != null ? data.Sector : null; } }
 		public bool VavoomType { get { return vavoomtype; } }
-		public bool RenderInside { get { return renderinside; } } //mxd
-		public bool RenderAdditive { get { return renderadditive; } } //mxd
-		public bool IgnoreBottomHeight { get { return ignorebottomheight; } } //mxd
-		public bool Sloped3dFloor { get { return sloped3dfloor; } } //mxd
-		public bool ClipSidedefs { get { return clipsides; } } //mxd
+		public bool RenderInside { get { return renderinside; } }
+		public bool RenderAdditive { get { return renderadditive; } }
+		public bool IgnoreBottomHeight { get { return ignorebottomheight; } }
+		public bool Sloped3dFloor { get { return sloped3dfloor; } }
+		public bool ClipSidedefs { get { return clipsides; } }
 		public bool MergeTranslucentSides { get { return mergetranslucentsides; } }
-		public bool RenderSides { get { return rendersides; } }
+		public bool RenderSides { get { return alpha > 0 && (rendersides || (previewinvisible && !water)); } }
+		public bool RenderPlanes { get { return alpha > 0 && (renderplanes || (previewinvisible && !water)); } }
+		public bool Splat { get { return splat; } }
 		public bool IsWater { get { return water; } }
 		public bool BlocksPlayers { get { return blocksplayers; } }
 		public bool BlocksFromAbove { get { return blocksfromabove; } }
 		public bool BlocksFromBelow { get { return blocksfrombelow; } }
 
-		//mxd. 3D-Floor Flags
 		[Flags]
 		public enum Flags
 		{
@@ -90,7 +79,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ResetLighting = 1024,
 		}
 
-		//mxd. 3D-Floor Types
 		[Flags]
 		public enum FloorTypes
 		{
@@ -104,12 +92,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			InvertShootabilityRules = 32
 		}
 		
-		// Constructor
 		public Effect3DFloor(SectorData data, Linedef sourcelinedef) : base(data)
 		{
 			linedef = sourcelinedef;
 			
-			// New effect added: This sector needs an update!
 			if(data.Mode.VisualSectorExists(data.Sector))
 			{
 				BaseVisualSector vs = (BaseVisualSector)data.Mode.GetVisualSector(data.Sector);
@@ -117,24 +103,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This makes sure we are updated with the source linedef information
 		public override void Update()
 		{
 			SectorData sd = data.Mode.GetSectorData(linedef.Front.Sector);
 			if(!sd.Updated) sd.Update();
 			sd.AddUpdateSector(data.Sector, true);
-
-			if(floor == null)
-			{
-				floor = new SectorLevel(sd.Floor);
-				data.AddSectorLevel(floor);
-			}
-
-			if(ceiling == null)
-			{
-				ceiling = new SectorLevel(sd.Ceiling);
-				data.AddSectorLevel(ceiling);
-			}
 
 			alpha = 255;
 			vavoomtype = false;
@@ -143,12 +116,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ignorebottomheight = false;
 			mergetranslucentsides = false;
 			rendersides = true;
+			renderplanes = true;
+			splat = false;
 			water = false;
 			blocksplayers = false;
 			blocksfromabove = false;
 			blocksfrombelow = false;
 
 			string actionid = General.Map.Config.LinedefActions[linedef.Action].Id.ToLowerInvariant();
+			bool exists = true;
 			switch (actionid)
 			{
 				case "srb2_fofsolid":
@@ -156,7 +132,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					blocksfromabove = blocksplayers && (linedef.Args[4] & 1) == 0;
 					blocksfrombelow = blocksplayers && (linedef.Args[4] & 2) == 0;
 					mergetranslucentsides = true;
+					renderplanes = (linedef.Args[3] & 1) == 0;
 					rendersides = (linedef.Args[3] & 2) == 0;
+					splat = (linedef.Args[3] & 32) != 0;
 					alpha = General.Clamp(linedef.Args[1], 0, 255);
 					renderinside = (linedef.Args[3] & 4) == 4;
 					renderadditive = linedef.Args[2] == 1;
@@ -202,12 +180,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderadditive = linedef.Args[2] == 1;
 					break;
 				case "srb2_fofcustom":
-					blocksplayers = (linedef.Args[3] & 3) == 3;
-					blocksfromabove = blocksplayers && (linedef.Args[3] & 67108864) == 0;
-					blocksfrombelow = blocksplayers && (linedef.Args[3] & 33554432) == 0;
-					mergetranslucentsides = (linedef.Args[3] & 256) == 256; // Cut extra walls
+					var fofFlags = (SRB2FofFlags)linedef.Args[3];
+					exists = (fofFlags & SRB2FofFlags.Exists) != 0;
+					blocksplayers = exists && (fofFlags & SRB2FofFlags.BlockPlayer) != 0;
+					blocksfromabove = blocksplayers && (fofFlags & SRB2FofFlags.IntangibleFromAbove) == 0;
+					blocksfrombelow = blocksplayers && (fofFlags & SRB2FofFlags.IntangibleFromBelow) == 0;
+					rendersides = exists && (fofFlags & SRB2FofFlags.RenderSides) != 0;
+					renderplanes = exists && (fofFlags & SRB2FofFlags.RenderPlanes) != 0;
+					water = exists && (fofFlags & SRB2FofFlags.Swimmable) != 0;
+					mergetranslucentsides = !water && (fofFlags & SRB2FofFlags.CutExtra) != 0;
+					splat = (fofFlags & SRB2FofFlags.Splat) != 0;
 					alpha = General.Clamp(linedef.Args[1], 0, 255);
-					renderinside = (linedef.Args[3] & 1024) == 1024;
+					renderinside = (fofFlags & SRB2FofFlags.BothPlanes) != 0;
 					renderadditive = linedef.Args[2] == 1;
 					break;
 				case "sector_set3dfloor":
@@ -216,10 +200,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						|| (linedef.Args[1] & 3) == (int)FloorTypes.Solid;
 					blocksfromabove = blocksfrombelow = blocksplayers;
 					mergetranslucentsides = vavoomtype || (linedef.Args[1] & 3) == (int)FloorTypes.Solid;
-					// For non-vavoom types, we must switch the level types
 					if (!vavoomtype)
 					{
-						//mxd. check for Swimmable/RenderInside/RenderAdditive flags
 						renderadditive = (linedef.Args[2] & (int)Flags.RenderAdditive) == (int)Flags.RenderAdditive;
 						renderinside = ((((linedef.Args[1] & (int)FloorTypes.Swimmable) == (int)FloorTypes.Swimmable) && (linedef.Args[1] & (int)FloorTypes.NonSolid) != (int)FloorTypes.NonSolid))
 									  || ((linedef.Args[1] & (int)FloorTypes.RenderInside) == (int)FloorTypes.RenderInside);
@@ -234,17 +216,33 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					break;
 			}
 
-			// SRB2 deliberately gives several FOF types no visible surfaces. Show those
-			// volumes at the user's editor-only opacity while previews are enabled, including
-			// zero-alpha variants and the invisible Mario block. The source action and
-			// arguments remain untouched, so testing the map still matches SRB2.
 			bool invisiblemarioblock = actionid == "srb2_fofsolidopaque"
 				&& linedef.Action == 250 && linedef.Args[1] == 2;
-			if(General.Settings.SRB2RenderingEffects
-				&& actionid.StartsWith("srb2_fof", StringComparison.Ordinal)
-				&& (alpha == 0 || invisiblemarioblock))
+			if(invisiblemarioblock) alpha = 0;
+			previewinvisible = exists && alpha == 0
+				&& actionid.StartsWith("srb2_fof", StringComparison.Ordinal);
+			if(previewinvisible) alpha = linedef.GetSRB2InvisibleFOFPreviewAlpha();
+
+			if(floor == null)
 			{
-				alpha = linedef.GetSRB2InvisibleFOFPreviewAlpha();
+				floor = new SectorLevel(sd.Floor);
+				ceiling = new SectorLevel(sd.Ceiling);
+			}
+
+			bool needlevels = alpha > 0 || (actionid != "srb2_foffog" && actionid != "srb2_fofintangibleinvisible");
+			if(needlevels != levelsadded)
+			{
+				if(needlevels)
+				{
+					data.AddSectorLevel(floor);
+					data.AddSectorLevel(ceiling);
+				}
+				else
+				{
+					data.LightLevels.Remove(floor);
+					data.LightLevels.Remove(ceiling);
+				}
+				levelsadded = needlevels;
 			}
 
 			if (!vavoomtype)
@@ -254,10 +252,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				floor.type = SectorLevelType.Floor;
 				floor.plane = sd.Ceiling.plane.GetInverted();
 				ceiling.type = SectorLevelType.Ceiling;
-				ceiling.plane = (ignorebottomheight ? sd.Ceiling.plane : sd.Floor.plane.GetInverted()); //mxd. Use upper plane when "ignorebottomheight" flag is set
+				ceiling.plane = (ignorebottomheight ? sd.Ceiling.plane : sd.Floor.plane.GetInverted());
 
-				// A 3D floor's color is always that of the sector it is placed in
-				// (unless it's affected by glow) - mxd
 				if (sd.CeilingGlow == null || !sd.CeilingGlow.Fullbright) floor.color = 0;
 			}
 			else
@@ -267,23 +263,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				ceiling.type = SectorLevelType.Floor;
 				ceiling.plane = sd.Floor.plane;
 
-				// A 3D floor's color is always that of the sector it is placed in
-				// (unless it's affected by glow) - mxd
 				if (sd.FloorGlow == null || !sd.FloorGlow.Fullbright) ceiling.color = 0;
 			}
 
-			//mxd
-			clipsides = (!renderinside && !renderadditive && alpha > 254 && !ignorebottomheight);
+			clipsides = !splat && !previewinvisible && (renderplanes || rendersides)
+				&& !renderinside && !renderadditive && alpha > 254 && !ignorebottomheight;
 
-			// Apply alpha
 			floor.alpha = alpha;
 			ceiling.alpha = alpha;
 
-			//mxd
 			floor.extrafloor = this;
 			ceiling.extrafloor = this;
 			floor.splitsides = !clipsides;
-			ceiling.splitsides = (!clipsides && !ignorebottomheight); // if "ignorebottomheight" flag is set, both ceiling and floor will be at the same level and sidedef clipping with floor level will fail resulting in incorrect light props transfer in some cases
+			ceiling.splitsides = (!clipsides && !ignorebottomheight);
 
 			sloped3dfloor = false;
 
@@ -314,18 +306,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					disablelighting = (linedef.Args[3] & 16) == 16;
 					break;
 				case "srb2_fofcustom":
-					disablelighting = (linedef.Args[3] & 64) == 64;
-					restrictlighting = (linedef.Args[3] & 131072) == 131072;
+					disablelighting = ((SRB2FofFlags)linedef.Args[3] & SRB2FofFlags.NoShade) != 0;
+					restrictlighting = ((SRB2FofFlags)linedef.Args[3] & SRB2FofFlags.DoubleShadow) != 0;
 					break;
 				case "sector_set3dfloor":
-					// Do not adjust light? (works only for non-vavoom types)
 					if (!vavoomtype)
 					{
-						disablelighting = ((linedef.Args[2] & (int)Flags.DisableLighting) == (int)Flags.DisableLighting); //mxd
-						restrictlighting = ((linedef.Args[2] & (int)Flags.RestrictLighting) == (int)Flags.RestrictLighting); //mxd
-						floor.resetlighting = ((linedef.Args[2] & (int)Flags.ResetLighting) == (int)Flags.ResetLighting); //mxd
+						disablelighting = ((linedef.Args[2] & (int)Flags.DisableLighting) == (int)Flags.DisableLighting);
+						restrictlighting = ((linedef.Args[2] & (int)Flags.RestrictLighting) == (int)Flags.RestrictLighting);
+						floor.resetlighting = ((linedef.Args[2] & (int)Flags.ResetLighting) == (int)Flags.ResetLighting);
 					}
-					//mxd. Check slopes, cause GZDoom can't handle sloped translucent 3d floors...
 					sloped3dfloor = ((alpha < 255 || renderadditive) &&
 									 (Angle2D.RadToDeg(ceiling.plane.Normal.GetAngleZ()) != 270 ||
 									  Angle2D.RadToDeg(floor.plane.Normal.GetAngleZ()) != 90));
@@ -334,18 +324,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if (disablelighting || restrictlighting)
 			{
-				floor.restrictlighting = restrictlighting; //mxd
-				floor.disablelighting = disablelighting; //mxd
+				floor.restrictlighting = restrictlighting;
+				floor.disablelighting = disablelighting;
 
-				if (disablelighting) //mxd
+				if (disablelighting)
 				{
 					floor.color = 0;
 					floor.brightnessbelow = -1;
 					floor.colorbelow = PixelColor.FromInt(0);
 				}
 
-				ceiling.disablelighting = disablelighting; //mxd
-				ceiling.restrictlighting = restrictlighting; //mxd
+				ceiling.disablelighting = disablelighting;
+				ceiling.restrictlighting = restrictlighting;
 
 				ceiling.color = 0;
 				ceiling.brightnessbelow = -1;

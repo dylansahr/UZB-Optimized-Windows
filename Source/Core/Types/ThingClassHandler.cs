@@ -52,10 +52,9 @@ namespace CodeImp.DoomBuilder.Types
 		{
 			int tid = 0;
 			
-			// Find the thing with this class name
 			foreach(ThingTypeInfo t in General.Map.Data.ThingTypes)
 			{
-				if((string.Compare(t.ClassName, value, true) == 0)) //mxd
+				if((string.Compare(t.ClassName, value, true) == 0))
 				{
 					tid = t.Index;
 					break;
@@ -65,9 +64,8 @@ namespace CodeImp.DoomBuilder.Types
 			ThingBrowserForm f = new ThingBrowserForm(tid);
 			if(f.ShowDialog(Form.ActiveForm) == DialogResult.OK) 
 			{
-				// Find the class name for this thing
 				ThingTypeInfo t = General.Map.Data.GetThingInfo(f.SelectedType);
-				this.value = !string.IsNullOrEmpty(t.ClassName) ? t.ClassName : ""; //mxd
+				this.value = !string.IsNullOrEmpty(t.ClassName) ? t.ClassName : "";
 			}
 			
 			f.Dispose();

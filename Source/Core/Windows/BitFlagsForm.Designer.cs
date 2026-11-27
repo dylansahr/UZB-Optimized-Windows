@@ -34,9 +34,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupoptions = new System.Windows.Forms.GroupBox();
 			this.groupoptions.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// options
-			// 
 			this.options.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -47,9 +44,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.options.Size = new System.Drawing.Size(172, 145);
 			this.options.TabIndex = 0;
 			this.options.VerticalSpacing = 1;
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(105, 188);
@@ -59,9 +53,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(12, 188);
 			this.apply.Name = "apply";
@@ -70,9 +61,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// groupoptions
-			// 
 			this.groupoptions.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -83,9 +71,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.groupoptions.TabIndex = 3;
 			this.groupoptions.TabStop = false;
 			this.groupoptions.Text = " Flags ";
-			// 
-			// BitFlagsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

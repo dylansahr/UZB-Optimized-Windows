@@ -37,9 +37,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button6 = new System.Windows.Forms.RadioButton();
 			this.button7 = new System.Windows.Forms.RadioButton();
 			this.SuspendLayout();
-			// 
-			// button0
-			// 
 			this.button0.AutoSize = true;
 			this.button0.BackColor = System.Drawing.Color.Transparent;
 			this.button0.Location = new System.Drawing.Point(62, 33);
@@ -49,9 +46,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button0.TabIndex = 0;
 			this.button0.UseVisualStyleBackColor = false;
 			this.button0.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button1
-			// 
 			this.button1.AutoSize = true;
 			this.button1.BackColor = System.Drawing.Color.Transparent;
 			this.button1.Location = new System.Drawing.Point(54, 11);
@@ -61,9 +55,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button1.TabIndex = 1;
 			this.button1.UseVisualStyleBackColor = false;
 			this.button1.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button2
-			// 
 			this.button2.AutoSize = true;
 			this.button2.BackColor = System.Drawing.Color.Transparent;
 			this.button2.Location = new System.Drawing.Point(33, 3);
@@ -73,9 +64,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button2.TabIndex = 2;
 			this.button2.UseVisualStyleBackColor = false;
 			this.button2.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button3
-			// 
 			this.button3.AutoSize = true;
 			this.button3.BackColor = System.Drawing.Color.Transparent;
 			this.button3.Location = new System.Drawing.Point(11, 11);
@@ -85,9 +73,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button3.TabIndex = 3;
 			this.button3.UseVisualStyleBackColor = false;
 			this.button3.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button4
-			// 
 			this.button4.AutoSize = true;
 			this.button4.BackColor = System.Drawing.Color.Transparent;
 			this.button4.Location = new System.Drawing.Point(3, 33);
@@ -97,9 +82,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button4.TabIndex = 4;
 			this.button4.UseVisualStyleBackColor = false;
 			this.button4.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button5
-			// 
 			this.button5.AutoSize = true;
 			this.button5.BackColor = System.Drawing.Color.Transparent;
 			this.button5.Location = new System.Drawing.Point(11, 55);
@@ -109,9 +91,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button5.TabIndex = 5;
 			this.button5.UseVisualStyleBackColor = false;
 			this.button5.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button6
-			// 
 			this.button6.AutoSize = true;
 			this.button6.BackColor = System.Drawing.Color.Transparent;
 			this.button6.Location = new System.Drawing.Point(33, 63);
@@ -121,9 +100,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button6.TabIndex = 6;
 			this.button6.UseVisualStyleBackColor = false;
 			this.button6.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// button7
-			// 
 			this.button7.AutoSize = true;
 			this.button7.BackColor = System.Drawing.Color.Transparent;
 			this.button7.Location = new System.Drawing.Point(54, 55);
@@ -133,9 +109,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.button7.TabIndex = 7;
 			this.button7.UseVisualStyleBackColor = false;
 			this.button7.CheckedChanged += new System.EventHandler(this.button_CheckedChanged);
-			// 
-			// AngleControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackColor = System.Drawing.SystemColors.Control;

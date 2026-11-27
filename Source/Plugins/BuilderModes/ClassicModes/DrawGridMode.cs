@@ -18,9 +18,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Draw Grid Mode",
 			  SwitchAction = "drawgridmode",
-			  ButtonImage = "DrawGridMode.png", //mxd
-			  ButtonOrder = int.MinValue + 5, //mxd
-			  ButtonGroup = "000_drawing", //mxd
+			  ButtonImage = "DrawGridMode.png",
+			  ButtonOrder = int.MinValue + 5,
+			  ButtonGroup = "000_drawing",
 			  AllowCopyPaste = false,
 			  Volatile = true,
 			  Optional = false)]
@@ -41,7 +41,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Variables
 
-		// Settings
 		private int horizontalslices;
 		private int verticalslices;
 		private bool triangulate;
@@ -50,7 +49,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private InterpolationTools.Mode horizontalinterpolation;
 		private InterpolationTools.Mode verticalinterpolation;
 
-		// Drawing
 		private readonly List<DrawnVertex[]> gridpoints;
 		private HintLabel hintlabel;
 		
@@ -61,7 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private Vector2D start;
 		private Vector2D end;
 
-		// Interface
 		private DrawGridOptionsPanel panel;
 		private Docker docker;
 
@@ -86,13 +83,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Cursor.Current = Cursors.AppStarting;
 			General.Settings.FindDefaultDrawSettings();
 
-			// When we have a shape...
 			if(gridpoints.Count > 0) 
 			{
-				// Make undo for the draw
 				General.Map.UndoRedo.CreateUndo("Grid draw");
 
-				// Make an analysis and show info
 				string[] adjectives = new[]
 				{ "beautiful", "lovely", "romantic", "stylish", "cheerful", "comical",
 				  "awesome", "accurate", "adorable", "adventurous", "attractive", "cute",
@@ -108,60 +102,46 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					if(Tools.DrawLines(shape, true, BuilderPlug.Me.AutoAlignTextureOffsetsOnCreate))
 					{
-						// Update cached values after each step...
 						General.Map.Map.Update();
 
 						newsectors.AddRange(General.Map.Map.GetMarkedSectors(true));
 
-						// Snap to map format accuracy
 						General.Map.Map.SnapAllToAccuracy();
 
-						// Clear selection
 						General.Map.Map.ClearAllSelected();
 
-						//mxd. Outer sectors may require some splittin...
 						if(General.Settings.SplitJoinedSectors) Tools.SplitOuterSectors(General.Map.Map.GetMarkedLinedefs(true));
 
-						// Edit new sectors?
 						if(BuilderPlug.Me.EditNewSector && (newsectors.Count > 0))
 							General.Interface.ShowEditSectors(newsectors);
 
-						// Update the used textures
 						General.Map.Data.UpdateUsedTextures();
 
-						//mxd
 						General.Map.Renderer2D.UpdateExtraFloorFlag();
 
-						// Map is changed
 						General.Map.IsChanged = true;
 					}
 					else
 					{
-						// Drawing failed
-						// NOTE: I have to call this twice, because the first time only cancels this volatile mode
 						General.Map.UndoRedo.WithdrawUndo();
 						General.Map.UndoRedo.WithdrawUndo();
 					}
 				}
 			}
 
-			// Done
 			Cursor.Current = Cursors.Default;
 
 			if(continuousdrawing)
 			{
-				// Reset settings
 				points.Clear();
 				gridpoints.Clear();
 				labels.Clear();
 				drawingautoclosed = false;
 
-				// Redraw display
 				General.Interface.RedrawDisplay();
 			}
 			else
 			{
-				// Return to original mode
 				General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 			}
 		}
@@ -203,8 +183,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PixelColor stitchcolor = General.Colors.Highlight;
 			PixelColor losecolor = General.Colors.Selection;
 
-			// We WANT snaptogrid and DON'T WANT snaptonearest when lock to grid is enabled
-			snaptocardinaldirection = General.Interface.ShiftState && General.Interface.AltState; //mxd
+			snaptocardinaldirection = General.Interface.ShiftState && General.Interface.AltState;
 			snaptogrid = (snaptocardinaldirection || gridlockmode != GridLockMode.NONE || (General.Interface.ShiftState ^ General.Interface.SnapToGrid));
 			snaptonearest = (gridlockmode == GridLockMode.NONE && (General.Interface.CtrlState ^ General.Interface.AutoMerge));
 
@@ -215,7 +194,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			curp.pos = curp.pos.GetRotated(-General.Map.Grid.GridRotate);
 
-			// Render drawing lines
 			if(renderer.StartOverlay(true)) 
 			{
 				PixelColor color = snaptonearest ? stitchcolor : losecolor;
@@ -228,41 +206,34 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					Vector2D startrotated = start.GetRotated(General.Map.Grid.GridRotate);
 					Vector2D endrotated = end.GetRotated(General.Map.Grid.GridRotate);
 
-					// Rotate the shape to fit the grid rotation
 					foreach (Vector2D[] shape in shapes)
 					{
 						for(int i=0; i < shape.Length; i++)
 							shape[i] = shape[i].GetRotated(General.Map.Grid.GridRotate);
 					}
 
-					// Render guidelines
 					if(showguidelines)
 						RenderGuidelines(startrotated, endrotated, General.Colors.Guideline.WithAlpha(80), -General.Map.Grid.GridRotate);
 
-					//render shape
 					foreach(Vector2D[] shape in shapes) 
 					{
 						for(int i = 1; i < shape.Length; i++)
 						renderer.RenderLine(shape[i - 1], shape[i], LINE_THICKNESS, color, true);
 					}
 
-					//vertices
 					foreach(Vector2D[] shape in shapes) 
 					{
 						for(int i = 0; i < shape.Length; i++)
 							renderer.RenderRectangleFilled(new RectangleF((float)(shape[i].x - vsize), (float)(shape[i].y - vsize), vsize * 2.0f, vsize * 2.0f), color, true);
 					}
 
-					//and labels
 					if(width == 0 || height == 0)
 					{
-						// Render label for line
 						labels[0].Move(startrotated, endrotated);
 						renderer.RenderText(labels[0].TextLabel);
 					}
 					else
 					{
-						// Render labels for grid
 						Vector2D[] labelCoords = { startrotated, new Vector2D(end.x, start.y).GetRotated(General.Map.Grid.GridRotate), endrotated, new Vector2D(start.x, end.y).GetRotated(General.Map.Grid.GridRotate), startrotated };
 
 						for (int i = 1; i < 5; i++)
@@ -272,7 +243,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 					}
 
-					//render hint
 					if(horizontalslices > 1 || verticalslices > 1) 
 					{
 						string text = "H: " + (slicesH - 1) + "; V: " + (slicesV - 1);
@@ -286,19 +256,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				} 
 				else 
 				{
-					// Render vertex at cursor
 					renderer.RenderRectangleFilled(new RectangleF((float)(curvertexpos.x - vsize), (float)(curvertexpos.y - vsize), vsize * 2.0f, vsize * 2.0f), color, true);
 				}
 
-				// Done
 				renderer.Finish();
 			}
 
-			// Done
 			renderer.Present();
 		}
 
-		// This draws a point at a specific location
 		override public bool DrawPointAt(Vector2D pos, bool stitch, bool stitchline) 
 		{
 			if(pos.x < General.Map.Config.LeftBoundary || pos.x > General.Map.Config.RightBoundary ||
@@ -307,25 +273,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			DrawnVertex newpoint = new DrawnVertex();
 			newpoint.pos = pos.GetRotated(-General.Map.Grid.GridRotate);
-			newpoint.stitch = true; //stitch
+			newpoint.stitch = true;
 			newpoint.stitchline = stitchline;
 			points.Add(newpoint);
 
 			if(points.Count == 1) 
 			{ 
-				// Add labels
 				labels.AddRange(new[] { new LineLengthLabel(false, true), new LineLengthLabel(false, true), new LineLengthLabel(false, true), new LineLengthLabel(false, true) });
 				hintlabel = new HintLabel(General.Colors.InfoLine);
 				Update();
 			} 
 			else if(points[0].pos == points[1].pos) 
 			{
-				// Nothing is drawn
 				FinishDraw();
 			} 
 			else 
 			{
-				// Create vertices for final shape.
 				UpdateReferencePoints(points[0], newpoint);
 				List<Vector2D[]> shapes = GetShapes(start, end);
 
@@ -335,7 +298,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					for(int i = 0; i < shape.Length; i++)
 					{
 						newpoint = new DrawnVertex {
-							pos = shape[i].GetRotated(General.Map.Grid.GridRotate), // Take grid rotation into account
+							pos = shape[i].GetRotated(General.Map.Grid.GridRotate),
 							stitch = true,
 							stitchline = stitchline
 						};
@@ -352,10 +315,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private List<Vector2D[]> GetShapes(Vector2D s, Vector2D e) 
 		{
-			// No shape
 			if(s == e) return new List<Vector2D[]>();
 
-			// Setup slices. Need to do some extra mathy stuff the make sure the rotated grid is taken into account
 			switch(gridlockmode)
 			{
 				case GridLockMode.NONE:
@@ -379,7 +340,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					break;
 			}
 
-			// Create a segmented line
 			List<Vector2D[]> shapes;
 			if(width == 0 || height == 0)
 			{
@@ -407,11 +367,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					return shapes;
 				}
 
-				// Create a line
 				return new List<Vector2D[]> {new[] {s, e}};
 			}
 
-			// Create grid shape
 			List<Vector2D> rect = new List<Vector2D> { s, new Vector2D(s.x, e.y), e, new Vector2D(e.x, s.y), s };
 			if(slicesH == 1 && slicesV == 1) 
 			{
@@ -419,7 +377,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return new List<Vector2D[]> { rect.ToArray() };
 			}
 
-			// Create blocks
 			shapes = new List<Vector2D[]> { rect.ToArray() };
 			RectangleF[,] blocks = new RectangleF[slicesH, slicesV];
 			for(int w = 0; w < slicesH; w++) 
@@ -434,7 +391,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Add subdivisions
 			if(slicesH > 1) 
 			{
 				for(int w = 1; w < slicesH; w++) 
@@ -452,7 +408,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Triangulate?
 			if(triangulate) 
 			{
 				bool startflip = ((int)Math.Round(((s.x + e.y) / General.Map.Grid.GridSizeF) % 2) == 0);
@@ -478,13 +433,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return shapes;
 		}
 
-		// Update bottom-left and top-right points, which define drawing shape
 		private void UpdateReferencePoints(DrawnVertex p1, DrawnVertex p2) 
 		{
 			if(!p1.pos.IsFinite() || !p2.pos.IsFinite()) return;
 
-			// If relative interpolation is enabled the interpolation will use the point where the drawing
-			// started as the origin, not always the top left corner
 			if (relativeinterpolation)
 			{
 				start.x = p1.pos.x;
@@ -528,7 +480,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected override void SetupInterface()
 		{
-			// Load stored settings
 			triangulate = General.Settings.ReadPluginSetting("drawgridmode.triangulate", false);
 			gridlockmode = (GridLockMode)General.Settings.ReadPluginSetting("drawgridmode.gridlockmode", 0);
 			horizontalslices = Math.Max(General.Settings.ReadPluginSetting("drawgridmode.horizontalslices", 3), 1);
@@ -537,7 +488,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			horizontalinterpolation = (InterpolationTools.Mode)General.Settings.ReadPluginSetting("drawgridmode.horizontalinterpolation", 0);
 			verticalinterpolation = (InterpolationTools.Mode)General.Settings.ReadPluginSetting("drawgridmode.verticalinterpolation", 0);
 			
-			// Create and setup settings panel
 			panel = new DrawGridOptionsPanel();
 			panel.MaxHorizontalSlices = (int)General.Map.FormatInterface.MaxCoordinate;
 			panel.MaxVerticalSlices = (int)General.Map.FormatInterface.MaxCoordinate;
@@ -554,7 +504,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			panel.OnShowGuidelinesChanged += OnShowGuidelinesChanged;
 			panel.OnRelativeInterpolationChanged += OnRelativeInterpolationChanged;
 
-			// Needs to be set after adding the OnContinuousDrawingChanged event...
 			panel.ContinuousDrawing = General.Settings.ReadPluginSetting("drawgridmode.continuousdrawing", false);
 			panel.ShowGuidelines = General.Settings.ReadPluginSetting("drawgridmode.showguidelines", false);
 			panel.RelativeInterpolation = relativeinterpolation;
@@ -562,7 +511,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected override void AddInterface()
 		{
-			// Add docker
 			docker = new Docker("drawgrid", "Draw Grid", panel);
 			General.Interface.AddDocker(docker, true);
 			General.Interface.SelectDocker(docker);
@@ -570,7 +518,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected override void RemoveInterface()
 		{
-			// Store settings
 			General.Settings.WritePluginSetting("drawgridmode.triangulate", triangulate);
 			General.Settings.WritePluginSetting("drawgridmode.gridlockmode", (int)gridlockmode);
 			General.Settings.WritePluginSetting("drawgridmode.horizontalslices", horizontalslices);
@@ -581,7 +528,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Settings.WritePluginSetting("drawgridmode.continuousdrawing", panel.ContinuousDrawing);
 			General.Settings.WritePluginSetting("drawgridmode.showguidelines", panel.ShowGuidelines);
 
-			// Remove docker
 			General.Interface.RemoveDocker(docker);
 			panel.Dispose();
 			panel = null;

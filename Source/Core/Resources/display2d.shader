@@ -2,11 +2,6 @@ uniforms
 {
 	mat4 projection;
 
-	// Render settings
-	// x = texel width
-	// y = texel height
-	// z = FSAA blend factor
-	// w = transparency
 	vec4 rendersettings;
 	float desaturation;
 
@@ -21,7 +16,6 @@ functions
 		return mix(texel, vec3(gray), desaturation);
 	}
 
-	// This blends the max of 2 pixels
 	vec4 addcolor(vec4 c1, vec4 c2)
 	{
 		return vec4(
@@ -89,10 +83,8 @@ shader display2d_fsaa extends display2d_normal
 	{
 		vec4 c = texture(texture1, v2f.UV);
 	
-		// If this pixel is not drawn on...
 		if(c.a < 0.1)
 		{
-			// Mix the colors of nearby pixels
 			vec4 n = vec4(0.0);
 			n = addcolor(n, texture(texture1, vec2(v2f.UV.x + rendersettings.x, v2f.UV.y)));
 			n = addcolor(n, texture(texture1, vec2(v2f.UV.x - rendersettings.x, v2f.UV.y)));

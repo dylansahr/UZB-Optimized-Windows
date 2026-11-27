@@ -144,7 +144,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				sector.SetFloorTexture(value);
 
-				// Make sure to update the used textures, so that they are shown immediately
 				General.Map.Data.UpdateUsedTextures();
 			}
 		}
@@ -168,7 +167,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				sector.SetCeilTexture(value);
 
-				// Make sure to update the used textures, so that they are shown immediately
 				General.Map.Data.UpdateUsedTextures();
 			}
 		}
@@ -192,7 +190,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 				sector.Selected = value;
 
-				// Make update lines selection
 				foreach (Sidedef sd in sector.Sidedefs)
 				{
 					bool front, back;
@@ -240,7 +237,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 				{
 					sector.Selected = value;
 
-					// Make update lines selection
 					foreach (Sidedef sd in sector.Sidedefs)
 					{
 						bool front, back;
@@ -321,7 +317,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 				{
 					sector.Selected = value;
 
-					// Make update lines selection
 					foreach (Sidedef sd in sector.Sidedefs)
 					{
 						bool front, back;
@@ -409,16 +404,13 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 					o.Add(kvp.Key, kvp.Value);
 				}
 
-				// Create event that gets called when a property is changed. This sets the flag
 				((INotifyPropertyChanged)eo).PropertyChanged += new PropertyChangedEventHandler((sender, ea) => {
 					PropertyChangedEventArgs pcea = ea as PropertyChangedEventArgs;
 					IDictionary<string, object> so = sender as IDictionary<string, object>;
 
-					// Only allow known flags to be set
 					if (!General.Map.Config.SectorFlags.Keys.Contains(pcea.PropertyName))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag name '" + pcea.PropertyName + "' is not valid.");
 
-					// New value must be bool
 					if (!(so[pcea.PropertyName] is bool))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag values must be bool.");
 
@@ -650,34 +642,27 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			if (sector.IsDisposed)
 				return;
 
-			// Taken right from SectorsMode.DeleteItem()
 			List<Linedef> lines = new List<Linedef>(sector.Sidedefs.Count);
 			foreach (Sidedef side in sector.Sidedefs) lines.Add(side.Line);
 
 			General.Map.Map.BeginAddRemove();
 
-			// Dispose the sector
 			sector.Dispose();
 
-			// Check all the lines
 			for (int i = lines.Count - 1; i >= 0; i--)
 			{
-				// If the line has become orphaned, remove it
 				if ((lines[i].Front == null) && (lines[i].Back == null))
 				{
-					// Remove line
 					lines[i].Dispose();
 				}
 				else
 				{
-					// If the line only has a back side left, flip the line and sides
 					if ((lines[i].Front == null) && (lines[i].Back != null))
 					{
 						lines[i].FlipVertices();
 						lines[i].FlipSidedefs();
 					}
 
-					//mxd. Check textures.
 					if (lines[i].Front.MiddleRequired() && lines[i].Front.LongMiddleTexture == MapSet.EmptyLongName)
 					{
 						if (lines[i].Front.LongHighTexture != MapSet.EmptyLongName)
@@ -690,10 +675,8 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 						}
 					}
 
-					//mxd. Do we still need high/low textures?
 					lines[i].Front.RemoveUnneededTextures(false);
 
-					// Update sided flags
 					lines[i].ApplySidedFlags();
 				}
 			}
@@ -710,10 +693,8 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			if (sector.IsDisposed)
 				throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Sector is disposed, the getTriangles method can not be accessed.");
 
-			// Updating the cache will also triangulate the sector (if necessary)
 			sector.UpdateCache();
 
-			// The triangles are stored in a flat list of Vector2D, so there should always be a multiple of 3 Vector2D
 			if(sector.Triangles.Vertices.Count % 3 != 0)
 				throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Sector triangle vertices is not a multiple of 3.");
 
@@ -864,8 +845,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			if (sector.Tags.Contains(tag))
 				return false;
 
-			// We have to take the detour by creating a new list and assigning that because otherwise the
-			// BeforePropsChange will not be triggered
 			List<int> tags = new List<int>(sector.Tags);
 			tags.Add(tag);
 			tags.Remove(0);
@@ -884,13 +863,10 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 		{
 			if(sector.Tags.Contains(tag))
 			{
-				// If it's the only tag just set it to 0, otherwise remove the tag completely
 				if (sector.Tags.Count == 1)
 					sector.Tag = 0;
 				else
 				{
-					// We have to take the detour by creating a new list and assigning that because otherwise the
-					// BeforePropsChange will not be triggered
 					List<int> tags = new List<int>(sector.Tags);
 					tags.Remove(tag);
 					sector.Tags = tags;

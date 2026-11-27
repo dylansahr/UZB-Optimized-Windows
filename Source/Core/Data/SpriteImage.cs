@@ -24,7 +24,7 @@ using System.IO;
 
 namespace CodeImp.DoomBuilder.Data
 {
-	public interface ISpriteImage //mxd
+	public interface ISpriteImage
 	{
 		int OffsetX { get; }
 		int OffsetY { get; }
@@ -34,17 +34,14 @@ namespace CodeImp.DoomBuilder.Data
 	{
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal SpriteImage(string name)
 		{
-			// Initialize
 			SetName(name);
 
 			texturenamespace = TextureNamespace.SPRITE;
 
             AllowUnload = false;
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -52,30 +49,24 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		// This loads the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
-            // Get the lump data stream
             Bitmap bitmap = null;
             string error = null;
-			string spritelocation = string.Empty; //mxd
+			string spritelocation = string.Empty;
 			Stream lumpdata = General.Map.Data.GetSpriteData(Name, ref spritelocation);
 			if(lumpdata != null)
 			{
-				// Get a reader for the data
 				bitmap = ImageDataFormat.TryLoadImage(lumpdata, ImageDataFormat.DOOMPICTURE, General.Map.Data.Palette, out offsetx, out offsety);
 				if(bitmap == null)
 				{
-					// Data is in an unknown format!
 					error = "Sprite lump \"" + Path.Combine(spritelocation, Name) + "\" data format could not be read. Does this lump contain valid picture data at all?";
 				}
 					
-				// Done
                 lumpdata.Close();
 			}
 			else
 			{
-				// Missing a patch lump!
 				error = "Missing sprite lump \"" + Name + "\". Forgot to include required resources?";
 			}
 
@@ -84,7 +75,6 @@ namespace CodeImp.DoomBuilder.Data
                 scale.x = 1.0f;
                 scale.y = 1.0f;
 
-                // Set the offset if the offset was not given
                 if ((offsetx == int.MinValue) || (offsety == int.MinValue))
                 {
 					offsetx = offsety = 0;

@@ -7,10 +7,8 @@ using System.Drawing;
 
 namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 {
-	// This is a 64x64 tile in map space which holds the point data results.
 	internal class Tile
 	{
-		// Constants
 		public const int TILE_SIZE = 64;
 		public static readonly int[] STATS_COMPRESSOR = new[] { 1, 2, 1, 160 };
 		public const uint POINT_MAXRANGE = 254;
@@ -19,20 +17,15 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 		public const byte POINT_OVERFLOW_B = 0xFE;
 		public const byte POINT_VOID_B = 0xFF;
 		
-		// Members
 		private Point position;
 		private uint[][] points;
 		private int nextindex;
 		
-		// Properties
 		public Point Position { get { return position; } }
 		public bool IsComplete { get { return nextindex == (TILE_SIZE * TILE_SIZE); } }
 
-		// Constructor
 		public Tile(Point lefttoppos)
 		{
-			// Make the jagged array
-			// I use a jagged array because, allegedly, it performs better than a multidimensional array.
 			points = new uint[TILE_SIZE][];
 			for(int y = 0; y < TILE_SIZE; y++)
 				points[y] = new uint[TILE_SIZE];
@@ -40,7 +33,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			position = lefttoppos;
 		}
 
-		// This receives a processed point
 		public void StorePointData(PointData pd)
 		{
 			uint t;
@@ -71,7 +63,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			FillPoints(ref pd.point, t);
 		}
 
-		// This fills points with the given tile data over the specified granularity
 		private void FillPoints(ref TilePoint p, uint t)
 		{
 			int xs = p.x - position.X;
@@ -83,7 +74,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 					points[y][x] = t;
 		}
 
-		// This composes point values
 		private static uint MakePointValue(uint vp, uint ds, uint ss, uint op)
 		{
 			unchecked
@@ -92,7 +82,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			}
 		}
 
-		// This returns a point value for the heatmap
 		public byte GetHeatmapByte(int x, int y, int stat)
 		{
 			byte b = GetPointByte(x, y, stat);
@@ -101,7 +90,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			return b;
 		}
 
-		// This returns a point value
 		public byte GetPointByte(int x, int y, int stat)
 		{
 			unchecked
@@ -111,14 +99,12 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			}
 		}
 		
-		// This returns a point value
 		public int GetPointValue(int x, int y, int stat)
 		{
 			byte b = GetPointByte(x, y, stat);
 			return b * STATS_COMPRESSOR[stat];
 		}
 
-		// This returns the next point to process
 		public TilePoint GetNextPoint()
 		{
 			TilePoint p = PointByIndex(nextindex++);
@@ -127,7 +113,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			return p;
 		}
 
-		// Returns a position by index
 		private static TilePoint PointByIndex(int index)
 		{
 			#if DEBUG
@@ -137,7 +122,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 
 			TilePoint p;
 			
-			// Would be nicer if this could be done without branching or looping...
 			if(index == 0) p.granularity = 64;
 			else if(index < 4) p.granularity = 32;
 			else if(index < 16) p.granularity = 16;
@@ -146,13 +130,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			else if(index < 1024) p.granularity = 2;
 			else p.granularity = 1;
 			
-			// this is a "butterfly" style sequence, which begins like:
-			//    ( 0  0)  (32 32)  ( 0 32)  (32  0)
-			//    (16 16)  (48 48)  (16 48)  (48 16)
-			//    ( 0 16)  (32 48)  ( 0 48)  (32 16)
-			//    (16  0)  (48 32)  (16 32)  (48  0)
-			//    ( 8  8)  (40 40)  ( 8 40)  (40  8)
-			//    etc....
 
 			p.x = (index & 1) << 5;
 			p.y = (((index >> 1) ^ index) & 1) << 5;

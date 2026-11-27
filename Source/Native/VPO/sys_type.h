@@ -21,7 +21,6 @@
 #ifndef __SYS_TYPE_H__
 #define __SYS_TYPE_H__
 
-// basic types
 
 typedef char  s8_t;
 typedef short s16_t;
@@ -33,7 +32,5 @@ typedef unsigned int   u32_t;
 
 typedef u8_t byte;
 
-#endif  /* __SYS_TYPE_H__ */
+#endif
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab

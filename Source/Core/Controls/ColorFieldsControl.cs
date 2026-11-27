@@ -98,7 +98,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void bReset_Click(object sender, EventArgs e) 
 		{
-			cpColor.Focus(); // Otherwise the focus will go to cpColor's textbox, which is not what we want
+			cpColor.Focus();
 			cpColor.Color = PixelColor.FromInt(defaultvalue).WithAlpha(255);
 			cpColor_ColorChanged(this, EventArgs.Empty);
 		}

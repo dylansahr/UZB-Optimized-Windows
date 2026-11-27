@@ -72,7 +72,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			ceiling.Enabled = cbOverrideCeilingTexture.Checked;
 			General.Map.Options.OverrideCeilingTexture = cbOverrideCeilingTexture.Checked;
 
-			// If we don't set the default texture here it'll not be set until a different texture is selected
 			if (ceiling.Enabled)
 				General.Map.Options.DefaultCeilingTexture = ceiling.TextureName;
 
@@ -84,7 +83,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			floor.Enabled = cbOverrideFloorTexture.Checked;
 			General.Map.Options.OverrideFloorTexture = cbOverrideFloorTexture.Checked;
 
-			// If we don't set the default texture here it'll not be set until a different texture is selected
 			if (floor.Enabled)
 				General.Map.Options.DefaultFloorTexture = floor.TextureName;
 
@@ -96,7 +94,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			top.Enabled = cbOverrideTopTexture.Checked;
 			General.Map.Options.OverrideTopTexture = cbOverrideTopTexture.Checked;
 
-			// If we don't set the default texture here it'll not be set until a different texture is selected
 			if (top.Enabled)
 				General.Map.Options.DefaultTopTexture = top.TextureName;
 
@@ -108,7 +105,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			middle.Enabled = cbOverrideMiddleTexture.Checked;
 			General.Map.Options.OverrideMiddleTexture = cbOverrideMiddleTexture.Checked;
 
-			// If we don't set the default texture here it'll not be set until a different texture is selected
 			if (middle.Enabled)
 				General.Map.Options.DefaultWallTexture = middle.TextureName;
 
@@ -120,7 +116,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 			bottom.Enabled = cbOverrideBottomTexture.Checked;
 			General.Map.Options.OverrideBottomTexture = cbOverrideBottomTexture.Checked;
 
-			// If we don't set the default texture here it'll not be set until a different texture is selected
 			if (bottom.Enabled)
 				General.Map.Options.DefaultBottomTexture = bottom.TextureName;
 
@@ -210,7 +205,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 			foreach(Sector s in sectors) s.SetCeilTexture(ceiling.TextureName);
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 
@@ -229,7 +223,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 			foreach(Sector s in sectors) s.SetFloorTexture(floor.TextureName);
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 
@@ -252,7 +245,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				if(l.Back != null && l.Back.HighRequired()) l.Back.SetTextureHigh(top.TextureName);
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 		}
@@ -272,7 +264,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				if(l.Back != null && l.Back.MiddleRequired()) l.Back.SetTextureMid(middle.TextureName);
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 		}
@@ -292,7 +283,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				if(l.Back != null && l.Back.LowRequired()) l.Back.SetTextureLow(bottom.TextureName);
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 		}
@@ -301,15 +291,12 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		{
 			ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
 
-			//if we have selected sectors - fill their textures
 			if(sectors.Count > 0) 
 			{
-				//make undo
 				General.Map.UndoRedo.CreateUndo("Fill all textures for " + sectors.Count + (sectors.Count > 1 ? " sectors" : " sector"));
 
 				foreach(Sector s in sectors) 
 				{
-					//fill sidedefs
 					foreach(Sidedef side in s.Sidedefs) 
 					{
 						if(top.Enabled && side.HighRequired()) side.SetTextureHigh(top.TextureName);
@@ -317,20 +304,17 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 						if(bottom.Enabled && side.LowRequired()) side.SetTextureLow(bottom.TextureName);
 					}
 
-					//fill flats
 					if(floor.Enabled) s.SetFloorTexture(floor.TextureName);
 					if(ceiling.Enabled) s.SetCeilTexture(ceiling.TextureName);
 				}
 			} 
-			else //if we don't - fill linedef textures
+			else
 			{ 
 				ICollection<Linedef> lines = General.Map.Map.GetSelectedLinedefs(true);
 				if(lines.Count == 0) return;
 
-				//make undo
 				General.Map.UndoRedo.CreateUndo("Fill all textures for " + lines.Count + (lines.Count > 1 ? " linedefs" : " linedef"));
 
-				//fill textures
 				foreach(Linedef l in lines) 
 				{
 					if(top.Enabled) 
@@ -351,11 +335,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				}
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 
-			// Update entire display
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 		}
@@ -375,11 +357,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 			foreach(Sector s in sectors) s.SetCeilTexture("-");
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 
-			// Update entire display
 			General.Map.Map.Update();
 			if(General.Map.Renderer2D.ViewMode == Rendering.ViewMode.CeilingTextures)
 				General.Interface.RedrawDisplay();
@@ -396,11 +376,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 			foreach(Sector s in sectors) s.SetFloorTexture("-");
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 
-			// Update entire display
 			General.Map.Map.Update();
 			if(General.Map.Renderer2D.ViewMode == Rendering.ViewMode.FloorTextures)
 				General.Interface.RedrawDisplay();
@@ -421,7 +399,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				if(l.Back != null && l.Back.HighTexture != "-") l.Back.SetTextureHigh("-");
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 		}
@@ -441,7 +418,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				if(l.Back != null && l.Back.MiddleTexture != "-") l.Back.SetTextureMid("-");
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 		}
@@ -461,25 +437,21 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				if(l.Back != null && l.Back.LowTexture != "-") l.Back.SetTextureLow("-");
 			}
 
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 		}
 
 		private void clearall_Click(object sender, EventArgs e) 
 		{
-			//if we have selected sectors - clear their textures
 			ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
 			if(sectors.Count > 0) 
 			{
-				//make undo
 				string undodesc = "sector";
 				if(sectors.Count > 1) undodesc = sectors.Count + " sectors";
 				General.Map.UndoRedo.CreateUndo("Clear all texture from " + undodesc);
 				
 				foreach(Sector s in sectors) 
 				{
-					//clear side textures
 					foreach(Sidedef side in s.Sidedefs) 
 					{
 						if(side.HighTexture != "-") side.SetTextureHigh("-");
@@ -487,23 +459,20 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 						if(side.LowTexture != "-") side.SetTextureLow("-");
 					}
 
-					//clear flats
 					s.SetCeilTexture("-");
 					s.SetFloorTexture("-");
 				}
 
 			} 
-			else //if we don't - clear linedef textures
+			else
 			{
 				ICollection<Linedef> lines = General.Map.Map.GetSelectedLinedefs(true);
 				if(lines.Count == 0) return;
 
-				//make undo
 				string undodesc = "linedef";
 				if(lines.Count > 1) undodesc = lines.Count + " linedefs";
 				General.Map.UndoRedo.CreateUndo("Clear all texture from " + undodesc);
 
-				//clear textures
 				foreach(Linedef l in lines) 
 				{
 					if(l.Front != null) 
@@ -521,11 +490,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				}
 			}
 			
-			// Update the used textures
 			General.Map.Data.UpdateUsedTextures();
 			General.Map.IsChanged = true;
 
-			// Update entire display
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 		}

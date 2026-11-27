@@ -38,9 +38,9 @@ using CodeImp.DoomBuilder.Config;
 namespace CodeImp.DoomBuilder.ThreeDFloorMode
 {
 	[EditMode(DisplayName = "3D Floor Mode",
-			  SwitchAction = "threedfloorhelpermode",		// Action name used to switch to this mode
-			  ButtonImage = "ThreeDFloorIcon.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 501,	// Position of the button (lower is more to the left)
+			  SwitchAction = "threedfloorhelpermode",
+			  ButtonImage = "ThreeDFloorIcon.png",
+			  ButtonOrder = int.MinValue + 501,
 			  ButtonGroup = "000_editing",
 			  SupportedMapFormats = new[] { "HexenMapSetIO", "UniversalMapSetIO" },
 			  RequiredMapFeatures = new[] { "Effect3DFloorSupport" },
@@ -58,7 +58,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		#region ================== Variables
 
-		// Highlighted item
 		protected Sector highlighted;
 		protected ThreeDFloor highlighted3dfloor;
 		private Association highlightasso;
@@ -67,11 +66,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		private FlatVertex[] overlaygeometry3dfloors_highlighted;
 		private FlatVertex[] overlaygeometry3dfloors_selected;
 
-		// Interface
 		private ThreeDFloorPanel panel;
 		private Docker docker;
 
-		// Labels
 		private Dictionary<Sector, TextLabel[]> labels;
 		private Dictionary<Sector, string[]> selected3Dfloorlabels;
 		private Dictionary<Sector, string[]> unselected3Dfloorlabels;
@@ -98,7 +95,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public ThreeDFloorHelperMode()
 		{
 			threedfloors = BuilderPlug.GetThreeDFloors(General.Map.Map.Sectors.ToList());
@@ -106,9 +102,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			withdrawduplicateundo = false;
 
-			// If we're coming from EditSelectionMode, and that modes was cancelled check if the last undo was to create
-			// duplicated 3D floors. If that's the case we want to withdraw that undo, too. Don't do it here, though, as the other
-			// mode is still active, do it in OnEngage instead
 			if (General.Editing.Mode is EditSelectionMode &&
 				((EditSelectionMode)General.Editing.Mode).Cancelled &&
 				General.Map.UndoRedo.NextUndo != null &&
@@ -118,17 +111,13 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose old labels
 				foreach(KeyValuePair<Sector, TextLabel[]> lbl in labels)
 					foreach(TextLabel l in lbl.Value) l.Dispose();
 
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -139,7 +128,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 
 
-		// This makes a CRC for the selection
 		public int CreateSelectionCRC()
 		{
 			CRC crc = new CRC();
@@ -152,21 +140,17 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return (int)(crc.Value & 0xFFFFFFFF);
 		}
 
-		// This sets up new labels
 		private void SetupLabels()
 		{
 			if(labels != null)
 			{
-				// Dispose old labels
 				foreach(KeyValuePair<Sector, TextLabel[]> lbl in labels)
 					foreach(TextLabel l in lbl.Value) l.Dispose();
 			}
 
-			// Make text labels for sectors
 			labels = new Dictionary<Sector, TextLabel[]>(General.Map.Map.Sectors.Count);
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
-				// Setup labels
 				TextLabel[] labelarray = new TextLabel[s.Labels.Count];
 				for(int i = 0; i < s.Labels.Count; i++)
 				{
@@ -182,7 +166,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// This updates the overlay
 		private void UpdateOverlay()
 		{
 			if(renderer.StartOverlay(true))
@@ -200,14 +183,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					{
 						renderer.RenderHighlight(overlaygeometry3dfloors, General.Colors.ModelWireframe.WithAlpha(64).ToInt());
 
-						//show the selected sectors in a darker shade
 						PixelColor darker = General.Colors.ModelWireframe;
 						darker.r = (byte)(darker.r * 0.5);
 						darker.g = (byte)(darker.g * 0.5);
 						darker.b = (byte)(darker.b * 0.5);
 						renderer.RenderHighlight(overlaygeometry3dfloors_selected, darker.WithAlpha(64).ToInt());
 
-						//show the highlighted sectors in a lighter shade
 						PixelColor lighter = General.Colors.ModelWireframe;
 						lighter.r = (byte)(lighter.r + (0.5 * (255 - lighter.r)));
 						lighter.g = (byte)(lighter.g + (0.5 * (255 - lighter.g)));
@@ -218,17 +199,14 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				if (BuilderModes.BuilderPlug.Me.ViewSelectionNumbers)
 				{
-					// Go for all selected sectors
 					ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 					foreach(Sector s in orderedselection)
 					{
-						// Render labels
 						TextLabel[] labelarray = labels[s];
 						for(int i = 0; i < s.Labels.Count; i++)
 						{
 							TextLabel l = labelarray[i];
 
-							// Render only when enough space for the label to see
 							float requiredsize = (l.TextSize.Height / 2) / renderer.Scale;
 							if(requiredsize < s.Labels[i].radius) renderer.RenderText(l);
 						}
@@ -253,14 +231,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			foreach (KeyValuePair<Sector, string[]> group in labelsgroup)
 			{
-				// Render labels
 				TextLabel[] labelarray = labels[group.Key];
 				for (int i = 0; i < group.Key.Labels.Count; i++)
 				{
 					TextLabel l = labelarray[i];
 					l.Color = General.Colors.InfoLine;
 
-					// Render only when enough space for the label to see. MeasureString is expensive, so cache the result
 					if (!sizecache.ContainsKey(group.Value[0]))
 						sizecache[group.Value[0]] = (General.Interface.MeasureString(group.Value[0], l.Font).Width / 2) / renderer.Scale;
 
@@ -291,17 +267,14 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			renderer.RenderText(textlabels);
 		}
 
-		// Generates the tooltip for the 3D floors
 		private void UpdateDocker(Sector s)
 		{
 			List<ThreeDFloor> tdfs = new List<ThreeDFloor>();
 			int count = 0;
 
-			// Get all 3D floors that have the currently highlighted sector tagged. Also order them by their vertical position
 			foreach (ThreeDFloor tdf in threedfloors.Where(o => o.TaggedSectors.Contains(s)).OrderByDescending(o => o.TopHeight))
 				tdfs.Add(tdf);
 
-			// Hide all controls if no sector is selected or selected sector has no 3D floors
 			if (s == null || tdfs.Count == 0)
 			{
 				foreach (Control c in tooltipelements)
@@ -314,7 +287,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			foreach (ThreeDFloor tdf in tdfs)
 			{
-				// Add another control if the list if full
 				if (count >= tooltipelements.Count)
 				{
 					var tte = new ThreeDFloorHelperTooltipElementControl();
@@ -327,19 +299,14 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				tooltipelements[count].sectorBorderTexture.Image = General.Map.Data.GetFlatImage(tdf.BorderTexture).GetPreview();
 
 
-				//General.DisplayZoomedImage(tooltipelements[count].sectorBottomFlat, General.Map.Data.GetFlatImage(tdf.BottomFlat).GetPreview());
-				//General.DisplayZoomedImage(tooltipelements[count].sectorBorderTexture, General.Map.Data.GetFlatImage(tdf.BorderTexture).GetPreview());
-				//General.DisplayZoomedImage(tooltipelements[count].sectorTopFlat, General.Map.Data.GetFlatImage(tdf.TopFlat).GetPreview());
 
 				tooltipelements[count].bottomHeight.Text = tdf.BottomHeight.ToString();
 				tooltipelements[count].topHeight.Text = tdf.TopHeight.ToString();
 				tooltipelements[count].borderHeight.Text = (tdf.TopHeight - tdf.BottomHeight).ToString();
 
 				if (tdf == highlighted3dfloor)
-					// tooltipelements[count].BackColor = General.Colors.ModelWireframe.ToColor();
 					tooltipelements[count].Highlighted = true;
 				else
-					// tooltipelements[count].BackColor = SystemColors.Control;
 					tooltipelements[count].Highlighted = false;
 
 				tooltipelements[count].Refresh();
@@ -348,7 +315,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				count++;
 			}
 
-			// Hide superfluous controls
 			for (; count < tooltipelements.Count; count++)
 			{
 				tooltipelements[count].Visible = false;
@@ -362,7 +328,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			List<FlatVertex> vertsList_highlighted = new List<FlatVertex>();
 			List<FlatVertex> vertsList_selected = new List<FlatVertex>();
 
-			// Go for all selected sectors
 			foreach (Sector s in orderedselection) vertsList.AddRange(s.FlatVertices);
 			overlayGeometry = vertsList.ToArray();
 
@@ -374,7 +339,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				foreach (Sector s in highlighted3dfloor.TaggedSectors)
 				{
-					//bin the verticies so that then can be properly colored
 					if (s == highlighted)
 						vertsList_highlighted.AddRange(s.FlatVertices);
 					else if (s.Selected)
@@ -389,65 +353,48 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 		
-		// Support function for joining and merging sectors
 		private void JoinMergeSectors(bool removelines)
 		{
-			// Remove lines in betwen joining sectors?
 			if(removelines)
 			{
-				// Go for all selected linedefs
 				List<Linedef> selectedlines = new List<Linedef>(General.Map.Map.GetSelectedLinedefs(true));
 				foreach(Linedef ld in selectedlines)
 				{
-					// Front and back side?
 					if((ld.Front != null) && (ld.Back != null))
 					{
-						// Both a selected sector, but not the same?
 						if(ld.Front.Sector.Selected && ld.Back.Sector.Selected &&
 						   (ld.Front.Sector != ld.Back.Sector))
 						{
-							// Remove this line
 							ld.Dispose();
 						}
 					}
 				}
 			}
 
-			// Find the first sector that is not disposed
 			List<Sector> orderedselection = new List<Sector>(General.Map.Map.GetSelectedSectors(true));
 			Sector first = null;
 			foreach(Sector s in orderedselection)
 				if(!s.IsDisposed) { first = s; break; }
 			
-			// Join all selected sectors with the first
 			for(int i = 0; i < orderedselection.Count; i++)
 				if((orderedselection[i] != first) && !orderedselection[i].IsDisposed)
 					orderedselection[i].Join(first);
 
-			// Clear selection
 			General.Map.Map.ClearAllSelected();
 			
-			// Update
 			General.Map.Map.Update();
 			
-			// Make text labels for sectors
 			SetupLabels();
 			UpdateLabels();
 		}
 
-		// This highlights a new item
 		protected void Highlight(Sector s)
 		{
 			bool completeredraw = false;
 
-			// Often we can get away by simply undrawing the previous
-			// highlight and drawing the new highlight. But if associations
-			// are or were drawn we need to redraw the entire display.
 
-			// Previous association highlights something?
 			if((highlighted != null) && (highlighted.Tag > 0)) completeredraw = true;
 
-			// Set highlight association
 			if (s != null)
 			{
 				Vector2D center = (s.Labels.Count > 0 ? s.Labels[0].position : new Vector2D(s.BBox.X + s.BBox.Width / 2, s.BBox.Y + s.BBox.Height / 2));
@@ -456,49 +403,38 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			else
 				highlightasso.Clear();
 
-			// New association highlights something?
 			if((s != null) && (s.Tag > 0)) completeredraw = true;
 
-			// Change label color
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
 				TextLabel[] labelarray = labels[highlighted];
 				foreach(TextLabel l in labelarray) l.Color = General.Colors.Selection;
 			}
 			
-			// Change label color
 			if((s != null) && !s.IsDisposed)
 			{
 				TextLabel[] labelarray = labels[s];
 				foreach(TextLabel l in labelarray) l.Color = General.Colors.Highlight;
 			}
 			
-			// If we're changing associations, then we
-			// need to redraw the entire display
 			if(completeredraw)
 			{
-				// Set new highlight and redraw completely
 				highlighted = s;
 				highlighted3dfloor = null;
 				General.Interface.RedrawDisplay();
 			}
 			else
 			{
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Undraw previous highlight
 					if((highlighted != null) && !highlighted.IsDisposed)
 						renderer.PlotSector(highlighted);
 					
-					// Set new highlight
 					highlighted = s;
 
-					// Render highlighted item
 					if((highlighted != null) && !highlighted.IsDisposed)
 						renderer.PlotSector(highlighted, General.Colors.Highlight);
 					
-					// Done
 					renderer.Finish();
 				}
 				
@@ -506,30 +442,25 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				renderer.Present();
 			}
 
-			// Update the panel with the 3D floors
 			UpdateDocker(s);
 
-			// Show highlight info
 			if((highlighted != null) && !highlighted.IsDisposed)
 				General.Interface.ShowSectorInfo(highlighted);
 			else
 				General.Interface.HideInfo();
 		}
 
-		// This selectes or deselects a sector
 		protected void SelectSector(Sector s, bool selectstate, bool update)
 		{
 			bool selectionchanged = false;
 
 			if(!s.IsDisposed)
 			{
-				// Select the sector?
 				if(selectstate && !s.Selected)
 				{
 					s.Selected = true;
 					selectionchanged = true;
 					
-					// Setup labels
 					ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 					TextLabel[] labelarray = labels[s];
 					foreach(TextLabel l in labelarray)
@@ -538,21 +469,17 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						l.Color = General.Colors.Selection;
 					}
 				}
-				// Deselect the sector?
 				else if(!selectstate && s.Selected)
 				{
 					s.Selected = false;
 					selectionchanged = true;
 
-					// Clear labels
 					TextLabel[] labelarray = labels[s];
 					foreach(TextLabel l in labelarray) l.Text = "";
 				}
 
-				// Selection changed?
 				if(selectionchanged)
 				{
-					// Make update lines selection
 					foreach(Sidedef sd in s.Sidedefs)
 					{
 						bool front, back;
@@ -561,7 +488,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						sd.Line.Selected = front | back;
 					}
 
-					// Also (de)select things?
 					if (General.Interface.AltState ^ BuilderModes.BuilderPlug.Me.SyncronizeThingEdit)
 					{
 						List<BlockEntry> belist = blockmap.GetSquareRange(s.BBox);
@@ -570,7 +496,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						{
 							foreach (Thing t in be.Things)
 							{
-								// Always determine the thing's current sector because it might have change since the last determination
 								t.DetermineSector(blockmap);
 
 								if (t.Sector == s && t.Selected != s.Selected) t.Selected = s.Selected;
@@ -578,7 +503,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						}
 					}
 
-					// Update all other labels
 					UpdateLabels();
 				}
 
@@ -598,10 +522,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				UpdateSelectedLabels();
 		}
 
-		// This updates labels from the selected sectors
 		private void UpdateSelectedLabels()
 		{
-			// Go for all labels in all selected sectors
 			ICollection<Sector> orderedselection = General.Map.Map.GetSelectedSectors(true);
 			int index = 0;
 			foreach(Sector s in orderedselection)
@@ -609,7 +531,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				TextLabel[] labelarray = labels[s];
 				foreach(TextLabel l in labelarray)
 				{
-					// Make sure the text and color are right
 					int labelnum = index + 1;
 					l.Text = labelnum.ToString();
 					l.Color = General.Colors.Selection;
@@ -618,7 +539,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// Update labels for 3D floors
 		private void Update3DFloorLabels()
 		{
 			Dictionary<Sector, int> num3dfloors = new Dictionary<Sector, int>();
@@ -644,33 +564,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					unselected3Dfloorlabels.Add(group.Key, new string[] { group.Value + (group.Value == 1 ? " floor" : " floors"), group.Value.ToString() });
 			}
 
-			/*
-			foreach (Sector s in General.Map.Map.GetSelectedSectors(true))
-			{
-				List<ThreeDFloor> tdfs = BuilderPlug.GetThreeDFloors(new List<Sector> { s });
-
-				if (tdfs.Count == 0)
-					selected3Dfloorlabels.Add(s, new string[] { "", "" });
-				else
-					selected3Dfloorlabels.Add(s, new string[] { tdfs.Count + (tdfs.Count == 1 ? " floor" : " floors"), tdfs.Count.ToString() });
-			}
-
-			foreach (Sector s in General.Map.Map.GetSelectedSectors(false))
-			{
-				List<ThreeDFloor> tdfs = BuilderPlug.GetThreeDFloors(new List<Sector> { s });
-
-				if (tdfs.Count == 0)
-					unselected3Dfloorlabels.Add(s, new string[] { "", "" });
-				else
-					unselected3Dfloorlabels.Add(s, new string[] { tdfs.Count + (tdfs.Count == 1 ? " floor" : " floors"), tdfs.Count.ToString() });
-			}
-			*/
 		}
 
-		/// <summary>
-		/// Create a blockmap containing sectors and things. This is used to speed determining which sector a
-		/// thing is in when synchronized thing editing is enabled
-		/// </summary>
+		
+
+
+
 		private void CreateBlockmap()
 		{
 			RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
@@ -679,9 +578,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			blockmap.AddSectorsSet(General.Map.Map.Sectors);
 			blockmap.AddThingsSet(General.Map.Map.Things);
 
-			// Don't add linedefs here. They are only needed for paint select, so let's save some
-			// time (and add them when paint select is used t he first time)
-			//addedlinedefstoblockmap = false;
 		}
 
 		#endregion
@@ -693,16 +589,13 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			General.ShowHelp("gzdb/features/classic_modes/mode_3dfloor.html");
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 
-			// Return to this mode
 			General.Editing.ChangeMode(new SectorsMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
@@ -711,29 +604,22 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			tooltipelements = new List<ThreeDFloorHelperTooltipElementControl>();
 
-			// Add docker
 			panel = new ThreeDFloorPanel();
 			docker = new Docker("threedfloorhelper", "3D floors", panel);
 			General.Interface.AddDocker(docker);
 			General.Interface.SelectDocker(docker);
 
-			// Add the view selection number button from BuilderModes. Also add a click event handler
-			// so we can update the labels when the button is pressed
 			General.Interface.AddButton(BuilderModes.BuilderPlug.Me.MenusForm.ViewSelectionNumbers);
 			BuilderModes.BuilderPlug.Me.MenusForm.ViewSelectionNumbers.Click += ViewSelectionNumbers_Click;
 
-			// Synchronize thing editing from BuilderModes
 			General.Interface.AddButton(BuilderModes.BuilderPlug.Me.MenusForm.SyncronizeThingEditButton);
 
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.RelocateControlSectors);
 
-			// Convert geometry selection to sectors only
 			General.Map.Map.ConvertSelection(SelectionType.Sectors);
 
-			// Create the blockmap
 			CreateBlockmap();
 
-			// Select things in the selected sectors if synchronized thing editing is enabled
 			if (BuilderModes.BuilderPlug.Me.SyncronizeThingEdit)
 			{
 				ICollection<Sector> sectors = General.Map.Map.GetSelectedSectors(true);
@@ -746,7 +632,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					{
 						foreach (Thing t in be.Things)
 						{
-							// Always determine the thing's current sector because it might have change since the last determination
 							t.DetermineSector(blockmap);
 
 							if (t.Sector == s && t.Selected != s.Selected) t.Selected = s.Selected;
@@ -755,15 +640,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Make text labels for sectors
 			SetupLabels();
 			
-			// Update
 			UpdateLabels();
 			updateOverlaySurfaces();
 			UpdateOverlay();
 
-			// Withdraw the undo that was created when 
 			if (withdrawduplicateundo)
 				General.Map.UndoRedo.WithdrawUndo();
 		}
@@ -775,15 +657,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			OnRedrawDisplay();
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
-			// Remove docker
 			General.Interface.RemoveDocker(docker);
 
-			// Remove the button and event handler for view selection numbers
 			General.Interface.RemoveButton(BuilderModes.BuilderPlug.Me.MenusForm.ViewSelectionNumbers);
 			BuilderModes.BuilderPlug.Me.MenusForm.ViewSelectionNumbers.Click -= ViewSelectionNumbers_Click;
 
@@ -791,20 +670,15 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.RelocateControlSectors);
 
-			// Keep only sectors selected
 			General.Map.Map.ClearSelectedLinedefs();
 			
-			// Going to EditSelectionMode?
 			if(General.Editing.NewMode is EditSelectionMode)
 			{
-				// Not pasting anything?
 				EditSelectionMode editmode = (General.Editing.NewMode as EditSelectionMode);
 				if(!editmode.Pasting)
 				{
-					// No selection made? But we have a highlight!
 					if((General.Map.Map.GetSelectedSectors(true).Count == 0) && (highlighted != null))
 					{
-						// Make the highlight the selection
 						SelectSector(highlighted, true, false);
 					}
 				}
@@ -812,16 +686,13 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			BuilderPlug.Me.ControlSectorArea.SaveConfig();
 			
-			// Hide highlight info
 			General.Interface.HideInfo();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
 			
-			// Render lines and vertices
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -829,13 +700,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				if((highlighted != null) && !highlighted.IsDisposed)
 				{
 					renderer.PlotSector(highlighted, General.Colors.Highlight);
-					// BuilderPlug.Me.PlotReverseAssociations(renderer, highlightasso);
 				}
 
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, Presentation.THINGS_HIDDEN_ALPHA);
@@ -844,32 +713,25 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				renderer.Finish();
 			}
 
-			// Render selection
 			if(renderer.StartOverlay(true))
 			{
 
-				// if((highlighted != null) && !highlighted.IsDisposed) BuilderPlug.Me.RenderReverseAssociations(renderer, highlightasso);
 				if(selecting) RenderMultiSelection();
 
 				renderer.Finish();
 			}
 
-			// Render overlay
 			UpdateOverlay();
 			
 			renderer.Present();
 		}
 
-		// Selection
 		protected override void OnSelectBegin()
 		{
-			// Item highlighted?
 			if((highlighted != null) && !highlighted.IsDisposed)
 			{
-				// Update display
 				if(renderer.StartPlotter(false))
 				{
-					// Redraw highlight to show selection
 					renderer.PlotSector(highlighted);
 					renderer.Finish();
 					renderer.Present();
@@ -879,35 +741,27 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			base.OnSelectBegin();
 		}
 
-		// End selection
 		protected override void OnSelectEnd()
 		{
-			// Not stopping from multiselection?
 			if(!selecting)
 			{
-				// Item highlighted?
 				if((highlighted != null) && !highlighted.IsDisposed)
 				{
-					// Flip selection
 					SelectSector(highlighted, !highlighted.Selected, true);
 
-					// Update display
 					if (renderer.StartPlotter(false))
 					{
-						// Render highlighted item
 						renderer.PlotSector(highlighted, General.Colors.Highlight);
 						renderer.Finish();
 						renderer.Present();
 					}
 
-					// Update overlay
 					TextLabel[] labelarray = labels[highlighted];
 					foreach(TextLabel l in labelarray) l.Color = General.Colors.Highlight;
 					updateOverlaySurfaces();
 					UpdateOverlay();
 					renderer.Present();
 
-					// Thing selection state may've changed
 					if (General.Interface.AltState ^ BuilderModes.BuilderPlug.Me.SyncronizeThingEdit) General.Interface.RedrawDisplay();
 				}
 			}
@@ -915,21 +769,16 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			base.OnSelectEnd();
 		}
 
-		// Start editing
 		protected override void OnEditBegin()
 		{
-			// Item highlighted?
 			if (((highlighted != null) && !highlighted.IsDisposed) || csahighlight == ControlSectorArea.Highlight.Body)
 			{
-				// Edit pressed in this mode
 				editpressed = true;
 
 				if (csahighlight != ControlSectorArea.Highlight.Body)
 				{
-					// Highlighted item not selected?
 					if (!highlighted.Selected && (BuilderPlug.Me.AutoClearSelection || (General.Map.Map.SelectedSectorsCount == 0)))
 					{
-						// Make this the only selection
 						General.Map.Map.ClearSelectedSectors();
 						General.Map.Map.ClearSelectedLinedefs();
 						SelectSector(highlighted, true, false);
@@ -937,10 +786,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						General.Interface.RedrawDisplay();
 					}
 
-					// Update display
 					if (renderer.StartPlotter(false))
 					{
-						// Redraw highlight to show selection
 						renderer.PlotSector(highlighted);
 						renderer.Finish();
 						renderer.Present();
@@ -951,10 +798,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			base.OnEditBegin();
 		}
 
-		// Done editing
 		protected override void OnEditEnd()
 		{
-			// Edit pressed in this mode?
 			if(editpressed && !dragging)
 			{
 				if (csahighlight == ControlSectorArea.Highlight.Body)
@@ -963,14 +808,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 				else
 				{
-					// Anything selected?
 					ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
 					if (selected.Count > 0)
 					{
 						if (General.Interface.IsActiveWindow)
 						{
-							// Show sector edit dialog
-							// General.Interface.ShowEditSectors(selected);
 							DialogResult result = BuilderPlug.Me.ThreeDFloorEditor();
 
 							if (result == DialogResult.OK)
@@ -981,7 +823,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 								threedfloors = BuilderPlug.GetThreeDFloors(General.Map.Map.Sectors.ToList());
 							}
 
-							// When a single sector was selected, deselect it now
 							if (selected.Count == 1)
 							{
 								General.Map.Map.ClearSelectedSectors();
@@ -993,7 +834,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 							SetupLabels();
 							UpdateLabels();
 
-							// Update entire display
 							updateOverlaySurfaces();
 							UpdateOverlay();
 							General.Interface.RedrawDisplay();
@@ -1006,39 +846,32 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			base.OnEditEnd();
 		}
 		
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
 			if (selectpressed && !editpressed && !selecting)
 			{
-				// Check if moved enough pixels for multiselect
 				Vector2D delta = mousedownpos - mousepos;
 				if ((Math.Abs(delta.x) > 2) || (Math.Abs(delta.y) > 2))
 				{
-					// Start multiselecting
 					StartMultiSelection();
 				}
 			}
-			else if (paintselectpressed && !editpressed && !selecting) //mxd. Drag-select
+			else if (paintselectpressed && !editpressed && !selecting)
 			{
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedefRange(mousemappos, BuilderPlug.Me.HighlightRange / renderer.Scale);
 				Sector s = null;
 
 				if (l != null)
 				{
-					// Check on which side of the linedef the mouse is
 					double side = l.SideOfLine(mousemappos);
 					if (side > 0)
 					{
-						// Is there a sidedef here?
 						if (l.Back != null) s = l.Back.Sector;
 					}
 					else
 					{
-						// Is there a sidedef here?
 						if (l.Front != null) s = l.Front.Sector;
 					}
 
@@ -1046,7 +879,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					{
 						if (s != highlighted)
 						{
-							//toggle selected state
 							highlighted = s;
 							if (General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
 								SelectSector(highlighted, true, true);
@@ -1055,7 +887,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 							else
 								SelectSector(highlighted, !highlighted.Selected, true);
 
-							// Update entire display
 							updateOverlaySurfaces();
 							UpdateOverlay();
 							General.Interface.RedrawDisplay();
@@ -1065,13 +896,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					{
 						Highlight(null);
 
-						// Update entire display
 						updateOverlaySurfaces();
 						UpdateOverlay();
 						General.Interface.RedrawDisplay();
 					}
 
-					UpdateSelectionInfo(); //mxd
+					UpdateSelectionInfo();
 				}
 			}
 			else if (e.Button == MouseButtons.None)
@@ -1109,44 +939,35 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				General.Interface.SetCursor(Cursors.Default);
 
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedef(mousemappos);
 				if (l != null)
 				{
-					// Check on which side of the linedef the mouse is
 					double side = l.SideOfLine(mousemappos);
 					if (side > 0)
 					{
-						// Is there a sidedef here?
 						if (l.Back != null)
 						{
-							// Highlight if not the same
 							if (l.Back.Sector != highlighted) Highlight(l.Back.Sector);
 						}
 						else
 						{
-							// Highlight nothing
 							Highlight(null);
 						}
 					}
 					else
 					{
-						// Is there a sidedef here?
 						if (l.Front != null)
 						{
-							// Highlight if not the same
 							if (l.Front.Sector != highlighted) Highlight(l.Front.Sector);
 						}
 						else
 						{
-							// Highlight nothing
 							Highlight(null);
 						}
 					}
 				}
 				else
 				{
-					// Highlight nothing
 					Highlight(null);
 				}
 			}
@@ -1157,16 +978,13 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(null);
 		}
 
-		// Mouse wants to drag
 		protected override void OnDragStart(MouseEventArgs e)
 		{
 			base.OnDragStart(e);
@@ -1183,7 +1001,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			BuilderPlug.Me.ControlSectorArea.SaveConfig();
 		}
 
-		// This is called wheh selection ends
 		protected override void OnEndMultiSelection()
 		{
 			bool selectionvolume = ((Math.Abs(base.selectionrect.Width) > 0.1f) && (Math.Abs(base.selectionrect.Height) > 0.1f));
@@ -1198,7 +1015,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			{
 				if(General.Interface.ShiftState ^ BuilderPlug.Me.AdditiveSelect)
 				{
-					// Go for all lines
 					foreach(Linedef l in General.Map.Map.Linedefs)
 					{
 						l.Selected |= ((l.Start.Position.x >= selectionrect.Left) &&
@@ -1213,7 +1029,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 				else
 				{
-					// Go for all lines
 					foreach(Linedef l in General.Map.Map.Linedefs)
 					{
 						l.Selected = ((l.Start.Position.x >= selectionrect.Left) &&
@@ -1227,10 +1042,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					}
 				}
 				
-				// Go for all sectors
 				foreach(Sector s in General.Map.Map.Sectors)
 				{
-					// Go for all sidedefs
 					bool allselected = true;
 					foreach(Sidedef sd in s.Sidedefs)
 					{
@@ -1241,11 +1054,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						}
 					}
 					
-					// Sector completely selected?
 					SelectSector(s, allselected, false);
 				}
 				
-				// Make sure all linedefs reflect selected sectors
 				foreach(Sidedef sd in General.Map.Map.Sidedefs)
 					if(!sd.Sector.Selected && ((sd.Other == null) || !sd.Other.Sector.Selected))
 						sd.Line.Selected = false;
@@ -1258,12 +1069,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			General.Interface.RedrawDisplay();
 		}
 
-		// This is called when the selection is updated
 		protected override void OnUpdateMultiSelection()
 		{
 			base.OnUpdateMultiSelection();
 
-			// Render selection
 			if(renderer.StartOverlay(true))
 			{
 				RenderMultiSelection();
@@ -1272,13 +1081,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// When copying
 		public override bool OnCopyBegin()
 		{
-			// No selection made? But we have a highlight!
 			if((General.Map.Map.GetSelectedSectors(true).Count == 0) && (highlighted != null))
 			{
-				// Make the highlight the selection
 				SelectSector(highlighted, true, true);
 			}
 
@@ -1292,14 +1098,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return true;
 		}
 
-		// This is called when something was pasted.
 		public override void OnPasteEnd(PasteOptions options)
 		{
 			General.Map.Map.ClearAllSelected();
 			General.Map.Map.SelectMarkedGeometry(true, true);
-			General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+			General.Map.Renderer2D.UpdateExtraFloorFlag();
 
-			// Switch to EditSelectionMode
 			EditSelectionMode editmode = new EditSelectionMode();
 			editmode.Pasting = true;
 			editmode.UpdateSlopes = true;
@@ -1307,61 +1111,48 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			General.Editing.ChangeMode(editmode);
 		}
 
-		// When undo is used
 		public override bool OnUndoBegin()
 		{
-			// Clear ordered selection
 			General.Map.Map.ClearAllSelected();
 
 			return base.OnUndoBegin();
 		}
 
-		// When undo is performed
 		public override void OnUndoEnd()
 		{
-			// Get all 3D floors in case th undo did affect them
 			threedfloors = BuilderPlug.GetThreeDFloors(General.Map.Map.Sectors.ToList());
 
-			// Select changed map elements
 			if (BuilderPlug.Me.SelectChangedAfterUndoRedo)
 			{
 				General.Map.Map.SelectMarkedGeometry(true, true);
 				General.Map.Map.ConvertSelection(SelectionType.Sectors);
 			}
 
-			// Clear labels
 			SetupLabels();
 			UpdateLabels();
 		}
 		
-		// When redo is used
 		public override bool OnRedoBegin()
 		{
-			// Clear ordered selection
 			General.Map.Map.ClearAllSelected();
 
 			return base.OnRedoBegin();
 		}
 
-		// When redo is performed
 		public override void OnRedoEnd()
 		{
-			// Get all 3D floors in case th redo did affect them
 			threedfloors = BuilderPlug.GetThreeDFloors(General.Map.Map.Sectors.ToList());
 
-			// Select changed map elements
 			if (BuilderPlug.Me.SelectChangedAfterUndoRedo)
 			{
 				General.Map.Map.SelectMarkedGeometry(true, true);
 				General.Map.Map.ConvertSelection(SelectionType.Sectors);
 			}
 
-			// Clear labels
 			SetupLabels();
 			UpdateLabels();
 		}
 
-		//mxd
 		[BeginAction("classicpaintselect", Library = "BuilderModes" )]
 		void OnPaintSelectBegin()
 		{
@@ -1374,7 +1165,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				else
 					SelectSector(highlighted, !highlighted.Selected, true);
 
-				// Update entire display
 				updateOverlaySurfaces();
 				UpdateOverlay();
 				General.Interface.RedrawDisplay();
@@ -1393,14 +1183,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		#region ================== Actions
 
-		// This clears the selection
 		[BeginAction("clearselection", BaseAction = true)]
 		public void ClearSelection()
 		{
-			// Clear selection
 			General.Map.Map.ClearAllSelected();
 
-			// Clear labels
 			foreach (TextLabel[] labelarray in labels.Values)
 				foreach (TextLabel l in labelarray) l.Text = "";
 
@@ -1409,7 +1196,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			updateOverlaySurfaces();
 
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 
@@ -1421,19 +1207,18 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			List<ThreeDFloor> tdfs = new List<ThreeDFloor>();
 
-			// Get all 3D floors that have the currently highlighted sector tagged. Also order them by their vertical position
 			foreach (ThreeDFloor tdf in threedfloors.Where(o => o.TaggedSectors.Contains(highlighted)).OrderByDescending(o => o.TopHeight))
 				tdfs.Add(tdf);
 
-			if (tdfs.Count == 0) // Nothing to highlight
+			if (tdfs.Count == 0)
 			{
 				highlighted3dfloor = null;
 			}
-			else if (highlighted3dfloor == null) // No 3D floor currently highlighted? Just get the last one
+			else if (highlighted3dfloor == null)
 			{
 				highlighted3dfloor = tdfs.Last();
 			}
-			else // Find the currently highlighted 3D floor in the list and take the next one
+			else
 			{
 				int i;
 
@@ -1449,7 +1234,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					}
 				}
 
-				// Beginning of the list was reached, so don't highlight any 3D floor
 				if (i < 0)
 					highlighted3dfloor = null;
 			}
@@ -1470,19 +1254,18 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			List<ThreeDFloor> tdfs = new List<ThreeDFloor>();
 
-			// Get all 3D floors that have the currently highlighted sector tagged. Also order them by their vertical position
 			foreach (ThreeDFloor tdf in threedfloors.Where(o => o.TaggedSectors.Contains(highlighted)).OrderByDescending(o => o.TopHeight))
 				tdfs.Add(tdf);
 
-			if (tdfs.Count == 0) // Nothing to highlight
+			if (tdfs.Count == 0)
 			{
 				highlighted3dfloor = null;
 			}
-			else if (highlighted3dfloor == null) // No 3D floor currently highlighted? Just get the first one
+			else if (highlighted3dfloor == null)
 			{
 				highlighted3dfloor = tdfs[0];
 			}
-			else // Find the currently highlighted 3D floor in the list and take the next one
+			else
 			{
 				int i;
 
@@ -1498,7 +1281,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					}
 				}
 
-				// End of the list was reached, so don't highlight any 3D floor
 				if (i == tdfs.Count)
 					highlighted3dfloor = null;
 			}
@@ -1532,21 +1314,16 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				return;
 			}
 
-			// Some sanity checks
 			if (positions.Count != threedfloors.Count)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Mismatch between number of relocation points and control sectors. Aborted");
 				return;
 			}
 
-			// Update all thing's sector, since we might have to move things that are in control sectors
 			Parallel.ForEach(General.Map.Map.Things, t => {
 				t.DetermineSector(blockmap);
 			});
 
-			// Control sectors are not allowed to be bigger than what the CSA expects, otherwise sectors might overlap
-			// Abort relocation if one of the control sectors is too big (that should only happen if the user edited the
-			// sector manually
 			foreach (ThreeDFloor tdf in threedfloors)
 			{
 				tdf.Sector.UpdateBBox();
@@ -1560,7 +1337,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				if (!controlsectorthings.ContainsKey(tdf.Sector))
 					controlsectorthings.Add(tdf.Sector, new List<Thing>());
 
-				// Find all things in the 3D floor's control sector so they can be also moved
 				List<BlockEntry> belist = blockmap.GetSquareRange(tdf.Sector.BBox);
 				foreach (BlockEntry be in belist)
 					foreach (Thing t in be.Things)
@@ -1570,37 +1346,30 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			General.Map.UndoRedo.CreateUndo("Relocate 3D floor control sectors");
 
-			// Counter for the new positions
 			int i = 0;
 
-			// Move the control sectors
 			foreach (ThreeDFloor tdf in threedfloors)
 			{
 				Vector2D offset = new Vector2D(tdf.Sector.BBox.Left - positions[i].x, tdf.Sector.BBox.Bottom - positions[i].y);
 				HashSet<Vertex> vertices = new HashSet<Vertex>();
 
-				// Get all vertices
 				foreach (Sidedef sd in tdf.Sector.Sidedefs)
 				{
 					vertices.Add(sd.Line.Start);
 					vertices.Add(sd.Line.End);
 				}
 
-				// Move vertices
 				foreach (Vertex v in vertices)
 					v.Move(v.Position - offset);
 
-				// Move the things in the control sector
 				foreach (Thing t in controlsectorthings[tdf.Sector])
 					t.Move(t.Position - new Vector3D(offset));
 
-				// The bounding box of the sector has changed
 				tdf.Sector.UpdateBBox();
 
 				i++;
 			}
 
-			// Rebuild the blockmap
 			CreateBlockmap();
 
 			General.Map.Map.Update();
@@ -1610,7 +1379,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		[BeginAction("select3dfloorcontrolsector")]
 		public void Select3DFloorControlSector()
 		{
-			//if there is no 3d floor highlighted, then try to select the first one from the top-down, if possible
 			if (highlighted3dfloor == null)
 			{
 				CycleHighlighted3DFloorDown();
@@ -1640,20 +1408,15 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			Dictionary<int, int> tagreplacements = new Dictionary<int, int>();
 			List<int> tagblacklist = new List<int>();
 
-			// No selection made? But we have a highlight!
 			if ((General.Map.Map.GetSelectedSectors(true).Count == 0) && (highlighted != null))
 			{
-				// Make the highlight the selection
 				SelectSector(highlighted, true, true);
 			}
 
 			selectedsectors = General.Map.Map.GetSelectedSectors(true).ToList();
 
-			// Get the 3D floors we need to duplicate
 			duplicatethreedfloors = BuilderPlug.GetThreeDFloors(selectedsectors);
 
-			// Create a list of all tags used by the control sectors. This is necessary so that
-			// tags that will be assigned to not yet existing geometry will not be used
 			foreach (ThreeDFloor tdf in threedfloors)
 				foreach (int tag in tdf.Tags)
 					if (!tagblacklist.Contains(tag))
@@ -1677,8 +1440,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			General.Map.UndoRedo.CreateUndo(duplicateundodescription);
 			
-			// Create a new control sector for each 3D floor that needs to be duplicated. Force it to generate
-			// a new tag, and store the old (current) and new tag
 			foreach (ThreeDFloor tdf in duplicatethreedfloors)
 			{
 				int newtag;
@@ -1686,7 +1447,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				if(!tdf.CreateGeometry(new List<int>(), drawnvertices, tdf.LinedefProperties, tdf.SectorProperties, true, out newtag))
 				{
-					// No need to show a warning here, that was already done by CreateGeometry
 					General.Map.UndoRedo.WithdrawUndo();
 					return;
 				}
@@ -1694,7 +1454,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				tagreplacements[oldtag] = newtag;
 			}
 
-			// Replace the old tags of the selected sectors with the new tags
 			foreach (Sector s in selectedsectors)
 			{
 				foreach (int oldtag in tagreplacements.Keys)
@@ -1707,7 +1466,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Store the selected sectors (with the new tags) in the clipboard
 			if(!CopyPasteManager.DoCopySelection("3D floor test copy!"))
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Something failed trying to copy the selection");
@@ -1715,7 +1473,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				return;
 			}
 
-			// Now set the tags of the selected sectors back to the old tags
 			foreach(Sector s in selectedsectors)
 			{
 				foreach(int oldtag in tagreplacements.Keys)
@@ -1728,8 +1485,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// For this operation we have to make sure the tags and actions are not changed, no matter
-			// what the user preference is, otherwise it will not work
 			PasteOptions po = new PasteOptions() { ChangeTags = 0, RemoveActions = false };
 
 			CopyPasteManager.DoPasteSelection(po);

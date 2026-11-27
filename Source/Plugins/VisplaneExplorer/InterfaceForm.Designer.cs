@@ -9,15 +9,15 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 {
 	partial class InterfaceForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if(disposing && (components != null))
@@ -29,10 +29,10 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.components = new System.ComponentModel.Container();
@@ -53,9 +53,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			this.tooltip = new System.Windows.Forms.ToolTip(this.components);
 			this.toolstrip.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// toolstrip
-			// 
 			this.toolstrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
 				this.statsbutton,
 				this.separator,
@@ -67,9 +64,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			this.toolstrip.Name = "toolstrip";
 			this.toolstrip.Size = new System.Drawing.Size(561, 25);
 			this.toolstrip.TabIndex = 0;
-			// 
-			// statsbutton
-			// 
 			this.statsbutton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.statsbutton.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 				this.vpstats,
@@ -82,9 +76,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			this.statsbutton.Name = "statsbutton";
 			this.statsbutton.Size = new System.Drawing.Size(29, 22);
 			this.statsbutton.ToolTipText = "Statistics to view";
-			// 
-			// vpstats
-			// 
 			this.vpstats.Checked = true;
 			this.vpstats.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.vpstats.Image = global::CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Properties.Resources.Visplanes;
@@ -93,66 +84,42 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			this.vpstats.Tag = "0";
 			this.vpstats.Text = "Visplanes";
 			this.vpstats.Click += new System.EventHandler(this.stats_Click);
-			// 
-			// dsstats
-			// 
 			this.dsstats.Image = global::CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Properties.Resources.Drawsegs;
 			this.dsstats.Name = "dsstats";
 			this.dsstats.Size = new System.Drawing.Size(125, 22);
 			this.dsstats.Tag = "1";
 			this.dsstats.Text = "Drawsegs";
 			this.dsstats.Click += new System.EventHandler(this.stats_Click);
-			// 
-			// ssstats
-			// 
 			this.ssstats.Image = global::CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Properties.Resources.Solidsegs;
 			this.ssstats.Name = "ssstats";
 			this.ssstats.Size = new System.Drawing.Size(125, 22);
 			this.ssstats.Tag = "2";
 			this.ssstats.Text = "Solidsegs";
 			this.ssstats.Click += new System.EventHandler(this.stats_Click);
-			// 
-			// opstats
-			// 
 			this.opstats.Image = global::CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Properties.Resources.Openings;
 			this.opstats.Name = "opstats";
 			this.opstats.Size = new System.Drawing.Size(125, 22);
 			this.opstats.Tag = "3";
 			this.opstats.Text = "Openings";
 			this.opstats.Click += new System.EventHandler(this.stats_Click);
-			// 
-			// separator
-			// 
 			this.separator.Name = "separator";
 			this.separator.Size = new System.Drawing.Size(6, 25);
-			// 
-			// cbopendoors
-			// 
 			this.cbopendoors.Checked = false;
 			this.cbopendoors.Margin = new System.Windows.Forms.Padding(12, 1, 0, 2);
 			this.cbopendoors.Name = "cbopendoors";
 			this.cbopendoors.Size = new System.Drawing.Size(89, 22);
 			this.cbopendoors.Text = "Open Doors";
 			this.cbopendoors.Click += new System.EventHandler(this.cbopendoors_Click);
-			// 
-			// cbheatmap
-			// 
 			this.cbheatmap.Checked = false;
 			this.cbheatmap.Name = "cbheatmap";
 			this.cbheatmap.Size = new System.Drawing.Size(88, 22);
 			this.cbheatmap.Text = "Heat Colors";
 			this.cbheatmap.Click += new System.EventHandler(this.cbheatmap_Click);
-			//
-			// heightbutton
-			//
 			this.heightbutton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
 			this.heightbutton.Text = "View Height";
 			this.heightbutton.Name = "heightbutton";
 			this.heightbutton.Size = new System.Drawing.Size(125, 22);
 			this.heightbutton.ToolTipText = "Position above the floor to calculate stats";
-			//
-			// heightitems
-			//
 			int i = 0;
 			foreach (KeyValuePair<string, string> viewheight in General.Map.Config.VisplaneViewHeights)
 			{
@@ -170,9 +137,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 				this.heightitems[i] = heightitem;
 				++i;
 			}
-			//
-			// heightcustomitem
-			//
 			this.heightcustomitem.Checked = false;
 			this.heightcustomitem.Name = "heightcustomitem";
 			this.heightcustomitem.Size = new System.Drawing.Size(125, 22);
@@ -181,9 +145,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			this.heightcustomitem.Visible = false;
 			this.heightcustomitem.Click += new System.EventHandler(this.viewheight_Click);
 			this.heightbutton.DropDownItems.Add(this.heightcustomitem);
-			//
-			// heightcustomadd
-			//
 			this.heightcustomadd.Image = global::CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Properties.Resources.Add;
 			this.heightcustomadd.Checked = false;
 			this.heightcustomadd.Name = "heightcustomadd";
@@ -192,17 +153,11 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			this.heightcustomadd.Text = "Set custom height";
 			this.heightcustomadd.Click += new System.EventHandler(this.heightcustomadd_Click);
 			this.heightbutton.DropDownItems.Add(this.heightcustomadd);
-			// 
-			// tooltip
-			// 
 			this.tooltip.AutomaticDelay = 1;
 			this.tooltip.AutoPopDelay = 1000;
 			this.tooltip.InitialDelay = 1;
 			this.tooltip.ReshowDelay = 0;
 			this.tooltip.ShowAlways = true;
-			// 
-			// InterfaceForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(561, 273);

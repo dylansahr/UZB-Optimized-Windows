@@ -29,7 +29,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultTexturesMisaligned(Sidedef side1, Sidedef side2, string texturename)
 		{
-			// Initialize
 			this.side1 = side1;
 			this.side2 = side2;
 			this.texturename = texturename;
@@ -43,7 +42,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -60,14 +58,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Texture \"" + texturename + "\" is not aligned on linedefs " + side1.Line.Index + " (" + (side1.IsFront ? "front" : "back") 
 				+ ") and " + side2.Line.Index + " (" + (side2.IsFront ? "front" : "back") + ")";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(side1.Line, General.Colors.Selection);

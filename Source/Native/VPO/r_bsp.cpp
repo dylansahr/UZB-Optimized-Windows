@@ -33,9 +33,6 @@ namespace vpo
 
 
 
-//
-// R_ClearDrawSegs
-//
 void Context::R_ClearDrawSegs (void)
 {
     total_drawsegs = 0;
@@ -46,20 +43,12 @@ void Context::R_ClearDrawSegs (void)
 
 
 
-//
-// R_ClipSolidWallSegment
-// Does handle solid walls,
-//  e.g. single sided LineDefs (middle texture)
-//  that entirely block the view.
-// 
 void
 Context::R_ClipSolidWallSegment ( int   first, int   last )
 {
     cliprange_t*	next;
     cliprange_t*	start;
 
-    // Find the first range that touches the range
-    //  (adjacent pixels are touching).
     start = solidsegs;
     while (start->last < first-1)
 	start++;
@@ -68,13 +57,10 @@ Context::R_ClipSolidWallSegment ( int   first, int   last )
     {
 	if (last < start->first-1)
 	{
-	    // Post is entirely visible (above start),
-	    //  so insert a new clippost.
 	    R_StoreWallRange (first, last);
 	    next = newend;
 	    newend++;
 
-      // andrewj: check for solidseg overflow
       max_solidsegs = MAX(max_solidsegs, (newend - solidsegs));
       if (max_solidsegs >= MAXSOLIDSEGS)
         throw overflow_exception();
@@ -89,56 +75,43 @@ Context::R_ClipSolidWallSegment ( int   first, int   last )
 	    return;
 	}
 		
-	// There is a fragment above *start.
 	R_StoreWallRange (first, start->first - 1);
-	// Now adjust the clip size.
 	start->first = first;	
     }
 
-    // Bottom contained in start?
     if (last <= start->last)
 	return;			
 		
     next = start;
     while (last >= (next+1)->first-1)
     {
-	// There is a fragment between two posts.
 	R_StoreWallRange (next->last + 1, (next+1)->first - 1);
 	next++;
 	
 	if (last <= next->last)
 	{
-	    // Bottom is contained in next.
-	    // Adjust the clip size.
 	    start->last = next->last;	
 	    goto crunch;
 	}
     }
 	
-    // There is a fragment after *next.
     R_StoreWallRange (next->last + 1, last);
-    // Adjust the clip size.
     start->last = last;
 	
-    // Remove start+1 to next from the clip list,
-    // because start now covers their area.
   crunch:
     if (next == start)
     {
-	// Post just extended past the bottom of one post.
 	return;
     }
     
 
     while (next++ != newend)
     {
-	// Remove a post.
 	*++start = *next;
     }
 
     newend = start+1;
 
-    // andrewj: check for solidseg overflow
     max_solidsegs = MAX(max_solidsegs, (newend - solidsegs));
     if (max_solidsegs >= MAXSOLIDSEGS)
       throw overflow_exception();
@@ -146,19 +119,10 @@ Context::R_ClipSolidWallSegment ( int   first, int   last )
 
 
 
-//
-// R_ClipPassWallSegment
-// Clips the given range of columns,
-//  but does not includes it in the clip list.
-// Does handle windows,
-//  e.g. LineDefs with upper and lower texture.
-//
 void Context::R_ClipPassWallSegment ( int first, int last )
 {
     cliprange_t*	start;
 
-    // Find the first range that touches the range
-    //  (adjacent pixels are touching).
     start = solidsegs;
     while (start->last < first-1)
 	start++;
@@ -167,22 +131,18 @@ void Context::R_ClipPassWallSegment ( int first, int last )
     {
 	if (last < start->first-1)
 	{
-	    // Post is entirely visible (above start).
 	    R_StoreWallRange (first, last);
 	    return;
 	}
 		
-	// There is a fragment above *start.
 	R_StoreWallRange (first, start->first - 1);
     }
 
-    // Bottom contained in start?
     if (last <= start->last)
 	return;			
 		
     while (last >= (start+1)->first-1)
     {
-	// There is a fragment between two posts.
 	R_StoreWallRange (start->last + 1, (start+1)->first - 1);
 	start++;
 	
@@ -190,15 +150,11 @@ void Context::R_ClipPassWallSegment ( int first, int last )
 	    return;
     }
 	
-    // There is a fragment after *next.
     R_StoreWallRange (start->last + 1, last);
 }
 
 
 
-//
-// R_ClearClipSegs
-//
 void Context::R_ClearClipSegs (void)
 {
     solidsegs[0].first = -0x7fffffff;
@@ -210,11 +166,6 @@ void Context::R_ClearClipSegs (void)
     max_solidsegs = 2;
 }
 
-//
-// R_AddLine
-// Clips the given segment
-// and adds any visible pieces to the line list.
-//
 void Context::R_AddLine (seg_t*	line)
 {
     int			x1;
@@ -226,19 +177,14 @@ void Context::R_AddLine (seg_t*	line)
     
     curline = line;
 
-    // OPTIMIZE: quickly reject orthogonal back sides.
     angle1 = R_PointToAngle (line->v1->x, line->v1->y);
     angle2 = R_PointToAngle (line->v2->x, line->v2->y);
     
-    // Clip to view edges.
-    // OPTIMIZE: make constant out of 2*clipangle (FIELDOFVIEW).
     span = angle1 - angle2;
     
-    // Back side? I.e. backface culling?
     if (span >= ANG180)
 	return;		
 
-    // Global angle needed by segcalc.
     rw_angle1 = angle1;
     angle1 -= viewangle;
     angle2 -= viewangle;
@@ -248,7 +194,6 @@ void Context::R_AddLine (seg_t*	line)
     {
 	tspan -= 2*clipangle;
 
-	// Totally off the left edge?
 	if (tspan >= span)
 	    return;
 	
@@ -259,44 +204,32 @@ void Context::R_AddLine (seg_t*	line)
     {
 	tspan -= 2*clipangle;
 
-	// Totally off the left edge?
 	if (tspan >= span)
 	    return;	
 	angle2 = -clipangle;
     }
     
-    // The seg is in the view range,
-    // but not necessarily visible.
     angle1 = (angle1+ANG90)>>ANGLETOFINESHIFT;
     angle2 = (angle2+ANG90)>>ANGLETOFINESHIFT;
     x1 = viewangletox[angle1];
     x2 = viewangletox[angle2];
 
-    // Does not cross a pixel?
     if (x1 == x2)
 	return;				
 	
     backsector = line->backsector;
 
-    // Single sided line?
     if (!backsector)
 	goto clipsolid;		
 
-    // Closed door.
     if (backsector->ceilingheight <= frontsector->floorheight
 	|| backsector->floorheight >= frontsector->ceilingheight)
 	goto clipsolid;		
 
-    // Window.
     if (backsector->ceilingheight != frontsector->ceilingheight
 	|| backsector->floorheight != frontsector->floorheight)
 	goto clippass;	
 		
-    // Reject empty lines used for triggers
-    //  and special events.
-    // Identical floor and ceiling on both sides,
-    // identical light levels on both sides,
-    // and no middle texture.
     if (backsector->ceilingpic == frontsector->ceilingpic
 	&& backsector->floorpic == frontsector->floorpic
 	&& backsector->lightlevel == frontsector->lightlevel
@@ -315,12 +248,6 @@ void Context::R_AddLine (seg_t*	line)
 }
 
 
-//
-// R_CheckBBox
-// Checks BSP node/subtree bounding box.
-// Returns true
-//  if some part of the bbox might be visible.
-//
 static const int checkcoord[12][4] =
 {
     {3,0,2,1},
@@ -358,8 +285,6 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
     int			sx1;
     int			sx2;
     
-    // Find the corners of the box
-    // that define the edges from current viewpoint.
     if (viewx <= bspcoord[BOXLEFT])
 	boxx = 0;
     else if (viewx < bspcoord[BOXRIGHT])
@@ -383,13 +308,11 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
     x2 = bspcoord[checkcoord[boxpos][2]];
     y2 = bspcoord[checkcoord[boxpos][3]];
     
-    // check clip list for an open space
     angle1 = R_PointToAngle (x1, y1) - viewangle;
     angle2 = R_PointToAngle (x2, y2) - viewangle;
 	
     span = angle1 - angle2;
 
-    // Sitting on a line?
     if (span >= ANG180)
 	return true;
     
@@ -399,7 +322,6 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
     {
 	tspan -= 2*clipangle;
 
-	// Totally off the left edge?
 	if (tspan >= span)
 	    return false;	
 
@@ -410,7 +332,6 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
     {
 	tspan -= 2*clipangle;
 
-	// Totally off the left edge?
 	if (tspan >= span)
 	    return false;
 	
@@ -418,15 +339,11 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
     }
 
 
-    // Find the first clippost
-    //  that touches the source post
-    //  (adjacent pixels are touching).
     angle1 = (angle1+ANG90)>>ANGLETOFINESHIFT;
     angle2 = (angle2+ANG90)>>ANGLETOFINESHIFT;
     sx1 = viewangletox[angle1];
     sx2 = viewangletox[angle2];
 
-    // Does not cross a pixel.
     if (sx1 == sx2)
 	return false;			
     sx2--;
@@ -438,7 +355,6 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
     if (sx1 >= start->first
 	&& sx2 <= start->last)
     {
-	// The clippost contains the new span.
 	return false;
     }
 
@@ -447,12 +363,6 @@ boolean Context::R_CheckBBox (fixed_t*	bspcoord)
 
 
 
-//
-// R_Subsector
-// Determine floor/ceiling planes.
-// Add sprites of things in sector.
-// Draw one or more line segments.
-//
 void Context::R_Subsector (int num)
 {
     int			count;
@@ -491,7 +401,6 @@ void Context::R_Subsector (int num)
     else
 	ceilingplane = NULL;
 		
-////    R_AddSprites (frontsector);	
 
     while (count--)
     {
@@ -503,17 +412,11 @@ void Context::R_Subsector (int num)
 
 
 
-//
-// RenderBSPNode
-// Renders all subsectors below a given node,
-//  traversing subtree recursively.
-// Just call with BSP root.
 void Context::R_RenderBSPNode (int bspnum)
 {
     node_t*	bsp;
     int		side;
 
-    // Found a subsector?
     if (bspnum & NF_SUBSECTOR)
     {
 	if (bspnum == -1)			
@@ -525,17 +428,14 @@ void Context::R_RenderBSPNode (int bspnum)
 		
     bsp = &nodes[bspnum];
     
-    // Decide which side the view point is on.
     side = R_PointOnSide (viewx, viewy, bsp);
 
-    // Recursively divide front space.
     R_RenderBSPNode (bsp->children[side]); 
 
-    // Possibly divide back space.
     if (R_CheckBBox (bsp->bbox[side^1]))	
 	R_RenderBSPNode (bsp->children[side^1]);
 }
 
 
-} // namespace vpo
+}
 

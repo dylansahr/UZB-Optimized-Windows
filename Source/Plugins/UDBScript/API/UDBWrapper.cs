@@ -55,7 +55,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 		private TypeReference thing;
 		private TypeReference vertex;
 
-		// Version 5
 		private TypeReference plane;
 		private TypeReference blockmap;
 
@@ -246,15 +245,12 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			vector2d = TypeReference.CreateTypeReference(engine, typeof(Vector2DWrapper));
 			vector3d = TypeReference.CreateTypeReference(engine, typeof(Vector3DWrapper));
 
-			// These can not be directly instanciated and don't have static method, but it's required to
-			// for example use "instanceof" in scripts
 			linedef = TypeReference.CreateTypeReference(engine, typeof(LinedefWrapper));
 			sector = TypeReference.CreateTypeReference(engine, typeof(SectorWrapper));
 			sidedef = TypeReference.CreateTypeReference(engine, typeof(SidedefWrapper));
 			thing = TypeReference.CreateTypeReference(engine, typeof(ThingWrapper));
 			vertex = TypeReference.CreateTypeReference(engine, typeof(VertexWrapper));
 
-			// Version 5
 			plane = TypeReference.CreateTypeReference(engine, typeof(PlaneWrapper));
 			blockmap = TypeReference.CreateTypeReference(engine, typeof(BlockMapWrapper));
 
@@ -276,12 +272,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 			progress.Report(value);
 		}
 
-		/*
-		public void setStatus(string text)
-		{
-			status.Report(text);
-		}
-		*/
 
 		/// <summary>
 		/// Adds a line to the script log. Also shows the script running dialog.

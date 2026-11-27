@@ -6,11 +6,7 @@
 ; contribute: https://github.com/DomGries/InnoDependencyInstaller
 
 
-; -----------
-; SHARED CODE
-; -----------
 [Code]
-// types and variables
 type
   TDependency_Entry = record
     Filename: String;
@@ -119,13 +115,13 @@ begin
                 Result := Dependency_List[DependencyIndex].Title;
               end;
               break;
-            end else if (ResultCode = 0) or Dependency_List[DependencyIndex].ForceSuccess then begin // ERROR_SUCCESS (0)
+            end else if (ResultCode = 0) or Dependency_List[DependencyIndex].ForceSuccess then begin
               break;
-            end else if ResultCode = 1641 then begin // ERROR_SUCCESS_REBOOT_INITIATED (1641)
+            end else if ResultCode = 1641 then begin
               NeedsRestart := True;
               Result := Dependency_List[DependencyIndex].Title;
               break;
-            end else if ResultCode = 3010 then begin // ERROR_SUCCESS_REBOOT_REQUIRED (3010)
+            end else if ResultCode = 3010 then begin
               Dependency_NeedRestart := True;
               break;
             end;
@@ -234,7 +230,6 @@ end;
 
 procedure Dependency_AddDotNet35;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-framework/net35-sp1
   if not IsDotNetInstalled(net35, 1) then begin
     Dependency_Add('dotnetfx35.exe',
       '/lang:enu /passive /norestart',
@@ -246,7 +241,6 @@ end;
 
 procedure Dependency_AddDotNet40;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-framework/net40
   if not IsDotNetInstalled(net4full, 0) then begin
     Dependency_Add('dotNetFx40_Full_setup.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -258,7 +252,6 @@ end;
 
 procedure Dependency_AddDotNet45;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-framework/net452
   if not IsDotNetInstalled(net452, 0) then begin
     Dependency_Add('dotnetfx45.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -270,7 +263,6 @@ end;
 
 procedure Dependency_AddDotNet46;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-framework/net462
   if not IsDotNetInstalled(net462, 0) then begin
     Dependency_Add('dotnetfx46.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -282,7 +274,6 @@ end;
 
 procedure Dependency_AddDotNet47;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-framework/net472
   if not IsDotNetInstalled(net472, 0) then begin
     Dependency_Add('dotnetfx47.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -294,7 +285,6 @@ end;
 
 procedure Dependency_AddDotNet48;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-framework/net48
   if not IsDotNetInstalled(net48, 0) then begin
     Dependency_Add('dotnetfx48.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -306,7 +296,6 @@ end;
 
 procedure Dependency_AddNetCore31;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-core/3.1
   if not Dependency_IsNetCoreInstalled('Microsoft.NETCore.App 3.1.22') then begin
     Dependency_Add('netcore31' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -318,7 +307,6 @@ end;
 
 procedure Dependency_AddNetCore31Asp;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-core/3.1
   if not Dependency_IsNetCoreInstalled('Microsoft.AspNetCore.App 3.1.22') then begin
     Dependency_Add('netcore31asp' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -330,7 +318,6 @@ end;
 
 procedure Dependency_AddNetCore31Desktop;
 begin
-  // https://dotnet.microsoft.com/download/dotnet-core/3.1
   if not Dependency_IsNetCoreInstalled('Microsoft.WindowsDesktop.App 3.1.22') then begin
     Dependency_Add('netcore31desktop' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -342,7 +329,6 @@ end;
 
 procedure Dependency_AddDotNet50;
 begin
-  // https://dotnet.microsoft.com/download/dotnet/5.0
   if not Dependency_IsNetCoreInstalled('Microsoft.NETCore.App 5.0.13') then begin
     Dependency_Add('dotnet50' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -354,7 +340,6 @@ end;
 
 procedure Dependency_AddDotNet50Asp;
 begin
-  // https://dotnet.microsoft.com/download/dotnet/5.0
   if not Dependency_IsNetCoreInstalled('Microsoft.AspNetCore.App 5.0.13') then begin
     Dependency_Add('dotnet50asp' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -366,7 +351,6 @@ end;
 
 procedure Dependency_AddDotNet50Desktop;
 begin
-  // https://dotnet.microsoft.com/download/dotnet/5.0
   if not Dependency_IsNetCoreInstalled('Microsoft.WindowsDesktop.App 5.0.13') then begin
     Dependency_Add('dotnet50desktop' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -378,7 +362,6 @@ end;
 
 procedure Dependency_AddDotNet60;
 begin
-  // https://dotnet.microsoft.com/download/dotnet/6.0
   if not Dependency_IsNetCoreInstalled('Microsoft.NETCore.App 6.0.2') then begin
     Dependency_Add('dotnet60' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -390,7 +373,6 @@ end;
 
 procedure Dependency_AddDotNet60Asp;
 begin
-  // https://dotnet.microsoft.com/download/dotnet/6.0
   if not Dependency_IsNetCoreInstalled('Microsoft.AspNetCore.App 6.0.2') then begin
     Dependency_Add('dotnet60asp' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -402,7 +384,6 @@ end;
 
 procedure Dependency_AddDotNet60Desktop;
 begin
-  // https://dotnet.microsoft.com/download/dotnet/6.0
   if not Dependency_IsNetCoreInstalled('Microsoft.WindowsDesktop.App 6.0.2') then begin
     Dependency_Add('dotnet60desktop' + Dependency_ArchSuffix + '.exe',
       '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
@@ -414,7 +395,6 @@ end;
 
 procedure Dependency_AddVC2005;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=26347
   if not IsMsiProductInstalled(Dependency_String('{86C9D5AA-F00C-4921-B3F2-C60AF92E2844}', '{A8D19029-8E5C-4E22-8011-48070F9E796E}'), PackVersionComponents(8, 0, 61000, 0)) then begin
     Dependency_Add('vcredist2005' + Dependency_ArchSuffix + '.exe',
       '/q',
@@ -426,7 +406,6 @@ end;
 
 procedure Dependency_AddVC2008;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=26368
   if not IsMsiProductInstalled(Dependency_String('{DE2C306F-A067-38EF-B86C-03DE4B0312F9}', '{FDA45DDF-8E17-336F-A3ED-356B7B7C688A}'), PackVersionComponents(9, 0, 30729, 6161)) then begin
     Dependency_Add('vcredist2008' + Dependency_ArchSuffix + '.exe',
       '/q',
@@ -438,7 +417,6 @@ end;
 
 procedure Dependency_AddVC2010;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=26999
   if not IsMsiProductInstalled(Dependency_String('{1F4F1D2A-D9DA-32CF-9909-48485DA06DD5}', '{5B75F761-BAC8-33BC-A381-464DDDD813A3}'), PackVersionComponents(10, 0, 40219, 0)) then begin
     Dependency_Add('vcredist2010' + Dependency_ArchSuffix + '.exe',
       '/passive /norestart',
@@ -450,7 +428,6 @@ end;
 
 procedure Dependency_AddVC2012;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=30679
   if not IsMsiProductInstalled(Dependency_String('{4121ED58-4BD9-3E7B-A8B5-9F8BAAE045B7}', '{EFA6AFA1-738E-3E00-8101-FD03B86B29D1}'), PackVersionComponents(11, 0, 61030, 0)) then begin
     Dependency_Add('vcredist2012' + Dependency_ArchSuffix + '.exe',
       '/passive /norestart',
@@ -462,7 +439,6 @@ end;
 
 procedure Dependency_AddVC2013;
 begin
-  // https://support.microsoft.com/en-us/help/4032938
   if not IsMsiProductInstalled(Dependency_String('{B59F5BF1-67C8-3802-8E59-2CE551A39FC5}', '{20400CF0-DE7C-327E-9AE4-F0F38D9085F8}'), PackVersionComponents(12, 0, 40664, 0)) then begin
     Dependency_Add('vcredist2013' + Dependency_ArchSuffix + '.exe',
       '/passive /norestart',
@@ -474,7 +450,6 @@ end;
 
 procedure Dependency_AddVC2015To2022;
 begin
-  // https://docs.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
   if not IsMsiProductInstalled(Dependency_String('{65E5BD06-6392-3027-8C26-853107D3CF1A}', '{36F68A90-239C-34DF-B58C-64B30153CE35}'), PackVersionComponents(14, 30, 30704, 0)) then begin
     Dependency_Add('vcredist2022' + Dependency_ArchSuffix + '.exe',
       '/passive /norestart',
@@ -486,7 +461,6 @@ end;
 
 procedure Dependency_AddDirectX;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=35
   Dependency_Add('dxwebsetup.exe',
     '/q',
     'DirectX Runtime',
@@ -499,7 +473,6 @@ var
   Version: String;
   PackedVersion: Int64;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=30438
   if not RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL10_50.MSSQLSERVER\MSSQLServer\CurrentVersion', 'CurrentVersion', Version) or not StrToVersion(Version, PackedVersion) or (ComparePackedVersion(PackedVersion, PackVersionComponents(10, 50, 4000, 0)) < 0) then begin
     Dependency_Add('sql2008express' + Dependency_ArchSuffix + '.exe',
       '/QS /IACCEPTSQLSERVERLICENSETERMS /ACTION=INSTALL /FEATURES=SQL /INSTANCENAME=MSSQLSERVER',
@@ -514,7 +487,6 @@ var
   Version: String;
   PackedVersion: Int64;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=56042
   if not RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL11.MSSQLSERVER\MSSQLServer\CurrentVersion', 'CurrentVersion', Version) or not StrToVersion(Version, PackedVersion) or (ComparePackedVersion(PackedVersion, PackVersionComponents(11, 0, 7001, 0)) < 0) then begin
     Dependency_Add('sql2012express' + Dependency_ArchSuffix + '.exe',
       '/QS /IACCEPTSQLSERVERLICENSETERMS /ACTION=INSTALL /FEATURES=SQL /INSTANCENAME=MSSQLSERVER',
@@ -529,7 +501,6 @@ var
   Version: String;
   PackedVersion: Int64;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=57473
   if not RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL12.MSSQLSERVER\MSSQLServer\CurrentVersion', 'CurrentVersion', Version) or not StrToVersion(Version, PackedVersion) or (ComparePackedVersion(PackedVersion, PackVersionComponents(12, 0, 6024, 0)) < 0) then begin
     Dependency_Add('sql2014express' + Dependency_ArchSuffix + '.exe',
       '/QS /IACCEPTSQLSERVERLICENSETERMS /ACTION=INSTALL /FEATURES=SQL /INSTANCENAME=MSSQLSERVER',
@@ -544,7 +515,6 @@ var
   Version: String;
   PackedVersion: Int64;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=56840
   if not RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL13.MSSQLSERVER\MSSQLServer\CurrentVersion', 'CurrentVersion', Version) or not StrToVersion(Version, PackedVersion) or (ComparePackedVersion(PackedVersion, PackVersionComponents(13, 0, 5026, 0)) < 0) then begin
     Dependency_Add('sql2016express' + Dependency_ArchSuffix + '.exe',
       '/QS /IACCEPTSQLSERVERLICENSETERMS /ACTION=INSTALL /FEATURES=SQL /INSTANCENAME=MSSQLSERVER',
@@ -559,7 +529,6 @@ var
   Version: String;
   PackedVersion: Int64;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=55994
   if not RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQLServer\CurrentVersion', 'CurrentVersion', Version) or not StrToVersion(Version, PackedVersion) or (ComparePackedVersion(PackedVersion, PackVersionComponents(14, 0, 0, 0)) < 0) then begin
     Dependency_Add('sql2017express' + Dependency_ArchSuffix + '.exe',
       '/QS /IACCEPTSQLSERVERLICENSETERMS /ACTION=INSTALL /FEATURES=SQL /INSTANCENAME=MSSQLSERVER',
@@ -574,7 +543,6 @@ var
   Version: String;
   PackedVersion: Int64;
 begin
-  // https://www.microsoft.com/en-us/download/details.aspx?id=101064
   if not RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.MSSQLSERVER\MSSQLServer\CurrentVersion', 'CurrentVersion', Version) or not StrToVersion(Version, PackedVersion) or (ComparePackedVersion(PackedVersion, PackVersionComponents(15, 0, 0, 0)) < 0) then begin
     Dependency_Add('sql2019express' + Dependency_ArchSuffix + '.exe',
       '/QS /IACCEPTSQLSERVERLICENSETERMS /ACTION=INSTALL /FEATURES=SQL /INSTANCENAME=MSSQLSERVER',
@@ -586,12 +554,8 @@ end;
 
 
 [Setup]
-; -------------
-; EXAMPLE SETUP
-; -------------
 #ifndef Dependency_NoExampleSetup
 
-; comment out dependency defines to disable installing them
 #define UseDotNet35
 #define UseDotNet40
 #define UseDotNet45
@@ -599,7 +563,6 @@ end;
 #define UseDotNet47
 #define UseDotNet48
 
-; requires netcorecheck.exe and netcorecheck_x64.exe (see download link below)
 #define UseNetCoreCheck
 #ifdef UseNetCoreCheck
   #define UseNetCore31
@@ -620,8 +583,6 @@ end;
 #define UseVC2013
 #define UseVC2015To2022
 
-; requires dxwebsetup.exe (see download link below)
-;#define UseDirectX
 
 #define UseSql2008Express
 #define UseSql2012Express
@@ -648,14 +609,13 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 OutputBaseFilename={#MyAppSetupName}-{#MyAppVersion}
 DefaultGroupName={#MyAppSetupName}
-DefaultDirName={autopf}\{#MyAppSetupName}
-UninstallDisplayIcon={app}\MyProgram.exe
+DefaultDirName= \{#MyAppSetupName}
+UninstallDisplayIcon= \MyProgram.exe
 SourceDir=src
 OutputDir={#SourcePath}\bin
 AllowNoIcons=yes
 PrivilegesRequired=admin
 
-; remove next line if you only deploy 32-bit binaries and dependencies
 ArchitecturesInstallIn64BitMode=x64
 
 [Languages]
@@ -665,8 +625,6 @@ Name: de; MessagesFile: "compiler:Languages\German.isl"
 
 [Files]
 #ifdef UseNetCoreCheck
-; download netcorecheck.exe: https://go.microsoft.com/fwlink/?linkid=2135256
-; download netcorecheck_x64.exe: https://go.microsoft.com/fwlink/?linkid=2135504
 Source: "netcorecheck.exe"; Flags: dontcopy noencryption
 Source: "netcorecheck_x64.exe"; Flags: dontcopy noencryption
 #endif
@@ -752,9 +710,7 @@ begin
   Dependency_AddVC2012;
 #endif
 #ifdef UseVC2013
-  //Dependency_ForceX86 := True; // force 32-bit install of next dependencies
   Dependency_AddVC2013;
-  //Dependency_ForceX86 := False; // disable forced 32-bit install again
 #endif
 #ifdef UseVC2015To2022
   Dependency_AddVC2015To2022;

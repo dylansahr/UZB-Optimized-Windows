@@ -32,14 +32,12 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 {
                     string[] fields = line.Trim().Split(new[] { ' ', '\t' }, 2, StringSplitOptions.RemoveEmptyEntries);
 
-                    // Empty line
                     if (fields.Length == 0)
                     {
                         linenum++;
                         continue;
                     }
 
-                    // Comment
                     if (fields[0].Trim() == "#")
                     {
                         linenum++;
@@ -97,7 +95,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
                             if (OBJParseFace(payload, ref fv, ref vt, ref vn, out message))
                             {
-                                // Sanity check for vertices
                                 for (int i = 0; i < fv.Count; i++)
                                     if (fv[i] != -1 && fv[i] >= vertices.Count)
                                     {
@@ -105,7 +102,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                                         return result;
                                     }
 
-                                // Sanity check for texture coordinates
                                 for (int i = 0; i < vt.Count; i++)
                                     if (vt[i] != -1 && vt[i] >= texcoords.Count)
                                     {
@@ -113,7 +109,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                                         return result;
                                     }
 
-                                // Sanity check for normals
                                 for (int i = 0; i < vn.Count; i++)
                                     if (vn[i] != -1 && vn[i] >= normals.Count)
                                     {
@@ -123,7 +118,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
                                 int[] seq;
 
-                                // If the face is a quad split it into two triangles
                                 if (fv.Count == 3)
                                     seq = new int[] { 0, 1, 2 };
                                 else
@@ -160,8 +154,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
                             break;
                         case "usemtl":
-                            // If there's a new texture defined create a mesh from the current faces and
-                            // start a gather new faces for the next mesh
                             if (worldvertices.Count > 0)
                             {
                                 CreateMesh(ref result, worldvertices, polyindiceslist);
@@ -169,18 +161,16 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                                 polyindiceslist.Clear();
                             }
 
-                            // Add texture name. It might be in quotes, so remove them.
-                            // See https://github.com/jewalky/UltimateDoomBuilder/issues/758
                             if (fields.Length >= 2)
                                 result.Skins.Add(fields[1].Replace("\"", ""));
 
                             surfaceskinid++;
                             break;
-                        case "": // Empty line
-                        case "#": // Line is a comment
-                        case "s": // Smooth
-                        case "g": // Group
-                        case "o": // Object
+                        case "":
+                        case "#":
+                        case "s":
+                        case "g":
+                        case "o":
                         default:
                             break;
                     }
@@ -190,12 +180,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
 
                 CreateMesh(ref result, worldvertices, polyindiceslist);
 
-                // Overwrite internal textures with SurfaceSkin definitions if necessary
                 if (skins != null)
                 {
                     foreach (KeyValuePair<int, string> group in skins)
                     {
-                        // Add dummy skins if necessary
                         while (result.Skins.Count <= group.Key)
                             result.Skins.Add(String.Empty);
 
@@ -230,11 +218,9 @@ namespace CodeImp.DoomBuilder.GZBuilder.Models
                 v.y = -float.Parse(fields[2], CultureInfo.InvariantCulture);
 
 
-                // Prepare to fix rotation angle
                 double angleOfsetCos = Math.Cos(-Angle2D.PIHALF);
                 double angleOfsetSin = Math.Sin(-Angle2D.PIHALF);
 
-                // Fix rotation angle
                 double rx = angleOfsetCos * v.x - angleOfsetSin * v.y;
                 double ry = angleOfsetSin * v.x + angleOfsetCos * v.y;
                 v.x = rx;

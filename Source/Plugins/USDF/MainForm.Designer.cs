@@ -2,15 +2,15 @@ namespace CodeImp.DoomBuilder.USDF
 {
 	partial class MainForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if(disposing && (components != null))
@@ -22,10 +22,10 @@ namespace CodeImp.DoomBuilder.USDF
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.components = new System.ComponentModel.Container();
@@ -33,9 +33,6 @@ namespace CodeImp.DoomBuilder.USDF
 			this.tree = new System.Windows.Forms.TreeView();
 			this.treeimages = new System.Windows.Forms.ImageList(this.components);
 			this.SuspendLayout();
-			// 
-			// tree
-			// 
 			this.tree.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)));
 			this.tree.HideSelection = false;
@@ -49,18 +46,12 @@ namespace CodeImp.DoomBuilder.USDF
 			this.tree.SelectedImageIndex = 0;
 			this.tree.Size = new System.Drawing.Size(257, 588);
 			this.tree.TabIndex = 0;
-			// 
-			// treeimages
-			// 
 			this.treeimages.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("treeimages.ImageStream")));
 			this.treeimages.TransparentColor = System.Drawing.Color.Transparent;
 			this.treeimages.Images.SetKeyName(0, "Dialog2.png");
 			this.treeimages.Images.SetKeyName(1, "book_closed.png");
 			this.treeimages.Images.SetKeyName(2, "book_open.png");
 			this.treeimages.Images.SetKeyName(3, "page_user.png");
-			// 
-			// MainForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(942, 612);

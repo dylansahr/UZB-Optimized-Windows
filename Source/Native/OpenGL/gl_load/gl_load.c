@@ -15,10 +15,9 @@ static void* AppleGLGetProcAddress (const char *name)
 
 	return (image ? dlsym(image, name) : NULL);
 }
-#endif /* __APPLE__ */
+#endif
 
-/* BEGINNING OF MANUAL CHANGES, DO NOT REMOVE! */
-#if 0 // Unused function
+#if 0
 #if defined(__sgi) || defined (__sun) || defined(__unix__)
 #include <dlfcn.h>
 #include <stdio.h>
@@ -39,7 +38,7 @@ static void* PosixGetProcAddress (const GLubyte* name)
   else
     return dlsym(h, (const char*)name);
 }
-#endif /* __sgi || __sun || __unix__ */
+#endif
 #endif
 
 #if defined(_WIN32)
@@ -51,7 +50,6 @@ static void* PosixGetProcAddress (const GLubyte* name)
 
 
 #ifdef _MSC_VER
-// disable inlining here because it creates an incredible amount of bloat in this file.
 #pragma inline_depth(0)
 #pragma warning(disable: 4055)
 #pragma warning(disable: 4054)
@@ -88,9 +86,7 @@ static void *WinGetProcAddress(const char *name)
 	#else
 		#if defined(__sgi) || defined(__sun) || defined(__unix__)
 			#define IntGetProcAddress(name) GL_GetProcAddress((const char*)name)
-			//#define IntGetProcAddress(name) PosixGetProcAddress((const GLubyte*)name)
-/* END OF MANUAL CHANGES, DO NOT REMOVE! */
-		#else /* GLX */
+		#else
 		    #include <GL/glx.h>
 
 			#define IntGetProcAddress(name) (*glXGetProcAddressARB)((const GLubyte*)name)
@@ -3367,7 +3363,6 @@ static void LoadExtByName(const char *extensionName)
 	}
 }
 
-/* BEGINNING OF MANUAL CHANGES, DO NOT REMOVE! */
 
 static void ProcExtsFromExtString(const char *strExtList)
 {
@@ -3378,7 +3373,6 @@ static void ProcExtsFromExtString(const char *strExtList)
 
 	while (*strCurrPos)
 	{
-		/*Get the extension at our position.*/
 		int iStrLen = 0;
 		const char *strEndStr = strchr(strCurrPos, ' ');
 		int iStop = 0;
@@ -3446,7 +3440,6 @@ int ogl_LoadFunctions()
 		return ogl_LOAD_SUCCEEDED + numFailed;
 }
 
-/* END OF MANUAL CHANGES, DO NOT REMOVE! */
 
 static int g_major_version = 0;
 static int g_minor_version = 0;
@@ -3466,7 +3459,7 @@ int ogl_GetMajorVersion(void)
 
 int ogl_GetMinorVersion(void)
 {
-	if(g_major_version == 0) /*Yes, check the major version to get the minor one.*/
+	if(g_major_version == 0)
 		GetGLVersion();
 	return g_minor_version;
 }

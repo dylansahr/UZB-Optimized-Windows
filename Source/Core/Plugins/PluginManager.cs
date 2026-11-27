@@ -44,10 +44,8 @@ namespace CodeImp.DoomBuilder.Plugins
 
 		#region ================== Variables
 
-		// Plugins
 		private List<Plugin> plugins;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -61,26 +59,19 @@ namespace CodeImp.DoomBuilder.Plugins
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public PluginManager()
 		{
-			// Make lists
 			this.plugins = new List<Plugin>();
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				foreach(Plugin p in plugins) p.Dispose();
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -89,7 +80,6 @@ namespace CodeImp.DoomBuilder.Plugins
 
 		#region ================== Methods
 		
-		// This creates a list of assemblies
 		public List<Assembly> GetPluginAssemblies()
 		{
 			List<Assembly> asms = new List<Assembly>(plugins.Count);
@@ -99,20 +89,16 @@ namespace CodeImp.DoomBuilder.Plugins
 		}
 		
 		
-		// This loads all plugins
 		public void LoadAllPlugins()
 		{
 			IDictionary loadorderfiles = new ListDictionary();
 			
 			try
 			{
-				// Load the load order cfg
 				Configuration cfg = new Configuration(Path.Combine(General.PluginsPath, "Loadorder.cfg"), true);
 
-				// Check for erors
 				if(cfg.ErrorResult)
 				{
-					// Error in configuration
 					General.ErrorLogger.Add(ErrorType.Error, "Unable to read the load order configuration file \"Loadorder.cfg\". " +
 											"Error in file \"" + cfg.ErrorFile + "\" near line " + cfg.ErrorLine + ": " + cfg.ErrorDescription);
 				}
@@ -123,21 +109,17 @@ namespace CodeImp.DoomBuilder.Plugins
 			}
 			catch(Exception e)
 			{
-				// Unable to load configuration
 				General.ErrorLogger.Add(ErrorType.Error, "Unable to read the load order configuration file \"Loadorder.cfg\". " + e.GetType().Name + ": " + e.Message);
 				General.WriteLogLine(e.StackTrace);
 			}
 			
-			// Find all .dll files
 			List<string> filenames = new List<string>(Directory.GetFiles(General.PluginsPath, "*.dll", SearchOption.TopDirectoryOnly));
 			
-			// Load the ones in order as specified by the load order cfg
 			foreach(DictionaryEntry de in loadorderfiles)
 			{
 				Stopwatch pluginwatch = Stopwatch.StartNew();
 				string loadfilename = de.Key.ToString();
 				
-				// Find the file in the list
 				int filenameindex = -1;
 				for(int i = 0; i < filenames.Count; i++)
 					if(string.Compare(Path.GetFileName(filenames[i]), loadfilename, true) == 0)
@@ -145,7 +127,6 @@ namespace CodeImp.DoomBuilder.Plugins
 				
 				if(filenameindex > -1)
 				{
-					// Load plugin from this file
 					Plugin p;
 					try
 					{
@@ -156,33 +137,25 @@ namespace CodeImp.DoomBuilder.Plugins
 						p = null;
 					}
 					
-					// Continue if no errors
 					if((p != null) && (!p.IsDisposed))
 					{
-						// Add to plugins
 						this.plugins.Add(p);
 						
-						// Load actions
 						General.Actions.LoadActions(p.Assembly);
 
-						//mxd. And hints
 						General.Hints.LoadHints(p.Assembly);
 						
-						// Plugin is now initialized
 						p.Plug.OnInitialize();
 					}
 					
-					// Remove the plugin from list
 					filenames.RemoveAt(filenameindex);
 					General.WriteLogLine("Plugin startup timing: " + loadfilename + " " + pluginwatch.ElapsedMilliseconds + " ms");
 				}
 			}
 			
-			// Now load the remaining files
 			foreach(string fn in filenames)
 			{
 				Stopwatch pluginwatch = Stopwatch.StartNew();
-				// Load plugin from this file
 				Plugin p;
 				try
 				{
@@ -193,35 +166,27 @@ namespace CodeImp.DoomBuilder.Plugins
 					p = null;
 				}
 				
-				// Continue if no errors
 				if((p != null) && (!p.IsDisposed))
 				{
-					// Add to plugins
 					this.plugins.Add(p);
 					
-					// Load actions
 					General.Actions.LoadActions(p.Assembly);
 
-					//mxd. And hints
 					General.Hints.LoadHints(p.Assembly);
 					
-					// Plugin is now initialized
 					p.Plug.OnInitialize();
 				}
 				General.WriteLogLine("Plugin startup timing: " + Path.GetFileName(fn) + " " + pluginwatch.ElapsedMilliseconds + " ms");
 			}
 		}
 		
-		// This returns a plugin by assembly, or null when plugin cannot be found
 		public Plugin FindPluginByAssembly(Assembly assembly)
 		{
-			// Go for all plugins the find the one with matching assembly
 			foreach(Plugin p in plugins)
 			{
 				if(Equals(p.Assembly, assembly)) return p;
 			}
 
-			// Nothing found
 			return null;
 		}
 
@@ -308,7 +273,6 @@ namespace CodeImp.DoomBuilder.Plugins
 		public void OnPresentDisplayBegin() { foreach(Plugin p in plugins) p.Plug.OnPresentDisplayBegin(); }
 		public void OnMapNodesRebuilt() { foreach(Plugin p in plugins) p.Plug.OnMapNodesRebuilt(); }
 
-		//mxd. Highlight events
 		public void OnHighlightSector(Sector s) { foreach(Plugin p in plugins) p.Plug.OnHighlightSector(s); }
 		public void OnHighlightLinedef(Linedef l) { foreach(Plugin p in plugins) p.Plug.OnHighlightLinedef(l); }
 		public void OnHighlightThing(Thing t) { foreach(Plugin p in plugins) p.Plug.OnHighlightThing(t); }

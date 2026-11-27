@@ -30,7 +30,6 @@ using CodeImp.DoomBuilder.Editing;
 using CodeImp.DoomBuilder.Actions;
 using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.BuilderModes;
-// using CodeImp.DoomBuilder.GZBuilder.Geometry;
 
 #endregion
 
@@ -48,9 +47,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
     }
 
     [EditMode(DisplayName = "Slope Mode",
-              SwitchAction = "threedslopemode",		// Action name used to switch to this mode
-              ButtonImage = "SlopeModeIcon.png",	// Image resource name for the button
-              ButtonOrder = int.MinValue + 501,	// Position of the button (lower is more to the left)
+              SwitchAction = "threedslopemode",
+              ButtonImage = "SlopeModeIcon.png",
+              ButtonOrder = int.MinValue + 501,
               ButtonGroup = "000_editing",
 			  SupportedMapFormats = new[] { "UniversalMapSetIO" },
 			  RequiredMapFeatures = new[] { "PlaneEquationSupport" },
@@ -66,7 +65,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		#region ================== Variables
 
-		// Highlighted item
         private SlopeVertex highlightedslope;
 		private Sector highlightedsector;
 		private Association[] association = new Association[Thing.NUM_ARGS];
@@ -105,16 +103,13 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			General.ShowHelp("gzdb/features/classic_modes/mode_slopes.html");
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 
-			// Return to previous stable mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
             base.OnEngage();
@@ -148,10 +143,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			General.Interface.AddButton(BuilderPlug.Me.MenusForm.UpdateSlopes);
 
-            // Convert geometry selection to sectors
             General.Map.Map.ConvertSelection(SelectionType.Sectors);
 
-            // Get all 3D floors in the map
             threedfloors = BuilderPlug.GetThreeDFloors(General.Map.Map.Sectors.ToList());
 
 			SetupLabels();
@@ -161,27 +154,22 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				svg.FindSectors();
 			}
 
-			// Update overlay surfaces, so that selected sectors are drawn correctly
 			updateOverlaySurfaces();
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.UpdateSlopes);
 			
-			// Hide highlight info
 			General.Interface.HideInfo();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
 
-			// Render lines and vertices
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -196,7 +184,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, Presentation.THINGS_HIDDEN_ALPHA);
@@ -218,7 +205,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			if (labels != null)
 			{
-				// Dispose old labels
 				foreach (TextLabel l in labels)
 					l.Dispose();
 
@@ -229,11 +215,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				labels = new List<TextLabel>();
 			}
 
-			// Go through all sectors that belong to a SVG and set which SVG their floor and
-			// ceiling belongs to
 			foreach (SlopeVertexGroup svg in BuilderPlug.Me.SlopeVertexGroups)
 			{
-				// Process all directly affected sectors
 				foreach (Sector s in svg.Sectors)
 				{
 					if(!sectorlabels.ContainsKey(s))
@@ -246,13 +229,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						sectorlabels[s].AddSlopeVertexGroup(PlaneType.Ceiling, svg);
 				}
 
-				// Process all tagged sectors
 				foreach(Sector s in svg.TaggedSectors)
 				{
 					if (!sectorlabels.ContainsKey(s))
 						sectorlabels.Add(s, new SectorLabelInfo());
 
-					// Bottom and Top are just virtual, the control sector has Floor and Ceiling
 					if ((svg.SectorPlanes[s] & PlaneType.Floor) == PlaneType.Floor)
 						sectorlabels[s].AddSlopeVertexGroup(PlaneType.Bottom, svg);
 
@@ -261,7 +242,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Create the labels for each sector and add them to the label list
 			if (BuilderPlug.Me.SectorLabelDisplayOption != LabelDisplayOption.Never || General.Interface.AltState == true)
 			{
 				foreach (Sector s in sectorlabels.Keys)
@@ -281,7 +261,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Z position labels for slope vertices
 			if (BuilderPlug.Me.SlopeVertexLabelDisplayOption != LabelDisplayOption.Never || General.Interface.AltState == true)
 			{
 				foreach (SlopeVertexGroup svg in BuilderPlug.Me.SlopeVertexGroups)
@@ -297,28 +276,22 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 							string value = String.Format("Z: {0}", sv.Z);
 							bool showlabel = true;
 
-							// Rearrange labels if they'd be (exactly) on each other
-							// TODO: do something like that also for overlapping labels
 							foreach (TextLabel l in labels)
 							{
 								if (l.Location.x == x && l.Location.y == y) {
-									// Reduce visual clutter by de-duping stacked labels, when "show all labels" is enabled
 									if (l.Text == value) {
-										showlabel = false; //dedupe
+										showlabel = false;
 
-										// If any of the shared label lines are highlighted/selected, then override the color
 										if (svg.Vertices.Contains(highlightedslope))
 											l.Color = General.Colors.Highlight.WithAlpha(255);
 										else if (sv.Selected)
 											l.Color = General.Colors.Selection.WithAlpha(255);
 									} else {
-										// Adjust the label position down one line
 										y -= l.TextSize.Height * scale;
 									}
 								}
 							}
 
-							// Only proceed if the label was not deduped
 							if (showlabel)
 							{
 								TextLabel label = new TextLabel();
@@ -344,7 +317,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// This updates the overlay
         private void UpdateOverlay()
         {
             float size = 9 / renderer.Scale;
@@ -370,7 +342,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				List<SlopeVertex> vertices = new List<SlopeVertex>();
 				List<Line2D> highlightlines = new List<Line2D>();
 
-				// TMP
 				foreach(Line3D l in BuilderPlug.Me.drawlines)
 				{
 					renderer.RenderLine(
@@ -388,8 +359,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						1, new PixelColor(255, 255, 0, 0), true);
 				}
 
-				// Store all slope vertices and draw the lines between them. If the lines connect highlighted slope vertices
-				// draw them later, so they are on top
 				foreach (SlopeVertexGroup svg in BuilderPlug.Me.SlopeVertexGroups)
 				{
 					bool highlighted = svg.Vertices.Where(o => o == highlightedslope).Count() > 0;
@@ -408,11 +377,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					}
 				}
 
-				// Draw highlighted lines
 				foreach (Line2D line in highlightlines)
 					renderer.RenderLine(line.v1, line.v2, 1, General.Colors.Highlight, true);
 
-				// Sort the slope vertex list and draw them. The sorting ensures that selected vertices are always drawn on top
 				foreach(SlopeVertex sv in vertices.OrderBy(o=>o.Selected))
 				{
 					PixelColor c = General.Colors.Indication;
@@ -425,7 +392,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					renderer.RenderRectangle(new RectangleF((float)(v.x - size / 2), (float)(v.y - size / 2), size, size), 2, c, true);
 				}
 
-				// Draw highlighted slope vertex
 				if (highlightedslope != null)
 				{
 					renderer.RenderRectangleFilled(new RectangleF((float)(highlightedslope.Pos.x - size / 2), (float)(highlightedslope.Pos.y - size / 2), size, size), General.Colors.Background, true);
@@ -450,12 +416,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			List<Sector> highlightedsectors = new List<Sector>();
 			List<Sector> highlightedtaggedsectors = new List<Sector>();
 
-			// Highlighted slope
 			if (highlightedslope != null)
 			{
 				SlopeVertexGroup svg = BuilderPlug.Me.GetSlopeVertexGroup(highlightedslope);
 
-				// All sectors the slope applies to
 				foreach (Sector s in svg.Sectors)
 				{
 					if (s != null && !s.IsDisposed)
@@ -467,7 +431,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				overlaygeometry = vertslist.ToArray();
 
-				// All sectors that are tagged because of 3D floors
 				vertslist = new List<FlatVertex>();
 
 				foreach (Sector s in svg.TaggedSectors)
@@ -487,7 +450,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				overlaytaggedgeometry = new FlatVertex[0];
 			}
 
-			// Selected sectors
 			vertslist = new List<FlatVertex>();
 
 			foreach (Sector s in orderedselection)
@@ -497,66 +459,37 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			selectedsectorgeometry = vertslist.ToArray();
 		}
 
-		// This highlights a new item
 		protected void HighlightSector(Sector s)
 		{
-			// Update display
 
 			highlightedsector = s;
-			/*
-			if (renderer.StartPlotter(false))
-			{
-				// Undraw previous highlight
-				if ((highlightedsector != null) && !highlightedsector.IsDisposed)
-					renderer.PlotSector(highlightedsector);
-
-				// Set new highlight
-				highlightedsector = s;
-
-				// Render highlighted item
-				if ((highlightedsector != null) && !highlightedsector.IsDisposed)
-					renderer.PlotSector(highlightedsector, General.Colors.Highlight);
-
-				// Done
-				renderer.Finish();
-			}
-
-			UpdateOverlay();
-			renderer.Present();
-			*/
 			General.Interface.RedrawDisplay();
 
-			// Show highlight info
 			if ((highlightedsector != null) && !highlightedsector.IsDisposed)
 				General.Interface.ShowSectorInfo(highlightedsector);
 			else
 				General.Interface.HideInfo();
 		}
 
-		// This selectes or deselects a sector
 		protected void SelectSector(Sector s, bool selectstate)
 		{
 			bool selectionchanged = false;
 
 			if (!s.IsDisposed)
 			{
-				// Select the sector?
 				if (selectstate && !s.Selected)
 				{
 					s.Selected = true;
 					selectionchanged = true;
 				}
-				// Deselect the sector?
 				else if (!selectstate && s.Selected)
 				{
 					s.Selected = false;
 					selectionchanged = true;
 				}
 
-				// Selection changed?
 				if (selectionchanged)
 				{
-					// Make update lines selection
 					foreach (Sidedef sd in s.Sidedefs)
 					{
 						bool front, back;
@@ -565,7 +498,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						sd.Line.Selected = front | back;
 					}
 
-					//mxd. Also (de)select things?
 					if (General.Interface.AltState)
 					{
 						foreach (Thing t in General.Map.ThingsFilter.VisibleThings)
@@ -584,13 +516,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			HighlightSector(null);
 		}
 		
-		// Selection
 		protected override void OnSelectBegin()
 		{
-			// Item highlighted?
 			if(highlightedslope != null)
 			{
-				// Flip selection
 				highlightedslope.Selected = !highlightedslope.Selected;
 
 				updateOverlaySurfaces();
@@ -600,13 +529,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			base.OnSelectBegin();
 		}
 
-		// End selection
 		protected override void OnSelectEnd()
 		{
-			// Not ending from a multi-selection?
 			if(!selecting)
 			{
-				// Item highlighted?
 				if (highlightedslope != null)
 				{
 					updateOverlaySurfaces();
@@ -630,7 +556,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			base.OnSelectEnd();
 		}
 
-		// Done editing
 		protected override void OnEditEnd()
 		{
 			base.OnEditEnd();
@@ -680,7 +605,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			General.Interface.RedrawDisplay();
 		}
 
-		//Build a list of the closest svs, that share the same distance away from the mouse cursor
 		private List<SlopeVertex> GetVertexStack()
 		{
 			List<SlopeVertex> stack = new List<SlopeVertex>();
@@ -692,7 +616,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					d = Vector2D.Distance(sv.Pos, mousemappos);
 					if (d <= BuilderModes.BuilderPlug.Me.HighlightRange / renderer.Scale) {
 						if (d > last)
-							continue; //discard
+							continue;
 						else if (d < last)
 							stack.Clear();
 
@@ -705,18 +629,15 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return stack;
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
 			if (selectpressed && !editpressed && !selecting)
 			{
-				// Check if moved enough pixels for multiselect
 				Vector2D delta = mousedownpos - mousepos;
 				if ((Math.Abs(delta.x) > 2) || (Math.Abs(delta.y) > 2))
 				{
-					// Start multiselecting
 					StartMultiSelection();
 				}
 			}
@@ -725,56 +646,44 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				SlopeVertex oldhighlight = highlightedslope;
 				Sector oldhighlightedsector = highlightedsector;
 
-				//select the closest handle within grabbing distance
 				List<SlopeVertex> stack = GetVertexStack();
 				if (stack.Count > 0) {
 					SlopeVertex sv = stack[0];
 					if (sv != highlightedslope)
 					{
-						//if the "closest" handle is the same distance away as the already highlighted handle, then do nothing
 						if (highlightedslope == null || (Vector2D.Distance(sv.Pos, mousemappos) != Vector2D.Distance(highlightedslope.Pos, mousemappos))) {
 							highlightedslope = sv;
 						}
 					}
 				} else {
-					//nothing within distance, so reset the highlight
 					highlightedslope = null;
 				}
 
-				// If no slope vertex is highlighted, check if a sector should be
 				if (highlightedslope == null)
 				{
-					// Find the nearest linedef within highlight range
 					Linedef l = General.Map.Map.NearestLinedef(mousemappos);
 					if (l != null)
 					{
-						// Check on which side of the linedef the mouse is
 						double side = l.SideOfLine(mousemappos);
 						if (side > 0)
 						{
-							// Is there a sidedef here?
 							if (l.Back != null)
 							{
-								// Highlight if not the same
 								if (l.Back.Sector != highlightedsector) HighlightSector(l.Back.Sector);
 							}
 							else
 							{
-								// Highlight nothing
 								if (highlightedsector != null) HighlightSector(null);
 							}
 						}
 						else
 						{
-							// Is there a sidedef here?
 							if (l.Front != null)
 							{
-								// Highlight if not the same
 								if (l.Front.Sector != highlightedsector) HighlightSector(l.Front.Sector);
 							}
 							else
 							{
-								// Highlight nothing
 								if (highlightedsector != null) HighlightSector(null);
 							}
 						}
@@ -815,12 +724,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			highlightedslope = null;
 		}
 
@@ -844,7 +751,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			}
 		}
 
-		// Mouse wants to drag
 		protected override void OnDragStart(MouseEventArgs e)
 		{
 			base.OnDragStart(e);
@@ -865,35 +771,28 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					oldpositions.Add(highlightedslope.Pos);
 			}
 		}
-		//retrieves the current mouse position on the grid, snapped as necessary
 		private Vector2D SnapToNearest(Vector2D vm)
 		{
 			double vrange = 20f / renderer.Scale;
-			bool snaptogrid = General.Interface.ShiftState ^ General.Interface.SnapToGrid; //allow temporary disable of snap by holding shift
+			bool snaptogrid = General.Interface.ShiftState ^ General.Interface.SnapToGrid;
 
-			if (General.Interface.AutoMerge) //only snap to geometry if the option is enabled
+			if (General.Interface.AutoMerge)
 			{
-				// Try the nearest slope vertex
 				SlopeVertex nh = NearestSlopeVertexSquareRange(vm, vrange);
 				if (nh != null)
 					return nh.Pos;
 
-				// Try the nearest map vertex
 				Vertex nv = General.Map.Map.NearestVertexSquareRange(vm, vrange);
 				if (nv != null)
 					return nv.Position;
 
-				// Try the nearest linedef
 				Linedef nl = General.Map.Map.NearestLinedefRange(vm, vrange);
 				if (nl != null)
 				{
-					// Snap to grid?
 					if (snaptogrid)
 					{
-						// Get grid intersection coordinates
 						List<Vector2D> coords = nl.GetGridIntersections();
 
-						// Find nearest grid intersection
 						bool found = false;
 						double found_distance = float.MaxValue;
 						Vector2D found_coord = new Vector2D();
@@ -918,13 +817,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			//Just get the current mouse location instead
 			if (snaptogrid)
 				return General.Map.Grid.SnappedToGrid(vm);
 			return vm;
 		}
 
-		/// <summary>This finds the thing closest to the specified position.</summary>
+		
 		public SlopeVertex NearestSlopeVertexSquareRange(Vector2D pos, double maxrange)
 		{
 			List<SlopeVertex> verts = GetUnSelectedSlopeVertices();
@@ -934,39 +832,33 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return NearestSlopeVertexSquareRange(verts, pos, maxrange);
 		}
 
-		/// <summary>This finds the slope vertex closest to the specified position.</summary>
+		
 		public SlopeVertex NearestSlopeVertexSquareRange(ICollection<SlopeVertex> selection, Vector2D pos, double maxrange)
 		{
 			RectangleF range = RectangleF.FromLTRB((float)(pos.x - maxrange), (float)(pos.y - maxrange), (float)(pos.x + maxrange), (float)(pos.y + maxrange));
 			SlopeVertex closest = null;
 			double distance = double.MaxValue;
 
-			// Go for all vertices in selection
 			foreach (SlopeVertex v in selection)
 			{
 				double px = v.Pos.x;
 				double py = v.Pos.y;
 
-				//mxd. Within range?
 				if ((v.Pos.x < range.Left) || (v.Pos.x > range.Right)
 					|| (v.Pos.y < range.Top) || (v.Pos.y > range.Bottom))
 					continue;
 
-				// Close than previous find?
 				double d = Math.Abs(px - pos.x) + Math.Abs(py - pos.y);
 				if (d < distance)
 				{
-					// This one is closer
 					closest = v;
 					distance = d;
 				}
 			}
 
-			// Return result
 			return closest;
 		}
 
-		// Mouse wants to drag
 		protected override void OnDragStop(MouseEventArgs e)
 		{
 			base.OnDragStop(e);
@@ -982,7 +874,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		}
 
 
-		// This is called wheh selection ends
 		protected override void OnEndMultiSelection()
 		{
 			bool selectionvolume = ((Math.Abs(base.selectionrect.Width) > 0.1f) && (Math.Abs(base.selectionrect.Height) > 0.1f));
@@ -994,7 +885,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			{
 				if(General.Interface.ShiftState ^ BuilderPlug.Me.AdditiveSelect)
 				{
-					// Go for all slope vertices
 					foreach (SlopeVertex sl in GetAllSlopeVertices())
 					{
 						sl.Selected |= ((sl.Pos.x >= selectionrect.Left) &&
@@ -1005,7 +895,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 				else
 				{
-					// Go for all slope vertices
 					foreach (SlopeVertex sl in GetAllSlopeVertices())
 					{
 						sl.Selected |= ((sl.Pos.x >= selectionrect.Left) &&
@@ -1018,14 +907,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			
 			base.OnEndMultiSelection();
 
-			// Clear overlay
 			if(renderer.StartOverlay(true)) renderer.Finish();
 
-			// Redraw
 			General.Interface.RedrawDisplay();
 		}
 
-		// This is called when the selection is updated
 		protected override void OnUpdateMultiSelection()
 		{
 			base.OnUpdateMultiSelection();
@@ -1041,7 +927,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			{
 				bool copy = false;
 
-				// Check if the current SVG has to be copied
 				foreach (SlopeVertex sv in svg.Vertices)
 				{
 					if (sv.Selected)
@@ -1058,7 +943,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					foreach (SlopeVertex sv in svg.Vertices)
 						newsv.Add(new SlopeVertex(sv.Pos, sv.Z));
 
-					// Use -1 for id, since a real id will be assigned when pasting
 					copyslopevertexgroups.Add(new SlopeVertexGroup(-1, newsv));
 				}
 			}
@@ -1071,7 +955,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			if (copyslopevertexgroups == null || copyslopevertexgroups.Count == 0)
 				return false;
 
-			// Unselect all slope vertices, so the pasted vertices can be selected
 			foreach (SlopeVertexGroup svg in BuilderPlug.Me.SlopeVertexGroups)
 				svg.SelectVertices(false);
 
@@ -1080,7 +963,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			double t = copyslopevertexgroups[0].Vertices[0].Pos.y;
 			double b = copyslopevertexgroups[0].Vertices[0].Pos.y;
 
-			// Find the outer dimensions of all SVGs to paste
 			foreach (SlopeVertexGroup svg in copyslopevertexgroups)
 			{
 				foreach (SlopeVertex sv in svg.Vertices)
@@ -1109,11 +991,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				newsvg.SelectVertices(true);
 			}
 
-			// Redraw the display, so that pasted SVGs are shown immediately
 			General.Interface.RedrawDisplay();
 
-			// Don't go into the standard process for pasting, so tell the core that
-			// pasting should not proceed
 			return false;
 		}
 
@@ -1221,38 +1100,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			MessageBox.Show("Flipping temporarily removed");
 
-			/*
-			if (highlightedslope.IsOrigin)
-			{
-				origin = highlightedslope.ThreeDFloor.Slope.Origin + highlightedslope.ThreeDFloor.Slope.Direction;
-				direction = highlightedslope.ThreeDFloor.Slope.Direction * (-1);
-			}
-			else 
-			{
-				origin = highlightedslope.ThreeDFloor.Slope.Origin + highlightedslope.ThreeDFloor.Slope.Direction;
-				direction = highlightedslope.ThreeDFloor.Slope.Direction * (-1);
-			}
-
-			highlightedslope.ThreeDFloor.Slope.Origin = origin;
-			highlightedslope.ThreeDFloor.Slope.Direction = direction;
-
-			highlightedslope.ThreeDFloor.Rebuild = true;
-
-			BuilderPlug.ProcessThreeDFloors(new List<ThreeDFloor> { highlightedslope.ThreeDFloor }, highlightedslope.ThreeDFloor.TaggedSectors);
-
-			UpdateSlopeObjects();
-
-			// Redraw
-			General.Interface.RedrawDisplay();
-			*/
 		}
 
-		// This clears the selection
 		[BeginAction("clearselection", BaseAction = true)]
 		public void ClearSelection()
 		{
 			int numselected = 0;
-			// Clear selection
 			foreach (SlopeVertexGroup svg in BuilderPlug.Me.SlopeVertexGroups)
 			{
 				foreach (SlopeVertex sv in svg.Vertices)
@@ -1266,11 +1119,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Clear selected sectors when no SVGs are selected
 			if (numselected == 0)
 				General.Map.Map.ClearAllSelected();
 			
-			// Redraw
 			updateOverlaySurfaces();
 			UpdateOverlay();
 			General.Interface.RedrawDisplay();
@@ -1280,7 +1131,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		[BeginAction("deleteitem", BaseAction = true)]
 		public void DeleteItem()
 		{
-			// Make list of selected things
 			List<SlopeVertex> selected = new List<SlopeVertex>(GetSelectedSlopeVertices());
 
 			if(highlightedslope != null)
@@ -1288,7 +1138,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				selected.Add(highlightedslope);
 			}
 			
-			// Anything to do?
 			if(selected.Count > 0)
 			{
 				List<SlopeVertexGroup> groups = new List<SlopeVertexGroup>();
@@ -1313,11 +1162,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 				General.Map.IsChanged = true;
 
-				// Invoke a new mousemove so that the highlighted item updates
 				MouseEventArgs e = new MouseEventArgs(MouseButtons.None, 0, (int)mousepos.x, (int)mousepos.y, 0);
 				OnMouseMove(e);
 
-				// Redraw screen
 				General.Interface.RedrawDisplay();
 			}
 		}

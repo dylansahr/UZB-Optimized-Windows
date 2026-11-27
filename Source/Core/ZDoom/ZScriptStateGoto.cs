@@ -7,7 +7,6 @@ namespace CodeImp.DoomBuilder.ZDoom
     {
         internal ZScriptStateGoto(ActorStructure actor, ZDTextParser zdparser)
         {
-            // goto syntax that is accepted by GZDB is [classname::]statename[+offset]
 
             ZScriptParser parser = (ZScriptParser)zdparser;
             Stream stream = parser.DataStream;
@@ -33,9 +32,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     return;
             }
 
-            // TODO: Zscript allows complex mathematical opeartions, not use addition.
-            // example: Goto Spawn + 5 * 2 - 7;
-            // Values of identifies are not used right now and always use 0
             tokenizer.SkipWhitespace();
             token = tokenizer.ExpectToken(ZScriptTokenType.OpAdd);
             if (token != null && token.IsValid)
@@ -51,17 +47,13 @@ namespace CodeImp.DoomBuilder.ZDoom
                 offset = token.ValueInt;
             }
 
-            // Check if we don't have the class specified
             if (string.IsNullOrEmpty(secondtarget))
             {
-                // First target is the state to go to
                 classname = actor.ClassName;
                 statename = firsttarget.ToLowerInvariant().Trim();
             }
             else
             {
-                // First target is the base class to use
-                // Second target is the state to go to
                 classname = firsttarget.ToLowerInvariant().Trim();
                 statename = secondtarget.ToLowerInvariant().Trim();
             }

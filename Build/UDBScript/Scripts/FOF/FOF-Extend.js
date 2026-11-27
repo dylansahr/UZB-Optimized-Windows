@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -6,8 +5,6 @@
 
 `#description Apply the first selected FOF (or FOFs contained in the first selected sector) to the rest of the selection`;
 
-// Todo:
-// Only copy FOF tags
 
 const getSelectedElements = () => {
     let tags;

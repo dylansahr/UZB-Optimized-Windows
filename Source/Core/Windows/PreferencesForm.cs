@@ -45,8 +45,8 @@ namespace CodeImp.DoomBuilder.Windows
 		private bool allowapplycontrol;
 		private bool disregardshift;
 		private bool disregardcontrol;
-		private readonly List<ListViewItem> allactionitems; //mxd
-		private readonly List<int> allactionitemsgroups; //mxd
+		private readonly List<ListViewItem> allactionitems;
+		private readonly List<int> allactionitemsgroups;
 
 		private bool reloadresources;
 		
@@ -60,23 +60,20 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
-		// Constructor
 		public PreferencesForm()
 		{
-			// Initialize
 			InitializeComponent();
 			
-			// Interface
 			imagebrightness.Value = General.Settings.ImageBrightness;
 			doublesidedalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.DoubleSidedAlpha) * 10.0f), doublesidedalpha.Minimum, doublesidedalpha.Maximum);
-			activethingsalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.ActiveThingsAlpha) * 10.0f), activethingsalpha.Minimum, activethingsalpha.Maximum); //mxd
-			inactivethingsalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.InactiveThingsAlpha) * 10.0f), inactivethingsalpha.Minimum, inactivethingsalpha.Maximum); //mxd
-			hiddenthingsalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.HiddenThingsAlpha) * 10.0f), hiddenthingsalpha.Minimum, hiddenthingsalpha.Maximum); //mxd
+			activethingsalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.ActiveThingsAlpha) * 10.0f), activethingsalpha.Minimum, activethingsalpha.Maximum);
+			inactivethingsalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.InactiveThingsAlpha) * 10.0f), inactivethingsalpha.Minimum, inactivethingsalpha.Maximum);
+			hiddenthingsalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.HiddenThingsAlpha) * 10.0f), hiddenthingsalpha.Minimum, hiddenthingsalpha.Maximum);
 			defaultviewmode.SelectedIndex = General.Settings.DefaultViewMode;
 			fieldofview.Value = General.Clamp(General.Settings.VisualFOV / 10, fieldofview.Minimum, fieldofview.Maximum);
 			mousespeed.Value = General.Clamp(General.Settings.MouseSpeed / 100, mousespeed.Minimum, mousespeed.Maximum);
 			movespeed.Value = General.Clamp(General.Settings.MoveSpeed / 100, movespeed.Minimum, movespeed.Maximum);
-			vertexScale3D.Value = General.Clamp((int)(General.Settings.GZVertexScale3D * 10), vertexScale3D.Minimum, vertexScale3D.Maximum); //mxd
+			vertexScale3D.Value = General.Clamp((int)(General.Settings.GZVertexScale3D * 10), vertexScale3D.Minimum, vertexScale3D.Maximum);
 			viewdistance.Value = General.Clamp((int)(General.Settings.ViewDistance / VIEW_DISTANCE_STEP_SIZE), viewdistance.Minimum, viewdistance.Maximum);
 			invertyaxis.Checked = General.Settings.InvertYAxis;
 			autoscrollspeed.Value = General.Clamp(General.Settings.AutoScrollSpeed, autoscrollspeed.Minimum, autoscrollspeed.Maximum);
@@ -99,15 +96,21 @@ namespace CodeImp.DoomBuilder.Windows
 			visualmodefpslimit.Value = General.Clamp(General.Settings.VisualModeFPSLimit, (int)visualmodefpslimit.Minimum, (int)visualmodefpslimit.Maximum);
 			cbVisualModeVSync.Checked = General.Settings.VisualModeVSync;
 			autolaunchontest.Checked = General.Settings.AutoLaunchOnTest;
+			openmapsdirectly.Checked = General.Settings.OpenMapsDirectly;
 			cbFlatShadeVertices.Checked = General.Settings.FlatShadeVertices;
 			cbParallelizedLinedefPlotting.Checked = General.Settings.ParallelizedLinedefPlotting;
 			cbParallelizedVertexPlotting.Checked = General.Settings.ParallelizedVertexPlotting;
 
-			//mxd
 			locatetexturegroup.Checked = General.Settings.LocateTextureGroup;
-			showsubfolderentries.Checked = General.Settings.ShowSubfolderEntries; // sphere
+			showsubfolderentries.Checked = General.Settings.ShowSubfolderEntries;
 			cbStoreEditTab.Checked = General.Settings.StoreSelectedEditTab;
 			checkforupdates.Checked = General.Settings.CheckForUpdates;
+			bool caninstallupdates = UpdateChecker.CanInstallHere();
+			autoinstallupdates.Checked = General.Settings.InstallUpdatesAutomatically && caninstallupdates;
+			autoinstallupdates.Enabled = checkforupdates.Checked && caninstallupdates;
+			checkforupdates.CheckedChanged += (sender, e) => autoinstallupdates.Enabled = checkforupdates.Checked && caninstallupdates;
+			if(!caninstallupdates)
+				toolTip1.SetToolTip(checkforupdates, "The portable build can check for updates and download the installer.");
 			toolbar_gzdoom.Checked = General.Settings.GZToolbarGZDoom;
 			cbSynchCameras.Checked = General.Settings.GZSynchCameras;
 			tbDynLightCount.Value = General.Clamp(General.Settings.GZMaxDynamicLights / 16, tbDynLightCount.Minimum, tbDynLightCount.Maximum);
@@ -122,57 +125,49 @@ namespace CodeImp.DoomBuilder.Windows
 			if(Directory.Exists(General.Settings.ScreenshotsPath))
 				browseScreenshotsFolderDialog.SelectedPath = General.Settings.ScreenshotsPath;
 
-			//mxd. Anisotropic filtering
-			anisotropicfiltering.Value = Math.Max(RenderDevice.AF_STEPS.IndexOf(General.Settings.FilterAnisotropy), 0); //mxd
-			antialiasing.Value = Math.Max(RenderDevice.AA_STEPS.IndexOf(General.Settings.AntiAliasingSamples), 0); //mxd
+			anisotropicfiltering.Value = Math.Max(RenderDevice.AF_STEPS.IndexOf(General.Settings.FilterAnisotropy), 0);
+			antialiasing.Value = Math.Max(RenderDevice.AA_STEPS.IndexOf(General.Settings.AntiAliasingSamples), 0);
 
-			//mxd. Script editor
 			scriptfontbold.Checked = General.Settings.ScriptFontBold;
 			scriptontop.Checked = General.Settings.ScriptOnTop;
 			scriptusetabs.Checked = General.Settings.ScriptUseTabs;
 			scripttabwidth.Text = General.Settings.ScriptTabWidth.ToString();
 			scriptautoindent.Checked = General.Settings.ScriptAutoIndent;
-			scriptallmanstyle.Checked = General.Settings.ScriptAllmanStyle; //mxd
-			scriptautoclosebrackets.Checked = General.Settings.ScriptAutoCloseBrackets; //mxd
-			scriptshowfolding.Checked = General.Settings.ScriptShowFolding; //mxd
-			scriptshowlinenumbers.Checked = General.Settings.ScriptShowLineNumbers; //mxd
-			scriptautoshowautocompletion.Checked = General.Settings.ScriptAutoShowAutocompletion; //mxd
+			scriptallmanstyle.Checked = General.Settings.ScriptAllmanStyle;
+			scriptautoclosebrackets.Checked = General.Settings.ScriptAutoCloseBrackets;
+			scriptshowfolding.Checked = General.Settings.ScriptShowFolding;
+			scriptshowlinenumbers.Checked = General.Settings.ScriptShowLineNumbers;
+			scriptautoshowautocompletion.Checked = General.Settings.ScriptAutoShowAutocompletion;
 
-			// Fill script fonts list
 			scriptfontname.BeginUpdate();
 			foreach(FontFamily ff in FontFamily.Families) scriptfontname.Items.Add(ff.Name);
 			scriptfontname.EndUpdate();
 			
-			// Select script font name
 			for(int i = 0; i < scriptfontname.Items.Count; i++)
 			{
 				if(string.Compare(scriptfontname.Items[i].ToString(), General.Settings.ScriptFontName, true) == 0)
 				{
 					scriptfontname.SelectedIndex = i;
-					break; //mxd
+					break;
 				}
 			}
 
-			// Select script font size
 			for(int i = 0; i < scriptfontsize.Items.Count; i++)
 			{
-				string fs = General.Settings.ScriptFontSize.ToString(CultureInfo.InvariantCulture); //mxd
+				string fs = General.Settings.ScriptFontSize.ToString(CultureInfo.InvariantCulture);
 				if(string.Compare(scriptfontsize.Items[i].ToString(), fs, true) == 0)
 				{
 					scriptfontsize.SelectedIndex = i;
-					break; //mxd
+					break;
 				}
 			}
 
-			//mxd. Text labels
 			textlabelfontbold.Checked = General.Settings.TextLabelFontBold;
 
-			//mxd. Fill text labels fonts list
 			textlabelfontname.BeginUpdate();
 			foreach(FontFamily ff in FontFamily.Families) textlabelfontname.Items.Add(ff.Name);
 			textlabelfontname.EndUpdate();
 
-			//mxd. Select text labels font name
 			for(int i = 0; i < textlabelfontname.Items.Count; i++)
 			{
 				if(string.Compare(textlabelfontname.Items[i].ToString(), General.Settings.TextLabelFontName, true) == 0)
@@ -182,7 +177,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//mxd. Select text labels font size
 			for(int i = 0; i < textlabelfontsize.Items.Count; i++)
 			{
 				string fs = General.Settings.TextLabelFontSize.ToString(CultureInfo.InvariantCulture);
@@ -193,40 +187,34 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 			
-			// Fill actions list with categories
 			foreach(KeyValuePair<string, string> c in General.Actions.Categories)
 				listactions.Groups.Add(c.Key, c.Value);
 			
-			// Fill list of actions
 			Action[] actions = General.Actions.GetAllActions();
-			allactionitems = new List<ListViewItem>(); //mxd
-			allactionitemsgroups = new List<int>(); //mxd
+			allactionitems = new List<ListViewItem>();
+			allactionitemsgroups = new List<int>();
 
-			listactions.BeginUpdate(); //mxd
+			listactions.BeginUpdate();
 			foreach(Action a in actions)
 			{
-				// Create item
 				ListViewItem item = listactions.Items.Add(a.Name, a.Title, 0);
 				item.SubItems.Add(Action.GetShortcutKeyDesc(a.ShortcutKey));
 				item.SubItems[1].Tag = a.ShortcutKey;
 
-				// Put in category, if the category exists
 				if(General.Actions.Categories.ContainsKey(a.Category)) 
 				{
 					item.Group = listactions.Groups[a.Category];
-					allactionitemsgroups.Add(listactions.Groups.IndexOf(item.Group)); //mxd
+					allactionitemsgroups.Add(listactions.Groups.IndexOf(item.Group));
 				}
-				else //mxd
+				else
 				{ 
 					allactionitemsgroups.Add(-1);
 				}
 
-				allactionitems.Add(item); //mxd
+				allactionitems.Add(item);
 			}
-			listactions.EndUpdate(); //mxd
+			listactions.EndUpdate();
 
-			// Set the colors
-			// TODO: Make this automated by using the collection
 			colorbackcolor.Color = General.Colors.Background;
 			colorvertices.Color = General.Colors.Vertices;
 			colorlinedefs.Color = General.Colors.Linedefs;
@@ -236,33 +224,30 @@ namespace CodeImp.DoomBuilder.Windows
 			colorgrid.Color = General.Colors.Grid;
 			colorgrid64.Color = General.Colors.Grid64;
 
-			//mxd
 			colorMD3.Color = General.Colors.ModelWireframe;
 			colorInfo.Color = General.Colors.InfoLine;
 			colorguidelines.Color = General.Colors.Guideline;
 			color3dFloors.Color = General.Colors.ThreeDFloor;
 
-			// Script editor colors
 			colorscriptbackground.Color = General.Colors.ScriptBackground;
 			colorlinenumbers.Color = General.Colors.LineNumbers;
 			colorplaintext.Color = General.Colors.PlainText;
 			colorcomments.Color = General.Colors.Comments;
 			colorkeywords.Color = General.Colors.Keywords;
-			colorproperties.Color = General.Colors.Properties; //mxd
+			colorproperties.Color = General.Colors.Properties;
 			colorliterals.Color = General.Colors.Literals;
 			colorconstants.Color = General.Colors.Constants;
-			colorstrings.Color = General.Colors.Strings; //mxd
-			colorincludes.Color = General.Colors.Includes; //mxd
-			colorselectionfore.Color = General.Colors.ScriptSelectionForeColor; //mxd
-			colorselectionback.Color = General.Colors.ScriptSelectionBackColor; //mxd
-			colorindicator.Color = General.Colors.ScriptIndicator; //mxd
-			colorbrace.Color = General.Colors.ScriptBraceHighlight; //mxd
-			colorbracebad.Color = General.Colors.ScriptBadBraceHighlight; //mxd
-			colorwhitespace.Color = General.Colors.ScriptWhitespace; //mxd
-			colorfoldfore.Color = General.Colors.ScriptFoldForeColor; //mxd
-			colorfoldback.Color = General.Colors.ScriptFoldBackColor; //mxd
+			colorstrings.Color = General.Colors.Strings;
+			colorincludes.Color = General.Colors.Includes;
+			colorselectionfore.Color = General.Colors.ScriptSelectionForeColor;
+			colorselectionback.Color = General.Colors.ScriptSelectionBackColor;
+			colorindicator.Color = General.Colors.ScriptIndicator;
+			colorbrace.Color = General.Colors.ScriptBraceHighlight;
+			colorbracebad.Color = General.Colors.ScriptBadBraceHighlight;
+			colorwhitespace.Color = General.Colors.ScriptWhitespace;
+			colorfoldfore.Color = General.Colors.ScriptFoldForeColor;
+			colorfoldback.Color = General.Colors.ScriptFoldBackColor;
 
-			//mxd. Select "Current colors" preset
 			scriptcolorpresets.SelectedIndex = 0;
 
 			blackbrowsers.Checked = General.Settings.BlackBrowsers;
@@ -270,15 +255,12 @@ namespace CodeImp.DoomBuilder.Windows
 			visualbilinear.Checked = General.Settings.VisualBilinear;
 			qualitydisplay.Checked = General.Settings.QualityDisplay;
 			
-			// Paste options
 			pasteoptions.Setup(General.Settings.PasteOptions.Copy());
 
-			// Recovery
 			autosave.Checked = General.Settings.Autosave;
 			autosavecount.Value = General.Settings.AutosaveCount;
 			autosaveinterval.Value = General.Settings.AutosaveInterval;
 
-			// Toasts
 			cbToastsEnabled.Checked = General.ToastManager.Enabled;
 			tbToastDuration.Text = (General.ToastManager.Duration / 1000).ToString();
 			RadioButton rb = gbToastPosition.Controls.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == ((int)General.ToastManager.Anchor).ToString());
@@ -287,7 +269,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 			SetToastSettingEnabled(cbToastsEnabled.Checked);
 
-			// Add checkboxes for all registered toasts
 			foreach(ToastRegistryEntry tre in General.ToastManager.Registry.Values.OrderBy(e => e.Title))
 			{
 				ListViewItem lvi = lvToastActions.Items.Add(tre.Title);
@@ -296,18 +277,15 @@ namespace CodeImp.DoomBuilder.Windows
 				lvi.Tag = tre;
 			}
 
-			// Make the columns fit the contents
 			title.Width = -1;
 			description.Width = -1;
 
-			// Allow plugins to add tabs
 			this.SuspendLayout();
 			controller = new PreferencesController(this) { AllowAddTab = true };
 			General.Plugins.OnShowPreferences(controller);
 			controller.AllowAddTab = false;
 			this.ResumeLayout(true);
 			
-			// Done
 			allowapplycontrol = true;
 		}
 
@@ -315,33 +293,28 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== OK / Cancel
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			//mxd. Check if Screenshots folder is valid
 			if(screenshotsfolderpath.Text != General.Settings.ScreenshotsPath && !Directory.Exists(screenshotsfolderpath.Text.Trim())) 
 			{
 				General.ShowErrorMessage("Screenshots folder does not exist!\nPlease enter a correct path.", MessageBoxButtons.OK);
 				return;
 			}
 			
-			// Let the plugins know
 			controller.RaiseAccept();
 			
-			// Check if we need to reload the resources
 			reloadresources |= (General.Settings.ImageBrightness != imagebrightness.Value);
 
-			// Apply interface
 			General.Settings.ImageBrightness = imagebrightness.Value;
 			General.Settings.DoubleSidedAlpha = 1.0f - (doublesidedalpha.Value * 0.1f);
-			General.Settings.ActiveThingsAlpha = 1.0f - (activethingsalpha.Value * 0.1f); //mxd
-			General.Settings.InactiveThingsAlpha = 1.0f - (inactivethingsalpha.Value * 0.1f); //mxd
-			General.Settings.HiddenThingsAlpha = 1.0f - (hiddenthingsalpha.Value * 0.1f); //mxd
+			General.Settings.ActiveThingsAlpha = 1.0f - (activethingsalpha.Value * 0.1f);
+			General.Settings.InactiveThingsAlpha = 1.0f - (inactivethingsalpha.Value * 0.1f);
+			General.Settings.HiddenThingsAlpha = 1.0f - (hiddenthingsalpha.Value * 0.1f);
 			General.Settings.DefaultViewMode = defaultviewmode.SelectedIndex;
 			General.Settings.VisualFOV = fieldofview.Value * 10;
 			General.Settings.MouseSpeed = mousespeed.Value * 100;
 			General.Settings.MoveSpeed = movespeed.Value * 100;
-			General.Settings.GZVertexScale3D = vertexScale3D.Value * 0.1f; //mxd
+			General.Settings.GZVertexScale3D = vertexScale3D.Value * 0.1f;
 			General.Settings.ViewDistance = viewdistance.Value * VIEW_DISTANCE_STEP_SIZE;
 			General.Settings.InvertYAxis = invertyaxis.Checked;
 			General.Settings.AutoScrollSpeed = autoscrollspeed.Value;
@@ -358,55 +331,50 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Settings.ToolbarViewModes = toolbar_viewmodes.Checked;
 			General.Settings.ToolbarGeometry = toolbar_geometry.Checked;
 			General.Settings.ToolbarTesting = toolbar_testing.Checked;
-			General.Settings.GZToolbarGZDoom = toolbar_gzdoom.Checked; //mxd
+			General.Settings.GZToolbarGZDoom = toolbar_gzdoom.Checked;
 			General.Settings.ShowTextureSizes = showtexturesizes.Checked;
-            General.Settings.TextureSizesBelow = texturesizesbelow.Checked; // [ZZ]
-			General.Settings.StoreSelectedEditTab = cbStoreEditTab.Checked; //mxd
-			General.Settings.CheckForUpdates = checkforupdates.Checked; //mxd
-			General.Settings.LocateTextureGroup = locatetexturegroup.Checked; //mxd
-			General.Settings.ShowSubfolderEntries = showsubfolderentries.Checked; //sphere
-			General.Settings.MaxRecentFiles = recentFiles.Value; //mxd
-			General.Settings.ScreenshotsPath = screenshotsfolderpath.Text.Trim(); //mxd
+            General.Settings.TextureSizesBelow = texturesizesbelow.Checked;
+			General.Settings.StoreSelectedEditTab = cbStoreEditTab.Checked;
+			General.Settings.CheckForUpdates = checkforupdates.Checked;
+			if(UpdateChecker.CanInstallHere()) General.Settings.InstallUpdatesAutomatically = autoinstallupdates.Checked;
+			General.Settings.LocateTextureGroup = locatetexturegroup.Checked;
+			General.Settings.ShowSubfolderEntries = showsubfolderentries.Checked;
+			General.Settings.MaxRecentFiles = recentFiles.Value;
+			General.Settings.ScreenshotsPath = screenshotsfolderpath.Text.Trim();
 			General.Settings.ShowFPS = cbShowFPS.Checked;
 			General.Settings.VisualModeFPSLimit = (int)visualmodefpslimit.Value;
 			General.Settings.VisualModeVSync = cbVisualModeVSync.Checked;
 			General.Settings.AutoLaunchOnTest = autolaunchontest.Checked;
+			General.Settings.OpenMapsDirectly = openmapsdirectly.Checked;
 			General.Settings.FlatShadeVertices = cbFlatShadeVertices.Checked;
 			General.Settings.ParallelizedLinedefPlotting = cbParallelizedLinedefPlotting.Checked;
 			General.Settings.ParallelizedVertexPlotting = cbParallelizedVertexPlotting.Checked;
 
-			// Script settings
 			General.Settings.ScriptFontBold = scriptfontbold.Checked;
 			General.Settings.ScriptFontName = scriptfontname.Text;
 			General.Settings.ScriptOnTop = scriptontop.Checked;
 			General.Settings.ScriptUseTabs = scriptusetabs.Checked;
 			General.Settings.ScriptTabWidth = scripttabwidth.GetResult(General.Settings.ScriptTabWidth);
 			General.Settings.ScriptAutoIndent = scriptautoindent.Checked;
-			General.Settings.ScriptAllmanStyle = scriptallmanstyle.Checked; //mxd
-			General.Settings.ScriptAutoCloseBrackets = scriptautoclosebrackets.Checked; //mxd
-			General.Settings.ScriptShowFolding = scriptshowfolding.Checked; //mxd
-			General.Settings.ScriptShowLineNumbers = scriptshowlinenumbers.Checked; //mxd
-			General.Settings.ScriptAutoShowAutocompletion = scriptautoshowautocompletion.Checked; //mxd
+			General.Settings.ScriptAllmanStyle = scriptallmanstyle.Checked;
+			General.Settings.ScriptAutoCloseBrackets = scriptautoclosebrackets.Checked;
+			General.Settings.ScriptShowFolding = scriptshowfolding.Checked;
+			General.Settings.ScriptShowLineNumbers = scriptshowlinenumbers.Checked;
+			General.Settings.ScriptAutoShowAutocompletion = scriptautoshowautocompletion.Checked;
 			
-			// Script font size
 			int fontsize;
 			if(!int.TryParse(scriptfontsize.Text, out fontsize)) fontsize = 10;
 			General.Settings.ScriptFontSize = fontsize;
 
-			//mxd. Text label settings
 			General.Settings.TextLabelFontBold = textlabelfontbold.Checked;
 			General.Settings.TextLabelFontName = textlabelfontname.Text;
 
-			//mxd. Text label font size
 			if(!int.TryParse(textlabelfontsize.Text, out fontsize)) fontsize = 16;
 			General.Settings.TextLabelFontSize = fontsize;
 			
-			// Apply control keys to actions
-			foreach(ListViewItem item in allactionitems) //mxd
+			foreach(ListViewItem item in allactionitems)
 				General.Actions[item.Name].SetShortcutKey((int)item.SubItems[1].Tag);
 
-			// Apply the colors
-			// TODO: Make this automated by using the collection
 			General.Colors.Background = colorbackcolor.Color;
 			General.Colors.Vertices = colorvertices.Color;
 			General.Colors.Linedefs = colorlinedefs.Color;
@@ -417,27 +385,25 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Colors.Grid = colorgrid.Color;
 			General.Colors.Grid64 = colorgrid64.Color;
 
-			// Script editor colors
 			General.Colors.ScriptBackground = colorscriptbackground.Color;
 			General.Colors.LineNumbers = colorlinenumbers.Color;
 			General.Colors.PlainText = colorplaintext.Color;
 			General.Colors.Comments = colorcomments.Color;
 			General.Colors.Keywords = colorkeywords.Color;
-			General.Colors.Properties = colorproperties.Color; //mxd
+			General.Colors.Properties = colorproperties.Color;
 			General.Colors.Literals = colorliterals.Color;
 			General.Colors.Constants = colorconstants.Color;
-			General.Colors.Strings = colorstrings.Color; //mxd
-			General.Colors.Includes = colorincludes.Color; //mxd
-			General.Colors.ScriptSelectionForeColor = colorselectionfore.Color; //mxd
-			General.Colors.ScriptSelectionBackColor = colorselectionback.Color; //mxd
-			General.Colors.ScriptIndicator = colorindicator.Color; //mxd
-			General.Colors.ScriptBraceHighlight = colorbrace.Color; //mxd
-			General.Colors.ScriptBadBraceHighlight = colorbracebad.Color; //mxd
-			General.Colors.ScriptWhitespace = colorwhitespace.Color; //mxd
-			General.Colors.ScriptFoldForeColor = colorfoldfore.Color; //mxd
-			General.Colors.ScriptFoldBackColor = colorfoldback.Color; //mxd
+			General.Colors.Strings = colorstrings.Color;
+			General.Colors.Includes = colorincludes.Color;
+			General.Colors.ScriptSelectionForeColor = colorselectionfore.Color;
+			General.Colors.ScriptSelectionBackColor = colorselectionback.Color;
+			General.Colors.ScriptIndicator = colorindicator.Color;
+			General.Colors.ScriptBraceHighlight = colorbrace.Color;
+			General.Colors.ScriptBadBraceHighlight = colorbracebad.Color;
+			General.Colors.ScriptWhitespace = colorwhitespace.Color;
+			General.Colors.ScriptFoldForeColor = colorfoldfore.Color;
+			General.Colors.ScriptFoldBackColor = colorfoldback.Color;
 			
-			//mxd
 			General.Colors.ModelWireframe = colorMD3.Color;
 			General.Colors.InfoLine = colorInfo.Color;
 			General.Colors.Guideline = colorguidelines.Color;
@@ -449,7 +415,6 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Settings.VisualBilinear = visualbilinear.Checked;
 			General.Settings.QualityDisplay = qualitydisplay.Checked;
 
-			//mxd
 			General.Settings.GZSynchCameras = cbSynchCameras.Checked;
 			General.Settings.GZMaxDynamicLights = tbDynLightCount.Value * 16;
 			General.Settings.FilterAnisotropy = RenderDevice.AF_STEPS[anisotropicfiltering.Value];
@@ -459,15 +424,12 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Settings.GZOldHighlightMode = cbOldHighlightMode.Checked;
 			General.Settings.GZMarkExtraFloors = cbMarkExtraFloors.Checked;
 
-			// Paste options
 			General.Settings.PasteOptions = pasteoptions.GetOptions();
 
-			// Recovery
 			General.Settings.Autosave = autosave.Checked;
 			General.Settings.AutosaveCount = autosavecount.Value;
 			General.Settings.AutosaveInterval = autosaveinterval.Value;
 
-			// Toasts
 			General.ToastManager.Enabled = cbToastsEnabled.Checked;
 			General.ToastManager.Anchor = (ToastAnchor)int.Parse((string)gbToastPosition.Controls.OfType<RadioButton>().FirstOrDefault(rb => rb.Checked).Tag);
 			General.ToastManager.Duration = tbToastDuration.GetResult(1) * 1000;
@@ -478,24 +440,18 @@ namespace CodeImp.DoomBuilder.Windows
 					General.ToastManager.Registry[tre.Name].Enabled = lvi.Checked;
 			}
 
-			// Let the plugins know we're closing
 			General.Plugins.OnClosePreferences(controller);
 			
-			// Close
 			this.DialogResult = DialogResult.OK;
 			this.Close();
 		}
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Let the plugins know
 			controller.RaiseCancel();
 
-			// Let the plugins know we're closing
 			General.Plugins.OnClosePreferences(controller);
 
-			// Close
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
@@ -504,16 +460,13 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Tabs
 
-		// This adds a tab page
 		public void AddTabPage(TabPage tab)
 		{
 			tabs.TabPages.Add(tab);
 		}
 
-		// Tab changes
 		private void tabs_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Enable/disable stuff with tabs
 			if(tabs.SelectedTab != tabkeys)
 			{
 				this.AcceptButton = apply;
@@ -557,7 +510,6 @@ namespace CodeImp.DoomBuilder.Windows
 			movespeedlabel.Text = value.ToString();
 		}
 
-		//mxd
 		private void vertexScale3D_ValueChanged(object sender, EventArgs e) 
 		{
 			vertexScale3DLabel.Text = (vertexScale3D.Value * 10) + "%";
@@ -582,13 +534,11 @@ namespace CodeImp.DoomBuilder.Windows
 			zoomfactorlabel.Text = (zoomfactor.Value * 10) + "%";
 		}
 
-		//mxd
 		private void vertexScale_ValueChanged(object sender, EventArgs e) 
 		{
 			vertexScaleLabel.Text = (vertexScale.Value * 25) + "%";
 		}
 
-		//mxd
 		private void recentFiles_ValueChanged(object sender, EventArgs e) 
 		{
 			labelRecentFiles.Text = recentFiles.Value.ToString();
@@ -598,28 +548,22 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Controls Panel
 		
-		// This updates the used keys info
 		private void UpdateKeyUsedActions()
 		{
 			List<string> usedactions = new List<string>();
 			
-			// Anything selected?
 			if(listactions.SelectedItems.Count > 0)
 			{
-				// Get info
 				int thiskey = (int)listactions.SelectedItems[0].SubItems[1].Tag;
 				if(thiskey != 0)
 				{
-					// Find actions with same key
 					foreach(ListViewItem item in allactionitems)
 					{
-						// Don't count the selected action
 						if(item != listactions.SelectedItems[0])
 						{
 							Action a = General.Actions[item.Name];
 							int akey = (int)item.SubItems[1].Tag;
 
-							// Check if the key combination matches
 							if((thiskey & a.ShortcutMask) == (akey & a.ShortcutMask))
 								usedactions.Add(a.Title + "  (" + General.Actions.Categories[a.Category] + ")");
 						}
@@ -627,7 +571,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 			
-			// Update info
 			if(usedactions.Count == 0)
 			{
 				keyusedlabel.Visible = false;
@@ -643,12 +586,10 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 		
-		// This fills the list of available controls for the specified action
 		private void FillControlsList(Action a)
 		{
 			actioncontrol.Items.Clear();
 
-			// Fill combobox with special controls
 			actioncontrol.Items.Add(new KeyControl(Keys.Tab, "Tab"));
 
 			if(a.AllowMouse)
@@ -667,7 +608,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl(SpecialKeys.MScrollRight, "ScrollRight"));
             }
 
-			//mxd. Alt
 			if(a.AllowMouse && !a.DisregardAlt) 
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Alt, "Alt+LButton"));
@@ -684,7 +624,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl((int)SpecialKeys.MScrollRight | (int)Keys.Alt, "Alt+ScrollRight"));
             }
 
-			//Ctrl
 			if(a.AllowMouse && !a.DisregardControl) 
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Control, "Ctrl+LButton"));
@@ -702,7 +641,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl((int)SpecialKeys.MScrollRight | (int)Keys.Control, "Ctrl+ScrollRight"));
             }
 
-			//Shift
 			if(a.AllowMouse && !a.DisregardShift)
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Shift, "Shift+LButton"));
@@ -719,7 +657,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl((int)SpecialKeys.MScrollRight | (int)Keys.Shift, "Shift+ScrollRight"));
             }
 
-			//mxd. Alt-Shift
 			if(a.AllowMouse && !a.DisregardShift && !a.DisregardAlt) 
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Shift | Keys.Alt, "Alt+Shift+LButton"));
@@ -736,7 +673,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl((int)SpecialKeys.MScrollRight | (int)Keys.Shift | (int)Keys.Alt, "Alt+Shift+ScrollRight"));
             }
 
-			//mxd. Ctrl-Alt
 			if(a.AllowMouse && !a.DisregardAlt && !a.DisregardControl) 
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Alt | Keys.Control, "Ctrl+Alt+LButton"));
@@ -753,7 +689,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl((int)SpecialKeys.MScrollRight | (int)Keys.Control | (int)Keys.Alt, "Ctrl+Alt+ScrollRight"));
             }
 			
-			//Ctrl-Shift
 			if(a.AllowMouse && !a.DisregardShift && !a.DisregardControl)
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Shift | Keys.Control, "Ctrl+Shift+LButton"));
@@ -770,7 +705,6 @@ namespace CodeImp.DoomBuilder.Windows
                 actioncontrol.Items.Add(new KeyControl((int)SpecialKeys.MScrollRight | (int)Keys.Shift | (int)Keys.Control, "Ctrl+Shift+ScrollRight"));
             }
 
-			//mxd. Ctrl-Alt-Shift
 			if(a.AllowMouse && !a.DisregardShift && !a.DisregardControl && !a.DisregardAlt) 
 			{
 				actioncontrol.Items.Add(new KeyControl(Keys.LButton | Keys.Shift | Keys.Control | Keys.Alt, "Ctrl+Alt+Shift+LButton"));
@@ -788,27 +722,21 @@ namespace CodeImp.DoomBuilder.Windows
             }
 		}
 		
-		// Item selected
 		private void listactions_ItemSelectionChanged(object sender, ListViewItemSelectionChangedEventArgs e)
 		{
-			//mxd. Leave when not allowed to update
 			if(!allowapplycontrol) return;
 
 			string disregardkeys = "";
 
-			// Anything selected?
 			if(listactions.SelectedItems.Count > 0)
 			{
-				// Begin updating
 				allowapplycontrol = false;
 
-				// Get the selected action
 				Action action = General.Actions[listactions.SelectedItems[0].Name];
 				int key = (int)listactions.SelectedItems[0].SubItems[1].Tag;
 				disregardshift = action.DisregardShift;
 				disregardcontrol = action.DisregardControl;
 				
-				// Enable panel
 				actioncontrolpanel.Enabled = true;
 				actiontitle.Text = action.Title;
 				actiondescription.Text = action.Description;
@@ -825,39 +753,29 @@ namespace CodeImp.DoomBuilder.Windows
 				disregardshiftlabel.Text = disregardshiftlabel.Tag.ToString().Replace("%s", disregardkeys);
 				disregardshiftlabel.Visible = disregardshift | disregardcontrol;
 				
-				// Fill special controls list
 				FillControlsList(action);
 				
-				// See if the key is in the combobox
 				for(int i = 0; i < actioncontrol.Items.Count; i++)
 				{
-					// Select it when the key is found here
 					KeyControl keycontrol = (KeyControl)actioncontrol.Items[i];
 					if(keycontrol.key == key) actioncontrol.SelectedIndex = i;
 				}
 
-				// Otherwise display the key in the textbox
 				if(actioncontrol.SelectedIndex == -1)
 					actionkey.Text = Action.GetShortcutKeyDesc(key);
 				
-				// Show actions with same key
 				UpdateKeyUsedActions();
 				
-				// Focus to the input box
 				actionkey.Focus();
 
-				// Done
 				allowapplycontrol = true;
 			}
 		}
 
-		// Key released
 		private void listactions_KeyUp(object sender, KeyEventArgs e)
 		{
-			// Nothing selected?
 			if(listactions.SelectedItems.Count == 0)
 			{
-				// Disable panel
 				actioncontrolpanel.Enabled = false;
 				actiontitle.Text = "(select an action from the list)";
 				actiondescription.Text = "";
@@ -866,118 +784,87 @@ namespace CodeImp.DoomBuilder.Windows
 				disregardshiftlabel.Visible = false;
 			}
 			
-			// Show actions with same key
 			UpdateKeyUsedActions();
 		}
 
-		// Mouse released
 		private void listactions_MouseUp(object sender, MouseEventArgs e)
 		{
 			listactions_KeyUp(sender, new KeyEventArgs(Keys.None));
 
-			// Focus to the input box
 			actionkey.Focus();
 		}
 
-		// Key combination pressed
 		private void actionkey_KeyDown(object sender, KeyEventArgs e)
 		{
 			int key = (int)e.KeyData;
 			e.SuppressKeyPress = true;
 
-			// Leave when not allowed to update
 			if(!allowapplycontrol) return;
 
-			// Anything selected?
 			if(listactions.SelectedItems.Count > 0)
 			{
-				// Begin updating
 				allowapplycontrol = false;
 				
-				// Remove modifier keys from the key if needed
 				if(disregardshift) key &= ~(int)Keys.Shift;
 				if(disregardcontrol) key &= ~(int)Keys.Control;
 				
-				// Deselect anything from the combobox
 				actioncontrol.SelectedIndex = -1;
 				
-				// Apply the key combination
 				listactions.SelectedItems[0].SubItems[1].Text = Action.GetShortcutKeyDesc(key);
 				listactions.SelectedItems[0].SubItems[1].Tag = key;
 				actionkey.Text = Action.GetShortcutKeyDesc(key);
 				
-				// Show actions with same key
 				UpdateKeyUsedActions();
 				
-				// Done
 				allowapplycontrol = true;
 			}
 		}
 
-		// Special key selected
 		private void actioncontrol_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			// Leave when not allowed to update
 			if(!allowapplycontrol) return;
 
-			// Anything selected?
 			if((actioncontrol.SelectedIndex > -1) && (listactions.SelectedItems.Count > 0))
 			{
-				// Begin updating
 				allowapplycontrol = false;
 
-				// Remove text from textbox
 				actionkey.Text = "";
 
-				// Get the key control
 				KeyControl key = (KeyControl)actioncontrol.SelectedItem;
 
-				// Apply the key combination
 				listactions.SelectedItems[0].SubItems[1].Text = Action.GetShortcutKeyDesc(key.key);
 				listactions.SelectedItems[0].SubItems[1].Tag = key.key;
 				
-				// Show actions with same key
 				UpdateKeyUsedActions();
 				
-				// Focus to the input box
 				actionkey.Focus();
 
-				// Done
 				allowapplycontrol = true;
 			}
 		}
 
-		// Clear clicked
 		private void actioncontrolclear_Click(object sender, EventArgs e)
 		{
-			// Begin updating
 			allowapplycontrol = false;
 
-			// Clear textbox and combobox
 			actionkey.Text = "";
 			actioncontrol.SelectedIndex = -1;
 
-			// Apply the key combination
 			listactions.SelectedItems[0].SubItems[1].Text = "";
 			listactions.SelectedItems[0].SubItems[1].Tag = 0;
 			
-			// Show actions with same key
 			UpdateKeyUsedActions();
 			
-			// Focus to the input box
 			actionkey.Focus();
 
-			// Done
 			allowapplycontrol = true;
 		}
 
-		//mxd
 		private void bClearActionFilter_Click(object sender, EventArgs e) 
 		{
 			tbFilterActions.Clear();
 		}
 
-		//mxd
 		private void tbFilterActions_TextChanged(object sender, EventArgs e)
 		{
 			ListViewItem curselection = (listactions.SelectedItems.Count > 0 ? listactions.SelectedItems[0] : null);
@@ -987,23 +874,18 @@ namespace CodeImp.DoomBuilder.Windows
 			listactions.BeginUpdate();
 			listactions.Items.Clear();
 			
-			// Restore everything
 			if(string.IsNullOrEmpty(tbFilterActions.Text))
 			{
-				// Restore items and groups
 				for(int i = 0; i < allactionitems.Count; i++)
 				{
 					if(allactionitemsgroups[i] != -1)
 						allactionitems[i].Group = listactions.Groups[allactionitemsgroups[i]];
 
-					// Item sould be added AFTER restoring it's group, otherwise item sorting will be screwed!
 					listactions.Items.Add(allactionitems[i]);
 
-					// Restore selection?
 					if(allactionitems[i] == curselection) toselect = curselection;
 				}
 			}
-			// Apply filtering
 			else
 			{
 				string match = tbFilterActions.Text.ToUpperInvariant();
@@ -1011,20 +893,16 @@ namespace CodeImp.DoomBuilder.Windows
 				{
 					if(allactionitems[i].Text.ToUpperInvariant().Contains(match))
 					{
-						// Restore group
 						if(allactionitemsgroups[i] != -1)
 							allactionitems[i].Group = listactions.Groups[allactionitemsgroups[i]];
 
-						// Add item
 						listactions.Items.Add(allactionitems[i]);
 
-						// Restore selection?
 						if(allactionitems[i] == curselection) toselect = curselection;
 					} 
 				}
 			}
 
-			// Restore selection?
 			if(toselect != null)
 			{
 				toselect.Selected = true;
@@ -1050,40 +928,34 @@ namespace CodeImp.DoomBuilder.Windows
 			doublesidedalphalabel.Text = percent + "%";
 		}
 
-		//mxd
 		private void activethingsalpha_ValueChanged(object sender, EventArgs e)
 		{
 			int percent = activethingsalpha.Value * 10;
 			activethingsalphalabel.Text = percent + "%";
 		}
 
-		//mxd
 		private void inactivethingsalpha_ValueChanged(object sender, EventArgs e)
 		{
 			int percent = inactivethingsalpha.Value * 10;
 			inactivethingsalphalabel.Text = percent + "%";
 		}
 
-		//mxd
 		private void hiddenthingsalpha_ValueChanged(object sender, EventArgs e)
 		{
 			int percent = hiddenthingsalpha.Value * 10;
 			hiddenthingsalphalabel.Text = percent + "%";
 		}
 
-		//mxd
 		private void tbDynLightCount_ValueChanged(object sender, EventArgs e) 
 		{
 			labelDynLightCount.Text = (tbDynLightCount.Value * 16).ToString();
 		}
 
-		//mxd
 		private void anisotropicfiltering_ValueChanged(object sender, EventArgs e)
 		{
 			labelanisotropicfiltering.Text = anisotropicfiltering.Value == 0 ? "None" : (int)RenderDevice.AF_STEPS[anisotropicfiltering.Value] + "x";
 		}
 
-		//mxd
 		private void antialiasing_ValueChanged(object sender, EventArgs e)
 		{
 			labelantialiasing.Text = (antialiasing.Value == 0 ? "None" : RenderDevice.AA_STEPS[antialiasing.Value] + " samples");
@@ -1228,7 +1100,7 @@ namespace CodeImp.DoomBuilder.Windows
 			if(!allowapplycontrol) return;
 			switch(scriptcolorpresets.SelectedIndex)
 			{
-				case 0: // Restore current colors
+				case 0:
 					colorscriptbackground.Color = General.Colors.ScriptBackground;
 					colorlinenumbers.Color = General.Colors.LineNumbers;
 					colorplaintext.Color = General.Colors.PlainText;
@@ -1249,7 +1121,7 @@ namespace CodeImp.DoomBuilder.Windows
 					colorselectionback.Color = General.Colors.ScriptSelectionBackColor;
 					break;
 
-				case 1: // Light theme
+				case 1:
 					colorscriptbackground.Color = PixelColor.FromInt(-1);
 					colorlinenumbers.Color = PixelColor.FromInt(-13921873);
 					colorplaintext.Color = PixelColor.FromInt(-16777216);
@@ -1270,7 +1142,7 @@ namespace CodeImp.DoomBuilder.Windows
 					colorselectionback.Color = PixelColor.FromInt(-13395457);
 					break;
 
-				case 2: // Dark theme
+				case 2:
 					colorscriptbackground.Color = new PixelColor(255, 34, 40, 42);
 					colorlinenumbers.Color = new PixelColor(255, 63, 78, 73);
 					colorplaintext.Color = new PixelColor(255, 241, 242, 243);
@@ -1292,7 +1164,6 @@ namespace CodeImp.DoomBuilder.Windows
 					break;
 			}
 
-			// Apply changes
 			scriptedit.ScriptBackground = colorscriptbackground.Color.ToColor();
 			scriptedit.LineNumbers = colorlinenumbers.Color.ToColor();
 			scriptedit.PlainText = colorplaintext.Color.ToColor();
@@ -1319,7 +1190,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void autosave_CheckedChanged(object sender, EventArgs e)
 		{
-			// Enable or disable all controls except the enable/disable checkbox in the group box
 			foreach(Control c in autosavegroupbox.Controls)
 			{
 				if (c == autosave || c == autosavedisabledwarning)
@@ -1393,7 +1263,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#endregion
 
-		// Help
 		private void PreferencesForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			if(!actionkey.Focused)
@@ -1403,37 +1272,5 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		/*
-		// This writes all action help files using a template and some basic info from the actions.
-		// Also writes actioncontents.txt with all files to be inserted into Contents.hhc.
-		// Only used during development. Actual button to call this has been removed.
-		private void gobutton_Click(object sender, EventArgs e)
-		{
-			string template = File.ReadAllText(Path.Combine(General.AppPath, "..\\Help\\a_template.html"));
-			StringBuilder contents = new StringBuilder("\t<UL>\r\n");
-			string filename;
-			
-			// Go for all actions
-			Action[] actions = General.Actions.GetAllActions();
-			foreach(Action a in actions)
-			{
-				StringBuilder actionhtml = new StringBuilder(template);
-				actionhtml.Replace("ACTIONTITLE", a.Title);
-				actionhtml.Replace("ACTIONDESCRIPTION", a.Description);
-				actionhtml.Replace("ACTIONCATEGORY", General.Actions.Categories[a.Category]);
-				filename = Path.Combine(General.AppPath, "..\\Help\\a_" + a.Name + ".html");
-				File.WriteAllText(filename, actionhtml.ToString());
-				
-				contents.Append("\t\t<LI> <OBJECT type=\"text/sitemap\">\r\n");
-				contents.Append("\t\t\t<param name=\"Name\" value=\"" + a.Title + "\">\r\n");
-				contents.Append("\t\t\t<param name=\"Local\" value=\"a_" + a.Name + ".html\">\r\n");
-				contents.Append("\t\t\t</OBJECT>\r\n");
-			}
-			
-			contents.Append("\t</UL>\r\n");
-			filename = Path.Combine(General.AppPath, "..\\Help\\actioncontents.txt");
-			File.WriteAllText(filename, contents.ToString());
-		}
-		*/
 	}
 }

@@ -34,19 +34,6 @@ namespace vpo
 
 
 #if 0
-//
-// R_MapPlane
-//
-// Uses global vars:
-//  planeheight
-//  ds_source
-//  basexscale
-//  baseyscale
-//  viewx
-//  viewy
-//
-// BASIC PRIMITIVE
-//
 void R_MapPlane ( int  y, int  x1, int  x2 )
 {
     angle_t	angle;
@@ -99,22 +86,16 @@ void R_MapPlane ( int  y, int  x1, int  x2 )
     ds_x1 = x1;
     ds_x2 = x2;
 
-    // high or low detail
     spanfunc ();	
 }
 #endif
 
 
-//
-// R_ClearPlanes
-// At begining of frame.
-//
 void Context::R_ClearPlanes (void)
 {
     int		i;
     angle_t	angle;
     
-    // opening / clipping determination
     for (i=0 ; i<viewwidth ; i++)
     {
 	floorclip[i] = viewheight;
@@ -127,13 +108,10 @@ void Context::R_ClearPlanes (void)
     lastvisplane = visplanes;
     lastopening = openings;
 
-    // texture calculation
     memset (cachedheight, 0, sizeof(cachedheight));
 
-    // left to right mapping
     angle = (viewangle-ANG90)>>ANGLETOFINESHIFT;
 	
-    // scale will be unit scale at SCREENWIDTH/2 distance
     basexscale = FixedDiv (finecosine[angle],centerxfrac);
     baseyscale = -FixedDiv (finesine[angle],centerxfrac);
 }
@@ -141,16 +119,13 @@ void Context::R_ClearPlanes (void)
 
 
 
-//
-// R_FindPlane
-//
 visplane_t* Context::R_FindPlane ( fixed_t height, int  picnum, int  lightlevel )
 {
     visplane_t*	check;
 	
     if (picnum == skyflatnum)
     {
-	height = 0;			// all skys map together
+	height = 0;
 	lightlevel = 0;
     }
 	
@@ -169,7 +144,7 @@ visplane_t* Context::R_FindPlane ( fixed_t height, int  picnum, int  lightlevel 
 	return check;
 		
     if (total_visplanes >= MAXVISPLANES)
-      throw overflow_exception(); // I_Error ("R_FindPlane: no more visplanes");
+      throw overflow_exception();
 		
     total_visplanes++;
     lastvisplane++;
@@ -186,9 +161,6 @@ visplane_t* Context::R_FindPlane ( fixed_t height, int  picnum, int  lightlevel 
 }
 
 
-//
-// R_CheckPlane
-//
 visplane_t* Context::R_CheckPlane ( visplane_t* pl, int  start, int  stop )
 {
     int		intrl;
@@ -228,17 +200,15 @@ visplane_t* Context::R_CheckPlane ( visplane_t* pl, int  start, int  stop )
 	pl->minx = unionl;
 	pl->maxx = unionh;
 
-	// use the same one
 	return pl;		
     }
 	
-    // make a new visplane
     lastvisplane->height = pl->height;
     lastvisplane->picnum = pl->picnum;
     lastvisplane->lightlevel = pl->lightlevel;
     
     if (total_visplanes >= MAXVISPLANES)
-      throw overflow_exception(); // I_Error ("R_FindPlane: no more visplanes");
+      throw overflow_exception();
 
     total_visplanes++;
 
@@ -253,9 +223,6 @@ visplane_t* Context::R_CheckPlane ( visplane_t* pl, int  start, int  stop )
 
 
 #if 0
-//
-// R_MakeSpans
-//
 void R_MakeSpans ( int  x, int  t1, int  b1, int  t2, int  b2 )
 {
     while (t1 < t2 && t1<=b1)
@@ -302,5 +269,5 @@ void R_MakeSpans ( int  x, int  t1, int  b1, int  t2, int  b2 )
 #endif
 
 
-} // namespace vpo
+}
 

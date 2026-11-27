@@ -26,15 +26,15 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
 
         #endregion
 
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+        
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -46,10 +46,10 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
+        
+
+
+
         private void InitializeComponent()
         {
             this.label = new System.Windows.Forms.Label();
@@ -59,18 +59,12 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
             this.cancel = new System.Windows.Forms.Button();
 
             this.SuspendLayout();
-            // 
-            // label
-            // 
             this.label.Location = new System.Drawing.Point(15, 30);
             this.label.Name = "customheightlabel";
             this.label.Size = new System.Drawing.Size(68, 14);
             this.label.TabIndex = 0;
             this.label.Text = "View height:";
             this.label.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            //
-            // input
-            //
             this.input.AllowDecimal = false;
             this.input.AllowNegative = false;
             this.input.AllowRelative = true;
@@ -85,9 +79,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
             this.input.StepValues = null;
             this.input.TabIndex = 1;
             this.input.WhenEnterPressed += new System.EventHandler(this.apply_Clicked);
-            //
-            // apply
-            //
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Location = new System.Drawing.Point(15, 74);
             this.apply.Name = "apply";
@@ -96,9 +87,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Clicked);
-            //
-            // cancel
-            //
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(142, 74);
@@ -107,9 +95,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer.Windows
             this.cancel.TabIndex = 3;
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
-            //
-            // SetCustomHeightDialog
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.cancel;

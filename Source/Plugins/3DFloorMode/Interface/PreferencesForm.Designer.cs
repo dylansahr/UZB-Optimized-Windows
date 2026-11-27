@@ -2,15 +2,15 @@
 {
 	partial class PreferencesForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.tabs = new System.Windows.Forms.TabControl();
@@ -43,9 +43,6 @@
 			this.tabPage1.SuspendLayout();
 			this.groupBox1.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -55,9 +52,6 @@
 			this.tabs.SelectedIndex = 0;
 			this.tabs.Size = new System.Drawing.Size(677, 454);
 			this.tabs.TabIndex = 0;
-			// 
-			// tabPage1
-			// 
 			this.tabPage1.Controls.Add(this.groupBox1);
 			this.tabPage1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.tabPage1.Location = new System.Drawing.Point(4, 22);
@@ -67,9 +61,6 @@
 			this.tabPage1.TabIndex = 0;
 			this.tabPage1.Text = "3D Floor Plugin";
 			this.tabPage1.UseVisualStyleBackColor = true;
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Controls.Add(this.label3);
 			this.groupBox1.Controls.Add(this.slopevertexlabels);
 			this.groupBox1.Controls.Add(this.sectorlabels);
@@ -81,27 +72,18 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = "Slope Mode";
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(34, 22);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(99, 13);
 			this.label1.TabIndex = 0;
 			this.label1.Text = "Show sector labels:";
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(6, 49);
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(127, 13);
 			this.label2.TabIndex = 1;
 			this.label2.Text = "Show slope vertex labels:";
-			// 
-			// sectorlabels
-			// 
 			this.sectorlabels.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.sectorlabels.FormattingEnabled = true;
 			this.sectorlabels.Items.AddRange(new object[] {
@@ -112,9 +94,6 @@
 			this.sectorlabels.Name = "sectorlabels";
 			this.sectorlabels.Size = new System.Drawing.Size(155, 21);
 			this.sectorlabels.TabIndex = 2;
-			// 
-			// slopevertexlabels
-			// 
 			this.slopevertexlabels.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.slopevertexlabels.FormattingEnabled = true;
 			this.slopevertexlabels.Items.AddRange(new object[] {
@@ -125,9 +104,6 @@
 			this.slopevertexlabels.Name = "slopevertexlabels";
 			this.slopevertexlabels.Size = new System.Drawing.Size(155, 21);
 			this.slopevertexlabels.TabIndex = 3;
-			// 
-			// label3
-			// 
 			this.label3.Dock = System.Windows.Forms.DockStyle.Bottom;
 			this.label3.Location = new System.Drawing.Point(3, 68);
 			this.label3.Name = "label3";
@@ -135,9 +111,6 @@
 			this.label3.TabIndex = 4;
 			this.label3.Text = "Holding the Alt key will always show the labels";
 			this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-			// 
-			// PreferencesForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(701, 478);

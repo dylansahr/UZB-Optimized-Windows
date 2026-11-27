@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 const useNewLines = false;
 

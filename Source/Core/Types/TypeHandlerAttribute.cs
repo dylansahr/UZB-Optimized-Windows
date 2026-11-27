@@ -48,10 +48,8 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public TypeHandlerAttribute(UniversalType index, string name, bool customusable)
 		{
-			// Initialize
 			this.index = (int)index;
 			this.name = name;
 			this.customusable = customusable;
@@ -61,7 +59,6 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Methods
 
-		// String representation
 		public override string ToString()
 		{
 			return name;

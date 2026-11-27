@@ -42,8 +42,6 @@
 #ifndef FORCEINLINE
 #if defined (_MSC_VER)
 #define FORCEINLINE __forceinline
-//#elif defined (__MINGW32__)
-//#define FORCEINLINE inline
 #elif defined (__GNUC__)
 #define FORCEINLINE inline __attribute__((always_inline))
 #else
@@ -51,10 +49,6 @@
 #endif
 #endif
 
-// This uses a sine table with linear interpolation
-// For in-game calculations this is precise enough
-// and this code is more than 10x faster than the
-// Cephes sin and cos function.
 
 struct FFastTrig
 {
@@ -67,7 +61,7 @@ struct FFastTrig
 	{
 		unsigned int index = bangle >> BITSHIFT;
 
-		if ((bangle &= (REMAINDER)) == 0)	// This is to avoid precision problems at 180 degrees
+		if ((bangle &= (REMAINDER)) == 0)
 		{
 			return double(sinetable[index]);
 		}
@@ -127,7 +121,6 @@ public:
 
 static FFastTrig fasttrig;
 
-// This must use xs_Float to guarantee proper integer wraparound.
 #define DEG2BAM(f)		((uint32_t)std::round((f) * (0x40000000/90.)))
 #define RAD2BAM(f)		((uint32_t)std::round((f) * (0x80000000/3.14159265358979323846)))
 

@@ -37,21 +37,17 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Variables
 
-		// Mode type
 		private Plugin plugin;
 		private readonly Type type;
 		private readonly EditModeAttribute attribs;
 		
-		// Mode switching
 		private readonly BeginActionAttribute switchactionattr;
 		private ActionDelegate switchactiondel;
 
-		// Mode button
 		private readonly Image buttonimage;
 		private readonly string buttondesc;
 		private readonly int buttonorder = int.MaxValue;
 
-		//mxd. Disposing
 		private bool isdisposed;
 		
 		#endregion
@@ -70,19 +66,15 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public EditModeInfo(Plugin plugin, Type type, EditModeAttribute attr)
 		{
-			// Initialize
 			this.plugin = plugin;
 			this.type = type;
 			this.attribs = attr;
 			
-			// Make switch action info
 			if(!string.IsNullOrEmpty(attribs.SwitchAction))
 				switchactionattr = new BeginActionAttribute(attribs.SwitchAction);
 			
-			// Make button info
 			if(!string.IsNullOrEmpty(attr.ButtonImage))
 			{
 				using(Stream stream = plugin.GetResourceStream(attr.ButtonImage))
@@ -96,24 +88,18 @@ namespace CodeImp.DoomBuilder.Editing
 				}
 			}
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose
 				UnbindSwitchAction();
 				if(buttonimage != null) buttonimage.Dispose();
 
-				// Clean up
 				plugin = null;
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -122,7 +108,6 @@ namespace CodeImp.DoomBuilder.Editing
 
 		#region ================== Methods
 		
-		// This binds the action to switch to this editing mode
 		public void BindSwitchAction()
 		{
 			if(!isdisposed && plugin != null && (switchactiondel == null) && (switchactionattr != null))
@@ -132,7 +117,6 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This unbind the switch action
 		public void UnbindSwitchAction()
 		{
 			if(switchactiondel != null && plugin != null)
@@ -142,10 +126,8 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This switches to the mode by user command (when user presses shortcut key)
 		public void UserSwitchToMode()
 		{
-			// Only when a map is opened
 			if(General.Map != null && General.Editing != null && !General.Editing.IsDisposed)
 			{
 				EditMode currentmode = General.Editing.Mode;
@@ -155,36 +137,26 @@ namespace CodeImp.DoomBuilder.Editing
 					return;
 				}
 
-				//mxd. Not the same mode?
 				if(type != currentmode.GetType())
 				{
-					// Switching from volatile mode to a different volatile mode?
 					if(currentmode.Attributes.Volatile && this.attribs.Volatile)
 					{
-						// First cancel previous volatile mode
 						General.Editing.CancelVolatileMode();
 					}
 					
 					Stopwatch visualentrywatch = (typeof(VisualMode).IsAssignableFrom(type) ? Stopwatch.StartNew() : null);
 
-					// Create instance
 					EditMode newmode = General.Editing.TakeCachedVisualMode(type)
 						?? plugin.CreateObject<EditMode>(type);
 
-					//mxd. Switch mode?
 					if(newmode != null) General.Editing.ChangeMode(newmode);
 					if(visualentrywatch != null)
 						General.WriteLogLine("Visual Mode entry timing: " + visualentrywatch.ElapsedMilliseconds + " ms");
 				}
-				// When in VisualMode and switching to the same VisualMode, switch back to the previous classic mode
 				else if(currentmode is VisualMode)
 				{
-					// Switch back to the last usable classic mode. PreviousClassicMode may
-					// legitimately be null when Visual Mode was restored directly at map
-					// startup, so never dereference it from the keyboard action.
 					General.Editing.ReturnToPreviousClassicMode();
 				}
-				//mxd. Switch between view floor and view ceiling textures?
 				else if(General.Editing.Mode is ClassicMode && General.Settings.SwitchViewModes)
 				{
 					ClassicMode.SetViewMode(General.Map.Renderer2D.ViewMode == ViewMode.FloorTextures ? ViewMode.CeilingTextures : ViewMode.FloorTextures);
@@ -192,40 +164,31 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// This switches to the mode
 		public void SwitchToMode()
 		{
-			// Only when a map is opened
 			if(General.Map != null)
 			{
 				Stopwatch visualentrywatch = (typeof(VisualMode).IsAssignableFrom(type) ? Stopwatch.StartNew() : null);
 
-				// Create instance
 				EditMode newmode = General.Editing.TakeCachedVisualMode(type)
 					?? plugin.CreateObject<EditMode>(type);
 
-				//mxd. Switch mode?
 				if(newmode != null) General.Editing.ChangeMode(newmode);
 				if(visualentrywatch != null)
 					General.WriteLogLine("Visual Mode entry timing: " + visualentrywatch.ElapsedMilliseconds + " ms");
 			}
 		}
 
-		// This switches to the mode with arguments
 		public void SwitchToMode(object[] args)
 		{
-			// Only when a map is opened
 			if(General.Map != null)
 			{
 				Stopwatch visualentrywatch = (typeof(VisualMode).IsAssignableFrom(type) ? Stopwatch.StartNew() : null);
 
-				// Create instance
 				EditMode newmode = plugin.CreateObjectA<EditMode>(type, args);
 
-				// Switch mode
 				if(!General.Editing.ChangeMode(newmode))
 				{
-					// When cancelled, dispose mode
 					newmode.Dispose();
 				}
 				if(visualentrywatch != null)
@@ -233,13 +196,11 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		// String representation
 		public override string ToString()
 		{
 			return attribs.DisplayName;
 		}
 
-		// Compare by button order
 		public int CompareTo(EditModeInfo other)
 		{
 			if(this.buttonorder > other.buttonorder) return 1;

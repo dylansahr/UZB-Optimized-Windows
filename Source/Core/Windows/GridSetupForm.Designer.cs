@@ -55,9 +55,6 @@ namespace CodeImp.DoomBuilder.Windows
 			groupBox2.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.backgroundimage)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// groupBox1
-			// 
 			groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			groupBox1.Controls.Add(this.gridsize);
@@ -68,9 +65,6 @@ namespace CodeImp.DoomBuilder.Windows
 			groupBox1.TabIndex = 0;
 			groupBox1.TabStop = false;
 			groupBox1.Text = " Grid ";
-			// 
-			// gridsize
-			// 
 			this.gridsize.AllowDecimal = false;
 			this.gridsize.AllowExpressions = false;
 			this.gridsize.AllowNegative = false;
@@ -86,18 +80,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.gridsize.Size = new System.Drawing.Size(75, 24);
 			this.gridsize.StepValues = null;
 			this.gridsize.TabIndex = 1;
-			// 
-			// label1
-			// 
 			label1.AutoSize = true;
 			label1.Location = new System.Drawing.Point(25, 31);
 			label1.Name = "label1";
 			label1.Size = new System.Drawing.Size(110, 13);
 			label1.TabIndex = 0;
 			label1.Text = "Grid size in mappixels:";
-			// 
-			// groupBox2
-			// 
 			groupBox2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			groupBox2.Controls.Add(this.backscaley);
@@ -117,9 +105,6 @@ namespace CodeImp.DoomBuilder.Windows
 			groupBox2.TabIndex = 1;
 			groupBox2.TabStop = false;
 			groupBox2.Text = " Background ";
-			// 
-			// backscaley
-			// 
 			this.backscaley.AllowDecimal = false;
 			this.backscaley.AllowExpressions = false;
 			this.backscaley.AllowNegative = false;
@@ -136,9 +121,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backscaley.Size = new System.Drawing.Size(67, 24);
 			this.backscaley.StepValues = null;
 			this.backscaley.TabIndex = 13;
-			// 
-			// backscalex
-			// 
 			this.backscalex.AllowDecimal = false;
 			this.backscalex.AllowExpressions = false;
 			this.backscalex.AllowNegative = false;
@@ -155,9 +137,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backscalex.Size = new System.Drawing.Size(67, 24);
 			this.backscalex.StepValues = null;
 			this.backscalex.TabIndex = 12;
-			// 
-			// backoffsety
-			// 
 			this.backoffsety.AllowDecimal = false;
 			this.backoffsety.AllowExpressions = false;
 			this.backoffsety.AllowNegative = true;
@@ -174,9 +153,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backoffsety.Size = new System.Drawing.Size(67, 24);
 			this.backoffsety.StepValues = null;
 			this.backoffsety.TabIndex = 11;
-			// 
-			// backoffsetx
-			// 
 			this.backoffsetx.AllowDecimal = false;
 			this.backoffsetx.AllowExpressions = false;
 			this.backoffsetx.AllowNegative = true;
@@ -193,9 +169,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backoffsetx.Size = new System.Drawing.Size(67, 24);
 			this.backoffsetx.StepValues = null;
 			this.backoffsetx.TabIndex = 10;
-			// 
-			// backscale
-			// 
 			this.backscale.AutoSize = true;
 			this.backscale.Enabled = false;
 			this.backscale.Location = new System.Drawing.Point(30, 217);
@@ -203,9 +176,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backscale.Size = new System.Drawing.Size(87, 13);
 			this.backscale.TabIndex = 9;
 			this.backscale.Text = "Scale in percent:";
-			// 
-			// selectfile
-			// 
 			this.selectfile.Enabled = false;
 			this.selectfile.Location = new System.Drawing.Point(147, 122);
 			this.selectfile.Name = "selectfile";
@@ -214,9 +184,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.selectfile.Text = "Select File...";
 			this.selectfile.UseVisualStyleBackColor = true;
 			this.selectfile.Click += new System.EventHandler(this.selectfile_Click);
-			// 
-			// showbackground
-			// 
 			this.showbackground.AutoSize = true;
 			this.showbackground.Location = new System.Drawing.Point(28, 29);
 			this.showbackground.Name = "showbackground";
@@ -225,9 +192,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.showbackground.Text = "Show background image";
 			this.showbackground.UseVisualStyleBackColor = true;
 			this.showbackground.CheckedChanged += new System.EventHandler(this.showbackground_CheckedChanged);
-			// 
-			// backoffset
-			// 
 			this.backoffset.AutoSize = true;
 			this.backoffset.Enabled = false;
 			this.backoffset.Location = new System.Drawing.Point(15, 178);
@@ -235,9 +199,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backoffset.Size = new System.Drawing.Size(98, 13);
 			this.backoffset.TabIndex = 4;
 			this.backoffset.Text = "Offset in mappixels:";
-			// 
-			// selectflat
-			// 
 			this.selectflat.Enabled = false;
 			this.selectflat.Location = new System.Drawing.Point(147, 91);
 			this.selectflat.Name = "selectflat";
@@ -246,9 +207,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.selectflat.Text = "Select Flat...";
 			this.selectflat.UseVisualStyleBackColor = true;
 			this.selectflat.Click += new System.EventHandler(this.selectflat_Click);
-			// 
-			// selecttexture
-			// 
 			this.selecttexture.Enabled = false;
 			this.selecttexture.Location = new System.Drawing.Point(147, 60);
 			this.selecttexture.Name = "selecttexture";
@@ -257,9 +215,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.selecttexture.Text = "Select Texture...";
 			this.selecttexture.UseVisualStyleBackColor = true;
 			this.selecttexture.Click += new System.EventHandler(this.selecttexture_Click);
-			// 
-			// backgroundimage
-			// 
 			this.backgroundimage.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.backgroundimage.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.backgroundimage.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -274,9 +229,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.backgroundimage.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.backgroundimage.TabIndex = 31;
 			this.backgroundimage.TabStop = false;
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(193, 359);
@@ -286,9 +238,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(75, 359);
 			this.apply.Name = "apply";
@@ -297,15 +246,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// browsefile
-			// 
 			this.browsefile.Filter = "All supported images|*.bmp;*.gif;*.png|All Files|*.*";
 			this.browsefile.RestoreDirectory = true;
 			this.browsefile.Title = "Select Background Image File";
-			// 
-			// GridSetupForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

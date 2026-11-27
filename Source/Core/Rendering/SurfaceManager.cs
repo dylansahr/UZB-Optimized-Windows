@@ -30,35 +30,23 @@ namespace CodeImp.DoomBuilder.Rendering
 	{
 		#region ================== Constants
 		
-		// The true maximum lies at 65535 if I remember correctly, but that
-		// is a scary big number for a vertexbuffer.
 		private const int MAX_VERTICES_PER_BUFFER = 30000;
 		
-		// When a sector exceeds this number of vertices, it should split up it's triangles
-		// This number must be a multiple of 3.
 		public const int MAX_VERTICES_PER_SECTOR = 6000;
 		
 		#endregion
 		
 		#region ================== Variables
 		
-		// Set of buffers for a specific number of vertices per sector
 		private Dictionary<int, SurfaceBufferSet> sets;
 		
-		// List of buffers that are locked
-		// This is null when not in the process of updating
 		private List<VertexBuffer> lockedbuffers;
 		
-		// Surfaces grouped by texture for the current render pass, plus a pool
-		// that retains the per-texture lists between redraws.
 		private Dictionary<ImageData, List<SurfaceEntry>> surfaces;
 		private Stack<List<SurfaceEntry>> surfacegrouppool;
 		
-		// This is 1 to add the number of vertices to the offset
-		// (effectively rendering the ceiling vertices instead of floor vertices)
 		private int surfacevertexoffsetmul;
 		
-		// This is set to true when the resources have been unloaded
 		private bool resourcesunloaded;
 
 		#endregion
@@ -69,7 +57,6 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		public SurfaceManager()
 		{
 			sets = new Dictionary<int, SurfaceBufferSet>();
@@ -80,17 +67,14 @@ namespace CodeImp.DoomBuilder.Rendering
 			General.Map.Graphics.RegisterResource(this);
 		}
 		
-		// Disposer
 		public void Dispose()
 		{
 			if(sets != null)
 			{
 				General.Map.Graphics.UnregisterResource(this);
 				
-				// Dispose all sets
 				foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 				{
-					// Dispose vertex buffers
 					for(int i = 0; i < set.Value.buffers.Count; i++)
 					{
 						if(set.Value.buffers[i] != null)
@@ -117,13 +101,11 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Management
 
-		// Called when all resource must be unloaded
 		public void UnloadResource()
 		{
 			resourcesunloaded = true;
 			foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 			{
-				// Dispose vertex buffers
 				for(int i = 0; i < set.Value.buffers.Count; i++)
 				{
 					if(set.Value.buffers[i] != null)
@@ -137,19 +119,15 @@ namespace CodeImp.DoomBuilder.Rendering
 			lockedbuffers.Clear();
 		}
 
-		// Called when all resource must be reloaded
 		public void ReloadResource()
 		{
 			foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 			{
-				// Rebuild vertex buffers
 				for(int i = 0; i < set.Value.buffersizes.Count; i++)
 				{
-					// Make the new buffer!
 					VertexBuffer b = new VertexBuffer();
                     General.Map.Graphics.SetBufferData(b, set.Value.buffersizes[i], VertexFormat.Flat);
 
-                    // Start refilling the buffer with sector geometry
                     foreach (SurfaceEntry e in set.Value.entries)
 					{
 						if(e.bufferindex == i)
@@ -159,7 +137,6 @@ namespace CodeImp.DoomBuilder.Rendering
 						}
 					}
 
-					// Add to list
 					set.Value.buffers[i] = b;
 				}
 			}
@@ -167,10 +144,8 @@ namespace CodeImp.DoomBuilder.Rendering
 			resourcesunloaded = false;
 		}
 		
-		// This resets all buffers and requires all sectors to get new entries
 		public void Reset()
 		{
-			// Clear all items
 			foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 			{
 				foreach(SurfaceEntry entry in set.Value.entries)
@@ -189,22 +164,12 @@ namespace CodeImp.DoomBuilder.Rendering
 					vb.Dispose();
 			}
 
-			// New dictionary
 			sets = new Dictionary<int, SurfaceBufferSet>();
 		}
 
-		// Updating sector surface geometry should go in this order;
-		// - Triangulate sectors
-		// - Call FreeSurfaces to remove entries that have changed number of vertices
-		// - Call AllocateBuffers
-		// - Call UpdateSurfaces to add/update entries
-		// - Call UnlockBuffers
 		
-		// This (re)allocates the buffers based on an analysis of the map
-		// The map must be updated (triangulated) before calling this
 		public void AllocateBuffers()
 		{
-			// Make analysis of sector geometry
 			Dictionary<int, int> sectorverts = new Dictionary<int, int>();
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
@@ -213,10 +178,8 @@ namespace CodeImp.DoomBuilder.Rendering
 					int numvertices = s.Triangles.Vertices.Count;
 					while(numvertices > 0)
 					{
-						// Determine for how many vertices in this entry
 						int vertsinentry = (numvertices > MAX_VERTICES_PER_SECTOR) ? MAX_VERTICES_PER_SECTOR : numvertices;
 						
-						// We count the number of sectors that have specific number of vertices
 						if(!sectorverts.ContainsKey(vertsinentry))
 							sectorverts.Add(vertsinentry, 0);
 						sectorverts[vertsinentry]++;
@@ -226,86 +189,65 @@ namespace CodeImp.DoomBuilder.Rendering
 				}
 			}
 			
-			// Now (re)allocate the needed buffers
 			foreach(KeyValuePair<int, int> sv in sectorverts)
 			{
-				// Zero vertices can't be drawn
 				if(sv.Key > 0)
 				{
 					SurfaceBufferSet set = GetSet(sv.Key);
 					
-					// Calculte how many free entries we need
 					int neededentries = sv.Value;
 					int freeentriesneeded = neededentries - set.entries.Count;
 
-					// Allocate the space needed
 					EnsureFreeBufferSpace(set, freeentriesneeded);
 				}
 			}
 		}
 
-		// This ensures there is enough space for a given number of free entries (also adds new bufers if needed)
 		private void EnsureFreeBufferSpace(SurfaceBufferSet set, int freeentries)
 		{
 			VertexBuffer vb = null;
 			
-			// Check if we have to add entries
 			int addentries = freeentries - set.holes.Count;
 
-			// Begin resizing buffers starting with the last in this set
 			int bufferindex = set.buffers.Count - 1;
 
-			// Calculate the maximum number of entries we can put in a new buffer
-			// Note that verticesperentry is the number of vertices multiplied by 2, because
-			// we have to store both the floor and ceiling
 			int verticesperentry = set.numvertices * 2;
 			int maxentriesperbuffer = MAX_VERTICES_PER_BUFFER / verticesperentry;
 
-			// Make a new bufer when the last one is full
 			if((bufferindex > -1) && (set.buffersizes[bufferindex] >= (maxentriesperbuffer * verticesperentry)))
 				bufferindex = -1;
 			
 			while(addentries > 0)
 			{
-				// Create a new buffer?
 				if((bufferindex == -1) || (bufferindex > (set.buffers.Count - 1)))
 				{
-					// Determine the number of entries we will be making this buffer for
 					int bufferentries = (addentries > maxentriesperbuffer) ? maxentriesperbuffer : addentries;
 
-					// Calculate the number of vertices that will be
 					int buffernumvertices = bufferentries * verticesperentry;
 
 					if(!resourcesunloaded)
 					{
-						// Make the new buffer!
 						vb = new VertexBuffer();
                         General.Map.Graphics.SetBufferData(vb, buffernumvertices, VertexFormat.Flat);
 
-						// Add it.
 						set.buffers.Add(vb);
 					}
 					else
 					{
-						// We can't make a vertexbuffer right now
 						set.buffers.Add(null);
 					}
 					
-					// Also add available entries as holes, because they are not used yet.
 					set.buffersizes.Add(buffernumvertices);
 					for(int i = 0; i < bufferentries; i++)
 						set.holes.Add(new SurfaceEntry(set.numvertices, set.buffers.Count - 1, i * verticesperentry));
 
-					// Done
 					addentries -= bufferentries;
 				}
-				// Reallocate a buffer
 				else
 				{
 					if((set.buffers[bufferindex] != null) && !resourcesunloaded)
 						set.buffers[bufferindex].Dispose();
 
-					// Get the entries that are in this buffer only
 					List<SurfaceEntry> theseentries = new List<SurfaceEntry>();
 					foreach(SurfaceEntry e in set.entries)
 					{
@@ -313,34 +255,27 @@ namespace CodeImp.DoomBuilder.Rendering
 							theseentries.Add(e);
 					}
 
-					// Determine the number of entries we will be making this buffer for
 					int bufferentries = ((theseentries.Count + addentries) > maxentriesperbuffer) ? maxentriesperbuffer : (theseentries.Count + addentries);
 
-					// Calculate the number of vertices that will be
 					int buffernumvertices = bufferentries * verticesperentry;
 
 					if(!resourcesunloaded)
 					{
-						// Make the new buffer and lock it
 						vb = new VertexBuffer();
                         General.Map.Graphics.SetBufferData(vb, buffernumvertices, VertexFormat.Flat);
                     }
 
-                    // Start refilling the buffer with sector geometry
                     int vertexoffset = 0;
 					foreach(SurfaceEntry e in theseentries)
 					{
 						if(!resourcesunloaded)
 						{
-							// Fill buffer
 							General.Map.Graphics.SetBufferSubdata(vb, vertexoffset, e.floorvertices);
 							General.Map.Graphics.SetBufferSubdata(vb, vertexoffset + e.floorvertices.Length, e.ceilvertices);
 						}
 
-						// Set the new location in the buffer
 						e.vertexoffset = vertexoffset;
 
-						// Move on
 						vertexoffset += verticesperentry;
 					}
 
@@ -350,30 +285,23 @@ namespace CodeImp.DoomBuilder.Rendering
 					}
 					else
 					{
-						// No vertex buffer at this time, sorry
 						set.buffers[bufferindex] = null;
 					}
 
-					// Set the new buffer and add available entries as holes, because they are not used yet.
 					set.buffersizes[bufferindex] = buffernumvertices;
 					set.holes.Clear();
 					for(int i = 0; i < bufferentries - theseentries.Count; i++)
 						set.holes.Add(new SurfaceEntry(set.numvertices, bufferindex, i * verticesperentry + vertexoffset));
 
-					// Done
 					addentries -= bufferentries;
 				}
 
-				// Always continue in next (new) buffer
 				bufferindex = set.buffers.Count;
 			}
 		}
 		
-		// This adds or updates sector geometry into a buffer.
-		// Modiies the list of SurfaceEntries with the new surface entry for the stored geometry.
 		public void UpdateSurfaces(SurfaceEntryCollection entries, SurfaceUpdate update)
 		{
-			// Free entries when number of vertices has changed
 			if((entries.Count > 0) && (entries.totalvertices != update.numvertices))
 			{
 				FreeSurfaces(entries);
@@ -387,25 +315,19 @@ namespace CodeImp.DoomBuilder.Rendering
 					General.Fail("We need both floor and ceiling vertices when the number of vertices changes!");
 				#endif
 				
-				// If we have no entries yet, we have to make them now
 				int vertsremaining = update.numvertices;
 				while(vertsremaining > 0)
 				{
-					// Determine for how many vertices in this entry
 					int vertsinentry = (vertsremaining > MAX_VERTICES_PER_SECTOR) ? MAX_VERTICES_PER_SECTOR : vertsremaining;
 
-					// Lookup the set that holds entries for this number of vertices
 					SurfaceBufferSet set = GetSet(vertsinentry);
 
-					// Make sure we can get a new entry in this set
 					EnsureFreeBufferSpace(set, 1);
 
-					// Get a new entry in this set
 					SurfaceEntry e = set.holes[set.holes.Count - 1];
 					set.holes.RemoveAt(set.holes.Count - 1);
 					set.entries.Add(e);
 					
-					// Fill the entry data
 					e.floorvertices = new FlatVertex[vertsinentry];
 					e.ceilvertices = new FlatVertex[vertsinentry];
 					Array.Copy(update.floorvertices, update.numvertices - vertsremaining, e.floorvertices, 0, vertsinentry);
@@ -421,7 +343,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 			else
 			{
-				// We re-use the same entries, just copy over the updated data
 				int vertsremaining = update.numvertices;
 				foreach(SurfaceEntry e in entries)
 				{
@@ -446,12 +367,10 @@ namespace CodeImp.DoomBuilder.Rendering
 
 			entries.totalvertices = update.numvertices;
 			
-			// Time to update or create the buffers
 			foreach(SurfaceEntry e in entries)
 			{
 				SurfaceBufferSet set = GetSet(e.numvertices);
 
-				// Update bounding box
 				e.UpdateBBox();
 				
 				if(!resourcesunloaded)
@@ -463,7 +382,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 		}
 
-		// This frees the given surface entry
 		public void FreeSurfaces(SurfaceEntryCollection entries)
 		{
 			foreach(SurfaceEntry e in entries)
@@ -480,22 +398,18 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 		}
 		
-		// This unlocks the locked buffers
 		public void UnlockBuffers()
 		{
 			if(!resourcesunloaded)
 			{
-				// Clear list
 				lockedbuffers.Clear();
 			}
 		}
 		
-		// This gets or creates a set for a specific number of vertices
 		private SurfaceBufferSet GetSet(int numvertices)
 		{
 			SurfaceBufferSet set;
 			
-			// Get or create the set
 			if(!sets.ContainsKey(numvertices))
 			{
 				set = new SurfaceBufferSet();
@@ -518,14 +432,11 @@ namespace CodeImp.DoomBuilder.Rendering
 		
 		#region ================== Rendering
 		
-		// This renders all sector floors
 		internal void RenderSectorFloors(RectangleF viewport, bool skipHidden)
 		{
 			ResetSurfaceGroups();
 			surfacevertexoffsetmul = 0;
 			
-			// Go for all surfaces as they are sorted in the buffers, so that
-			// they are automatically already sorted by vertexbuffer
 			foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 			{
 				foreach(SurfaceEntry entry in set.Value.entries)
@@ -536,14 +447,11 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 		}
 		
-		// This renders all sector ceilings
 		internal void RenderSectorCeilings(RectangleF viewport, bool skipHidden)
 		{
 			ResetSurfaceGroups();
 			surfacevertexoffsetmul = 1;
 			
-			// Go for all surfaces as they are sorted in the buffers, so that
-			// they are automatically already sorted by vertexbuffer
 			foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 			{
 				foreach(SurfaceEntry entry in set.Value.entries)
@@ -554,14 +462,11 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 		}
 
-		// This renders all sector brightness levels
 		internal void RenderSectorBrightness(RectangleF viewport, bool skipHidden)
 		{
 			ResetSurfaceGroups();
 			surfacevertexoffsetmul = 0;
 			
-			// Go for all surfaces as they are sorted in the buffers, so that
-			// they are automatically already sorted by vertexbuffer
 			foreach(KeyValuePair<int, SurfaceBufferSet> set in sets)
 			{
 				foreach(SurfaceEntry entry in set.Value.entries)
@@ -572,7 +477,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			}
 		}
 
-		// Checks to see if a particular surface entry is visible in the viewport
 		private bool SurfaceEntryIsVisible(SurfaceEntry entry, RectangleF viewport, bool skipHidden)
 		{
 			if (skipHidden && entry.hidden)
@@ -581,9 +485,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			return entry.bbox.IntersectsWith(viewport);
 		}
 
-		// Reuse the texture-group lists between redraws. Textured 2D views rebuild
-		// these groups whenever the view changes, so retaining them avoids a burst
-		// of short-lived collections while panning and zooming large maps.
 		private void ResetSurfaceGroups()
 		{
 			foreach(List<SurfaceEntry> group in surfaces.Values)
@@ -595,10 +496,8 @@ namespace CodeImp.DoomBuilder.Rendering
 			surfaces.Clear();
 		}
 
-		// This adds a surface entry to the list of surfaces
 		private void AddSurfaceEntryForRendering(SurfaceEntry entry, long longimagename)
 		{
-			// Determine texture to use
 			ImageData img;
 			if(longimagename == 0)
 			{
@@ -628,7 +527,6 @@ namespace CodeImp.DoomBuilder.Rendering
 				}
 			}
 			
-			// Store by texture
 			List<SurfaceEntry> group;
 			if(!surfaces.TryGetValue(img, out group))
 			{
@@ -639,24 +537,21 @@ namespace CodeImp.DoomBuilder.Rendering
 			group.Add(entry);
 		}
 		
-		// This renders the sorted sector surfaces
 		internal void RenderSectorSurfaces(RenderDevice graphics)
 		{
 			if(!resourcesunloaded)
 			{
-				ShaderName pass = (Renderer.FullBrightness && General.Map.Renderer2D.ViewMode != ViewMode.Brightness) ? ShaderName.display2d_fullbright : ShaderName.display2d_normal; //mxd
+				ShaderName pass = (Renderer.FullBrightness && General.Map.Renderer2D.ViewMode != ViewMode.Brightness) ? ShaderName.display2d_fullbright : ShaderName.display2d_normal;
 				foreach(KeyValuePair<ImageData, List<SurfaceEntry>> imgsurfaces in surfaces)
 				{
                     graphics.SetShader(pass);
                     graphics.SetTexture(imgsurfaces.Key.Texture);
 					
-					// Go for all surfaces
 					VertexBuffer lastbuffer = null;
 					foreach(SurfaceEntry entry in imgsurfaces.Value)
 					{
                         graphics.SetUniform(UniformName.desaturation, (float)entry.desaturation);
                         
-						// Set the vertex buffer
 						SurfaceBufferSet set = sets[entry.numvertices];
 						if(set.buffers[entry.bufferindex] != lastbuffer)
 						{
@@ -664,7 +559,6 @@ namespace CodeImp.DoomBuilder.Rendering
 							graphics.SetVertexBuffer(lastbuffer);
 						}
 
-						// Draw
 						graphics.Draw(PrimitiveType.TriangleList, entry.vertexoffset + (entry.numvertices * surfacevertexoffsetmul), entry.numvertices / 3);
 					}
 				}

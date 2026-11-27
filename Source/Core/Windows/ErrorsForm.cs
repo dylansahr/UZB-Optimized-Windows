@@ -35,7 +35,6 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public ErrorsForm()
 		{
 			InitializeComponent();
@@ -44,20 +43,17 @@ namespace CodeImp.DoomBuilder.Windows
 			FillList();
 			checkerrors.Start();
 			checkshow.Checked = General.Settings.ShowErrorsWindow;
-			grid.Focus(); //mxd
+			grid.Focus();
 		}
 
 		#endregion
 
 		#region ================== Methods
 
-		// This sets up the list
 		private void FillList()
 		{
-			// Fill the list with the items we don't have yet
 			General.ErrorLogger.HasChanged = false;
 
-			//mxd. Rewritten to get only the new items from the ErrorLogger
 			int startindex = grid.Rows.Count;
 			IEnumerable<ErrorItem> errors = General.ErrorLogger.GetErrors(startindex);
 			foreach(ErrorItem e in errors)
@@ -69,14 +65,12 @@ namespace CodeImp.DoomBuilder.Windows
 				row.Cells[0].Style.Padding = new Padding(0, 5, 0, 0);
 				row.Cells[1].Value = e.Description;
 				row.Cells[1].Style.WrapMode = DataGridViewTriState.True;
-				row.Cells[1].Tag = e; //mxd
+				row.Cells[1].Tag = e;
 			}
 
-			//mxd
 			clearlist.Enabled = (grid.Rows.Count > 0);
 		}
 
-		//mxd
 		private ErrorItem GetErrorItem(int rowindex)
 		{
 			if(grid.Rows.Count == 0 || grid.SelectedRows.Count != 1) return null;
@@ -84,7 +78,6 @@ namespace CodeImp.DoomBuilder.Windows
 			return (row.Cells[1].Tag as ErrorItem);
 		}
 
-		//mxd
 		private void ShowErrorSource()
 		{
 			if(grid.Rows.Count == 0 || grid.SelectedRows.Count != 1) return;
@@ -96,38 +89,32 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Events
 
-		// Close clicked
 		private void close_Click(object sender, EventArgs e)
 		{
 			this.Close();
 		}
 
-		// Closing
 		private void ErrorsForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
 			checkerrors.Stop();
 			General.Settings.ShowErrorsWindow = checkshow.Checked;
 		}
 
-		// Checking for more errors
 		private void checkerrors_Tick(object sender, EventArgs e)
 		{
-			// If errors have been added, update the list
 			if(General.ErrorLogger.HasChanged) FillList();
 		}
 
-		// This clears all errors
 		private void clearlist_Click(object sender, EventArgs e)
 		{
 			General.ErrorLogger.Clear();
 			grid.Rows.Clear();
 
-			copyselected.Enabled = false; //mxd
-			showsource.Enabled = false; //mxd
-			clearlist.Enabled = false; //mxd
+			copyselected.Enabled = false;
+			showsource.Enabled = false;
+			clearlist.Enabled = false;
 		}
 		
-		// Copy selection
 		private void copyselected_Click(object sender, EventArgs e)
 		{
 			StringBuilder str = new StringBuilder("");
@@ -143,19 +130,16 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 
-				//mxd
 				try { Clipboard.SetDataObject(str.ToString(), true, 5, 200); } 
 				catch(ExternalException) { General.Interface.DisplayStatus(StatusType.Warning, "Failed to perform a Clipboard operation..."); }
 			}
 		}
 
-		//mxd
 		private void showsource_Click(object sender, EventArgs e)
 		{
 			ShowErrorSource();
 		}
 
-		// Help requested
 		private void ErrorsForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_errorsandwarnings.html");
@@ -171,12 +155,10 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			copyselected.Enabled = true;
 
-			//mxd. Can we show error source?
 			ErrorItem error = GetErrorItem(e.RowIndex);
 			showsource.Enabled = (error != null && error.IsShowable);
 		}
 
-		//mxd
 		private void grid_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
 		{
 			ShowErrorSource();

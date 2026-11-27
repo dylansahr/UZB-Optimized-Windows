@@ -9,7 +9,6 @@ using System.Windows.Forms;
 
 namespace CodeImp.DoomBuilder.Controls
 {
-	// This is based on https://stackoverflow.com/questions/50918225/how-to-add-placeholder-text-to-toolstriptextbox
 	[ToolboxBitmap(typeof(ToolStripTextBox))]
 	public class PlaceholderToolStripTextBox : ToolStripTextBox
 	{

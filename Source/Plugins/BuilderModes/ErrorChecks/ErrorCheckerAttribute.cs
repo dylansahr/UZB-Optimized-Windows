@@ -43,10 +43,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ErrorCheckerAttribute(string displayname, bool defaultchecked, int cost)
 		{
-			// Initialize
 			this.displayname = displayname;
 			this.defaultchecked = defaultchecked;
 			this.cost = cost;
@@ -56,7 +54,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// String representation
 		public override string ToString()
 		{
 			return displayname;

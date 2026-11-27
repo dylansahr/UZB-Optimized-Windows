@@ -38,7 +38,7 @@ namespace CodeImp.DoomBuilder.Types
 
 		protected EnumList list;
 		protected int value;
-		protected int defaultvalue; //mxd
+		protected int defaultvalue;
 
 		#endregion
 
@@ -52,23 +52,19 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Constructor
 
-		// When set up for an argument
 		public override void SetupArgument(TypeHandlerAttribute attr, ArgumentInfo arginfo)
 		{
-			defaultvalue = (int)arginfo.DefaultValue;//mxd
+			defaultvalue = (int)arginfo.DefaultValue;
 			base.SetupArgument(attr, arginfo);
 
-			// Keep enum list reference
 			list = arginfo.Enum;
 		}
 
-		// When set up for an UDMF field
 		public override void SetupField(TypeHandlerAttribute attr, UniversalFieldInfo fieldinfo)
 		{
 			defaultvalue = (int)fieldinfo.Default;
 			base.SetupField(attr, fieldinfo);
 
-			// Keep enum list reference
 			list = fieldinfo.Enum;
 		}
 		#endregion
@@ -82,20 +78,16 @@ namespace CodeImp.DoomBuilder.Types
 
 		public override void SetValue(object value)
 		{
-			// Null?
 			if(value == null)
 			{
 				this.value = 0;
 			}
-			// Compatible type?
 			else if((value is int) || (value is float) || (value is bool))
 			{
-				// Set directly
 				this.value = Convert.ToInt32(value);
 			}
 			else
 			{
-				// Try parsing as string
 				int result;
 				if(int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.CurrentCulture, out result))
 				{
@@ -108,7 +100,6 @@ namespace CodeImp.DoomBuilder.Types
 			}
 		}
 
-		//mxd
 		public override void ApplyDefaultValue() 
 		{
 			value = defaultvalue;

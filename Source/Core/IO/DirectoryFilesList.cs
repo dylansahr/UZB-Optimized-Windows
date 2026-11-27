@@ -36,13 +36,9 @@ namespace CodeImp.DoomBuilder.IO
 			if(ReferenceEquals(s1, s2)) return true;
 			if(s1 == null || s2 == null || s1.Length != s2.Length) return false;
 
-			// Resource paths can use either slash regardless of the host platform. Compare
-			// them without allocating normalized/lowercase copies for every dictionary hit.
 			for(int i = 0; i < s1.Length; i++)
 			{
-				char c1 = NormalizeSeparator(s1[i]);
-				char c2 = NormalizeSeparator(s2[i]);
-				if(char.ToUpperInvariant(c1) != char.ToUpperInvariant(c2)) return false;
+				if(NormalizePathCharacter(s1[i]) != NormalizePathCharacter(s2[i])) return false;
 			}
 
 			return true;
@@ -56,14 +52,16 @@ namespace CodeImp.DoomBuilder.IO
 			{
 				int hash = 5381;
 				for(int i = 0; i < s.Length; i++)
-					hash = ((hash << 5) + hash) ^ char.ToUpperInvariant(NormalizeSeparator(s[i]));
+					hash = ((hash << 5) + hash) ^ NormalizePathCharacter(s[i]);
 				return hash;
 			}
 		}
 
-		private static char NormalizeSeparator(char c)
+		private static char NormalizePathCharacter(char c)
 		{
-			return (c == '\\' || c == '/') ? Path.DirectorySeparatorChar : c;
+			if(c == '\\' || c == '/') return Path.DirectorySeparatorChar;
+			if(c >= 'a' && c <= 'z') return (char)(c - ('a' - 'A'));
+			return c <= 127 ? c : char.ToUpperInvariant(c);
 		}
 	}
 
@@ -75,8 +73,8 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Variables
 
-		private Dictionary<string, DirectoryFileEntry> entries; //mxd
-		private List<string> wadentries; //mxd
+		private Dictionary<string, DirectoryFileEntry> entries;
+		private List<string> wadentries;
 		private List<DirectoryFileEntry> orderedentries;
 		private Dictionary<string, List<DirectoryFileEntry>> filesbypath;
 		private Dictionary<string, List<DirectoryFileEntry>> filesbypathrecursive;
@@ -92,16 +90,15 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Disposer
 
-		// Constructor to fill list from directory and optionally subdirectories
 		public DirectoryFilesList(string path, GameConfiguration config, bool subdirectories)
 		{
 			path = Path.GetFullPath(path);
 			string[] files = Directory.GetFiles(path, "*", subdirectories ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly);
-			Array.Sort(files); //mxd
+			Array.Sort(files);
 			entries = new Dictionary<string, DirectoryFileEntry>(files.Length, new PathEqualityComparer());
 			wadentries = new List<string>();
 			
-			foreach(string file in files) //mxd
+			foreach(string file in files)
 			{
 				var e = new DirectoryFileEntry(file, path);
 				if(string.Compare(e.extension, "wad", true) == 0 && e.path.Length == 0)
@@ -132,7 +129,6 @@ namespace CodeImp.DoomBuilder.IO
 			BuildIndexes();
 		}
 
-		// Constructor for custom list
 		public DirectoryFilesList(string resourcename, GameConfiguration config, bool silent, ICollection<DirectoryFileEntry> sourceentries)
 		{
 			entries = new Dictionary<string, DirectoryFileEntry>(sourceentries.Count, new PathEqualityComparer());
@@ -174,8 +170,6 @@ namespace CodeImp.DoomBuilder.IO
 				AddOrReplaceEntry(e);
 			}
 
-			// Some add-ons contain hundreds of case-duplicate entries. Logging each one
-			// separately made resource loading and the Errors window unnecessarily slow.
 			if(!silent && duplicatecount > 0)
 			{
 				string examples = (duplicateexamples.Count > 0 ? " Examples: \"" + string.Join("\", \"", duplicateexamples.ToArray()) + "\"." : string.Empty);
@@ -190,18 +184,11 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Methods
 
-		// This checks whether a file is in the entry dictionary, adds it if it
-		// isn't, and replaces the existing entry if the new entry is lowercase
 		private void AddOrReplaceEntry(DirectoryFileEntry e)
 		{
-			// If the entry is already in the dictionary, add the one with
-			// greater ordinal value (prefer lowercase)
 			DirectoryFileEntry existingentry;
 			if(entries.TryGetValue(e.filepathname, out existingentry))
 			{
-				// Get the key for the existing entry. It may have a
-				// different case, since the dictionary is set up to be
-				// case insensitive.
 				string existingEntryPath = existingentry.filepathname;
 				if(e.filepathname.CompareTo(existingEntryPath) == -1)
 				{
@@ -210,7 +197,6 @@ namespace CodeImp.DoomBuilder.IO
 			}
 			else
 			{
-				// Just add the entry, since it's not in the dictionary yet.
 				entries.Add(e.filepathname, e);
 			}
 		}
@@ -229,8 +215,6 @@ namespace CodeImp.DoomBuilder.IO
 				AddIndexedEntry(filesbypath, e.path, e);
 				AddIndexedEntry(filesbypathrecursive, string.Empty, e);
 
-				// Add the entry to each containing directory. This turns the many full
-				// resource scans used by texture/definition discovery into direct lookups.
 				if(e.path.Length > 0)
 				{
 					int separatorindex = 0;
@@ -278,33 +262,26 @@ namespace CodeImp.DoomBuilder.IO
 			return index.TryGetValue(path, out result) ? result : null;
 		}
 
-		// This checks if a given file exists
-		// The given file path must not be absolute
 		public bool FileExists(string filepathname)
 		{
 			return entries.ContainsKey(filepathname);
 		}
 
-		// This returns file information for the given file
-		// The given file path must not be absolute
 		public DirectoryFileEntry GetFileInfo(string filepathname)
 		{
 			return entries[filepathname];
 		}
 
-		//mxd. This returns a list of all wad files (filepathname)
 		public List<string> GetWadFiles()
 		{
 			return wadentries;
 		}
 		
-		// This returns a list of all files (filepathname)
 		public List<string> GetAllFiles()
 		{
 			return GetFileNames(orderedentries);
 		}
 
-		// This returns a list of all files optionally with subdirectories included
 		public List<string> GetAllFiles(bool subdirectories)
 		{
 			if(subdirectories) return GetAllFiles();
@@ -312,13 +289,11 @@ namespace CodeImp.DoomBuilder.IO
 			return GetFileNames(GetEntriesForPath(string.Empty, false));
 		}
 
-		// This returns a list of all files that are in the given path and optionally in subdirectories
 		public List<string> GetAllFiles(string path, bool subdirectories)
 		{
 			return GetFileNames(GetEntriesForPath(path, subdirectories));
 		}
 
-		// This returns a list of all files that are in the given path and subdirectories and have the given title
 		public List<string> GetAllFilesWithTitle(string path, string title)
 		{
 			path = NormalizeQueryPath(path);
@@ -330,7 +305,6 @@ namespace CodeImp.DoomBuilder.IO
 			return files;
 		}
 
-		// This returns a list of all files that are in the given path (optionally in subdirectories) and have the given title
 		public List<string> GetAllFilesWithTitle(string path, string title, bool subdirectories)
 		{
 			if(subdirectories) return GetAllFilesWithTitle(path, title);
@@ -344,7 +318,6 @@ namespace CodeImp.DoomBuilder.IO
 			return files;
 		}
 
-		//mxd. This returns a list of all files that are in the given path and which names starts with title
 		public List<string> GetAllFilesWhichTitleStartsWith(string path, string title)
 		{
 			path = NormalizeQueryPath(path);
@@ -356,7 +329,6 @@ namespace CodeImp.DoomBuilder.IO
 			return files;
 		}
 
-		//mxd. This returns a list of all files that are in the given path and which names starts with title
 		public List<string> GetAllFilesWhichTitleStartsWith(string path, string title, bool subdirectories) 
 		{
 			if(subdirectories) return GetAllFilesWhichTitleStartsWith(path, title);
@@ -369,7 +341,6 @@ namespace CodeImp.DoomBuilder.IO
 			return files;
 		}
 
-		// This returns a list of all files that are in the given path and subdirectories and have the given extension
 		public List<string> GetAllFiles(string path, string extension)
 		{
 			List<DirectoryFileEntry> candidates = GetEntriesForPath(path, true);
@@ -380,7 +351,6 @@ namespace CodeImp.DoomBuilder.IO
 			return files;
 		}
 
-		// This returns a list of all files that are in the given path (optionally in subdirectories) and have the given extension
 		public List<string> GetAllFiles(string path, string extension, bool subdirectories)
 		{
 			if(subdirectories) return GetAllFiles(path, extension);
@@ -393,7 +363,6 @@ namespace CodeImp.DoomBuilder.IO
 			return files;
 		}
 
-		// This finds the first file that has the specified name, regardless of file extension
 		public string GetFirstFile(string title, bool subdirectories)
 		{
 			if(subdirectories)
@@ -412,7 +381,6 @@ namespace CodeImp.DoomBuilder.IO
 			return null;
 		}
 
-		// This finds the first file that has the specified name and extension
 		public string GetFirstFile(string title, bool subdirectories, string extension)
 		{
 			List<DirectoryFileEntry> candidates;
@@ -428,7 +396,6 @@ namespace CodeImp.DoomBuilder.IO
 			return null;
 		}
 
-		// This finds the first file that has the specified name, regardless of file extension, and is in the given path
 		public string GetFirstFile(string path, string title, bool subdirectories)
 		{
 			List<DirectoryFileEntry> candidates = GetEntriesForPath(path, subdirectories);
@@ -441,7 +408,6 @@ namespace CodeImp.DoomBuilder.IO
 			return null;
 		}
 
-		// This finds the first file that has the specified name, is in the given path and has the given extension
 		public string GetFirstFile(string path, string title, bool subdirectories, string extension)
 		{
 			List<DirectoryFileEntry> candidates = GetEntriesForPath(path, subdirectories);
@@ -453,7 +419,6 @@ namespace CodeImp.DoomBuilder.IO
 			return null;
 		}
 		
-		// This fixes a path so that it ends with the proper directory separator (mxd)
 		private static string CorrectPath(string path)
 		{
 			if(path.Length > 0)

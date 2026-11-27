@@ -268,16 +268,13 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 					o.Add(kvp.Key, kvp.Value);
 				}
 
-				// Create event that gets called when a property is changed. This sets the flag
 				((INotifyPropertyChanged)eo).PropertyChanged += new PropertyChangedEventHandler((sender, ea) => {
 					PropertyChangedEventArgs pcea = ea as PropertyChangedEventArgs;
 					IDictionary<string, object> so = sender as IDictionary<string, object>;
 
-					// Only allow known flags to be set
 					if(!General.Map.Config.ThingFlags.Keys.Contains(pcea.PropertyName))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag name '" + pcea.PropertyName + "' is not valid.");
 
-					// New value must be bool
 					if (!(so[pcea.PropertyName] is bool))
 						throw BuilderPlug.Me.ScriptRunner.CreateRuntimeException("Flag values must be bool.");
 
@@ -395,7 +392,6 @@ namespace CodeImp.DoomBuilder.UDBScript.Wrapper
 
 		public override string ToString()
 		{
-			// The Thing class doesn't have a proper ToString method, so we have to output something sensible ourself
 			return "Thing " + thing.Index.ToString();
 		}
 

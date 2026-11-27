@@ -39,29 +39,21 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public LinedefTracePath()
 		{
-			// Initialize
 		}
 
-		// Constructor
 		public LinedefTracePath(IEnumerable<Linedef> lines) : base(lines)
 		{
-			// Initialize
 		}
 
-		// Constructor
 		public LinedefTracePath(ICollection<LinedefSide> lines) : base(lines.Count)
 		{
-			// Initialize
 			foreach(LinedefSide ls in lines) base.Add(ls.Line);
 		}
 
-		// Constructor
 		public LinedefTracePath(LinedefTracePath p, Linedef add) : base(p)
 		{
-			// Initialize
 			base.Add(add);
 		}
 
@@ -69,13 +61,10 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		#region ================== Methods
 
-		// This checks if the polygon is closed
 		public bool CheckIsClosed()
 		{
-			// There must be at least 2 sidedefs
 			if(base.Count > 1)
 			{
-				// The end sidedef must share a vertex with the first
 				return (base[0].Start == base[base.Count - 1].Start) ||
 					   (base[0].Start == base[base.Count - 1].End) ||
 					   (base[0].End == base[base.Count - 1].Start) ||
@@ -83,18 +72,15 @@ namespace CodeImp.DoomBuilder.Geometry
 			}
 			else
 			{
-				// Not closed
 				return false;
 			}
 		}
 		
-		// This makes a polygon from the path
 		public EarClipPolygon MakePolygon(bool startfront)
 		{
 			EarClipPolygon p = new EarClipPolygon();
 			bool forward = startfront;
 			
-			// Any sides at all?
 			if(base.Count > 0)
 			{
 				if(forward)
@@ -102,15 +88,12 @@ namespace CodeImp.DoomBuilder.Geometry
 				else
 					p.AddLast(new EarClipVertex(base[0].End.Position, base[0].Back));
 				
-				// Add all lines, but the first
 				for(int i = 1; i < base.Count; i++)
 				{
-					// Traverse direction changes?
 					if((base[i - 1].Start == base[i].Start) ||
 					   (base[i - 1].End == base[i].End))
 						forward = !forward;
 
-					// Add next vertex
 					if(forward)
 						p.AddLast(new EarClipVertex(base[i].Start.Position, base[i].Front));
 					else

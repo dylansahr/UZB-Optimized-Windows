@@ -42,9 +42,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.enumscombo = new System.Windows.Forms.ComboBox();
 			((System.ComponentModel.ISupportInitialize)(this.fieldslist)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// fieldslist
-			// 
 			this.fieldslist.AllowUserToResizeColumns = false;
 			this.fieldslist.AllowUserToResizeRows = false;
 			this.fieldslist.BackgroundColor = System.Drawing.SystemColors.Window;
@@ -88,9 +85,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.fieldslist.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.fieldslist_CellClick);
 			this.fieldslist.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.fieldslist_DataError);
 			this.fieldslist.SelectionChanged += new System.EventHandler(this.fieldslist_SelectionChanged);
-			// 
-			// fieldname
-			// 
 			dataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Window;
 			dataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.WindowText;
 			dataGridViewCellStyle1.NullValue = null;
@@ -101,9 +95,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.fieldname.HeaderText = "Property";
 			this.fieldname.Name = "fieldname";
 			this.fieldname.Width = 150;
-			// 
-			// fieldtype
-			// 
 			this.fieldtype.AutoComplete = false;
 			dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Window;
 			dataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.WindowText;
@@ -116,9 +107,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.fieldtype.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.fieldtype.Sorted = true;
 			this.fieldtype.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
-			// 
-			// fieldvalue
-			// 
 			dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
 			dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.WindowText;
 			dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
@@ -128,14 +116,8 @@ namespace CodeImp.DoomBuilder.Controls
 			this.fieldvalue.Name = "fieldvalue";
 			this.fieldvalue.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.fieldvalue.Width = 120;
-			// 
-			// deleterowstimer
-			// 
 			this.deleterowstimer.Interval = 1;
 			this.deleterowstimer.Tick += new System.EventHandler(this.deleterowstimer_Tick);
-			// 
-			// browsebutton
-			// 
 			this.browsebutton.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
 			this.browsebutton.Image = global::CodeImp.DoomBuilder.Properties.Resources.List;
 			this.browsebutton.Location = new System.Drawing.Point(343, 75);
@@ -145,9 +127,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.browsebutton.TabStop = false;
 			this.browsebutton.UseVisualStyleBackColor = true;
 			this.browsebutton.Click += new System.EventHandler(this.browsebutton_Click);
-			// 
-			// enumscombo
-			// 
 			this.enumscombo.FormattingEnabled = true;
 			this.enumscombo.ItemHeight = 13;
 			this.enumscombo.Location = new System.Drawing.Point(295, 121);
@@ -155,9 +134,6 @@ namespace CodeImp.DoomBuilder.Controls
 			this.enumscombo.Size = new System.Drawing.Size(128, 21);
 			this.enumscombo.TabIndex = 3;
 			this.enumscombo.Validating += new System.ComponentModel.CancelEventHandler(this.enumscombo_Validating);
-			// 
-			// FieldsEditorControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.enumscombo);

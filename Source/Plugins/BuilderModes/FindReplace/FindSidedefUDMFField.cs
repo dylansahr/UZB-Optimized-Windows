@@ -46,7 +46,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(withinselection)
 			{
-				// Get all sidedefs of the selected linedefs
 				list = new List<MapElement>();
 
 				foreach(Linedef ld in General.Map.Map.GetSelectedLinedefs(true))

@@ -33,28 +33,24 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public NodesForm()
 		{
 			InitializeComponent();
 			ConfigureTooltips();
 		}
 
-		// Constructor
 		public NodesForm(NodesViewerMode mode)
 		{
 			InitializeComponent();
 			ConfigureTooltips();
 			this.mode = mode;
 
-			// Counts
 			numsegs.Text = mode.Segs.Length.ToString();
 			numsplits.Text = mode.Nodes.Length.ToString();
 			numssectors.Text = mode.Subsectors.Length.ToString();
 			numvertices.Text = mode.Vertices.Length.ToString();
 			showsegsvertices.Text = "Show additional vertices (" + (mode.Vertices.Length - General.Map.Map.Vertices.Count) + " seg splits)";
 
-			// Create stats on the tree
 			List<int> leafdepths = new List<int>();
 			DiveTree(mode.Nodes.Length - 1, 0, leafdepths);
 			int maxdepth = 0;
@@ -67,9 +63,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 			treedepth.Text = maxdepth.ToString();
 
-			// Compare average traversal depth with the theoretical depth of a perfectly
-			// balanced binary tree. The old min/max ratio made one isolated shallow leaf
-			// label almost every real-world map as badly uneven.
 			double averagedepth = totaldepth / leafdepths.Count;
 			double idealdepth = Math.Max(1.0, Math.Log(leafdepths.Count, 2.0));
 			int balance = (int)Math.Round(Math.Min(1.0, idealdepth / averagedepth) * 100.0);
@@ -79,19 +72,16 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				label11.Text = "This tree has unusually expensive average traversal. This is diagnostic information only: BSP balance does not combine, remove, or alter your map sectors. Splits are generated and read-only.";
 			}
 
-			// Start viewing root split
 			splitindex.Maximum = mode.Nodes.Length - 1;
 			splitindex.Value = mode.Nodes.Length - 1;
 			splitindex_ValueChanged(null, EventArgs.Empty);
 			
-			// Viewing subsector
 			ssectorindex.Maximum = mode.Subsectors.Length - 1;
 			ssectorindex.Value = 0;
 			ssectorindex_ValueChanged(null, EventArgs.Empty);
 			segindex_ValueChanged(null, EventArgs.Empty);
 		}
 
-		// Clean up any resources being used.
 		protected override void Dispose(bool disposing)
 		{
 			if(disposing && metricstooltip != null)
@@ -164,8 +154,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			control.MouseDown += delegate { label11.Text = text; };
 		}
 
-		// This calculates tree depths iteratively so malformed or extremely deep
-		// maps cannot overflow the UI thread while the viewer form is opening.
 		private void DiveTree(int node, int level, List<int> leafdepths)
 		{
 			Stack<KeyValuePair<int, int>> pending = new Stack<KeyValuePair<int, int>>();
@@ -184,14 +172,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			}
 		}
 
-		// Show this form
 		public void Show(Form owner)
 		{
-			// Show window
 			base.Show(owner);
 		}
 
-		// Switch to a subsector
 		public void ShowSubsector(int ssindex)
 		{
 			ssectorindex.Value = ssindex;
@@ -202,54 +187,43 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Form / Overview Events
 
-		// Exit this mode
 		private void closebutton_Click(object sender, EventArgs e)
 		{
 			this.Close();
 		}
 
-		// Exit mode when dialog is closed
 		private void NodesForm_FormClosing(object sender, FormClosingEventArgs e)
 		{
 			General.Editing.CancelMode();
 		}
 
-		// Open tab changed
 		private void tabs_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			General.Interface.RedrawDisplay();
 		}
 
-		// Show segs vertices changed
 		private void showsegsvertices_CheckedChanged(object sender, EventArgs e)
 		{
 			General.Interface.RedrawDisplay();
 		}
 
-		// (Re)build the nodes
 		private void buildnodesbutton_Click(object sender, EventArgs e)
 		{
 			label11.Text = "Rebuilding nodes now using the current Save profile. This replaces only generated BSP data and does not move or edit your map geometry.";
 			label11.Refresh();
-			// This button is an explicit edit to the generated lumps. Keep the map
-			// dirty until the user saves those rebuilt nodes into the actual WAD.
 			if(!General.Map.RebuildNodes(General.Map.ConfigSettings.NodebuilderSave, true, true)) return;
 			bool showvertices = this.showsegsvertices.Checked;
 			Point formlocation = this.Location;
 			Size formsize = this.Size;
 
-			// Restart the mode so that the new structures are loaded in.
-			// This will automatically close and re-open this window.
 			General.Editing.CancelMode();
 			NodesViewerMode newmode = new NodesViewerMode();
 			General.Editing.ChangeMode(newmode);
 
-			// If something went wrong while engaging the mode (for example an unsupported node format was detected)
-			// the mode will be disposed, so we need to check for it here
 			if (!newmode.IsDisposed)
 			{
 				newmode.Form.showsegsvertices.Checked = showvertices;
-				newmode.Form.Location = formlocation; //mxd
+				newmode.Form.Location = formlocation;
 				newmode.Form.Size = formsize;
 			}
 		}
@@ -258,20 +232,17 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Splits Events
 
-		// Go to the root split
 		private void rootbutton_Click(object sender, EventArgs e)
 		{
 			splitindex.Value = splitindex.Maximum;
 		}
 
-		// Go to the parent split
 		private void parentbutton_Click(object sender, EventArgs e)
 		{
 			Node n = mode.Nodes[(int)splitindex.Value];
 			if(n.parent > -1) splitindex.Value = n.parent;
 		}
 
-		// Go to the left split/subsector
 		private void leftbutton_Click(object sender, EventArgs e)
 		{
 			Node n = mode.Nodes[(int)splitindex.Value];
@@ -281,7 +252,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				splitindex.Value = n.leftchild;
 		}
 
-		// Go to the right split/subsector
 		private void rightbutton_Click(object sender, EventArgs e)
 		{
 			Node n = mode.Nodes[(int)splitindex.Value];
@@ -291,7 +261,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 				splitindex.Value = n.rightchild;
 		}
 
-		// Split changes
 		private void splitindex_ValueChanged(object sender, EventArgs e)
 		{
 			Node n = mode.Nodes[(int)splitindex.Value];
@@ -342,10 +311,8 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 
 		#region ================== Subsectors Events
 
-		// Go to parent split for this subsector
 		private void ssparentsplit_Click(object sender, EventArgs e)
 		{
-			// Find parent split
 			int ss = (int)ssectorindex.Value;
 			int parentsplit = -1;
 			for(int i = 0; i < mode.Nodes.Length; i++)
@@ -362,7 +329,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			tabs.SelectTab(tabsplits);
 		}
 
-		// Subsector changes
 		private void ssectorindex_ValueChanged(object sender, EventArgs e)
 		{
 			Subsector s = mode.Subsectors[(int)ssectorindex.Value];
@@ -375,12 +341,11 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			General.Interface.RedrawDisplay();
 		}
 
-		// Segment changes
 		private void segindex_ValueChanged(object sender, EventArgs e)
 		{
 			Seg sg = mode.Segs[(int)segindex.Value];
-			Linedef ld = null; //mxd
-			if(sg.lineindex != -1) ld = General.Map.Map.GetLinedefByIndex(sg.lineindex); //mxd
+			Linedef ld = null;
+			if(sg.lineindex != -1) ld = General.Map.Map.GetLinedefByIndex(sg.lineindex);
 
 			lineindex.Text = sg.lineindex.ToString();
 			startvertex.Text = sg.startvertex + "  (" + mode.Vertices[sg.startvertex].x + ", " + mode.Vertices[sg.startvertex].y + ")";
@@ -389,7 +354,7 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			segangle.Text = Angle2D.RealToDoom(sg.angle) + "\u00B0";
 			segoffset.Text = sg.offset + " mp";
 
-			if(ld != null) //mxd
+			if(ld != null)
 			{ 
 				sideindex.Text = sg.leftside ? ld.Back.Index.ToString() : ld.Front.Index.ToString();
 				sectorindex.Text = sg.leftside ? ld.Back.Sector.Index.ToString() : ld.Front.Sector.Index.ToString();
@@ -403,7 +368,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 			General.Interface.RedrawDisplay();
 		}
 
-		// View segment checkbox changes
 		private void viewsegbox_CheckedChanged(object sender, EventArgs e)
 		{
 			General.Interface.RedrawDisplay();

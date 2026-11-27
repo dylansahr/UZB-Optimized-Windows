@@ -127,7 +127,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			blockEvents = false;
 		}
 
-		//events
 		private void trackBar1_ValueChanged(object sender, EventArgs e) 
 		{
 			if(!blockEvents) numericUpDown1.Value = ((TrackBar)sender).Value;

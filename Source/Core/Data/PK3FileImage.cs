@@ -33,17 +33,14 @@ namespace CodeImp.DoomBuilder.Data
 		private readonly int probableformat;
         private bool isBadForLongTextureNames = false;
 
-        // [ZZ]
         public bool IsBadForLongTextureNames { get { return isBadForLongTextureNames; } }
 		
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal PK3FileImage(PK3Reader datareader, string filepathname, bool asflat)
 		{
-			// Initialize
 			this.datareader = datareader;
 			texturenamespace = TextureNamespace.FLAT;
 
@@ -62,7 +59,6 @@ namespace CodeImp.DoomBuilder.Data
 
             SetName(filepathname);
 
-            // We have no destructor
             GC.SuppressFinalize(this);
 		}
 
@@ -70,7 +66,6 @@ namespace CodeImp.DoomBuilder.Data
 
         #region ================== Methods
 
-        //mxd: filepathname is relative path to the image ("Textures\sometexture.png")
         protected override void SetName(string filepathname)
         {
             SetName(filepathname, General.Map.Config.UseLongTextureNames);
@@ -105,25 +100,21 @@ namespace CodeImp.DoomBuilder.Data
 			this.virtualname = filepathname.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 			this.filepathname = filepathname;
 
-			InvalidateNamesWidth(); // biwa
+			InvalidateNamesWidth();
 		}
 
-		// This loads the image
 		protected override LocalLoadResult LocalLoadImage()
 		{
-            // Load file data
             Bitmap bitmap = null;
             string error = null;
-			MemoryStream filedata = datareader.LoadFile(filepathname); //mxd
+			MemoryStream filedata = datareader.LoadFile(filepathname);
 
             isBadForLongTextureNames = false;
 
             if (filedata != null)
 			{
-				// Get a reader for the data
 				bitmap = ImageDataFormat.TryLoadImage(filedata, probableformat, General.Map.Data.Palette);
 
-				// Not loaded?
 				if(bitmap == null)
 				{
 					error = "Image file \"" + filepathname + "\" data format could not be read, while loading texture \"" + this.Name + "\"";

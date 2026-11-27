@@ -30,28 +30,19 @@ using CodeImp.DoomBuilder.Editing;
 using CodeImp.DoomBuilder.Plugins;
 using CodeImp.DoomBuilder.Types;
 using CodeImp.DoomBuilder.BuilderModes;
-// using CodeImp.DoomBuilder.GZBuilder.Geometry;
 using CodeImp.DoomBuilder.VisualModes;
 
 #endregion
 
 namespace CodeImp.DoomBuilder.ThreeDFloorMode
 {
-	//
-	// MANDATORY: The plug!
-	// This is an important class to the Doom Builder core. Every plugin must
-	// have exactly 1 class that inherits from Plug. When the plugin is loaded,
-	// this class is instantiated and used to receive events from the core.
-	// Make sure the class is public, because only public classes can be seen
-	// by the core.
-	//
 	[Flags]
 	public enum PlaneType
 	{
 		Floor = 1,
 		Ceiling = 2,
-        Bottom = 4, // Floor of 3D floor control sector
-        Top = 8 // Ceiling of 3D floor control sector
+        Bottom = 4,
+        Top = 8
 	}
 
 	public enum LabelDisplayOption
@@ -83,7 +74,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		private PreferencesForm preferencesform;
 		private bool selectchangedafterundoredo;
 
-		// TMP
 		public List<Line3D> drawlines;
 		public List<Vector3D> drawpoints;
 
@@ -95,7 +85,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		public bool AdditivePaintSelect { get { return additivepaintselect; } }
 		public float HighlightRange { get { return highlightrange; } }
 		public bool AutoClearSelection { get { return autoclearselection; } }
-		public MenusForm MenusForm { get { return menusform; } }
+		public MenusForm MenusForm { get { return menusform ?? (menusform = new MenusForm()); } }
 		public bool UseHighlight
 		{
 			get
@@ -122,23 +112,16 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		#endregion
 
- 		// Static instance. We can't use a real static class, because BuilderPlug must
-		// be instantiated by the core, so we keep a static reference. (this technique
-		// should be familiar to object-oriented programmers)
 		private static BuilderPlug me;
 
-		// Lines tagged to the selected sectors
 		private static ThreeDFloorEditorWindow tdfew = new ThreeDFloorEditorWindow();
 
 		public static ThreeDFloorEditorWindow TDFEW { get { return tdfew; } }
 
-		// Static property to access the BuilderPlug
 		public static BuilderPlug Me { get { return me; } }
 
-      	// This plugin relies on some functionality that wasn't there in older versions
 		public override int MinimumRevision { get { return 1310; } }
 
-		// This event is called when the plugin is initialized
 		public override void OnInitialize()
 		{
 			base.OnInitialize();
@@ -149,36 +132,23 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			slopevertexgroups = new List<SlopeVertexGroup>();
 
-			//controlsectorarea = new ControlSectorArea(-512, 0, 512, 0, -128, -64, 128, 64, 64, 56);
 
-			// This binds the methods in this class that have the BeginAction
-			// and EndAction attributes with their actions. Without this, the
-			// attributes are useless. Note that in classes derived from EditMode
-			// this is not needed, because they are bound automatically when the
-			// editing mode is engaged.
             General.Actions.BindMethods(this);
 
-			menusform = new MenusForm();
 
-  			// TODO: Add DB2 version check so that old DB2 versions won't crash
-			// General.ErrorLogger.Add(ErrorType.Error, "zomg!");
-
-			// Keep a static reference
             me = this;
 
-			// TMP
 			drawlines = new List<Line3D>();
 			drawpoints = new List<Vector3D>();
 
 		}
 
-		// This is called when the plugin is terminated
 		public override void Dispose()
 		{
 			base.Dispose();
 
-			// This must be called to remove bound methods for actions.
             General.Actions.UnbindMethods(this);
+			menusform?.Dispose();
         }
 
 		public override void OnMapNewEnd()
@@ -200,7 +170,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			controlsectorarea = new ControlSectorArea(-512, 0, 512, 0, 64, 56);
 			BuilderPlug.Me.ControlSectorArea.LoadConfig();
 
-			// Try to find the slope data sector and store slope information in it
 			slopedatasector = GetSlopeDataSector();
 
 			if (slopedatasector != null)
@@ -211,7 +180,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			base.OnUndoEnd();
 
-			// Load slope vertex data from the dummy sector
 			LoadSlopeVertexGroupsFromSector();
 		}
 
@@ -219,7 +187,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		{
 			base.OnRedoEnd();
 
-			// Load slope vertex data from the dummy sector
 			LoadSlopeVertexGroupsFromSector();
 		}
 	
@@ -240,8 +207,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				updateafteraction = true;
 				updateafteractionname = action.Name;
 			}
-			//else
-			//	updateafteraction = false;
 		}
 
 		public override void OnActionEnd(CodeImp.DoomBuilder.Actions.Action action)
@@ -255,7 +220,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			Dictionary<SlopeVertexGroup, int> updatesvgs = new Dictionary<SlopeVertexGroup, int>();
 
-			// Find SVGs that needs to be updated, and change the SV z positions
 			foreach (SlopeVertexGroup svg in slopevertexgroups)
 			{
 				bool update = false;
@@ -280,7 +244,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 									newheights[diff].Add(s);
 
 								update = true;
-								//break;
 							}
 						}
 					}
@@ -299,13 +262,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 									newheights[diff].Add(s);
 
 								update = true;
-								//break;
 							}
 						}
 					}
 				}
 
-				// Debug.WriteLine(String.Format("floordiff: {0} / ceilingdiff: {1} / height: {2}", floordiff, ceilingdiff, svg.Height));
 
 				if (update)
 				{
@@ -316,7 +277,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Update the slopes, and also update the view if in visual mode
 			foreach (SlopeVertexGroup svg in updatesvgs.Keys)
 			{
 				foreach (SlopeVertex sv in svg.Vertices)
@@ -327,7 +287,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				foreach (Sector s in svg.Sectors)
 					UpdateSlopes(s);
 
-				// Save the updated data in the sector
 				svg.StoreInSector(slopedatasector);
 
 				if (General.Editing.Mode is BaseVisualMode)
@@ -340,7 +299,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					{
 						sectors.Add(s);
 
-						// Get neighbouring sectors and add them to the list
 						foreach (Sidedef sd in s.Sidedefs)
 						{
 							if (sd.Other != null && !sectors.Contains(sd.Other.Sector))
@@ -353,7 +311,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						if(!sectors.Contains(s))
 							sectors.Add(s);
 
-						// Get neighbouring sectors and add them to the list
 						foreach (Sidedef sd in s.Sidedefs)
 						{
 							if (sd.Other != null && !sectors.Contains(sd.Other.Sector))
@@ -395,25 +352,20 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return base.OnModeChange(oldmode, newmode);
 		}
 
-		// When the Preferences dialog is shown
 		public override void OnShowPreferences(PreferencesController controller)
 		{
 			base.OnShowPreferences(controller);
 
-			// Load preferences
 			preferencesform = new PreferencesForm();
 			preferencesform.Setup(controller);
 		}
 
-		// When the Preferences dialog is closed
 		public override void OnClosePreferences(PreferencesController controller)
 		{
 			base.OnClosePreferences(controller);
 
-			// Apply settings that could have been changed
 			LoadSettings();
 
-			// Unload preferences
 			preferencesform.Dispose();
 			preferencesform = null;
 		}
@@ -451,7 +403,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return result;
 		}
 
-		// Use the same settings as the BuilderModes plugin
 		private void LoadSettings()
 		{
 			additiveselect = General.Settings.ReadPluginSetting("BuilderModes", "additiveselect", false);
@@ -509,8 +460,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		public void UpdateSlopes()
 		{
-			// foreach (Sector s in General.Map.Map.Sectors)
-			//	UpdateSlopes(s);
 
 			foreach (SlopeVertexGroup svg in slopevertexgroups)
 			{
@@ -558,7 +507,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				List<Vector3D> sp = new List<Vector3D>();
 				SlopeVertexGroup svg = GetSlopeVertexGroup(id);
 
-				// If the SVG does not exist unbind the SVG info from this sector
 				if (svg == null)
 				{
 					s.Fields.Remove(fn);
@@ -577,11 +525,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 					sp.Add(new Vector3D(sp[2].x-96, sp[2].y, sp[2].z-64));
 					sp.Insert(0, new Vector3D(sp[0].x+96, sp[0].y, sp[0].z-64));
-					//sp.Add(new Vector3D(sp[2] + (sp[2] - sp[1])));
-					//sp.Insert(0, new Vector3D(sp[0] + (sp[0] - sp[1])));
 
 
-					// Create tangents
 					tangents.Add(new Vector3D());
 
 					for (int i = 1; i <= 3; i++)
@@ -599,13 +544,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 							CRS(sp[0], sp[1], sp[2], sp[3], u),
 							CRS(sp[0], sp[1], sp[2], sp[3], u+0.1f)
 						));
-						/*
-						splinelines.Add(new Line3D(
-								Tools.HermiteSpline(sp[1], tangents[1], sp[2], tangents[2], u),
-								Tools.HermiteSpline(sp[1], tangents[1], sp[2], tangents[2], u+0.1f)
-							)
-						);
-						*/
 					}
 
 					for (float u = 0.0f; u < 1.0f; u += 0.1f)
@@ -614,13 +552,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						CRS(sp[1], sp[2], sp[3], sp[4], u),
 						CRS(sp[1], sp[2], sp[3], sp[4], u + 0.1f)
 					));
-					/*
-					splinelines.Add(new Line3D(
-							Tools.HermiteSpline(sp[2], tangents[2], sp[3], tangents[3], u),
-							Tools.HermiteSpline(sp[2], tangents[2], sp[3], tangents[3], u + 0.1f)
-						)
-					);
-					*/
 					}
 
 					drawlines.Clear();
@@ -654,22 +585,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 							}
 						}
 
-						/*
-						if(sd.Line.Line.GetIntersection(sl1, out u))
-							points.Add(Tools.HermiteSpline(sp[1], tangents[1], sp[2], tangents[2], u));
-
-						if (sd.Line.Line.GetIntersection(sl2, out u))
-							points.Add(Tools.HermiteSpline(sp[2], tangents[2], sp[3], tangents[3], u));
-						*/
 					}
 
 					
 					if (fn == "user_floorplane_id")
 					{
-						/*
-						s.FloorSlope = new Vector3D(p.a, p.b, p.c);
-						s.FloorSlopeOffset = p.d;
-						*/
 					}
 					else
 					{
@@ -688,12 +608,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						for (int i = 0; i < ps.Count; i++)
 							Debug.Print(ps[i].ToString());
 
-						/*
-						for(int i=0; i < ps.Count; i++)
-						{
-							ps[i] = new Vector3D(ps[i].x, ps[i].z, ps[i].y);
-						}
-						*/
 
 						Debug.Print("-----");
 						for (int i = 0; i < ps.Count; i++)
@@ -706,7 +620,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					}
 
 				}
-				else // No spline
+				else
 				{
 					for (int i = 0; i < svg.Vertices.Count; i++)
 					{
@@ -753,14 +667,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			HashSet<Sector> potentialsectors = new HashSet<Sector>();
 			Dictionary<int, List<Sector>> tags = new Dictionary<int, List<Sector>>();
 
-			// Immediately return if the list is empty
 			if (sectors.Count == 0)
 				return tdf;
 
-			// Build a dictionary of tags used by 3D floor action and which control sector they belong to
 			foreach (Linedef ld in General.Map.Map.Linedefs)
 			{
-				// Make sure the front sector is managed by the 3D floor plugin
 				if (ld.Front == null || ld.Front.Sector == null || ld.Front.Sector.IsDisposed || (General.Map.UDMF && ld.Front.Sector.Fields.GetValue("user_managed_3d_floor", false) == false))
 					continue;
 
@@ -773,7 +684,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Create a list of 3D floor control sectors that reference the given sectors
 			foreach (Sector s in sectors)
 			{
 				if (s == null || s.IsDisposed)
@@ -784,7 +694,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				if (intersecttags.Count() == 0)
 					continue;
 
-				// This sector is tagged to contain a 3D floor. Using this will speed up creating the 3D floors later
 				potentialsectors.Add(s);
 
 				foreach(int it in intersecttags)
@@ -794,7 +703,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Create 3D floors from the found sectors
 			foreach(Sector s in tmpsectors)
 				if(s != null)
 					tdf.Add(new ThreeDFloor(s, potentialsectors));
@@ -809,7 +717,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		public static void ProcessThreeDFloors(List<ThreeDFloor> threedfloors, List<Sector> selectedSectors)
 		{
-			// List<Sector> selectedSectors = new List<Sector>(General.Map.Map.GetSelectedSectors(true));
 			var sectorsByTag = new Dictionary<int, List<Sector>>();
 			var sectorsToThreeDFloors = new Dictionary<Sector, List<ThreeDFloor>>();
 			var sectorGroups = new List<List<Sector>>();
@@ -846,13 +753,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 			foreach (ThreeDFloor tdf in threedfloors)
 			{
-				// Create a list of all tags used by the control sectors. This is necessary so that
-				// tags that will be assigned to not yet existing geometry will not be used
 				foreach (int tag in tdf.Tags)
 					if (!tagblacklist.Contains(tag))
 						tagblacklist.Add(tag);
 
-				// Collect the number of control sectors that have to be created
 				if (tdf.IsNew)
 					numnewcontrolsectors++;
 			}
@@ -879,11 +783,8 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				return;
 			}
 
-			// Fill the sectorsToThreeDFloors dictionary, with a selected sector as key
-			// and a list of all 3D floors, that should be applied to to this sector, as value
 			foreach (Sector s in selectedSectors)
 			{
-				// Multiple tags is actually a UDMF field, so make sure it gets recorded for undo/redo
 				s.Fields.BeforeFieldsChange();
 
 				if (!sectorsToThreeDFloors.ContainsKey(s))
@@ -896,8 +797,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Group all selected sectors by their 3D floors. I.e. each element of sectorGroups
-			// is a list of sectors that have the same 3D floors
 			while (tmpSelectedSectors.Count > 0)
 			{
 				Sector s1 = tmpSelectedSectors.First();
@@ -921,28 +820,24 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				sectorGroups.Add(list);
 			}
 
-			// Bind the 3D floors to the selected sectors
 			foreach (List<Sector> sectors in sectorGroups)
 			{
 				if (General.Map.UDMF == true && General.Map.Config.SectorMultiTag)
 				{
 					foreach (Sector s in sectors)
 					{
-						// Remove all tags associated to 3D floors from the sector...
 						foreach (ThreeDFloor tdf in threedfloors)
 						{
 							if (s.Tags.Contains(tdf.UDMFTag))
 								s.Tags.Remove(tdf.UDMFTag);
 						}
 
-						// ... and re-add the ones that are still associated
 						foreach (ThreeDFloor tdf in sectorsToThreeDFloors[s])
 						{
 							if (!s.Tags.Contains(tdf.UDMFTag))
 								s.Tags.Add(tdf.UDMFTag);
 						}
 
-						// Remove tag 0 if there are other tags present, or add tag 0 if the sector has no tags
 						if (s.Tags.Count > 1 && s.Tags.Contains(0))
 							s.Tags.Remove(0);
 
@@ -951,12 +846,10 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 					}
 				}
-				else // No sector multi tagging support
+				else
 				{
 					int newtag;
 
-					// Just use sectors.First(), all elements in sectors have the same 3D floors anyway
-					// If there are no 3D floors associated set the tag to 0
 					if (sectorsToThreeDFloors[sectors.First()].Count == 0)
 						newtag = 0;
 					else
@@ -990,17 +883,13 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				}
 			}
 
-			// Remove unused tags from the 3D floors
 			foreach (ThreeDFloor tdf in threedfloors)
 				tdf.Cleanup();
 
-			// Snap to map format accuracy
 			General.Map.Map.SnapAllToAccuracy();
 
-			// Update textures
 			General.Map.Data.UpdateUsedTextures();
 
-			// Update caches
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 			General.Map.IsChanged = true;
@@ -1091,11 +980,9 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			return true;
 		}
 
-		// Taken from http://stackoverflow.com/questions/10816803/finding-next-available-key-in-a-dictionary-or-related-collection
-		// Add item to sortedList (numeric key) to next available key item, and return key
 		public static int AddNext<T>(this SortedList<int, T> sortedList, T item)
 		{
-			int key = 1; // Make it 0 to start from Zero based index
+			int key = 1;
 			int count = sortedList.Count;
 
 			int counter = 0;

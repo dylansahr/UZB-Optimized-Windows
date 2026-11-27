@@ -42,28 +42,20 @@ namespace CodeImp.DoomBuilder.ZDoom
 		
 		#region ================== Variables
 
-		//mxd. Script type
 		internal override ScriptType ScriptType { get { return ScriptType.DECORATE; } }
 
-		// These are actors we want to keep
 		private Dictionary<string, ActorStructure> actors;
 		
-		// These are all parsed actors, also those from other games
 		private Dictionary<string, ActorStructure> archivedactors;
 
-        // These are actors from ZScript. Don't even try to expose this list.
         private Dictionary<string, ActorStructure> zscriptactors;
 
-        //mxd. Includes tracking
         private HashSet<string> parsedlumps;
 
-		//mxd. Custom damagetypes
 		private HashSet<string> damagetypes;
 
-		//mxd. Disposing. Is that really needed?..
 		private bool isdisposed;
 
-		//
 		public bool NoWarnings = false;
 
 		#endregion
@@ -103,22 +95,18 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public DecorateParser(Dictionary<string, ActorStructure> _zscriptactors)
 		{
-			// Syntax
-			whitespace = "\n \t\r\u00A0"; //mxd. non-breaking space is also space :)
+			whitespace = "\n \t\r\u00A0";
 			specialtokens = ":{}[]()+-\n;,";
-			skipregions = false; //mxd
+			skipregions = false;
 
             ClearActors();
             zscriptactors = _zscriptactors;
 		}
 		
-		// Disposer
 		public void Dispose()
 		{
-			//mxd. Not already disposed?
 			if(!isdisposed)
 			{
 				foreach(KeyValuePair<string, ActorStructure> a in archivedactors)
@@ -142,39 +130,30 @@ namespace CodeImp.DoomBuilder.ZDoom
 			base.LogWarning(message, linenumber);
 		}
 
-		// This parses the given decorate stream
-		// Returns false on errors
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
 			if (clearerrors) LastClasses = new HashSet<string>();
 
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			//mxd. Region-as-category stuff...
 			List<DecorateCategoryInfo> regions = new List<DecorateCategoryInfo>();
 			
-			//mxd. Regions tracking...
-			List<KeyValuePair<int, string>> regionlines = new List<KeyValuePair<int, string>>(); // <line number, region title>
+			List<KeyValuePair<int, string>> regionlines = new List<KeyValuePair<int, string>>();
 			
-			// Keep local data
 			Stream localstream = datastream;
 			string localsourcename = sourcename;
 			BinaryReader localreader = datareader;
-			DataLocation locallocation = datalocation; //mxd
-			string localtextresourcepath = textresourcepath; //mxd
+			DataLocation locallocation = datalocation;
+			string localtextresourcepath = textresourcepath;
 			
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true))
 			{
-				// Read a token
 				string objdeclaration = ReadToken();
 				if(!string.IsNullOrEmpty(objdeclaration))
 				{
@@ -184,18 +163,15 @@ namespace CodeImp.DoomBuilder.ZDoom
 					{
 						case "actor":
 						{
-							// Read actor structure
 							ActorStructure actor = new DecorateActorStructure(this, (regions.Count > 0 ? regions[regions.Count - 1] : null));
 							if(this.HasError) return false;
 
 							LastClasses.Add(actor.ClassName.ToLowerInvariant());
 						
-							// Add the actor
 							archivedactors[actor.ClassName.ToLowerInvariant()] = actor;
 							if(actor.CheckActorSupported())
 								actors[actor.ClassName.ToLowerInvariant()] = actor;
 						
-							// Replace an actor?
 							if(actor.ReplacesClass != null)
 							{
 								if(GetArchivedActorByName(actor.ReplacesClass) != null)
@@ -207,39 +183,29 @@ namespace CodeImp.DoomBuilder.ZDoom
 									actors[actor.ReplacesClass.ToLowerInvariant()] = actor;
 							}
 
-							//mxd. Add to current text resource
 							if(!scriptresources[textresourcepath].Entries.Contains(actor.ClassName)) scriptresources[textresourcepath].Entries.Add(actor.ClassName);
 						}
 						break;
 
 						case "#include":
 						{
-							//INFO: ZDoom DECORATE include paths can't be relative ("../actor.txt") 
-							//or absolute ("d:/project/actor.txt") 
-							//or have backward slashes ("info\actor.txt")
-							//include paths are relative to the first parsed entry, not the current one 
-							//also include paths may or may not be quoted
 							SkipWhitespace(true);
-							string filename = StripQuotes(ReadToken(false)); //mxd. Don't skip newline
+							string filename = StripQuotes(ReadToken(false));
 
-							//mxd. Sanity checks
 							if(string.IsNullOrEmpty(filename))
 							{
 								ReportError("Expected file name to include");
 								return false;
 							}
 
-							//mxd. Check invalid path chars
 							if(!CheckInvalidPathChars(filename)) return false;
 
-							//mxd. Absolute paths are not supported...
 							if(Path.IsPathRooted(filename))
 							{
 								ReportError("Absolute include paths are not supported by ZDoom");
 								return false;
 							}
 
-							//mxd. Relative paths are not supported
 							if(filename.StartsWith(RELATIVE_PATH_MARKER) || filename.StartsWith(CURRENT_FOLDER_PATH_MARKER) ||
 							   filename.StartsWith(ALT_RELATIVE_PATH_MARKER) || filename.StartsWith(ALT_CURRENT_FOLDER_PATH_MARKER))
 							{
@@ -247,40 +213,33 @@ namespace CodeImp.DoomBuilder.ZDoom
 								return false;
 							}
 
-							//mxd. Backward slashes are not supported
 							if(filename.Contains("\\"))
 							{
 								ReportError("Only forward slashes are supported by ZDoom");
 								return false;
 							}
 
-							//mxd. Already parsed?
 							if(parsedlumps.Contains(filename))
 							{
 								ReportError("Already parsed \"" + filename + "\". Check your include directives");
 								return false;
 							}
 
-							//mxd. Add to collection
 							parsedlumps.Add(filename);
 
-							// Callback to parse this file now
 							if(OnInclude != null) OnInclude(this, filename);
 
-							//mxd. Bail out on error
 							if(this.HasError) return false;
 
-							// Set our buffers back to continue parsing
 							datastream = localstream;
 							datareader = localreader;
 							sourcename = localsourcename;
-							datalocation = locallocation; //mxd
-							textresourcepath = localtextresourcepath; //mxd
+							datalocation = locallocation;
+							textresourcepath = localtextresourcepath;
 						}
 						break;
 
-						case "damagetype": //mxd
-							// Get DamageType name
+						case "damagetype":
 							SkipWhitespace(true);
 							string damagetype = StripQuotes(ReadToken(false));
 							if(string.IsNullOrEmpty(damagetype))
@@ -289,18 +248,15 @@ namespace CodeImp.DoomBuilder.ZDoom
 								return false;
 							}
 
-							// Next should be "{"
 							SkipWhitespace(true);
 							if(!NextTokenIs("{")) return false;
 
-							// Skip the structure
 							while(SkipWhitespace(true))
 							{
 								string t = ReadToken();
 								if(string.IsNullOrEmpty(t) || t == "}") break;
 							}
 
-							// Add to collection
 							if(!damagetypes.Contains(damagetype)) damagetypes.Add(damagetype);
 							break;
 
@@ -314,7 +270,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							}
 							break;
 
-						//mxd. Region-as-category handling
 						case "#region":
 							int line = GetCurrentLineNumber();
 							SkipWhitespace(false);
@@ -322,24 +277,20 @@ namespace CodeImp.DoomBuilder.ZDoom
 							regionlines.Add(new KeyValuePair<int, string>(line, cattitle));
 							if(!string.IsNullOrEmpty(cattitle))
 							{
-								// Make new category info
 								string[] parts = cattitle.Split(DataManager.CATEGORY_SPLITTER, StringSplitOptions.RemoveEmptyEntries);
 
 								DecorateCategoryInfo info = new DecorateCategoryInfo();
 								if(regions.Count > 0)
 								{
-									// Preserve nesting
 									info.Category.AddRange(regions[regions.Count - 1].Category);
 									info.Properties = new Dictionary<string, List<string>>(regions[regions.Count - 1].Properties, StringComparer.OrdinalIgnoreCase);
 								}
 								info.Category.AddRange(parts);
 
-								// Add to collection
 								regions.Add(info);
 							}
 							break;
 
-						//mxd. Region-as-category handling
 						case "#endregion":
 							if(regions.Count > 0) regions.RemoveAt(regions.Count - 1);
 							if(regionlines.Count > 0)
@@ -350,25 +301,19 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 						default:
 						{
-							//mxd. In some special cases (like the whole actor commented using "//") our special comments will be detected here...
 							if(objdeclaration.StartsWith("$"))
 							{
 								if(regions.Count > 0)
 								{
-									// Store region property
 									regions[regions.Count - 1].Properties[objdeclaration] = new List<string> { (SkipWhitespace(false) ? ReadLine() : "") };
 								}
 								else
 								{
-									// Skip the whole line, then carry on
 									ReadLine();
 								}
 								break;
 							}
 							
-							// Unknown structure!
-							// Best we can do now is just find the first { and then
-							// follow the scopes until the matching } is found
 							string token2;
 							do
 							{
@@ -394,7 +339,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 
-			//mxd. Check unclosed #regions
 			if(regionlines.Count > 0)
 			{
 				foreach(var group in regionlines)
@@ -406,7 +350,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 			
-			// Return true when no errors occurred
 			return (ErrorDescription == null);
 		}
 		
@@ -433,8 +376,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			return null;
 		}
 
-		// This returns an actor by name
-		// Returns null when actor cannot be found
 		internal ActorStructure GetArchivedActorByName(string name)
 		{
 			name = name.ToLowerInvariant();
@@ -445,11 +386,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         internal void ClearActors()
         {
-            // Initialize
             actors = new Dictionary<string, ActorStructure>(StringComparer.OrdinalIgnoreCase);
             archivedactors = new Dictionary<string, ActorStructure>(StringComparer.OrdinalIgnoreCase);
-            parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase); //mxd
-            damagetypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase); //mxd
+            parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            damagetypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         }
 
         #endregion

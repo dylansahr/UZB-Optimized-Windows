@@ -22,36 +22,31 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 		
 		private List<Thing> selection;
 		private List<VisualThing> visualSelection;
-		private List<LightProps> fixedValues; //this gets filled with radius / intencity values before RELATIVE_MODE is engaged
+		private List<LightProps> fixedValues;
 
 		private string editingModeName;
 		private bool showAllControls;
 
 		private LightProps lightProps;
  
-		//maximum and minimum values for sliders for relative and absolute modes
-		//numericUpDown
 		private const int NUD_ABS_MIN = 0;
 		private const int NUD_ABS_MAX = 16384;
 
 		private const int NUD_REL_MIN = -16384;
 		private const int NUD_REL_MAX = 16384;
 
-		//trackBar
 		private const int TB_ABS_MIN = 0;
 		private const int TB_ABS_MAX = 512;
 
 		private const int TB_REL_MIN = -256;
 		private const int TB_REL_MAX = 256;
 
-		//trackBar controlling thing angle
 		private const int TB_ANGLE_ABS_MIN = 0;
 		private const int TB_ANGLE_ABS_MAX = 359;
 
 		private const int TB_ANGLE_REL_MIN = -180;
 		private const int TB_ANGLE_REL_MAX = 180;
 
-		//initialise pannel
 		public bool Setup(string editingModeName) 
 		{
 			this.editingModeName = editingModeName;
@@ -66,7 +61,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 
 			lightProps = new LightProps();
 
-			//initialise
 			InitializeComponent();
 
 			SetupSliders(selection[0]);
@@ -85,17 +79,14 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			this.CancelButton = colorPickerControl1.CancelButton;
 			this.Text = "Editing " + selCount + " light" + (selCount > 1 ? "s" : "");
 			
-			//undo
 			MakeUndo(this.Text);
 			return true;
 		}
 
-		//create selection of lights. This is called only once
 		private void SetupSelection() 
 		{
 			selection = new List<Thing>();
 
-			//check things
 			if(editingModeName == "BaseVisualMode") 
 			{
 				visualSelection = new List<VisualThing>();
@@ -121,8 +112,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			}
 		}
 
-		//set sliders count and labels based on given thing, set lightProps start values
-		//this is called only once
 		private void SetupSliders(Thing referenceThing) 
 		{
 			ThingTypeInfo typeInfo = General.Map.Data.GetThingInfoEx(referenceThing.DynamicLightType.LightNum);
@@ -130,11 +119,9 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			if(referenceThing.DynamicLightType.LightVavoom)
 				firstArg = 0;
 
-			//first slider is always used
 			colorPickerSlider1.Label = typeInfo.Args[firstArg].Title + ":";
 			colorPickerSlider1.OnValueChanged += OnSliderValueChanged;
 
-			//either both of them or none are used
 			if(Array.IndexOf(LIGHT_USES_ANGLE_VALUE, referenceThing.DynamicLightType.LightNum) != -1) 
 			{
 				showAllControls = true;
@@ -151,7 +138,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 				colorPickerSlider3.Visible = false;
 			}
 
-			//set window height
 			int newHeight;
 			if(showAllControls) 
 				newHeight = colorPickerSlider3.Location.Y + colorPickerSlider3.Height + 8;
@@ -161,23 +147,19 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			this.ClientSize = new Size(this.ClientSize.Width, newHeight);
 		}
 
-		//this sets lightProps values from given thing
 		private void UpdateLightPropsFromThing(Thing referenceThing) 
 		{
-			//color
 			Color c = GetThingColor(referenceThing);
 			lightProps.Red = c.R;
 			lightProps.Green = c.G;
 			lightProps.Blue = c.B;
 			
-			//size
 			int firstArg = 3;
 			if (referenceThing.DynamicLightType.LightVavoom)
 				firstArg = 0;
 
 			lightProps.PrimaryRadius = referenceThing.Args[firstArg];
 
-			//either both of them or none are used
 			if(showAllControls && Array.IndexOf(LIGHT_USES_ANGLE_VALUE, referenceThing.DynamicLightType.LightNum) != -1) 
 			{
 				lightProps.SecondaryRadius = referenceThing.Args[4];
@@ -185,11 +167,10 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			}
 		}
 
-		//this sets lightProps values from sliders
 		private void UpdateLightPropsFromSliders() 
 		{
 			ColorHandler.RGB curColor = colorPickerControl1.CurrentColor;
-			bool colorChanged = false; //need this check to allow relative mode to work properly
+			bool colorChanged = false;
 
 			if((byte)curColor.Red != lightProps.Red || (byte)curColor.Green != lightProps.Green || (byte)curColor.Blue != lightProps.Blue) 
 			{
@@ -208,15 +189,13 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			UpdateSelection(colorChanged);
 		}
 
-		//this sets values from lightProps to things in selection
 		private void UpdateSelection(bool colorChanged) 
 		{
 			for(int i = 0; i < selection.Count; i++) 
 			{
 				Thing t = selection[i];
 
-				//update color 
-				if(colorChanged) //need this check to allow relative mode to work properly
+				if(colorChanged)
 				{ 
                     if (t.DynamicLightType.LightType == GZGeneral.LightType.SPOT || t.DynamicLightType.LightType == GZGeneral.LightType.SUN)
                     {
@@ -224,13 +203,13 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
                         t.Args[0] = 0;
                         t.Fields["arg0str"] = new UniValue(Types.UniversalType.String, c.ToString("X6"));
                     }
-					else if (t.DynamicLightType.LightDef == GZGeneral.LightDef.VAVOOM_COLORED) //Vavoom Light Color
+					else if (t.DynamicLightType.LightDef == GZGeneral.LightDef.VAVOOM_COLORED)
 					{ 
 						t.Args[1] = lightProps.Red;
 						t.Args[2] = lightProps.Green;
 						t.Args[3] = lightProps.Blue;
 					} 
-					else if (t.DynamicLightType.LightDef != GZGeneral.LightDef.VAVOOM_GENERIC) //vavoom light has no color settings
+					else if (t.DynamicLightType.LightDef != GZGeneral.LightDef.VAVOOM_GENERIC)
 					{ 
 						t.Args[0] = lightProps.Red;
 						t.Args[1] = lightProps.Green;
@@ -241,7 +220,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 				int firstArg = 3;
 				if (t.DynamicLightType.LightVavoom) firstArg = 0;
 
-				//update radius and intensity
 				if(RELATIVE_MODE) 
 				{
 					LightProps fixedVal = fixedValues[i];
@@ -270,7 +248,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 				}
 			}
 
-			//update VisualThings
 			if(editingModeName == "BaseVisualMode") 
 			{
 				foreach(VisualThing t in visualSelection)
@@ -278,13 +255,11 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			}
 			else if(editingModeName == "ThingsMode")
 			{
-				// Hacky way to call ThingsMode.UpdateHelperObjects() without referenceing BuilderModes.dll
 				General.Editing.Mode.OnRedoEnd();
 				General.Interface.RedrawDisplay();
 			}
 		}
 
-		//switch between absolute and relative mode
 		private void SetControlsMode() 
 		{
 			if(RELATIVE_MODE) 
@@ -326,11 +301,10 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			foreach (Thing t in selection) t.Fields.BeforeFieldsChange();
 		}
 
-		//this is called only once
 		private static Color GetThingColor(Thing thing) 
 		{
-			if (thing.DynamicLightType.LightDef == GZGeneral.LightDef.VAVOOM_GENERIC) return Color.White; //vavoom light
-			if (thing.DynamicLightType.LightDef == GZGeneral.LightDef.VAVOOM_COLORED) return Color.FromArgb((byte)thing.Args[1], (byte)thing.Args[2], (byte)thing.Args[3]); //vavoom colored light
+			if (thing.DynamicLightType.LightDef == GZGeneral.LightDef.VAVOOM_GENERIC) return Color.White;
+			if (thing.DynamicLightType.LightDef == GZGeneral.LightDef.VAVOOM_COLORED) return Color.FromArgb((byte)thing.Args[1], (byte)thing.Args[2], (byte)thing.Args[3]);
             if (thing.DynamicLightType.LightType == GZGeneral.LightType.SPOT || thing.DynamicLightType.LightType == GZGeneral.LightType.SUN)
             {
                 if (thing.Fields.ContainsKey("arg0str"))
@@ -345,7 +319,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			return Color.FromArgb((byte)thing.Args[0], (byte)thing.Args[1], (byte)thing.Args[2]);
 		}
 
-		//this sets data to use as a reference for relative mode
 		private void SetFixedValues() 
 		{
 			fixedValues = new List<LightProps>();
@@ -358,7 +331,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 				if (t.DynamicLightType.LightVavoom) firstArg = 0;
 				lp.PrimaryRadius = t.Args[firstArg];
 
-				//either both of them or none are used
 				if(showAllControls &&  Array.IndexOf(LIGHT_USES_ANGLE_VALUE, t.DynamicLightType.LightNum) != -1) 
 				{
 					lp.SecondaryRadius = t.Args[4];
@@ -369,10 +341,8 @@ namespace CodeImp.DoomBuilder.ColorPicker.Windows
 			}
 		}
 
-//events
 		private void OnColorPickerControl1OnColorChanged(object sender, ColorChangedEventArgs e) 
 		{
-			//need this check to allow relative mode to work properly
 			if((byte)e.RGB.Red != lightProps.Red || (byte)e.RGB.Green != lightProps.Green || (byte)e.RGB.Blue != lightProps.Blue)
 				UpdateLightPropsFromSliders();
 		}

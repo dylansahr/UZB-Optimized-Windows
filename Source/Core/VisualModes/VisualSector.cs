@@ -17,6 +17,7 @@
 #region ================== Namespaces
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Rendering;
@@ -33,17 +34,14 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Variables
 
-		// Geometry
 		private readonly List<VisualGeometry> fixedgeometry;
 		private readonly List<VisualGeometry> allgeometry;
 		private readonly Dictionary<Sidedef, List<VisualGeometry>> sidedefgeometry;
 		private VertexBuffer geobuffer;
 		private bool updategeo;
 		
-		// Original sector
 		private readonly Sector sector;
 		
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -66,38 +64,27 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public VisualSector(Sector s)
 		{
-			// Initialize
 			this.sector = s;
 			allgeometry = new List<VisualGeometry>();
 			fixedgeometry = new List<VisualGeometry>();
 			sidedefgeometry = new Dictionary<Sidedef, List<VisualGeometry>>();
-			this.sector.UpdateFogColor(); //mxd
+			this.sector.UpdateFogColor();
 
-			// Register as resource
 			General.Map.Graphics.RegisterResource(this);
 		}
 
-		// Disposer
 		public virtual void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				if(geobuffer != null) geobuffer.Dispose();
 				geobuffer = null;
 
-				// Unregister resource
-				// Shutdown may tear down the map/graphics device before a delayed mode is
-				// disposed. The buffer is already released above, so only unregister while
-				// the owning graphics device still exists.
 				if(General.Map != null && General.Map.Graphics != null)
 					General.Map.Graphics.UnregisterResource(this);
 				
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -106,69 +93,64 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		#region ================== Methods
 
-		// This is called before a device is reset
-		// (when resized or display adapter was changed)
 		public virtual void UnloadResource()
 		{
-			// Trash geometry buffer
 			if(geobuffer != null) geobuffer.Dispose();
 			geobuffer = null;
             NeedsUpdateGeo = true;
 		}
 
-		// This is called resets when the device is reset
-		// (when resized or display adapter was changed)
 		public virtual void ReloadResource()
 		{
-			// Make new geometry
-			//Update();
 		}
 
-		//mxd. Added to allow to properly update visual geometry from plugins
 		public virtual void UpdateSectorData() { }
 		public virtual void UpdateSectorGeometry(bool includeneighbours) { }
 
-		// Most visual-sector implementations create all wall geometry at once. The
-		// BuilderModes implementation overrides these methods so large sectors can
-		// prepare one visible sidedef between rendered frames.
 		public virtual bool SidedefGeometryReady(Sidedef sd) { return true; }
 		public virtual void PrepareSidedefGeometry(Sidedef sd) { }
 		
-		// This updates the visual sector
 		public void Update(RenderDevice graphics)
 		{
 			int numverts = 0;
-			int v = 0;
-			
-			// Trash geometry buffer
+			WorldVertex[] lastvertices = null;
+
 			if(geobuffer != null) geobuffer.Dispose();
 			geobuffer = null;
-			
-			// Count the number of vertices there are
-			foreach(VisualGeometry g in allgeometry) if(g.Vertices != null) numverts += g.Vertices.Length;
-			
-			// Any vertics?
+
+			foreach(VisualGeometry geometry in allgeometry)
+			{
+				WorldVertex[] vertices = geometry.Vertices;
+				if(vertices == null || vertices.Length == 0) continue;
+				geometry.VertexOffset = numverts;
+				numverts += vertices.Length;
+				lastvertices = vertices;
+			}
+
 			if(numverts > 0)
 			{
-				// Make a new buffer
 				geobuffer = new VertexBuffer();
-                graphics.SetBufferData(geobuffer, numverts, VertexFormat.World);
-
-				// Fill the buffer
-				foreach(VisualGeometry g in allgeometry)
+				if(lastvertices.Length == numverts)
+					graphics.SetBufferData(geobuffer, lastvertices);
+				else
 				{
-					if((g.Vertices != null) && (g.Vertices.Length > 0))
+					WorldVertex[] combined = ArrayPool<WorldVertex>.Shared.Rent(numverts);
+					try
 					{
-                        graphics.SetBufferSubdata(geobuffer, v, g.Vertices);
-						g.VertexOffset = v;
-						v += g.Vertices.Length;
+						foreach(VisualGeometry geometry in allgeometry)
+						{
+							WorldVertex[] vertices = geometry.Vertices;
+							if(vertices == null || vertices.Length == 0) continue;
+							Array.Copy(vertices, 0, combined, geometry.VertexOffset, vertices.Length);
+						}
+						graphics.SetBufferData(geobuffer, combined, numverts);
 					}
+					finally { ArrayPool<WorldVertex>.Shared.Return(combined); }
 				}
 			}
 
-			this.sector.UpdateFogColor(); //mxd
+			this.sector.UpdateFogColor();
 
-            // Done
             updategeo = false;
 		}
 
@@ -243,7 +225,6 @@ namespace CodeImp.DoomBuilder.VisualModes
             NeedsUpdateGeo = true;
 		}
 
-		// This gets the geometry list for the specified sidedef
 		public List<VisualGeometry> GetSidedefGeometry(Sidedef sd)
 		{
 			if(sidedefgeometry.ContainsKey(sd)) return sidedefgeometry[sd];

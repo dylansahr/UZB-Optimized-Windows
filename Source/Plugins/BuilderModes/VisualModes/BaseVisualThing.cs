@@ -42,7 +42,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly BaseVisualMode mode;
 		
 		private bool isloaded;
-		private bool nointeraction; //mxd
+		private bool nointeraction;
 		private ImageData[] sprites;
 		private ImageData coronasprite;
 		private float coronaradius;
@@ -52,12 +52,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private Vector2D pos2d;
 		private Vector3D boxp1;
 		private Vector3D boxp2;
-		private static HashSet<BaseVisualThing> updateList; //mxd
+		private static HashSet<BaseVisualThing> updateList;
 		
-		// Undo/redo
 		private int undoticket;
 
-		// If this is set to true, the thing will be rebuilt after the action is performed.
 		private bool changed;
 
 		#endregion
@@ -71,42 +69,33 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Setup
 
-		// Constructor
 		public BaseVisualThing(BaseVisualMode mode, Thing t) : base(t)
 		{
 			this.mode = mode;
 
-			// Find thing information
 			info = General.Map.Data.GetThingInfo(Thing.Type);
 
-			//mxd. When true, the thing can be moved below floor/above ceiling
 			nointeraction = (info.Actor != null && info.Actor.GetFlagValue("nointeraction", false));
 
-			//mxd. Find sprite textures
 			sprites = new ImageData[info.SpriteFrame.Length];
 			for(int i = 0; i < info.SpriteFrame.Length; i++)
 			{
 				sprites[i] = General.Map.Data.GetSpriteImage(info.SpriteFrame[i].Sprite);
 			}
 
-			//mxd
 			if(mode.UseSelectionFromClassicMode && t.Selected)
 			{
 				this.selected = true;
 				mode.AddSelectedObject(this);
 			}
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 		
-		// This builds the thing geometry. Returns false when nothing was created.
 		public bool Setup()
 		{
-			// Find the sector in which the thing resides
 			Thing.DetermineSector(mode.BlockMap);
 			
-			//mxd. If the thing is inside a sector, apply DECORATE/UDMF alpha/renderstyle overrides
 			byte alpha = 255;
 			if(Thing.Sector != null)
 			{
@@ -137,19 +126,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					else if(renderstyle == "soultrans")
 					{
-						// Lost Soul trasparency is controlled by a CVAR (see https://zdoom.org/wiki/CVARs:Display#transsouls), let's use the default 0.75 here
 						alpha = 192;
 					}
 					else if(renderstyle == "shadow")
 					{
-						alpha = 76; // about 0.3
+						alpha = 76;
 						stencilColor = PixelColor.FromInt(PixelColor.INT_BLACK);
 					}
 
 					if (renderstyle.EndsWith("stencil"))
                     {
                         stencilColor = PixelColor.FromInt(UniFields.GetInteger(Thing.Fields, "fillcolor", 0));
-                        stencilColor.a = 255; // 0xFF alpha means nothing was read. 0x00 alpha means there was a valid fillcolor.
+                        stencilColor.a = 255;
                     }
 					else if(renderstyle != "shadow")
 						stencilColor.a = 0;
@@ -168,7 +156,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Set appropriate RenderPass
 				switch(renderstyle)
 				{
 					case "translucent":
@@ -190,7 +177,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						alpha = 0;
 						break;
 
-					// Many render styles are not supported yet...
 					default:
 						RenderPass = RenderPass.Mask;
 						alpha = 255;
@@ -199,11 +185,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 
 			int sectorcolor = new PixelColor(alpha, 255, 255, 255).ToInt();
-			fogfactor = 0f; //mxd
+			fogfactor = 0f;
 
-			//mxd. Check thing size 
-			float thingradius = Thing.Size; // Thing.Size has ThingRadius arg override applied
-			thingheight = Thing.Height; // Thing.Height has ThingHeight arg override applied
+			float thingradius = Thing.Size;
+			thingheight = Thing.Height;
 
 			if(thingradius < 0.1f || thingheight < 0.1f) 
 			{
@@ -220,55 +205,31 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				SectorData sd = mode.GetSectorData(Thing.Sector);
 				if(!sd.Updated) sd.Update();
-				Plane floor = sd.Floor.plane; //mxd
+				Plane floor = sd.Floor.plane;
 
 				if(!info.Bright)
 				{
 					double thingz = Thing.IsFlipped ? sd.Ceiling.plane.GetZ(Thing.Position) - Thing.Position.z - Thing.Height : Thing.Position.z + sd.Floor.plane.GetZ(Thing.Position);
 					Vector3D thingpos = new Vector3D(Thing.Position.x, Thing.Position.y, Thing.AbsoluteZ ? Thing.Position.z : thingz);
 
-					// If is thing's height is flush to a 3D floor top it's not rendered at the brightness of the 3D floor, so take the level above that.
-					// It's actually a bit more intricate, since GZDoom can render multiple vertical brightness levels for each thing, which UDB can't,
-					// so this is more of a workaround than a real solution
-					// See https://github.com/jewalky/UltimateDoomBuilder/issues/940
-					//SectorLevel level = sd.GetLevelAboveOrAt(thingpos);
 					SectorLevel level = sd.GetLevelAbove(thingpos);
 
-					//mxd. Let's use point on floor plane instead of Thing.Sector.FloorHeight;
 					if (nointeraction && level == null && sd.LightLevels.Count > 0) level = sd.LightLevels[sd.LightLevels.Count - 1];
 
-					//mxd. Use the light level of the highest surface when a thing is above highest sector level.
 					if(level != null)
 					{
-						// TECH: In GZDoom, ceiling glow doesn't affect thing brightness 
-						// Use sector brightness for color shading
 						int brightness = level.brightnessbelow;
 
-						//mxd. Apply lightfloor value
-						// According to Graf, this is incorrect behaviour...
-						// TECH: In (G)ZDoom, this is ignored when ceiling texture is sky or a thing is below a 3D floor
-						// It's probably more involved than this, but for now let's do it only when there are no 3d floors in Thing.Sector...
-						/*if(General.Map.UDMF && sd.LightLevels.Count == 2 && !Thing.Sector.HasSkyCeiling)
-						{
-							if(sd.Sector.Fields.GetValue("lightfloorabsolute", false))
-								brightness = UniFields.GetInteger(sd.Sector.Fields, "lightfloor");
-							else
-								brightness += UniFields.GetInteger(sd.Sector.Fields, "lightfloor");
-						}*/
 
-						// Level is glowing
 						if(level.affectedbyglow && level.type == SectorLevelType.Floor)
 						{
-							// Extrafloor glow doesn't affect thing brightness
 							if(level.sector == Thing.Sector)
 							{
 								double planez = level.plane.GetZ(thingpos);
 
-								// Get glow brightness
 								int glowbrightness = sd.FloorGlow.Brightness / 2;
 								SectorLevel nexthigher = sd.GetLevelAbove(new Vector3D(thingpos, planez));
 
-								// Interpolate thing brightness between glow and regular ones
 								if(nexthigher != null)
 								{
 									double higherz = nexthigher.plane.GetZ(thingpos);
@@ -277,13 +238,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								}
 							}
 						}
-						// Level below this one is glowing. Only possible for floor glow(?)
 						else if(level.type == SectorLevelType.Glow)
 						{
-							// Interpolate thing brightness between glow and regular ones
 							if(sd.Floor != null && sd.FloorGlow != null)
 							{
-								// Get glow brightness
 								double glowz = level.plane.GetZ(thingpos);
 								double floorz = floor.GetZ(thingpos);
 								double delta = General.Clamp((thingpos.z - floorz) / (glowz - floorz), 0f, 1f);
@@ -295,14 +253,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						PixelColor areabrightness = PixelColor.FromInt(mode.CalculateBrightness(brightness));
 						PixelColor areacolor = PixelColor.Modulate(level.colorbelow, areabrightness);
 
-                        // [ZZ] if sector is using Doom64 lighting, apply thing color here.
                         sectorcolor = PixelColor.Modulate(sd.ColorSprites, areacolor).WithAlpha(alpha).ToInt();
 
-						//mxd. Calculate fogfactor
 						fogfactor = VisualGeometry.CalculateFogFactor(level.sector, brightness);
 					}
 				}
-				//TECH: even Bright Thing frames are affected by custom fade...
 				else
 				{
 					double thingz = Thing.IsFlipped ? sd.Ceiling.plane.GetZ(Thing.Position) - Thing.Position.z - Thing.Height : Thing.Position.z + sd.Floor.plane.GetZ(Thing.Position);
@@ -311,13 +266,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					if(level != null && level.sector.FogMode > SectorFogMode.CLASSIC)
 					{
-						//mxd. Calculate fogfactor
 						fogfactor = VisualGeometry.CalculateFogFactor(level.sector, level.brightnessbelow);
 					}
 				}
             }
 
-            //mxd. Create verts for all sprite angles
             WorldVertex[][] allverts = new WorldVertex[info.SpriteFrame.Length][];
 			Vector2D[] alloffsets = new Vector2D[info.SpriteFrame.Length];
 			base.textures = new ImageData[info.SpriteFrame.Length];
@@ -327,7 +280,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				Vector2D offsets = new Vector2D();
 
-				// Check if the texture is loaded
 				ImageData sprite = sprites[i];
 				if(!sprite.IsImageLoaded && !sprite.LoadFailed)
 					sprite.RequestPriorityLoad();
@@ -335,14 +287,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					base.textures[i] = sprite;
 
-					// Determine sprite size and offset
 					float radius = sprite.ScaledWidth * 0.5f;
 					float height = sprite.ScaledHeight;
 					offsets.x = radius - (sprite.OffsetX == int.MinValue ? 0 : sprite.OffsetX) * sprite.Scale.x;
 					offsets.y = (sprite.OffsetY == int.MinValue ? 0 : sprite.OffsetY) * sprite.Scale.y - height;
 
-					// Scale by thing type/actor scale
-					// We do this after the offset x/y determination above, because that is entirely in sprite pixels space
 					float objectscale = Thing.GetEffectiveObjectScale();
 					float xscale = info.SpriteScale.Width * objectscale;
 					float yscale = info.SpriteScale.Height * objectscale;
@@ -352,16 +301,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					offsets.x *= xscale;
 					offsets.y *= yscale;
 
-					// Make vertices
 					WorldVertex[] verts = new WorldVertex[6];
 
-					//mxd. Sprite mirroring
 					float ul = (info.SpriteFrame[i].Mirror ? 1f : 0f);
 					float ur = (info.SpriteFrame[i].Mirror ? 0f : 1f);
 					float vb = (Thing.Flip ? 1f : 0f);
 					float vt = (Thing.Flip ? 0f : 1f);
 
-					if(sizeless) //mxd
+					if(sizeless)
 					{ 
 						float hh = height / 2;
 						verts[0] = new WorldVertex((float)(-radius + offsets.x), 0.0f, (float)(offsets.y - hh), sectorcolor, ul, vt);
@@ -397,15 +344,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					isloaded = false;
 					base.textures[i] = sprite;
 
-					// Determine sprite size
 					float radius = Math.Min(thingradius, thingheight / 2f);
 					float height = Math.Min(thingradius * 2f, thingheight);
 
-					//mxd. Determine sprite offsets
 					offsets.x = radius;
 					offsets.y = height / 2;
 
-					// Make vertices
 					WorldVertex[] verts = new WorldVertex[6];
 					verts[0] = new WorldVertex(-radius, 0.0f, 0.0f, sectorcolor, 0.0f, 1.0f);
 					verts[1] = new WorldVertex(-radius, 0.0f, height, sectorcolor, 0.0f, 0.0f);
@@ -416,53 +360,43 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					allverts[i] = verts;
 				}
 
-				//mxd. Store offsets
 				alloffsets[i] = offsets;
 			}
 
-			//mxd
-			SetVertices(allverts, alloffsets/*, floor, ceiling*/);
+			SetVertices(allverts, alloffsets );
 			SetupSRB2CoronaPreview();
 			
-			// Determine position
 			Vector3D pos = Thing.Position;
 			if(Thing.Type == 9501)
 			{
-				if(Thing.Sector != null) //mxd
+				if(Thing.Sector != null)
 				{ 
-					// This is a special thing that needs special positioning
 					SectorData sd = mode.GetSectorData(Thing.Sector);
 					pos.z = sd.Ceiling.sector.CeilHeight + Thing.Position.z;
 				}
 			}
 			else if(Thing.Type == 9500)
 			{
-				if(Thing.Sector != null) //mxd
+				if(Thing.Sector != null)
 				{ 
-					// This is a special thing that needs special positioning
 					SectorData sd = mode.GetSectorData(Thing.Sector);
 					pos.z = sd.Floor.sector.FloorHeight + Thing.Position.z;
 				}
 			}
 			else if (Thing.Type == 750)
 			{
-				if (Thing.Sector != null) //mxd
+				if (Thing.Sector != null)
 				{
-					// This is a special thing that needs special positioning
 					SectorData sd = mode.GetSectorData(Thing.Sector);
 					pos.z = (Thing.Args[0] == 0) ? sd.Floor.sector.FloorHeight + Thing.Position.z : Thing.Position.z;
 				}
 			}
 			else if(info.AbsoluteZ || Thing.AbsoluteZ)
 			{
-				// SRB2 interprets an absolute Z on a ceiling-spawned object as the
-				// object's top, not its bottom (P_GetMobjSpawnHeight). Account for the
-				// scaled height so hanging decorations match the game exactly.
 				pos.z = Thing.Position.z - (Thing.IsFlipped ? thingheight : 0.0f);
 			}
-			else if(Thing.IsFlipped) // info.Hangs
+			else if(Thing.IsFlipped)
 			{
-				// Hang from ceiling
 				if(Thing.Sector != null)
 				{
 					SectorData sd = mode.GetSectorData(Thing.Sector);
@@ -471,7 +405,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					if(Thing.Position.z > 0 || nointeraction) pos.z -= Thing.Position.z;
 
-					// Check if below floor
 					if(!nointeraction)
 					{
 						double minz = sd.Floor.plane.GetZ(Thing.Position);
@@ -481,7 +414,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			else
 			{
-				// Stand on floor
 				if(Thing.Sector != null)
 				{
 					SectorData sd = mode.GetSectorData(Thing.Sector);
@@ -490,7 +422,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					if(Thing.Position.z > 0 || nointeraction) pos.z += Thing.Position.z;
 
-					// Check if above ceiling
 					if(!nointeraction)
 					{
 						double maxz = sd.Ceiling.plane.GetZ(Thing.Position) - (info.CenterHitbox ? thingheight / 2 : thingheight);
@@ -499,32 +430,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// SRB2 floating things hack
-			// TODO: replace this with... something better
 			int[] float16 = new int[] {558, 559, 560};
 			int[] float24 = new int[] {300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 320, 321, 330, 331, 332, 333, 334, 335, 520, 1706, 1800};
 
 			int sign = Thing.IsFlipped ? -1 : 1;
 
-			if (Thing.Type == 322 && Thing.Args[1] == 0) // Emblems have float flag on args[1]
+			if (Thing.Type == 322 && Thing.Args[1] == 0)
 				pos.z += (24 * sign) * Thing.GetEffectiveObjectScale();
 			else if (float16.Contains(Thing.Type) && Thing.Args[0] == 0)
 				pos.z += (16 * sign) * Thing.GetEffectiveObjectScale();
 			else if (float24.Contains(Thing.Type) && Thing.Args[0] == 0)
 				pos.z += (24 * sign) * Thing.GetEffectiveObjectScale();
 
-			//if (info.ZOffset != 0) pos.z += Thing.IsFlipped ? -info.ZOffset : info.ZOffset;
 
-			// Apply settings
 			SetPosition(pos);
 			SetCageColor(Thing.Color);
 
-			// Keep info for object picking
 			cageradius2 = thingradius * Angle2D.SQRT2;
 			cageradius2 = cageradius2 * cageradius2;
 			pos2d = pos;
 
-			if(sizeless) //mxd
+			if(sizeless)
 			{ 
 				boxp1 = new Vector3D(pos.x - thingradius, pos.y - thingradius, pos.z - thingradius/2);
 				boxp2 = new Vector3D(pos.x + thingradius, pos.y + thingradius, pos.z + thingradius/2);
@@ -540,8 +466,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				boxp2 = new Vector3D(pos.x + thingradius, pos.y + thingradius, pos.z + thingheight);
 			}
 
-			// The generated corona is a child of this map thing. Include its visible
-			// bounds in picking so clicking the corona selects and moves the source.
 			if(coronaradius > 0.0f)
 			{
 				cageradius2 = Math.Max(cageradius2, coronaradius * coronaradius * 2.0);
@@ -553,7 +477,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				boxp2.z = Math.Max(boxp2.z, pos.z + coronatop);
 			}
 			
-			// Done
 			changed = false;
 			return true;
 		}
@@ -596,11 +519,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			float coronaright = (spritewidth - spriteleftoffset) * coronascale;
 			float coronaheight = spriteheight * coronascale;
 
-			// The height passed to P_MakeSoftwareCorona is the particle object's
-			// origin, not the bottom edge of FLAMM0. Apply the patch's sprite
-			// offsets just like SRB2's renderer does. FLAMM0 is 128 pixels tall
-			// with a top offset of 64, so a candle's 42-unit corona origin must
-			// put half of the image above and half below that point.
 			if(Thing.IsFlipped)
 			{
 				float objectscale = Thing.GetEffectiveObjectScale();
@@ -616,8 +534,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			coronatop = coronabottom + coronaheight;
 			coronaradius = Math.Max(Math.Abs(coronaleft), Math.Abs(coronaright));
 
-			// SRB2 creates the software corona with FF_TRANS90. Retain that subtle
-			// translucency while keeping it bright enough to identify in the editor.
 			int color = new PixelColor(32, 255, 255, 255).ToInt();
 			float bottomv = Thing.IsFlipped ? 0.0f : 1.0f;
 			float topv = Thing.IsFlipped ? 1.0f : 0.0f;
@@ -631,7 +547,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			SetCoronaPreview(coronasprite, verts);
 		}
 		
-		// Disposing
 		public override void Dispose()
 		{
 			if(!IsDisposed)
@@ -647,32 +562,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// This forces to rebuild the whole thing
 		public void Rebuild()
 		{
-			// Find thing information
 			info = General.Map.Data.GetThingInfo(Thing.Type);
 
-			//mxd. When true, the thing can be moved below floor/above ceiling
 			nointeraction = (info.Actor != null && info.Actor.GetFlagValue("nointeraction", false));
 
-			//mxd. Find sprite textures
 			sprites = new ImageData[info.SpriteFrame.Length];
 			for(int i = 0; i < info.SpriteFrame.Length; i++)
 			{
 				sprites[i] = General.Map.Data.GetSpriteImage(info.SpriteFrame[i].Sprite);
 			}
 			
-			// Setup visual thing
 			Setup();
 		}
 		
-		// This updates the thing when needed
 		public override void Update()
 		{
 			if(!isloaded)
 			{
-				//mxd. Rebuild sprite geometry when all sprites are loaded
 				isloaded = true;
 				foreach(ImageData sprite in sprites)
 				{
@@ -686,14 +594,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(isloaded) Setup();
 			}
 			
-			// Let the base update
 			base.Update();
 		}
 
-		// This performs a fast test in object picking
 		public override bool PickFastReject(Vector3D from, Vector3D to, Vector3D dir)
 		{
-			//mxd. Don't highlight when thing sprite is not rendered and thing cages are disabled 
 			if(!General.Map.Renderer3D.DrawThingCages && info.DistanceCheckSq < int.MaxValue
 				&& (Thing.Position - General.Map.VisualCamera.Position).GetLengthSq() > info.DistanceCheckSq)
 				return false;
@@ -702,22 +607,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return (distance2 <= cageradius2);
 		}
 
-		// This performs an accurate test for object picking
 		public override bool PickAccurate(Vector3D from, Vector3D to, Vector3D dir, ref double u_ray)
 		{
 			Vector3D delta = to - from;
 			double tfar = double.MaxValue;
 			double tnear = double.MinValue;
 			
-			// Ray-Box intersection code
-			// See http://www.masm32.com/board/index.php?topic=9941.0
 			
-			// Check X slab
 			if(delta.x == 0.0f)
 			{
 				if(from.x > boxp2.x || from.x < boxp1.x)
 				{
-					// Ray is parallel to the planes & outside slab
 					return false;
 				}
 			}
@@ -731,17 +631,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(t2 < tfar) tfar = t2;
 				if(tnear > tfar || tfar < 0.0f)
 				{
-					// Ray missed box or box is behind ray
 					return false;
 				}
 			}
 			
-			// Check Y slab
 			if(delta.y == 0.0f)
 			{
 				if(from.y > boxp2.y || from.y < boxp1.y)
 				{
-					// Ray is parallel to the planes & outside slab
 					return false;
 				}
 			}
@@ -755,17 +652,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(t2 < tfar) tfar = t2;
 				if(tnear > tfar || tfar < 0.0f)
 				{
-					// Ray missed box or box is behind ray
 					return false;
 				}
 			}
 			
-			// Check Z slab
 			if(delta.z == 0.0f)
 			{
 				if(from.z > boxp2.z || from.z < boxp1.z)
 				{
-					// Ray is parallel to the planes & outside slab
 					return false;
 				}
 			}
@@ -779,17 +673,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(t2 < tfar) tfar = t2;
 				if(tnear > tfar || tfar < 0.0f)
 				{
-					// Ray missed box or box is behind ray
 					return false;
 				}
 			}
 			
-			// Set interpolation point
 			u_ray = (tnear > 0.0f) ? tnear : tfar;
 			return true;
 		}
 
-		//mxd
 		public bool IsSelected() 
 		{
 			return selected;
@@ -799,7 +690,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// Unused
 		public void OnSelectBegin() { }
 		public void OnEditBegin() { }
 		public void OnChangeTargetBrightness(bool up, bool local) { }
@@ -817,18 +707,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public void OnProcess(long deltatime) { }
 		public void OnTextureFloodfill() { }
 		public void OnInsert() { }
-		public void OnTextureFit(FitTextureOptions options) { } //mxd
+		public void OnTextureFit(FitTextureOptions options) { }
 		public void ApplyTexture(string texture) { }
 		public void ApplyUpperUnpegged(bool set) { }
 		public void ApplyLowerUnpegged(bool set) { }
 		public void ApplyLineFlag(string flag, string name) { }
-		public void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { } //mxd
-		public virtual void OnPaintSelectEnd() { } // biwa
+		public void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { }
+		public virtual void OnPaintSelectEnd() { }
 
-		// Return texture name
 		public string GetTextureName() { return ""; }
 
-		// Select or deselect
 		public void OnSelectEnd()
 		{
 			if(this.selected)
@@ -843,7 +731,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd. Delete thing
 		public void OnDelete() 
 		{
 			mode.CreateUndo("Delete thing");
@@ -857,35 +744,31 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Map.ThingsFilter.Update();
 		}
 		
-		// Copy properties
 		public void OnCopyProperties()
 		{
 			BuilderPlug.Me.CopiedThingProps = new ThingProperties(Thing);
 			mode.SetActionResult("Copied thing properties.");
 		}
 		
-		// Paste properties
 		public void OnPasteProperties(bool usecopysettings)
 		{
 			if(BuilderPlug.Me.CopiedThingProps != null)
 			{
 				mode.CreateUndo("Paste thing properties");
 				mode.SetActionResult("Pasted thing properties.");
-				BuilderPlug.Me.CopiedThingProps.Apply(new List<Thing> { Thing }, usecopysettings); //mxd. Added "usecopysettings"
+				BuilderPlug.Me.CopiedThingProps.Apply(new List<Thing> { Thing }, usecopysettings);
 				Thing.UpdateConfiguration();
 				this.Rebuild();
 				mode.ShowTargetInfo();
 			}
 		}
 		
-		// Edit button released
 		public void OnEditEnd()
 		{
 			if(General.Interface.IsActiveWindow)
 			{
 				
 				List<Thing> things = mode.GetSelectedThings();
-				//mxd
 				updateList = new HashSet<BaseVisualThing>();
 				foreach(Thing t in things)
 				{
@@ -909,14 +792,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private void Interface_OnEditFormValuesChanged(object sender, EventArgs e)
 		{
 			if (updateList == null) return;
 			foreach(BaseVisualThing vt in updateList) vt.Changed = true;
 		}
 
-		//mxd
 		public void OnResetTextureOffset() 
 		{
 			mode.CreateUndo("Reset thing scale");
@@ -925,11 +806,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			mode.ResetSpringScale(Thing);
 			mode.SetActionResult("Thing scale reset.");
 
-			// Update what must be updated
 			this.Changed = true;
 		}
 
-		//mxd
 		public void OnResetLocalTextureOffset() 
 		{
 			mode.CreateUndo("Reset thing scale, pitch and roll");
@@ -940,11 +819,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Thing.SetRoll(0);
 			mode.SetActionResult("Thing scale, pitch and roll reset.");
 
-			// Update what must be updated
 			this.Changed = true;
 		}
 		
-		// Raise/lower thing
 		public void OnChangeTargetHeight(int amount)
 		{
 			if(General.Map.FormatInterface.HasThingHeight)
@@ -953,16 +830,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					undoticket = mode.CreateUndo("Change thing height");
 
 				double newz = Thing.Position.z + ((Thing.IsFlipped && !Thing.AbsoluteZ) ? -amount : amount);
-				// Relative Z is a distance from the supporting floor/ceiling in SRB2.
-				// Do not allow the Visual Mode shortcut to push an ordinary object
-				// through that surface. Absolute-Z objects may validly use negative map
-				// coordinates, so leave those untouched.
 				if(!Thing.AbsoluteZ && !Thing.IsFlipped && newz < 0.0) newz = 0.0;
 				Thing.Move(new Vector3D(Thing.Position.x, Thing.Position.y, newz));
 
 				mode.SetActionResult("Changed thing height to " + Thing.Position.z + ".");
 				
-				// Update what must be updated
 				ThingData td = mode.GetThingData(this.Thing);
 				foreach(KeyValuePair<Sector, bool> s in td.UpdateAlso)
 				{
@@ -977,7 +849,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		public void OnChangeScale(int incrementX, int incrementY)
 		{
 			if(!General.Map.UDMF || sprites == null || !sprites[0].IsImageLoaded) return;
@@ -989,13 +860,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			double scaleY = Thing.ScaleY;
 			ImageData sprite = sprites[0];
 
-			if (incrementX == incrementY) // change mobjscale instead
+			if (incrementX == incrementY)
 			{
 				scaleX = UniFields.GetFloat(Thing.Fields, "mobjscale", 1.0);
 
 				if (Math.Abs(incrementX) == 1)
 				{
-					incrementX *= scaleX < 1.0 || (scaleX < 1.1 && incrementX < 0) ? 5 : 10; // Finer control at smaller (<1.0) scales
+					incrementX *= scaleX < 1.0 || (scaleX < 1.1 && incrementX < 0) ? 5 : 10;
 					UniFields.SetFloat(Thing.Fields, "mobjscale", ((scaleX * 100) + incrementX) / 100, 1.0);
 				}
 				else if (Math.Abs(incrementX) == 2)
@@ -1003,7 +874,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				scaleX = scaleY = UniFields.GetFloat(Thing.Fields, "mobjscale", 1.0);
 			}
-			else // shitty old behavior
+			else
 			{
 				if (incrementX != 0)
 				{
@@ -1024,11 +895,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			mode.SetActionResult("Changed thing scale to " + scaleX.ToString("F03", CultureInfo.InvariantCulture) + ", " + scaleY.ToString("F03", CultureInfo.InvariantCulture) + " (" + (int)Math.Round(sprite.Width * scaleX) + " x " + (int)Math.Round(sprite.Height * scaleY) + ").");
 
-			// Update what must be updated
 			this.Changed = true;
 		}
 
-		//mxd
 		public void OnMove(Vector3D newposition) 
 		{
 			if((General.Map.UndoRedo.NextUndo == null) || (General.Map.UndoRedo.NextUndo.TicketID != undoticket))
@@ -1036,7 +905,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Thing.Move(newposition);
 			mode.SetActionResult("Changed thing position to " + Thing.Position + ".");
 
-			// Update what must be updated
 			ThingData td = mode.GetThingData(this.Thing);
 			foreach(KeyValuePair<Sector, bool> s in td.UpdateAlso) 
 			{
@@ -1050,13 +918,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.Changed = true;
 		}
 
-		// biwa. Moving the mouse
 		public virtual void OnMouseMove(MouseEventArgs e)
 		{
-			// biwa. Paint selection going on?
 			if (mode.PaintSelectPressed)
 			{
-				// toggle selected state
 				if (mode.PaintSelectType == this.GetType() && mode.Highlighted != this)
 				{
 					if (General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
@@ -1088,12 +953,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// biwa
 		public virtual void OnPaintSelectBegin()
 		{
 			mode.PaintSelectType = this.GetType();
 
-			// toggle selected state
 			if (General.Interface.ShiftState ^ BuilderPlug.Me.AdditivePaintSelect)
 			{
 				if (!selected)
@@ -1121,7 +984,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		public void SetAngle(int newangle)
 		{
 			if((General.Map.UndoRedo.NextUndo == null) || (General.Map.UndoRedo.NextUndo.TicketID != undoticket))
@@ -1131,7 +993,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.Changed = true;
 		}
 
-		//mxd
 		public void SetPitch(int newpitch)
 		{
 			if(!General.Map.UDMF) return;
@@ -1142,7 +1003,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.Changed = true;
 		}
 
-		//mxd
 		public void SetRoll(int newroll)
 		{
 			if(!General.Map.UDMF) return;

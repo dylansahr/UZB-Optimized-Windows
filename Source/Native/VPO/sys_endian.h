@@ -27,7 +27,6 @@
 #define __SYS_ENDIAN_H__
 
 
-// ---- determine byte order ----
 
 #define UT_LIL_ENDIAN  1234
 #define UT_BIG_ENDIAN  4321
@@ -44,7 +43,6 @@
 #endif
 
 
-// ---- the gruntwork of swapping ----
 
 #if defined(__GNUC__) && defined(__i386__)
 static inline u16_t UT_Swap16(u16_t x)
@@ -101,7 +99,6 @@ static inline u32_t UT_Swap32(u32_t x) {
 #endif
 
 
-// ---- byte swap from specified endianness to native ----
 
 #if (UT_BYTEORDER == UT_LIL_ENDIAN)
 #define LE_U16(X)  ((u16_t)(X))
@@ -115,14 +112,11 @@ static inline u32_t UT_Swap32(u32_t x) {
 #define BE_U32(X)  ((u32_t)(X))
 #endif
 
-// signed versions of the above
 #define LE_S16(X)  ((s16_t) LE_U16((u16_t) (X)))
 #define LE_S32(X)  ((s32_t) LE_U32((u32_t) (X)))
 #define BE_S16(X)  ((s16_t) BE_U16((u16_t) (X)))
 #define BE_S32(X)  ((s32_t) BE_U32((u32_t) (X)))
 
 
-#endif // __SYS_ENDIAN_H__
+#endif
 
-//--- editor settings ---
-// vi:ts=4:sw=4:noexpandtab

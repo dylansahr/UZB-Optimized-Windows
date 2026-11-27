@@ -37,7 +37,7 @@ namespace CodeImp.DoomBuilder.IO
 		private readonly BinaryReader reader;
 		private string[] stringstable;
 		private int stringtablepos;
-		private bool isdisposed; //mxd
+		private bool isdisposed;
 
 		#endregion
 
@@ -51,18 +51,14 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public DeserializerStream(Stream stream)
 		{
-			// Initialize
 			this.stream = stream;
 			this.reader = new BinaryReader(stream);
 		}
 
-		//mxd
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
 				if(reader != null) reader.Close();
@@ -80,20 +76,16 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Methods
 
-		// Management
 		public void Begin()
 		{
-			// First 4 bytes are reserved for the offset of the strings table
 			stringtablepos = reader.ReadInt32();
 			stream.Seek(stringtablepos, SeekOrigin.Begin);
 			
-			// Read the strings
 			List<string> strings = new List<string>();
 			while(stream.Position < (int)stream.Length)
 				strings.Add(reader.ReadString());
 			stringstable = strings.ToArray();
 
-			// Back to start
 			stream.Seek(4, SeekOrigin.Begin);
 		}
 		
@@ -101,7 +93,6 @@ namespace CodeImp.DoomBuilder.IO
 		{
 		}
 
-		// Bidirectional
 		public void rwInt(ref int v) { v = reader.ReadInt32(); }
 
 		public void rwByte(ref byte v) { v = reader.ReadByte(); }
@@ -141,7 +132,6 @@ namespace CodeImp.DoomBuilder.IO
 			v.z = reader.ReadDouble();
 		}
 
-		// Write-only is not supported
 		public void wInt(int v) { General.Fail("Write-only is not supported on deserialization stream. Consider passing the element by reference for bidirectional support."); }
 
 		public void wByte(byte v) { General.Fail("Write-only is not supported on deserialization stream. Consider passing the element by reference for bidirectional support."); }
@@ -174,7 +164,6 @@ namespace CodeImp.DoomBuilder.IO
 			General.Fail("Write-only is not supported on deserialization stream. Consider passing the element by reference for bidirectional support.");
 		}
 
-		// Read-only
 		public void rInt(out int v) { v = reader.ReadInt32(); }
 
 		public void rByte(out byte v) { v = reader.ReadByte(); }

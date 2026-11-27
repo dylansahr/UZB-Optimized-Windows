@@ -30,7 +30,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		private readonly Sidedef side;
 		private readonly SidedefPart part;
-		private static string imagename = "-"; //mxd
+		private static string imagename = "-";
 		
 		#endregion
 		
@@ -39,21 +39,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public override int Buttons { get { return 3; } }
 		public override string Button1Text { get { return "Remove Texture"; } }
 		public override string Button2Text { get { return "Add Default Texture"; } }
-		public override string Button3Text { get { return "Browse Texture..."; } } //mxd
+		public override string Button3Text { get { return "Browse Texture..."; } }
 		
 		#endregion
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultUnknownTexture(Sidedef sd, SidedefPart part)
 		{
-			// Initialize
 			this.side = sd;
 			this.part = part;
 			this.viewobjects.Add(sd);
-			this.hidden = sd.IgnoredErrorChecks.Contains(this.GetType()); //mxd
-			imagename = "-"; //mxd
+			this.hidden = sd.IgnoredErrorChecks.Contains(this.GetType());
+			imagename = "-";
 			this.description = "This sidedef uses an unknown texture. This could be the result of missing resources, or a mistyped texture name.";
 		}
 		
@@ -61,7 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -70,7 +67,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(side.IgnoredErrorChecks.Contains(t)) side.IgnoredErrorChecks.Remove(t);
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			switch(part)
@@ -89,7 +85,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(side.Line, General.Colors.Selection);
@@ -97,7 +92,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(side.Line.End, ColorCollection.VERTICES);
 		}
 		
-		// Fix by removing texture
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Remove unknown texture");
@@ -112,7 +106,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 		
-		// Fix by setting default texture
 		public override bool Button2Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Unknown texture correction");
@@ -128,7 +121,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		//mxd. Fix by picking a texture
 		public override bool Button3Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Unknown texture correction");

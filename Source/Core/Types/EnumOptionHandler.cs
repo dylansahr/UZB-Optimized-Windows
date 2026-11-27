@@ -35,7 +35,7 @@ namespace CodeImp.DoomBuilder.Types
 
 		private EnumList list;
 		private EnumItem value;
-		private EnumItem defaultvalue; //mxd
+		private EnumItem defaultvalue;
 		
 		#endregion
 
@@ -48,23 +48,19 @@ namespace CodeImp.DoomBuilder.Types
 
 		#region ================== Setup
 
-		// When set up for an argument
 		public override void SetupArgument(TypeHandlerAttribute attr, ArgumentInfo arginfo)
 		{
-			defaultvalue = new EnumItem(arginfo.DefaultValue.ToString(), arginfo.DefaultValue.ToString());//mxd
+			defaultvalue = new EnumItem(arginfo.DefaultValue.ToString(), arginfo.DefaultValue.ToString());
 			base.SetupArgument(attr, arginfo);
 
-			// Keep enum list reference
 			list = arginfo.Enum;
 		}
 
-		// When set up for a universal field
 		public override void SetupField(TypeHandlerAttribute attr, UniversalFieldInfo fieldinfo)
 		{
-			defaultvalue = (fieldinfo != null ? new EnumItem(fieldinfo.Default.ToString(), fieldinfo.Default.ToString()) : new EnumItem("0", "0")); //mxd
+			defaultvalue = (fieldinfo != null ? new EnumItem(fieldinfo.Default.ToString(), fieldinfo.Default.ToString()) : new EnumItem("0", "0"));
 			base.SetupField(attr, fieldinfo);
 
-			// Keep enum list reference
 			list = (fieldinfo != null ? fieldinfo.Enum : new EnumList());
 		}
 
@@ -76,71 +72,55 @@ namespace CodeImp.DoomBuilder.Types
 		{
 			this.value = null;
 
-			// Input null?
 			if(value == null)
 			{
 				this.value = new EnumItem("0", "NULL");
 			}
 			else
 			{
-				// Compatible type?
 				if((value is int) || (value is float) || (value is bool))
 				{
 					int intvalue = Convert.ToInt32(value);
 
-					// First try to match the value against the enum values
 					foreach(EnumItem item in list)
 					{
-						// Matching value?
 						if(item.GetIntValue() == intvalue)
 						{
-							// Set this value
 							this.value = item;
 						}
 					}
 				}
 
-				// No match found yet?
 				if(this.value == null)
 				{
-					// First try to match the value against the enum values
 					foreach(EnumItem item in list)
 					{
-						// Matching value?
 						if(item.Value == value.ToString())
 						{
-							// Set this value
 							this.value = item;
 						}
 					}
 				}
 
-				// No match found yet?
 				if(this.value == null)
 				{
-					// Try to match against the titles
 					foreach(EnumItem item in list)
 					{
-						// Matching value?
 						if(item.Title.ToLowerInvariant() == value.ToString().ToLowerInvariant())
 						{
-							// Set this value
 							this.value = item;
 						}
 					}
 				}
 
-				// Still no match found?
 				if(this.value == null)
 				{
-					// Make a dummy value
 					this.value = new EnumItem(value.ToString(), value.ToString());
 					this.value = new EnumItem(this.value.GetIntValue().ToString(CultureInfo.InvariantCulture), value.ToString());
 				}
 			}
 		}
 
-		//mxd
 		public override void ApplyDefaultValue() 
 		{
 			value = defaultvalue;
@@ -155,7 +135,6 @@ namespace CodeImp.DoomBuilder.Types
 		{
 			if(this.value != null)
 			{
-				// Parse the value to integer
 				int result;
 				if(int.TryParse(this.value.Value, NumberStyles.Integer,
 								CultureInfo.InvariantCulture, out result))
@@ -178,14 +157,11 @@ namespace CodeImp.DoomBuilder.Types
 			return (this.value != null ? this.value.Title : "NULL");
 		}
 
-		// This returns an enum list
 		public override EnumList GetEnumList()
 		{
 			return list;
 		}
 
-		// This returns the type to display for fixed fields
-		// Must be a custom usable type
 		public override TypeHandlerAttribute GetDisplayType()
 		{
 			return General.Types.GetAttribute((int)UniversalType.Integer);

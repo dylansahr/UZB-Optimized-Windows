@@ -103,9 +103,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.argumentspanel.SuspendLayout();
 			this.tabcustom.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// listfilters
-			// 
 			this.listfilters.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)));
 			this.listfilters.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
@@ -124,20 +121,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.listfilters.UseCompatibleStateImageBehavior = false;
 			this.listfilters.View = System.Windows.Forms.View.Details;
 			this.listfilters.SelectedIndexChanged += new System.EventHandler(this.listfilters_SelectedIndexChanged);
-			// 
-			// columnname
-			// 
 			this.columnname.Text = "Configuration";
 			this.columnname.Width = 177;
-			// 
-			// imagelist
-			// 
 			this.imagelist.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imagelist.ImageStream")));
 			this.imagelist.TransparentColor = System.Drawing.Color.Transparent;
 			this.imagelist.Images.SetKeyName(0, "Warning.png");
-			// 
-			// addfilter
-			// 
 			this.addfilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.addfilter.Location = new System.Drawing.Point(12, 428);
 			this.addfilter.Name = "addfilter";
@@ -146,9 +134,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.addfilter.Text = "New Filter";
 			this.addfilter.UseVisualStyleBackColor = true;
 			this.addfilter.Click += new System.EventHandler(this.addfilter_Click);
-			// 
-			// deletefilter
-			// 
 			this.deletefilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.deletefilter.Enabled = false;
 			this.deletefilter.Location = new System.Drawing.Point(116, 428);
@@ -158,9 +143,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.deletefilter.Text = "Delete Selected";
 			this.deletefilter.UseVisualStyleBackColor = true;
 			this.deletefilter.Click += new System.EventHandler(this.deletefilter_Click);
-			// 
-			// filtergroup
-			// 
 			this.filtergroup.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -177,9 +159,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filtergroup.TabIndex = 3;
 			this.filtergroup.TabStop = false;
 			this.filtergroup.Text = " Selected Filter ";
-			// 
-			// filtermode
-			// 
 			this.filtermode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.filtermode.FormattingEnabled = true;
 			this.filtermode.Items.AddRange(new object[] {
@@ -191,18 +170,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filtermode.Size = new System.Drawing.Size(232, 21);
 			this.filtermode.TabIndex = 8;
 			this.filtermode.SelectedIndexChanged += new System.EventHandler(this.filtermode_SelectedIndexChanged);
-			// 
-			// label9
-			// 
 			this.label9.AutoSize = true;
 			this.label9.Location = new System.Drawing.Point(49, 53);
 			this.label9.Name = "label9";
 			this.label9.Size = new System.Drawing.Size(37, 13);
 			this.label9.TabIndex = 7;
 			this.label9.Text = "Mode:";
-			// 
-			// invert
-			// 
 			this.invert.AutoSize = true;
 			this.invert.Location = new System.Drawing.Point(352, 26);
 			this.invert.Name = "invert";
@@ -211,9 +184,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.invert.Text = "Invert filter";
 			this.invert.UseVisualStyleBackColor = true;
 			this.invert.CheckedChanged += new System.EventHandler(this.invert_CheckedChanged);
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.tabs.Controls.Add(this.tabbasic);
@@ -227,9 +197,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabs.SelectedIndex = 0;
 			this.tabs.Size = new System.Drawing.Size(453, 329);
 			this.tabs.TabIndex = 5;
-			// 
-			// tabbasic
-			// 
 			this.tabbasic.Controls.Add(this.label6);
 			this.tabbasic.Controls.Add(this.labelzheight);
 			this.tabbasic.Controls.Add(this.filterzheight);
@@ -249,27 +216,18 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabbasic.TabIndex = 0;
 			this.tabbasic.Text = "Properties";
 			this.tabbasic.UseVisualStyleBackColor = true;
-			// 
-			// label6
-			// 
 			this.label6.AutoSize = true;
 			this.label6.Location = new System.Drawing.Point(34, 235);
 			this.label6.Name = "label6";
 			this.label6.Size = new System.Drawing.Size(331, 13);
 			this.label6.TabIndex = 15;
 			this.label6.Text = "Note:  Clear the input fields which you do not want to use in this filter.";
-			// 
-			// labelzheight
-			// 
 			this.labelzheight.AutoSize = true;
 			this.labelzheight.Location = new System.Drawing.Point(19, 167);
 			this.labelzheight.Name = "labelzheight";
 			this.labelzheight.Size = new System.Drawing.Size(88, 13);
 			this.labelzheight.TabIndex = 14;
 			this.labelzheight.Text = "Filter by Z height:";
-			// 
-			// filterzheight
-			// 
 			this.filterzheight.AllowDecimal = false;
 			this.filterzheight.AllowNegative = true;
 			this.filterzheight.AllowRelative = false;
@@ -285,9 +243,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filterzheight.StepValues = null;
 			this.filterzheight.TabIndex = 13;
 			this.filterzheight.WhenTextChanged += new System.EventHandler(this.filterzheight_WhenTextChanged);
-			// 
-			// browseangle
-			// 
 			this.browseangle.Image = global::CodeImp.DoomBuilder.Properties.Resources.Angle;
 			this.browseangle.Location = new System.Drawing.Point(189, 119);
 			this.browseangle.Name = "browseangle";
@@ -296,9 +251,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browseangle.Text = " ";
 			this.browseangle.UseVisualStyleBackColor = true;
 			this.browseangle.Click += new System.EventHandler(this.browseangle_Click);
-			// 
-			// filterangle
-			// 
 			this.filterangle.AllowDecimal = false;
 			this.filterangle.AllowNegative = true;
 			this.filterangle.AllowRelative = false;
@@ -314,9 +266,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filterangle.StepValues = null;
 			this.filterangle.TabIndex = 11;
 			this.filterangle.WhenTextChanged += new System.EventHandler(this.filterangle_WhenTextChanged);
-			// 
-			// filtertype
-			// 
 			this.filtertype.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.filtertype.BackColor = System.Drawing.Color.Transparent;
@@ -330,18 +279,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filtertype.TabIndex = 7;
 			this.filtertype.Value = 402;
 			this.filtertype.ValueChanges += new System.EventHandler(this.filtertype_ValueChanges);
-			// 
-			// label5
-			// 
 			this.label5.AutoSize = true;
 			this.label5.Location = new System.Drawing.Point(32, 124);
 			this.label5.Name = "label5";
 			this.label5.Size = new System.Drawing.Size(75, 13);
 			this.label5.TabIndex = 6;
 			this.label5.Text = "Filter by angle:";
-			// 
-			// browsetype
-			// 
 			this.browsetype.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.browsetype.Image = global::CodeImp.DoomBuilder.Properties.Resources.List;
 			this.browsetype.Location = new System.Drawing.Point(411, 73);
@@ -350,18 +293,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browsetype.TabIndex = 5;
 			this.browsetype.UseVisualStyleBackColor = true;
 			this.browsetype.Click += new System.EventHandler(this.browsetype_Click);
-			// 
-			// label4
-			// 
 			this.label4.AutoSize = true;
 			this.label4.Location = new System.Drawing.Point(37, 79);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(69, 13);
 			this.label4.TabIndex = 3;
 			this.label4.Text = "Filter by type:";
-			// 
-			// filtercategory
-			// 
 			this.filtercategory.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.filtercategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -371,18 +308,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filtercategory.Size = new System.Drawing.Size(328, 21);
 			this.filtercategory.TabIndex = 1;
 			this.filtercategory.SelectedIndexChanged += new System.EventHandler(this.filtercategory_SelectedIndexChanged);
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(15, 33);
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(90, 13);
 			this.label2.TabIndex = 2;
 			this.label2.Text = "Filter by category:";
-			// 
-			// tabflags
-			// 
 			this.tabflags.Controls.Add(this.filterfields);
 			this.tabflags.Controls.Add(this.label3);
 			this.tabflags.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -393,9 +324,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabflags.TabIndex = 1;
 			this.tabflags.Text = "Flags";
 			this.tabflags.UseVisualStyleBackColor = true;
-			// 
-			// filterfields
-			// 
 			this.filterfields.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -406,18 +334,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filterfields.Size = new System.Drawing.Size(402, 233);
 			this.filterfields.TabIndex = 5;
 			this.filterfields.VerticalSpacing = 1;
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(17, 20);
 			this.label3.Name = "label3";
 			this.label3.Size = new System.Drawing.Size(85, 13);
 			this.label3.TabIndex = 6;
 			this.label3.Text = "Filter by settings:";
-			// 
-			// tabaction
-			// 
 			this.tabaction.Controls.Add(this.argumentspanel);
 			this.tabaction.Controls.Add(this.filteraction);
 			this.tabaction.Controls.Add(this.browseaction);
@@ -432,9 +354,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabaction.TabIndex = 2;
 			this.tabaction.Text = "Action";
 			this.tabaction.UseVisualStyleBackColor = true;
-			// 
-			// argumentspanel
-			// 
 			this.argumentspanel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.argumentspanel.Controls.Add(this.label8);
@@ -452,63 +371,42 @@ namespace CodeImp.DoomBuilder.Windows
 			this.argumentspanel.Name = "argumentspanel";
 			this.argumentspanel.Size = new System.Drawing.Size(418, 157);
 			this.argumentspanel.TabIndex = 17;
-			// 
-			// label8
-			// 
 			this.label8.AutoSize = true;
 			this.label8.Location = new System.Drawing.Point(0, 0);
 			this.label8.Name = "label8";
 			this.label8.Size = new System.Drawing.Size(98, 13);
 			this.label8.TabIndex = 21;
 			this.label8.Text = "Filter by arguments:";
-			// 
-			// arg2
-			// 
 			this.arg2.Location = new System.Drawing.Point(236, 75);
 			this.arg2.Name = "arg2";
 			this.arg2.Size = new System.Drawing.Size(128, 24);
 			this.arg2.TabIndex = 2;
 			this.arg2.Tag = "2";
 			this.arg2.Validated += new System.EventHandler(this.arg_Validated);
-			// 
-			// arg1
-			// 
 			this.arg1.Location = new System.Drawing.Point(236, 49);
 			this.arg1.Name = "arg1";
 			this.arg1.Size = new System.Drawing.Size(128, 24);
 			this.arg1.TabIndex = 1;
 			this.arg1.Tag = "1";
 			this.arg1.Validated += new System.EventHandler(this.arg_Validated);
-			// 
-			// arg0
-			// 
 			this.arg0.Location = new System.Drawing.Point(236, 23);
 			this.arg0.Name = "arg0";
 			this.arg0.Size = new System.Drawing.Size(128, 24);
 			this.arg0.TabIndex = 0;
 			this.arg0.Tag = "0";
 			this.arg0.Validated += new System.EventHandler(this.arg_Validated);
-			// 
-			// arg3
-			// 
 			this.arg3.Location = new System.Drawing.Point(236, 102);
 			this.arg3.Name = "arg3";
 			this.arg3.Size = new System.Drawing.Size(128, 24);
 			this.arg3.TabIndex = 3;
 			this.arg3.Tag = "3";
 			this.arg3.Validated += new System.EventHandler(this.arg_Validated);
-			// 
-			// arg4
-			// 
 			this.arg4.Location = new System.Drawing.Point(236, 128);
 			this.arg4.Name = "arg4";
 			this.arg4.Size = new System.Drawing.Size(128, 24);
 			this.arg4.TabIndex = 4;
 			this.arg4.Tag = "4";
 			this.arg4.Validated += new System.EventHandler(this.arg_Validated);
-			// 
-			// arg1label
-			// 
 			this.arg1label.Location = new System.Drawing.Point(33, 54);
 			this.arg1label.Name = "arg1label";
 			this.arg1label.Size = new System.Drawing.Size(197, 14);
@@ -516,9 +414,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.arg1label.Text = "Argument 2:";
 			this.arg1label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg1label.UseMnemonic = false;
-			// 
-			// arg0label
-			// 
 			this.arg0label.Location = new System.Drawing.Point(33, 28);
 			this.arg0label.Name = "arg0label";
 			this.arg0label.Size = new System.Drawing.Size(197, 14);
@@ -526,9 +421,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.arg0label.Text = "Argument 1:";
 			this.arg0label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg0label.UseMnemonic = false;
-			// 
-			// arg3label
-			// 
 			this.arg3label.Location = new System.Drawing.Point(33, 107);
 			this.arg3label.Name = "arg3label";
 			this.arg3label.Size = new System.Drawing.Size(197, 14);
@@ -536,9 +428,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.arg3label.Text = "Argument 4:";
 			this.arg3label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg3label.UseMnemonic = false;
-			// 
-			// arg2label
-			// 
 			this.arg2label.Location = new System.Drawing.Point(33, 80);
 			this.arg2label.Name = "arg2label";
 			this.arg2label.Size = new System.Drawing.Size(197, 14);
@@ -546,9 +435,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.arg2label.Text = "Argument 3:";
 			this.arg2label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg2label.UseMnemonic = false;
-			// 
-			// arg4label
-			// 
 			this.arg4label.Location = new System.Drawing.Point(33, 133);
 			this.arg4label.Name = "arg4label";
 			this.arg4label.Size = new System.Drawing.Size(197, 14);
@@ -556,9 +442,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.arg4label.Text = "Argument 5:";
 			this.arg4label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg4label.UseMnemonic = false;
-			// 
-			// filteraction
-			// 
 			this.filteraction.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.filteraction.BackColor = System.Drawing.Color.Transparent;
@@ -572,9 +455,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filteraction.TabIndex = 16;
 			this.filteraction.Value = 402;
 			this.filteraction.ValueChanges += new System.EventHandler(this.filteraction_ValueChanges);
-			// 
-			// browseaction
-			// 
 			this.browseaction.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.browseaction.Image = global::CodeImp.DoomBuilder.Properties.Resources.List;
 			this.browseaction.Location = new System.Drawing.Point(411, 28);
@@ -583,18 +463,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browseaction.TabIndex = 15;
 			this.browseaction.UseVisualStyleBackColor = true;
 			this.browseaction.Click += new System.EventHandler(this.browseaction_Click);
-			// 
-			// label7
-			// 
 			this.label7.AutoSize = true;
 			this.label7.Location = new System.Drawing.Point(6, 34);
 			this.label7.Name = "label7";
 			this.label7.Size = new System.Drawing.Size(78, 13);
 			this.label7.TabIndex = 14;
 			this.label7.Text = "Filter by action:";
-			// 
-			// filtertag
-			// 
 			this.filtertag.AllowDecimal = false;
 			this.filtertag.AllowNegative = true;
 			this.filtertag.AllowRelative = false;
@@ -610,18 +484,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filtertag.StepValues = null;
 			this.filtertag.TabIndex = 13;
 			this.filtertag.WhenTextChanged += new System.EventHandler(this.filtertag_WhenTextChanged);
-			// 
-			// labeltag
-			// 
 			this.labeltag.AutoSize = true;
 			this.labeltag.Location = new System.Drawing.Point(20, 249);
 			this.labeltag.Name = "labeltag";
 			this.labeltag.Size = new System.Drawing.Size(64, 13);
 			this.labeltag.TabIndex = 12;
 			this.labeltag.Text = "Filter by tag:";
-			// 
-			// tabcustom
-			// 
 			this.tabcustom.Controls.Add(this.fieldslist);
 			this.tabcustom.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.tabcustom.Location = new System.Drawing.Point(4, 22);
@@ -631,9 +499,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabcustom.TabIndex = 3;
 			this.tabcustom.Text = "Custom";
 			this.tabcustom.UseVisualStyleBackColor = true;
-			// 
-			// fieldslist
-			// 
 			this.fieldslist.AllowInsert = true;
 			this.fieldslist.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
@@ -652,9 +517,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.fieldslist.TypeColumnWidth = 100;
 			this.fieldslist.ValueColumnVisible = true;
 			this.fieldslist.Validated += new System.EventHandler(this.fieldslist_Validated);
-			// 
-			// filtername
-			// 
 			this.filtername.Location = new System.Drawing.Point(92, 24);
 			this.filtername.MaxLength = 50;
 			this.filtername.Name = "filtername";
@@ -662,18 +524,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.filtername.TabIndex = 0;
 			this.filtername.Enter += new System.EventHandler(this.filtername_Enter);
 			this.filtername.Validating += new System.ComponentModel.CancelEventHandler(this.filtername_Validating);
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(48, 27);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(38, 13);
 			this.label1.TabIndex = 0;
 			this.label1.Text = "Name:";
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(573, 428);
@@ -683,9 +539,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(455, 428);
 			this.apply.Name = "apply";
@@ -694,9 +547,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// ThingsFiltersForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

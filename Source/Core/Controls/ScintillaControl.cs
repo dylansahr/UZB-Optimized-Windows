@@ -26,9 +26,6 @@ using System.Runtime.InteropServices;
 
 namespace CodeImp.DoomBuilder.Controls
 {
-	// This is only a wrapper for the Scintilla editor control. Most of this code is
-	// from ScintillaNET project, I only refactored it a bit. See the BuilderScriptControl
-	// for the script editor with Doom Builder features.
 	internal class ScintillaControl : Control
 	{
 		#region ================== API Declarations
@@ -40,11 +37,9 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Constants
 
-		// Class library
 		private const string SCINTILLA_FILENAME = "Scintilla.dll";
 		private const string SCINTILLA_CLASSNAME = "Scintilla";
 
-		// Styles
 		private const uint WS_CHILD = (uint)0x40000000L;
 		private const uint WS_VISIBLE = (uint)0x10000000L;
 		private const uint WS_TABSTOP = (uint)0x00010000L;
@@ -102,8 +97,6 @@ namespace CodeImp.DoomBuilder.Controls
 		public event MarginClickHandler MarginClick;
 		public event NeedShownHandler NeedShown;
 		public event PaintedHandler Painted;
-		//public event UserListSelectionHandler UserListSelection;
-		//public event URIDroppedHandler URIDropped;
 		public event DwellStartHandler DwellStart;
 		public event DwellEndHandler DwellEnd;
 		public event ZoomHandler Zoom;
@@ -126,13 +119,10 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Variables
 
-		// Main objects
 		private IntPtr libraryptr = IntPtr.Zero;
 		private IntPtr controlptr = IntPtr.Zero;
 		private int directptr;
 
-		// This ignores key combinations so that they are passed
-		// on to the other controls on the parent form
 		private readonly Dictionary<int, int> ignoredkeys;
 		
 		#endregion
@@ -2177,52 +2167,39 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Contructor / Disposer
 
-		// Constructor
 		public ScintillaControl()
 		{
 			this.BackColor = SystemColors.Window;
 			
-			// Setup collections
 			ignoredkeys = new Dictionary<int, int>();
 
 			if(!this.DesignMode) Initialize();
 		}
 
-		// Initializer
 		public void Initialize()
 		{
-			// Initialize control
 			libraryptr = General.LoadLibrary(SCINTILLA_FILENAME);
 			controlptr = General.CreateWindowEx(0, SCINTILLA_CLASSNAME, "", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0,
 												this.Width, this.Height, this.Handle, 0, new IntPtr(0), null);
 			
-			// Get a direct pointer
 			directptr = (int)SlowPerform(2185, 0, 0);
 
-			// Don't know why this is done here again
 			directptr = (int)FastPerform(2185, 0, 0);
 		}
 		
-		// Disposer
 		protected override void Dispose(bool disposing)
 		{
-			// Disposing?
 			if(!base.IsDisposed)
 			{
 				if(!this.DesignMode)
 				{
-					// Dispose managed resources
 					if(disposing)
 					{
 						
 						
 					}
 					
-					// Clean up
-					// Why does this crash?
-					//ClearRegisteredImages();
 					
-					// Dispose unmanaged elements
 					if(controlptr != IntPtr.Zero) General.DestroyWindow(controlptr);
 					if(libraryptr != IntPtr.Zero) General.FreeLibrary(libraryptr);
 				}
@@ -2235,25 +2212,19 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Events
 		
-		// When resized
 		protected override void OnResize(EventArgs e)
 		{
 			base.OnResize(e);
 
-			// Resize control
-			//General.SetWindowPos(controlptr, 0, base.Location.X, base.Location.Y, base.Width, base.Height, 0);
 			General.SetWindowPos(controlptr, 0, 0, 0, base.Width, base.Height, 0);
 		}
 		
-		// When a windows message is pre-processed
 		public override bool PreProcessMessage(ref Message m)
 		{
 			switch(m.Msg)
 			{
 				case WM_KEYUP:
 				case WM_KEYDOWN:
-					// Why do I have to call this for my events work properly?
-					// I should be able to call base.PreProcessMessage, but that doesn't raise my events!
 					return base.ProcessKeyEventArgs(ref m);
 			}
 			return false;
@@ -2263,7 +2234,6 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 
-		// Perform a command (using SendMessage)
 		protected UInt32 SlowPerform(UInt32 message, UInt32 wParam, UInt32 lParam)
 		{
 			if(controlptr != IntPtr.Zero)
@@ -2276,7 +2246,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// Immediately perform a command (send directly to control)
 		protected UInt32 FastPerform(UInt32 message, UInt32 wParam, UInt32 lParam)
 		{
 			if(controlptr != IntPtr.Zero)
@@ -2355,10 +2324,8 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Message Pump
 		
-		// This handles messages
 		protected override void WndProc(ref Message m)
 		{
-			// Notify message?
 			if(m.Msg == WM_NOTIFY)
 			{
 				SCNotification scn = (SCNotification)Marshal.PtrToStructure(m.LParam, typeof(SCNotification));
@@ -2430,13 +2397,9 @@ namespace CodeImp.DoomBuilder.Controls
 							break;
 
 						case (uint)ScintillaEvents.UserlistSelection:
-							//if(UserListSelection != null)
-							//	UserListSelection(this, scn.listType, System.Runtime.InteropServices.Marshal.PtrToStringAuto(scn.text));
 							break;
 
 						case (uint)ScintillaEvents.UriDropped:
-							//if(URIDropped != null)
-							//	URIDropped(this, System.Runtime.InteropServices.Marshal.PtrToStringAuto(scn.text));
 							break;
 
 						case (uint)ScintillaEvents.DwellStart:
@@ -2514,7 +2477,6 @@ namespace CodeImp.DoomBuilder.Controls
 									}
 									catch(IndexOutOfRangeException)
 									{
-										// I don't know why this is happening, but I don't need the text here anyways
 									}
 									
 									Modified(this, scn.position, scn.modificationType, textstr, scn.length, scn.linesAdded, scn.line, scn.foldLevelNow, scn.foldLevelPrev);

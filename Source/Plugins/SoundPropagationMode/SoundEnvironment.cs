@@ -12,7 +12,7 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 	{
 		#region ================== Constants
 
-		public const string DEFAULT_NAME = "Unknown sound environment"; //mxd
+		public const string DEFAULT_NAME = "Unknown sound environment";
 
 		#endregion
 
@@ -23,8 +23,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		public List<Linedef> Linedefs { get; set; }
 		public PixelColor Color { get; set; }
 		public int ID { get; set; }
-		public string Name { get; set; } //mxd
-		public FlatVertex[] SectorsGeometry; //mxd
+		public string Name { get; set; }
+		public FlatVertex[] SectorsGeometry;
 
 		#endregion
 
@@ -35,7 +35,7 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			Linedefs = new List<Linedef>();
 			Color = General.Colors.Background;
 			ID = -1;
-			Name = DEFAULT_NAME; //mxd
+			Name = DEFAULT_NAME;
 		}
 	}
 }

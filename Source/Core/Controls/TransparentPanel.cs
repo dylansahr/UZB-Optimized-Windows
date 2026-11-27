@@ -27,7 +27,6 @@ namespace CodeImp.DoomBuilder.Controls
 	{
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public TransparentPanel()
 		{
 		}
@@ -36,7 +35,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Methods
 		
-		// Override this property
 		protected override CreateParams CreateParams
 		{
 			get
@@ -47,7 +45,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// Disable background drawing by overriding this
 		protected override void OnPaintBackground(PaintEventArgs e)
 		{
 			if(BackColor != Color.Transparent)

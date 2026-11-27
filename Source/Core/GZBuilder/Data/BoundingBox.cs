@@ -12,7 +12,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		public int MinZ;
 		public int MaxZ;
 
-		//we need some reference here
 		public BoundingBoxSizes(WorldVertex v) 
 		{
 			MinX = MaxX = (int)v.x;
@@ -25,8 +24,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 	{
 		public static Vector3D[] CalculateBoundingPlane(BoundingBoxSizes bbs) 
 		{
-			//mxd. looks like I need only these 2 points, so...
-			//center
 			Vector3D v0 = new Vector3D(bbs.MinX + (bbs.MaxX - bbs.MinX) / 2, bbs.MinY + (bbs.MaxY - bbs.MinY) / 2, bbs.MinZ + (bbs.MaxZ - bbs.MinZ) / 2);
 			Vector3D v1 = new Vector3D(bbs.MinX, bbs.MinY, bbs.MinZ);
 			return new[] { v0, v1 };

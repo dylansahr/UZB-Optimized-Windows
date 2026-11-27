@@ -56,29 +56,17 @@
 			this.panel1.SuspendLayout();
 			this.panel2.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// splitcontainer
-			// 
 			this.splitcontainer.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.splitcontainer.IsSplitterFixed = true;
 			this.splitcontainer.Location = new System.Drawing.Point(0, 0);
 			this.splitcontainer.Name = "splitcontainer";
-			// 
-			// splitcontainer.Panel1
-			// 
 			this.splitcontainer.Panel1.Controls.Add(this.panel1);
-			// 
-			// splitcontainer.Panel2
-			// 
 			this.splitcontainer.Panel2.Controls.Add(this.panel2);
 			this.splitcontainer.Size = new System.Drawing.Size(700, 140);
 			this.splitcontainer.SplitterDistance = 350;
 			this.splitcontainer.SplitterWidth = 1;
 			this.splitcontainer.TabIndex = 0;
 			this.splitcontainer.TabStop = false;
-			// 
-			// panel1
-			// 
 			this.panel1.Controls.Add(this.arg0str);
 			this.panel1.Controls.Add(this.cbuseargstr);
 			this.panel1.Controls.Add(this.arg0named);
@@ -94,9 +82,6 @@
 			this.panel1.Name = "panel1";
 			this.panel1.Size = new System.Drawing.Size(350, 140);
 			this.panel1.TabIndex = 46;
-			// 
-			// panel2
-			// 
 			this.panel2.Controls.Add(this.arg3label);
 			this.panel2.Controls.Add(this.arg4label);
 			this.panel2.Controls.Add(this.arg3);
@@ -106,18 +91,12 @@
 			this.panel2.Name = "panel2";
 			this.panel2.Size = new System.Drawing.Size(349, 140);
 			this.panel2.TabIndex = 47;
-			// 
-			// arg0str
-			// 
 			this.arg0str.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg0str.Location = new System.Drawing.Point(237, 131);
 			this.arg0str.Name = "arg0str";
 			this.arg0str.Size = new System.Drawing.Size(110, 20);
 			this.arg0str.TabIndex = 55;
 			this.arg0str.Visible = false;
-			// 
-			// cbuseargstr
-			// 
 			this.cbuseargstr.Location = new System.Drawing.Point(3, -4);
 			this.cbuseargstr.Name = "cbuseargstr";
 			this.cbuseargstr.Size = new System.Drawing.Size(63, 40);
@@ -125,9 +104,6 @@
 			this.cbuseargstr.Text = "String";
 			this.cbuseargstr.UseVisualStyleBackColor = true;
 			this.cbuseargstr.CheckedChanged += new System.EventHandler(this.cbuseargstr_CheckedChanged);
-			// 
-			// arg0label
-			// 
 			this.arg0label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg0label.AutoSize = true;
 			this.arg0label.Location = new System.Drawing.Point(170, 9);
@@ -137,9 +113,6 @@
 			this.arg0label.Text = "Argument 1:";
 			this.arg0label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg0label.UseMnemonic = false;
-			// 
-			// arg1label
-			// 
 			this.arg1label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg1label.AutoSize = true;
 			this.arg1label.Location = new System.Drawing.Point(170, 33);
@@ -149,9 +122,6 @@
 			this.arg1label.Text = "Argument 2:";
 			this.arg1label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg1label.UseMnemonic = false;
-			// 
-			// arg2label
-			// 
 			this.arg2label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg2label.AutoSize = true;
 			this.arg2label.Location = new System.Drawing.Point(170, 57);
@@ -161,9 +131,6 @@
 			this.arg2label.Text = "Argument 3:";
 			this.arg2label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg2label.UseMnemonic = false;
-			// 
-			// arg3label
-			// 
 			this.arg3label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg3label.AutoSize = true;
 			this.arg3label.Location = new System.Drawing.Point(169, 9);
@@ -173,9 +140,6 @@
 			this.arg3label.Text = "Argument 4:";
 			this.arg3label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg3label.UseMnemonic = false;
-			// 
-			// arg4label
-			// 
 			this.arg4label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg4label.AutoSize = true;
 			this.arg4label.Location = new System.Drawing.Point(169, 33);
@@ -185,9 +149,6 @@
 			this.arg4label.Text = "Argument 5:";
 			this.arg4label.TextAlign = System.Drawing.ContentAlignment.TopRight;
 			this.arg4label.UseMnemonic = false;
-			// 
-			// arg0named
-			// 
 			this.arg0named.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg0named.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
 			this.arg0named.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
@@ -199,9 +160,6 @@
 			this.arg0named.Size = new System.Drawing.Size(110, 21);
 			this.arg0named.TabIndex = 51;
 			this.arg0named.TextChanged += new System.EventHandler(this.arg0str_TextChanged);
-			// 
-			// arg0int
-			// 
 			this.arg0int.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg0int.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
 			this.arg0int.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
@@ -213,49 +171,31 @@
 			this.arg0int.Size = new System.Drawing.Size(110, 21);
 			this.arg0int.TabIndex = 50;
 			this.arg0int.TextChanged += new System.EventHandler(this.arg0int_TextChanged);
-			// 
-			// arg0
-			// 
 			this.arg0.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg0.Location = new System.Drawing.Point(237, 3);
 			this.arg0.Name = "arg0";
 			this.arg0.Size = new System.Drawing.Size(110, 24);
 			this.arg0.TabIndex = 46;
-			// 
-			// arg1
-			// 
 			this.arg1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg1.Location = new System.Drawing.Point(237, 28);
 			this.arg1.Name = "arg1";
 			this.arg1.Size = new System.Drawing.Size(110, 24);
 			this.arg1.TabIndex = 48;
-			// 
-			// arg2
-			// 
 			this.arg2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg2.Location = new System.Drawing.Point(237, 53);
 			this.arg2.Name = "arg2";
 			this.arg2.Size = new System.Drawing.Size(110, 24);
 			this.arg2.TabIndex = 49;
-			// 
-			// arg3
-			// 
 			this.arg3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg3.Location = new System.Drawing.Point(236, 3);
 			this.arg3.Name = "arg3";
 			this.arg3.Size = new System.Drawing.Size(110, 24);
 			this.arg3.TabIndex = 47;
-			// 
-			// arg4
-			// 
 			this.arg4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.arg4.Location = new System.Drawing.Point(236, 28);
 			this.arg4.Name = "arg4";
 			this.arg4.Size = new System.Drawing.Size(110, 24);
 			this.arg4.TabIndex = 49;
-			// 
-			// ArgumentsControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.splitcontainer);

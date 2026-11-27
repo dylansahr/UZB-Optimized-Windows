@@ -34,9 +34,6 @@
 			this.reset = new System.Windows.Forms.Button();
 			this.light = new CodeImp.DoomBuilder.Controls.ButtonsNumericTextbox();
 			this.SuspendLayout();
-			// 
-			// lbLight
-			// 
 			this.lbLight.AutoSize = true;
 			this.lbLight.Location = new System.Drawing.Point(37, 7);
 			this.lbLight.Name = "lbLight";
@@ -45,9 +42,6 @@
 			this.lbLight.Tag = "";
 			this.lbLight.Text = "Brightness:";
 			this.lbLight.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// cbAbsolute
-			// 
 			this.cbAbsolute.AutoSize = true;
 			this.cbAbsolute.Location = new System.Drawing.Point(167, 7);
 			this.cbAbsolute.Name = "cbAbsolute";
@@ -57,9 +51,6 @@
 			this.cbAbsolute.Text = "Absolute";
 			this.cbAbsolute.UseVisualStyleBackColor = true;
 			this.cbAbsolute.CheckedChanged += new System.EventHandler(this.cbAbsolute_CheckedChanged);
-			// 
-			// reset
-			// 
 			this.reset.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reset;
 			this.reset.Location = new System.Drawing.Point(236, 3);
 			this.reset.Name = "reset";
@@ -67,9 +58,6 @@
 			this.reset.TabIndex = 32;
 			this.reset.UseVisualStyleBackColor = true;
 			this.reset.Click += new System.EventHandler(this.reset_Click);
-			// 
-			// light
-			// 
 			this.light.AllowDecimal = false;
 			this.light.AllowExpressions = false;
 			this.light.AllowNegative = true;
@@ -87,9 +75,6 @@
 			this.light.TabIndex = 30;
 			this.light.Tag = "";
 			this.light.WhenTextChanged += new System.EventHandler(this.light_WhenTextChanged);
-			// 
-			// SidedefPartLightControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.Controls.Add(this.reset);

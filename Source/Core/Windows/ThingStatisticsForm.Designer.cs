@@ -42,9 +42,6 @@
 			this.hideUnused = new System.Windows.Forms.CheckBox();
 			((System.ComponentModel.ISupportInitialize)(this.dataGridView)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(369, 319);
 			this.apply.Name = "apply";
@@ -53,9 +50,6 @@
 			this.apply.Text = "Close";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// dataGridView
-			// 
 			this.dataGridView.AllowUserToAddRows = false;
 			this.dataGridView.AllowUserToDeleteRows = false;
 			this.dataGridView.AllowUserToResizeColumns = false;
@@ -91,9 +85,6 @@
 			this.dataGridView.Size = new System.Drawing.Size(477, 301);
 			this.dataGridView.TabIndex = 6;
 			this.dataGridView.CellMouseClick += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dataGridView_CellMouseClick);
-			// 
-			// ThingType
-			// 
 			this.ThingType.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
 			dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.ThingType.DefaultCellStyle = dataGridViewCellStyle2;
@@ -101,18 +92,12 @@
 			this.ThingType.Name = "ThingType";
 			this.ThingType.ReadOnly = true;
 			this.ThingType.Width = 56;
-			// 
-			// ThingTitle
-			// 
 			this.ThingTitle.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
 			dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
 			this.ThingTitle.DefaultCellStyle = dataGridViewCellStyle3;
 			this.ThingTitle.HeaderText = "Title";
 			this.ThingTitle.Name = "ThingTitle";
 			this.ThingTitle.ReadOnly = true;
-			// 
-			// ThingClassName
-			// 
 			this.ThingClassName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
 			dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
 			this.ThingClassName.DefaultCellStyle = dataGridViewCellStyle4;
@@ -121,9 +106,6 @@
 			this.ThingClassName.ReadOnly = true;
 			this.ThingClassName.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.ThingClassName.Width = 88;
-			// 
-			// ThingCount
-			// 
 			this.ThingCount.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.ColumnHeader;
 			dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
 			this.ThingCount.DefaultCellStyle = dataGridViewCellStyle5;
@@ -132,9 +114,6 @@
 			this.ThingCount.ReadOnly = true;
 			this.ThingCount.Resizable = System.Windows.Forms.DataGridViewTriState.True;
 			this.ThingCount.Width = 60;
-			// 
-			// hideUnused
-			// 
 			this.hideUnused.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.hideUnused.AutoSize = true;
 			this.hideUnused.Location = new System.Drawing.Point(13, 323);
@@ -144,9 +123,6 @@
 			this.hideUnused.Text = "Hide Unused Things";
 			this.hideUnused.UseVisualStyleBackColor = true;
 			this.hideUnused.CheckedChanged += new System.EventHandler(this.hideUnused_CheckedChanged);
-			// 
-			// ThingStatisticsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

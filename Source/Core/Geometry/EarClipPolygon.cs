@@ -29,7 +29,6 @@ namespace CodeImp.DoomBuilder.Geometry
 	{
 		#region ================== Variables
 
-		// Tree variables
 		private List<EarClipPolygon> children;
 		private bool inner;
 
@@ -44,17 +43,13 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		#region ================== Constructors
 
-		// Constructor
 		internal EarClipPolygon()
 		{
-			// Initialize
 			children = new List<EarClipPolygon>();
 		}
 
-		// Constructor
 		internal EarClipPolygon(EarClipPolygon p, EarClipVertex add) : base(p)
 		{
-			// Initialize
 			base.AddLast(add);
 			children = new List<EarClipPolygon>();
 		}
@@ -63,14 +58,11 @@ namespace CodeImp.DoomBuilder.Geometry
 		
 		#region ================== Methods
 
-		// This merges a polygon into this one
 		public void Add(EarClipPolygon p)
 		{
-			// Initialize
 			foreach(EarClipVertex v in p) base.AddLast(v);
 		}
 
-		// This calculates the area
 		public double CalculateArea()
 		{
 			double area = 0;
@@ -90,7 +82,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			return Math.Abs(area * 0.5f);
 		}
 		
-		// This creates a bounding box from the outer polygon
 		public RectangleF CreateBBox()
 		{
 			double left = float.MaxValue;
@@ -107,8 +98,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			return new RectangleF((float)left, (float)top, (float)(right - left), (float)(bottom - top));
 		}
 		
-		// Point inside the polygon?
-		// See: http://paulbourke.net/geometry/polygonmesh/index.html#insidepoly
 		public bool Intersect(Vector2D p)
 		{
 			Vector2D v1 = base.Last.Value.Position;
@@ -116,65 +105,50 @@ namespace CodeImp.DoomBuilder.Geometry
 			uint c = 0;
 			Vector2D v2;
 			
-			// Go for all vertices
 			while(n != null)
 			{
-				// Get next vertex
 				v2 = n.Value.Position;
 
-				// Check for intersection
-				if(v1.y != v2.y //mxd. If line is not horizontal...
-				  && p.y >  (v1.y < v2.y ? v1.y : v2.y) //mxd. ...And test point y intersects with the line y bounds...
-				  && p.y <= (v1.y > v2.y ? v1.y : v2.y) //mxd
-				  && (p.x < (v1.x < v2.x ? v1.x : v2.x) || (p.x <= (v1.x > v2.x ? v1.x : v2.x) //mxd. ...And test point x is to the left of the line, or is inside line x bounds and intersects it
+				if(v1.y != v2.y
+				  && p.y >  (v1.y < v2.y ? v1.y : v2.y)
+				  && p.y <= (v1.y > v2.y ? v1.y : v2.y)
+				  && (p.x < (v1.x < v2.x ? v1.x : v2.x) || (p.x <= (v1.x > v2.x ? v1.x : v2.x)
 						&& (v1.x == v2.x || p.x <= ((p.y - v1.y) * (v2.x - v1.x) / (v2.y - v1.y) + v1.x))))) 
-					c++; //mxd. ...Count the line as crossed
+					c++;
 
-				// Move to next
 				v1 = v2;
 				n = n.Next;
 			}
 
-			// Inside this polygon when we crossed odd number of polygon lines
 			if(c % 2 != 0)
 			{
-				// Check if not inside the children
 				foreach(EarClipPolygon child in children)
 				{
-					// Inside this child? Then it is not inside this polygon.
 					if(child.Intersect(p)) return false;
 				}
 
-				// Inside polygon!
 				return true;
 			}
 
-			// Not inside the polygon
 			return false;
 		}
 		
-		// This inserts a polygon if it is a child of this one
 		public bool InsertChild(EarClipPolygon p)
 		{
-			// Polygon must have at least 1 vertex
 			if(p.Count == 0) return false;
 			
-			// Check if it can be inserted at a lower level
 			foreach(EarClipPolygon child in children)
 			{
 				if(child.InsertChild(p)) return true;
 			}
 
-			// Check if it can be inserted here
 			if(this.Intersect(p.First.Value.Position))
 			{
-				// Make the polygon the inverse of this one
 				p.Inner = !inner;
 				children.Add(p);
 				return true;
 			}
 
-			// Can't insert it as a child
 			return false;
 		}
 		

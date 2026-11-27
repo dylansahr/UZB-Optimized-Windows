@@ -28,28 +28,24 @@ namespace CodeImp.DoomBuilder.Rendering
 {
 	public interface IRenderer2D
 	{
-		// Properties
 		float OffsetX { get; }
 		float OffsetY { get; }
 		float TranslateX { get; }
 		float TranslateY { get; }
 		float Scale { get; }
 		int VertexSize { get; }
-		bool DrawMapCenter { get; set; } //mxd
+		bool DrawMapCenter { get; set; }
 		ViewMode ViewMode { get; }
 
-		// View methods
 		Vector2D DisplayToMap(Vector2D mousepos);
 		Vector2D MapToDisplay(Vector2D mappos);
 		
-		// Color methods
 		PixelColor DetermineLinedefColor(Linedef l);
 		PixelColor DetermineThingColor(Thing t);
 		int DetermineVertexColor(Vertex v);
 		int CalculateBrightness(int level);
-		void UpdateExtraFloorFlag(); //mxd
+		void UpdateExtraFloorFlag();
 		
-		// Rendering management methods
 		bool StartPlotter(bool clear);
 		bool StartThings(bool clear);
 		bool StartOverlay(bool clear, int layernum = 0);
@@ -58,9 +54,8 @@ namespace CodeImp.DoomBuilder.Rendering
 		void SetPresentation(Presentation present);
 		void Present();
 
-		// Drawing methods
 		void PlotLine(Vector2D start, Vector2D end, PixelColor c);
-		void PlotLine(Vector2D start, Vector2D end, PixelColor c, float lengthscaler); //mxd
+		void PlotLine(Vector2D start, Vector2D end, PixelColor c, float lengthscaler);
 		void PlotLinedef(Linedef l, PixelColor c);
 		void PlotLinedefSet(ICollection<Linedef> linedefs);
 		void PlotSector(Sector s);
@@ -76,13 +71,13 @@ namespace CodeImp.DoomBuilder.Rendering
 		void RenderRectangleFilled(RectangleF rect, PixelColor c, bool transformrect);
 		void RenderRectangleFilled(RectangleF rect, PixelColor c, bool transformrect, ImageData texture);
 		void RenderLine(Vector2D start, Vector2D end, float thickness, PixelColor c, bool transformcoords);
-		void RenderArrows(ICollection<Line3D> line); //mxd
-		void RenderArrows(ICollection<Line3D> line, bool transformcoords, bool sizecheck); //mxd
-		void RenderText(TextLabel text); //mxd, DB2 compatibility
-		void RenderText(ITextLabel text); //mxd
-		void RenderText(IList<ITextLabel> labels); //mxd
+		void RenderArrows(ICollection<Line3D> line);
+		void RenderArrows(ICollection<Line3D> line, bool transformcoords, bool sizecheck);
+		void RenderText(TextLabel text);
+		void RenderText(ITextLabel text);
+		void RenderText(IList<ITextLabel> labels);
 		void RenderGeometry(FlatVertex[] vertices, ImageData texture, bool transformcoords);
-		void RenderHighlight(FlatVertex[] vertices, int color); //mxd
+		void RenderHighlight(FlatVertex[] vertices, int color);
 		void RedrawSurface();
 	}
 }

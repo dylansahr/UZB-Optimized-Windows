@@ -32,23 +32,20 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Variables
 
-		// Declaration
 		private readonly TextureNamespace texturenamespace;
 		private readonly string name;
-		private readonly string virtualpath; //mxd
+		private readonly string virtualpath;
 		private readonly int width;
 		private readonly int height;
 		
-		// Properties
 		private readonly float xscale;
 		private readonly float yscale;
 		private readonly int xoffset;
 		private readonly int yoffset;
 		private readonly bool worldpanning;
-		private readonly bool optional; //mxd
-		private readonly bool nulltexture; //mxd
+		private readonly bool optional;
+		private readonly bool nulltexture;
 		
-		// Patches
 		private readonly List<PatchStructure> patches;
 		
 		#endregion
@@ -71,29 +68,23 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal TextureStructure(TexturesParser parser, TextureNamespace texturenamespace, string virtualpath)
 		{
-			// Initialize
 			this.virtualpath = virtualpath;
 			this.texturenamespace = texturenamespace;
 			patches = new List<PatchStructure>(4);
 			xscale = 0.0f;
 			yscale = 0.0f;
 			
-			// There should be 3 tokens separated by 2 commas now:
-			// Name, Width, Height
 
-			// First token is the texture name
 			parser.SkipWhitespace(true);
-			if(!parser.ReadTextureName(out name, texturenamespace)) return; //mxd
+			if(!parser.ReadTextureName(out name, texturenamespace)) return;
 
-			//mxd. It can also be "optional" keyword.
 			if(name.ToLowerInvariant() == "optional")
 			{
 				optional = true;
 				parser.SkipWhitespace(true);
-				if(!parser.ReadTextureName(out name, texturenamespace)) return; //mxd
+				if(!parser.ReadTextureName(out name, texturenamespace)) return;
 			}
 
 			if(string.IsNullOrEmpty(name))
@@ -102,10 +93,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return;
 			}
 
-			// Now we should find a comma
-			if(!parser.NextTokenIs(",")) return; //mxd
+			if(!parser.NextTokenIs(",")) return;
 
-			// Next is the texture width
 			parser.SkipWhitespace(true);
 			string tokenstr = parser.ReadToken();
 			if(string.IsNullOrEmpty(tokenstr) || !int.TryParse(tokenstr, NumberStyles.Integer, CultureInfo.InvariantCulture, out width))
@@ -114,10 +103,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return;
 			}
 
-			// Now we should find a comma again
-			if(!parser.NextTokenIs(",")) return; //mxd
+			if(!parser.NextTokenIs(",")) return;
 
-			// Next is the texture height
 			parser.SkipWhitespace(true);
 			tokenstr = parser.ReadToken();
 			if(string.IsNullOrEmpty(tokenstr) || !int.TryParse(tokenstr, NumberStyles.Integer, CultureInfo.InvariantCulture, out height))
@@ -126,15 +113,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return;
 			}
 
-			// Next token should be the beginning of the texture scope
-			if(!parser.NextTokenIs("{", false)) //mxd
+			if(!parser.NextTokenIs("{", false))
 			{
 				parser.ReportError("Expected begin of structure");
 				return;
 			}
 
-			// Now parse the contents of texture structure
-			bool done = false; //mxd
+			bool done = false;
 			while(!done && parser.SkipWhitespace(true))
 			{
 				string token = parser.ReadToken();
@@ -154,33 +139,26 @@ namespace CodeImp.DoomBuilder.ZDoom
 						worldpanning = true;
 						break;
 
-					case "nulltexture": //mxd
+					case "nulltexture":
 						nulltexture = true;
 						break;
 
 					case "offset":
-						// Read x offset
 						if(!ReadTokenInt(parser, token, out xoffset)) return;
 
-						// Now we should find a comma
-						if(!parser.NextTokenIs(",")) return; //mxd
+						if(!parser.NextTokenIs(",")) return;
 
-						// Read y offset
 						if(!ReadTokenInt(parser, token, out yoffset)) return;
 						break;
 
 					case "patch":
-						// Read patch structure
 						PatchStructure pt = new PatchStructure(parser);
 						if(parser.HasError) break;
 
-						// Add the patch
 						patches.Add(pt);
 						break;
 
 					case "}":
-						// Actor scope ends here,
-						// break out of this parse loop
 						done = true;
 						break;
 				}
@@ -191,68 +169,54 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Methods
 
-		// This reads the next token and sets a floating point value, returns false when failed
 		private static bool ReadTokenFloat(TexturesParser parser, string propertyname, out float value)
 		{
-			// Next token is the property value to set
 			parser.SkipWhitespace(true);
 			string strvalue = parser.ReadToken();
 			if(!string.IsNullOrEmpty(strvalue))
 			{
-				// Try parsing as value
 				if(!float.TryParse(strvalue, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
 				{
 					parser.ReportError("Expected numeric value for property \"" + propertyname + "\"");
 					return false;
 				}
 
-				// Success
 				return true;
 			}
 
-			// Can't find the property value!
 			parser.ReportError("Expected a value for property \"" + propertyname + "\"");
 			value = 0.0f;
 			return false;
 		}
 
-		// This reads the next token and sets an integral value, returns false when failed
 		private static bool ReadTokenInt(TexturesParser parser, string propertyname, out int value)
 		{
-			// Next token is the property value to set
 			parser.SkipWhitespace(true);
 			string strvalue = parser.ReadToken();
 			if(!string.IsNullOrEmpty(strvalue))
 			{
-				// Try parsing as value
 				if(!int.TryParse(strvalue, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
 				{
 					parser.ReportError("Expected integral value for property \"" + propertyname + "\"");
 					return false;
 				}
 
-				// Success
 				return true;
 			}
 
-			// Can't find the property value!
 			parser.ReportError("Expected a value for property \"" + propertyname + "\"");
 			value = 0;
 			return false;
 		}
 
-		// This makes a HighResImage texture for this texture
 		internal TEXTURESImage MakeImage()
 		{
-			// Determine scale for texture
 			float scalex = ((xscale == 0.0f) ? General.Map.Config.DefaultTextureScale : 1f / xscale);
 			float scaley = ((yscale == 0.0f) ? General.Map.Config.DefaultTextureScale : 1f / yscale);
 
-			// Make texture
 			TEXTURESImage tex = new TEXTURESImage(name, virtualpath, width, height, xoffset, yoffset, scalex, scaley, worldpanning, texturenamespace, optional, nulltexture);
 
-			// Add patches
-			foreach(PatchStructure p in patches) tex.AddPatch(new TexturePatch(p));//mxd
+			foreach(PatchStructure p in patches) tex.AddPatch(new TexturePatch(p));
 			
 			return tex;
 		}

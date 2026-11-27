@@ -22,7 +22,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			CodeImp.DoomBuilder.General.ApplyDataGridViewFix(dataGridView);
 			this.mode = mode;
 
-			//apply window size and location
 			if(!size.IsEmpty && !location.IsEmpty) 
 			{
 				this.StartPosition = FormStartPosition.Manual;
@@ -37,7 +36,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			this.selection = selection;
 
-			//get thing types
 			Dictionary<int, int> thingcounts = new Dictionary<int, int>();
 			Dictionary<int, string> thingtitles = new Dictionary<int, string>();
 
@@ -55,14 +53,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//add data
 			foreach(KeyValuePair<int, int> group in thingcounts) 
 			{
 				DataGridViewRow row = new DataGridViewRow();
 
-				row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Key }); //type
-				row.Cells.Add(new DataGridViewTextBoxCell { Value = thingtitles[group.Key] }); //title
-				row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Value }); //count
+				row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Key });
+				row.Cells.Add(new DataGridViewTextBoxCell { Value = thingtitles[group.Key] });
+				row.Cells.Add(new DataGridViewTextBoxCell { Value = group.Value });
 
 				dataGridView.Rows.Add(row);
 			}
@@ -72,13 +69,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void apply_Click(object sender, EventArgs e) 
 		{
-			//get selected types
 			List<int> selectedtypes = new List<int>();
 
 			foreach(DataGridViewRow row in dataGridView.Rows)
 				if(row.Selected) selectedtypes.Add((int)row.Cells[0].Value);
 
-			//apply selection
 			if(selectedtypes.Count > 0) 
 			{
 				foreach(Thing t in selection) 
@@ -86,7 +81,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(!selectedtypes.Contains(t.Type)) t.Selected = false;
 				}
 
-				//update display
 				mode.UpdateSelectionInfo();
 				General.Interface.RedrawDisplay();
 			}

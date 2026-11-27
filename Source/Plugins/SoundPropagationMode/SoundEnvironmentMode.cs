@@ -33,13 +33,13 @@ using CodeImp.DoomBuilder.Windows;
 namespace CodeImp.DoomBuilder.SoundPropagationMode
 {
 	[EditMode(DisplayName = "Sound Environment Mode",
-			  SwitchAction = "soundenvironmentmode",		// Action name used to switch to this mode
-			  ButtonImage = "ZDoomSoundEnvironment.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 502,	// Position of the button (lower is more to the left)
+			  SwitchAction = "soundenvironmentmode",
+			  ButtonImage = "ZDoomSoundEnvironment.png",
+			  ButtonOrder = int.MinValue + 502,
 			  ButtonGroup = "000_editing",
 			  UseByDefault = true,
 			  SafeStartMode = false,
-			  SupportedMapFormats = new[] { "UniversalMapSetIO" }, //mxd
+			  SupportedMapFormats = new[] { "UniversalMapSetIO" },
 			  RequiredMapFeatures = new[] { "SoundSupport" },
 			  Volatile = false)]
 
@@ -47,20 +47,17 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 	{
 		#region ================== Variables
 
-		// Highlighted item
 		private Sector highlighted;
 		private SoundEnvironment highlightedsoundenvironment;
-		private SoundEnvironment oldhighlightedsoundenvironment; //mxd
-		private Linedef highlightedline; //mxd
-		private Thing highlightedthing; //mxd
+		private SoundEnvironment oldhighlightedsoundenvironment;
+		private Linedef highlightedline;
+		private Thing highlightedthing;
 
-		// Interface
 		private static SoundEnvironmentPanel panel;
 		private Docker docker;
 
 		private BackgroundWorker worker;
 
-		// The blockmap makes is used to make finding lines faster
 		BlockMap<BlockEntry> blockmap;
 
 		#endregion
@@ -68,20 +65,17 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		#region ================== Properties
 
 		public override object HighlightedObject { get { return highlighted; } }
-		internal const string ZoneBoundaryFlag = "zoneboundary"; //mxd
-		internal static SoundEnvironmentPanel SoundEnvironmentPanel { get { return panel; } } //mxd
+		internal const string ZoneBoundaryFlag = "zoneboundary";
+		internal static SoundEnvironmentPanel SoundEnvironmentPanel { get { return panel; } }
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -90,14 +84,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 		#region ================== Methods
 
-		// This highlights a new item
 		private void Highlight(Sector s)
 		{
-			// Set new highlight
 			highlighted = s;
 			highlightedsoundenvironment = null;
 
-			// Only crawl through the sound environments if they are not being updated
 			if(!worker.IsBusy && highlighted != null)
 			{
 				foreach(SoundEnvironment se in BuilderPlug.Me.SoundEnvironments)
@@ -119,7 +110,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 			panel.SoundEnvironments.Nodes.Clear();
 
-			// Only update if map has changed or the sound environments were never updated at all (i.e. first time engaging this mode)
 			if((General.Map.IsChanged || !BuilderPlug.Me.SoundEnvironmentIsUpdated) && !worker.IsBusy) 
 			{
 				General.Interface.DisplayStatus(StatusType.Busy, "Updating sound environments");
@@ -127,19 +117,19 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			} 
 			else if(!worker.IsBusy) 
 			{
-				panel.BeginUpdate(); //mxd
+				panel.BeginUpdate();
 				
 				foreach(SoundEnvironment se in BuilderPlug.Me.SoundEnvironments)
 					panel.AddSoundEnvironment(se);
 
-				panel.EndUpdate(); //mxd
+				panel.EndUpdate();
 			}
 		}
 
-		/// <summary>
-		/// Create a blockmap containing linedefs. This is used to speed up determining the closest line
-		/// to the mouse cursor
-		/// </summary>
+		
+
+
+
 		private void CreateBlockmap()
 		{
 			RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
@@ -156,16 +146,13 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			General.ShowHelp("gzdb/features/classic_modes/mode_soundenvironment.html");
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 
-			// Return to this mode
 			General.Editing.ChangeMode(new SoundEnvironmentMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
@@ -186,7 +173,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			worker.ProgressChanged += worker_ProgressChanged;
 			worker.RunWorkerCompleted += worker_RunWorkerCompleted;
 
-			// Create the blockmap
 			CreateBlockmap();
 
 			UpdateData();
@@ -200,22 +186,18 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			renderer.SetPresentation(presentation);
 		}
 
-		//mxd. If a linedef is highlighted, toggle the sound blocking flag, if a sound environment is clicked, select it in the tree view
 		protected override void OnSelectEnd() 
 		{
 			if(highlightedline != null)
 			{
-				// Make undo
 				General.Map.UndoRedo.CreateUndo("Toggle Sound Zone Boundary");
 
-				// Toggle flag
 				highlightedline.SetFlag(ZoneBoundaryFlag, !highlightedline.IsFlagSet(ZoneBoundaryFlag));
 
-				// Update
 				UpdateData();
 				General.Interface.RedrawDisplay();
 			}
-			else //mxd
+			else
 			{
 				panel.SelectSoundEnvironment(highlightedsoundenvironment);
 			}
@@ -228,10 +210,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			editpressed = true;
 		}
 
-		//mxd. Show Reverb selector dialog or add a new sound environment thing
 		protected override void OnEditEnd()
 		{
-			// Edit pressed in this mode?
 			if (!editpressed)
 				return;
 
@@ -240,13 +220,10 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				ReverbsPickerForm form = new ReverbsPickerForm(highlightedthing);
 				if(form.ShowDialog((Form) General.Interface) == DialogResult.OK)
 				{
-					// Make undo
 					General.Map.UndoRedo.CreateUndo("Change Sound Environment Settings");
 
-					// Apply changes
 					form.ApplyTo(highlightedthing);
 
-					// Update
 					UpdateData();
 					General.Interface.RedrawDisplay();
 				}
@@ -257,28 +234,22 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			}
 		}
 
-		//mxd
 		public override void OnUndoEnd()
 		{
 			base.OnUndoEnd();
 
-			// Recreate the blockmap
 			CreateBlockmap();
 
-			// Update
 			UpdateData();
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		public override void OnRedoEnd()
 		{
 			base.OnRedoEnd();
 
-			// Recreate the blockmap
 			CreateBlockmap();
 
-			// Update
 			UpdateData();
 			General.Interface.RedrawDisplay();
 		}
@@ -287,9 +258,9 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		{
 			if(e.Cancelled) return;
 
-			panel.HighlightSoundEnvironment(highlightedsoundenvironment); //mxd. Expand highlighted node in the treeview
+			panel.HighlightSoundEnvironment(highlightedsoundenvironment);
 			General.Interface.DisplayStatus(StatusType.Ready, "Finished updating sound environments");
-			General.Interface.RedrawDisplay(); //mxd
+			General.Interface.RedrawDisplay();
 		}
 
 		private void worker_ProgressChanged(object sender, ProgressChangedEventArgs e)
@@ -300,7 +271,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			General.Interface.RedrawDisplay();
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
@@ -309,26 +279,20 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			worker.Dispose();
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ColorConfiguration);
 			General.Interface.RemoveDocker(docker);
-			panel.Dispose(); //mxd
-			panel = null; //mxd
+			panel.Dispose();
+			panel = null;
 
-			// Hide highlight info
 			General.Interface.HideInfo();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			if(BuilderPlug.Me.DataIsDirty) UpdateData();
 
 			renderer.RedrawSurface();
 
-			// Render lines and vertices
 			if (renderer.StartPlotter(true))
 			{
-				// Plot lines by hand, so that no coloring (line specials, 3D floors etc.) distracts from
-				// the sound environments. Also don't draw the line's normal. They are not needed here anyway
-				// and can make it harder to see the sound environment colors
 				foreach(Linedef ld in General.Map.Map.Linedefs)
 				{
 					PixelColor c;
@@ -341,8 +305,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					renderer.PlotLine(ld.Start.Position, ld.End.Position, c, BuilderPlug.LINE_LENGTH_SCALER);
 				}
 
-				// Since there will usually be way less blocking linedefs than total linedefs, it's presumably
-				// faster to draw them on their own instead of checking if each linedef is in BlockingLinedefs
 				lock(BuilderPlug.Me.BlockingLinedefs)
 				{
 					foreach(Linedef ld in BuilderPlug.Me.BlockingLinedefs)
@@ -351,7 +313,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				//mxd. Render highlighted line
 				if(highlightedline != null) 
 				{
 					renderer.PlotLine(highlightedline.Start.Position, highlightedline.End.Position, General.Colors.Highlight, BuilderPlug.LINE_LENGTH_SCALER);
@@ -360,11 +321,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
-				// Multiply by 0.5 because in none-Things Mode the things layer has an alpha value of 0.5, but we want to render
-				// the sound enviroment things with full alpha, and other things like in the other modes
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha * 0.5f);
 				renderer.RenderThingSet(General.Map.ThingsFilter.VisibleThings, General.Settings.ActiveThingsAlpha * 0.5f);
 
@@ -385,14 +343,12 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				//mxd. Render highlighted thing
 				if(highlightedthing != null) 
 					renderer.RenderThing(highlightedthing, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 
 				renderer.Finish();
 			}
 
-			// Render overlay geometry (sectors)
 			if(BuilderPlug.Me.OverlayGeometry != null)
 			{
 				lock(BuilderPlug.Me.OverlayGeometry)
@@ -401,7 +357,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					{
 						renderer.RenderGeometry(BuilderPlug.Me.OverlayGeometry, null, true);
 						
-						//mxd. Render highlighted sound environment
 						if(General.Settings.UseHighlight && highlightedsoundenvironment != null)
 							renderer.RenderHighlight(highlightedsoundenvironment.SectorsGeometry, General.Colors.Highlight.WithAlpha(128).ToInt());
 
@@ -413,63 +368,49 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			renderer.Present();
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
-			// Not holding any buttons?
 			if(e.Button == MouseButtons.None)
 			{
 				General.Interface.SetCursor(Cursors.Default);
 
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedef(mousemappos);
 				if(l != null)
 				{
-					// Check on which side of the linedef the mouse is
 					double side = l.SideOfLine(mousemappos);
 					if(side > 0)
 					{
-						// Is there a sidedef here?
 						if(l.Back != null)
 						{
-							// Highlight if not the same
 							if(l.Back.Sector != highlighted) Highlight(l.Back.Sector);
 						}
 						else if(highlighted != null)
 						{
-							// Highlight nothing
 							Highlight(null);
 						}
 					}
 					else
 					{
-						// Is there a sidedef here?
 						if(l.Front != null)
 						{
-							// Highlight if not the same
 							if(l.Front.Sector != highlighted) Highlight(l.Front.Sector);
 						}
 						else if(highlighted != null)
 						{
-							// Highlight nothing
 							Highlight(null);
 						}
 					}
 				}
 				else if(highlighted != null)
 				{
-					// Highlight nothing
 					Highlight(null);
 				}
 
-				//mxd. Find the nearest linedef within default highlight range
 				l = General.Map.Map.NearestLinedefRange(mousemappos, 20 / renderer.Scale);
-				//mxd. We are not interested in single-sided lines, unless they have zoneboundary flag...
 				if(l != null && ((l.Front == null || l.Back == null) && !l.IsFlagSet(ZoneBoundaryFlag))) l = null;
 
-				//mxd. Set as highlighted
 				bool redrawrequired = false;
 				if(highlightedline != l) 
 				{
@@ -477,14 +418,12 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					redrawrequired = true;
 				}
 
-				//mxd. Highlighted environment changed?
 				if(oldhighlightedsoundenvironment != highlightedsoundenvironment)
 				{
 					oldhighlightedsoundenvironment = highlightedsoundenvironment;
 					redrawrequired = true;
 				}
 
-				//mxd. Find the nearest thing within default highlight range
 				if(highlightedline == null && highlightedsoundenvironment != null)
 				{
 					Thing t = MapSet.NearestThingSquareRange(highlightedsoundenvironment.Things, mousemappos, 10 / renderer.Scale);
@@ -500,10 +439,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					redrawrequired = true;
 				}
 
-				//mxd
 				if(redrawrequired)
 				{
-					// Show highlight info
 					if(highlightedline != null && !highlightedline.IsDisposed)
 						General.Interface.ShowLinedefInfo(highlightedline);
 					else if(highlighted != null && !highlighted.IsDisposed)
@@ -511,22 +448,18 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					else
 						General.Interface.HideInfo();
 
-					// Redraw display
 					General.Interface.RedrawDisplay();
 				}
 			}
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(null);
 		}
 
-		//mxd
 		private void PanelOnOnShowWarningsOnlyChanged(object sender, EventArgs eventArgs)
 		{
 			UpdateData();
@@ -546,14 +479,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			}
 		}
 
-		// This creates a new thing at the mouse position
 		[BeginAction("insertitem", BaseAction = true)]
 		public void InsertThing()
 		{
-			// Mouse in window?
 			if(mouseinside) 
 			{
-				// Check the boundaries
 				if(mousemappos.x < General.Map.Config.LeftBoundary || mousemappos.x > General.Map.Config.RightBoundary ||
 				   mousemappos.y > General.Map.Config.TopBoundary || mousemappos.y < General.Map.Config.BottomBoundary)
 				{
@@ -561,10 +491,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					return;
 				}
 				
-				// Create undo
 				General.Map.UndoRedo.CreateUndo("Insert sound environment thing");
 				
-				// Create thing
 				Thing t = General.Map.Map.CreateThing();
 				if(t == null)
 				{
@@ -576,22 +504,17 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				t.Move(mousemappos);
 				t.UpdateConfiguration();
 
-				// Update things filter so that it includes this thing
 				General.Map.ThingsFilter.Update();
 
-				// Snap to grid enabled?
 				if(General.Interface.SnapToGrid)
 				{
-					// Snap to grid
 					t.SnapToGrid();
 				}
 				else
 				{
-					// Snap to map format accuracy
 					t.SnapToAccuracy();
 				}
 
-				// Add to current sound environment
 				if(highlightedsoundenvironment != null) 
 				{
 					lock(highlightedsoundenvironment) 
@@ -600,20 +523,16 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				// Edit the thing
 				highlightedthing = t;
-				General.Interface.RedrawDisplay(); // Redraw screen
+				General.Interface.RedrawDisplay();
 				OnEditEnd();
 
 				General.Interface.DisplayStatus(StatusType.Action, "Inserted a new sound environment thing.");
 
-				// Update things filter
 				General.Map.ThingsFilter.Update();
 
-				// Update sound environments
 				UpdateData();
 
-				// Redraw screen again
 				General.Interface.RedrawDisplay();
 			}
 		}
@@ -621,14 +540,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		[BeginAction("deleteitem", BaseAction = true)]
 		public void DeleteItem() 
 		{
-			// Anything to do?
 			if(highlightedthing == null) return;
 
-			// Make undo
 			General.Map.UndoRedo.CreateUndo("Delete sound environment thing");
 			General.Interface.DisplayStatus(StatusType.Action, "Deleted a sound environment thing.");
 
-			// Remove from current sound environment
 			if(highlightedsoundenvironment != null && highlightedsoundenvironment.Things.Contains(highlightedthing))
 			{
 				lock(highlightedsoundenvironment)
@@ -637,24 +553,19 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 			}
 
-			// Dispose highlighted thing
 			General.Map.Map.BeginAddRemove();
 			highlightedthing.Dispose();
 			highlightedthing = null;
 			General.Map.Map.EndAddRemove();
 
-			// Update cache values
 			General.Map.IsChanged = true;
 			General.Map.ThingsFilter.Update();
 
-			// Update sound environments
 			UpdateData();
 
-			// Invoke a new mousemove so that the highlighted item updates
 			highlightedsoundenvironment = null;
 			OnMouseMove(new MouseEventArgs(MouseButtons.None, 0, (int)mousepos.x, (int)mousepos.y, 0));
 
-			// Redraw screen
 			General.Interface.RedrawDisplay();
 		}
 

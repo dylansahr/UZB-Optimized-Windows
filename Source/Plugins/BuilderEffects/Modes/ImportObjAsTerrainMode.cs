@@ -76,7 +76,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			base.OnEngage();
 			General.Map.Map.ClearAllSelected();
 
-			//show interface
 			if(form.ShowDialog() == DialogResult.OK && File.Exists(form.FilePath)) 
 			{
 				OnAccept();
@@ -92,45 +91,35 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			Cursor.Current = Cursors.AppStarting;
 			General.Interface.DisplayStatus(StatusType.Busy, "Creating geometry...");
 
-			// Collections! Everyone loves them!
 			List<Vector3D> verts = new List<Vector3D>(12);
 			List<Face> faces = new List<Face>(4);
 			int minZ = int.MaxValue;
 			int maxZ = int.MinValue;
 
-			// Read .obj, create and select sectors 
 			if(!ReadGeometry(form.FilePath, form.ObjScale, form.UpAxis, verts, faces, ref minZ, ref maxZ) || !CreateGeometry(verts, faces, maxZ + (maxZ - minZ)/2)) 
 			{
-				// Fial!
 				Cursor.Current = Cursors.Default;
 
-				// Return to base mode
 				General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 				return;
 			}
 			
-			// Update caches
 			General.Map.Map.SnapAllToAccuracy();
 			General.Map.Map.UpdateConfiguration();
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 
-			// Update things filter so that it includes added things
 			if(form.UseVertexHeights && !General.Map.UDMF) General.Map.ThingsFilter.Update();
 
-			// Done
 			Cursor.Current = Cursors.Default;
 
-			// Switch to Edit Selection mode
 			General.Editing.ChangeMode("EditSelectionMode", true);
 		}
 
 		public override void OnCancel() 
 		{
-			// Cancel base class
 			base.OnCancel();
 
-			// Return to base mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
@@ -149,7 +138,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			
 			MapSet map = General.Map.Map;
 			
-			// Capacity checks
 			int totalverts = map.Vertices.Count + verts.Count;
 			int totalsides = map.Sidedefs.Count + faces.Count * 6;
 			int totallines = map.Linedefs.Count + faces.Count * 3;
@@ -157,7 +145,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			int totalthings = 0;
 			if(form.UseVertexHeights && !General.Map.UDMF) 
 			{
-				// We'll use vertex height things in non-udmf maps, if such things are defined in Game Configuration
 				totalthings = map.Things.Count + verts.Count;
 			}
 
@@ -197,28 +184,23 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				return false;
 			}
 			
-			//make undo
 			General.Map.UndoRedo.CreateUndo("Import Terrain");
 
-			//prepare mapset
 			List<Linedef> newlines = new List<Linedef>();
 			map.BeginAddRemove();
 			map.SetCapacity(totalverts, totallines, totalsides, totalsectors, totalthings);
 
-			//terrain has many faces... let's create them
 			Dictionary<Vector3D, Vertex> newverts = new Dictionary<Vector3D, Vertex>();
 			foreach(Face face in faces)
 			{
-				// Create sector
 				Sector s = map.CreateSector();
 				s.Selected = true;
 				s.FloorHeight = (int)Math.Round((face.V1.z + face.V2.z + face.V3.z) / 3);
 				s.CeilHeight = maxZ;
-				s.Brightness = General.Settings.DefaultBrightness; //todo: allow user to change this
+				s.Brightness = General.Settings.DefaultBrightness;
 				s.SetCeilTexture(General.Map.Config.SkyFlatName);
-				s.SetFloorTexture(General.Map.Options.DefaultFloorTexture); //todo: allow user to change this
+				s.SetFloorTexture(General.Map.Options.DefaultFloorTexture);
 
-				// And linedefs
 				Linedef newline = GetLine(newverts, s, face.V1, face.V2);
 				if(newline != null) newlines.Add(newline);
 
@@ -231,7 +213,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				s.UpdateCache();
 			}
 
-			// Add slope things
 			if(form.UseVertexHeights && !General.Map.UDMF) 
 			{
 				foreach(Vector3D pos in newverts.Keys) 
@@ -244,7 +225,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//update new lines
 			foreach(Linedef l in newlines) l.ApplySidedFlags();
 
 			map.EndAddRemove();
@@ -255,11 +235,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			Linedef line = null;
 
-			//get start and end verts
 			Vertex start = GetVertex(verts, v1);
 			Vertex end = GetVertex(verts, v2);
 
-			//check if the line is already created
 			foreach(Linedef l in start.Linedefs)
 			{
 				if(l.End == end || l.Start == end) 
@@ -269,18 +247,15 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//create a new line?
 			Sidedef side;
 			if(line == null) 
 			{
 				line = General.Map.Map.CreateLinedef(start, end);
 
-				//create front sidedef and attach sector to it
 				side = General.Map.Map.CreateSidedef(line, true, sector);
 			} 
 			else 
 			{
-				//create back sidedef and attach sector to it
 				side = General.Map.Map.CreateSidedef(line, false, sector);
 			}
 
@@ -291,10 +266,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private Vertex GetVertex(Dictionary<Vector3D, Vertex> verts, Vector3D pos) 
 		{
-			//already there?
 			if(verts.ContainsKey(pos)) return verts[pos];
 			
-			//make a new one
 			Vertex v = General.Map.Map.CreateVertex(pos);
 			if(form.UseVertexHeights) v.ZFloor = pos.z;
 			verts.Add(pos, v);
@@ -330,7 +303,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 							return false;
 						}
 
-						//apply up axis
 						int px, py, pz;
 						switch(axis) 
 						{
@@ -352,7 +324,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 								pz = (int)Math.Round(x * scale);
 								break;
 
-							default: //same as UpAxis.Y
+							default:
 								px = (int)Math.Round(x * scale);
 								py = (int)Math.Round(-z * scale);
 								pz = (int)Math.Round(y * scale);
@@ -374,15 +346,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 							return false;
 						}
 
-						//.obj vertex indices are 1-based
 						int v1 = ReadVertexIndex(parts[1]) - 1;
 						int v2 = ReadVertexIndex(parts[2]) - 1;
 						int v3 = ReadVertexIndex(parts[3]) - 1;
 
-						// Skip face if vertex indexes match
 						if(verts[v1] == verts[v2] || verts[v1] == verts[v3] || verts[v2] == verts[v3]) continue;
 
-						// Skip face if it's vertical
 						Plane p = new Plane(verts[v1], verts[v2], verts[v3], true);
 						if((float)Math.Round(p.Normal.GetAngleZ(), 3) == picoarse) continue;
 

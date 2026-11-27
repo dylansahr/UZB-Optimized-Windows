@@ -47,7 +47,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			string str = GetPropertyValueString(propname, valueindex, string.Empty, false);
 
-			// It can be negative...
 			if(str == "-" && Properties.Count > valueindex + 1)
 				str += GetPropertyValueString(propname, valueindex + 1, String.Empty, false);
 
@@ -59,7 +58,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			string str = GetPropertyValueString(propname, valueindex, string.Empty, false);
 
-			// It can be negative...
 			if(str == "-" && Properties.Count > valueindex + 1)
 				str += GetPropertyValueString(propname, valueindex + 1, string.Empty, false);
 

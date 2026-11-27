@@ -46,10 +46,8 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Variables
 
-		// Buttons
 		private RadioButton[] buttons;
 		
-		// Result
 		private int angle;
 		private bool settingangle;
 		
@@ -63,13 +61,10 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public AngleControl()
 		{
-			// Initialize
 			InitializeComponent();
 
-			// Make array from buttons
 			buttons = new RadioButton[8];
 			buttons[0] = button0;
 			buttons[1] = button1;
@@ -85,7 +80,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		#region ================== Interface
 
-		// Redraw the control
 		private void AngleControl_Paint(object sender, PaintEventArgs e)
 		{
 			double rad = Angle2D.DegToRad(angle);
@@ -106,21 +100,18 @@ namespace CodeImp.DoomBuilder.Controls
 			{
 				e.Graphics.DrawLine(linepen, start, start);
 			}
-			linepen.Dispose(); //mxd
+			linepen.Dispose();
 		}
 		
 		#endregion
 
 		#region ================== Control
 
-		// This sets an angle manually
 		private void SetAngle(int newangle, bool changebuttons)
 		{
-			// Normalize and apply angle
 			bool changed = (newangle != angle);
 			angle = newangle;
 			
-			// Check if it matches an angle from the buttons
 			if(changebuttons)
 			{
 				settingangle = true;
@@ -129,23 +120,18 @@ namespace CodeImp.DoomBuilder.Controls
 				settingangle = false;
 			}
 			
-			// Redraw
 			this.Invalidate();
 			
-			// Raise event
 			if((ValueChanged != null) && changed) ValueChanged(this, EventArgs.Empty);
 		}
 		
-		// When checked state of a button changes
 		private void button_CheckedChanged(object sender, EventArgs e)
 		{
 			if(!settingangle)
 			{
-				// Check if we can get the angle from one of the buttons
 				for(int i = 0; i < 8; i++)
 					if(buttons[i].Checked) SetAngle(i * 45, false);
 
-				// Raise event
 				if(ButtonClicked != null) ButtonClicked(this, EventArgs.Empty);
 			}
 		}

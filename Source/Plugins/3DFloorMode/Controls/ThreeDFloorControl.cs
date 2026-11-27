@@ -24,7 +24,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		public List<int> CheckedSectors { get { return checkedsectors; } }
 		public bool Used { get { return used; } set { used = value; } }
 
-		// Create the control from an existing linedef
 		public ThreeDFloorHelperControl(ThreeDFloor threeDFloor)
 		{
 			InitializeComponent();
@@ -36,13 +35,11 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			Update(threeDFloor);
 		}
 
-		// Create a duplicate of the given control
 		public ThreeDFloorHelperControl(ThreeDFloorHelperControl ctrl) : this()
 		{
 			Update(ctrl);
 		}
 
-		// Create a blank control for a new 3D floor
 		public ThreeDFloorHelperControl()
 		{
 			InitializeComponent();
@@ -81,7 +78,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 			for (int i = 0; i < checkedListBoxSectors.Items.Count; i++)
 				checkedListBoxSectors.SetItemChecked(i, true);
 
-			//When creating a NEW 3d sector, find information about what is selected to populate the defaults
 			int FloorHeight = int.MinValue;
 			int SectorDarkest = int.MaxValue;
 			foreach (Sector s in BuilderPlug.TDFEW.SelectedSectors)
@@ -92,7 +88,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 					SectorDarkest = s.Brightness;
 			}
 
-			//set the floor height to match the lowest sector selected, then offset the height by the configured default
 			if (FloorHeight != int.MinValue)
 			{
 				int DefaultHeight = General.Settings.DefaultCeilingHeight - General.Settings.DefaultFloorHeight;
@@ -100,7 +95,6 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				sectorCeilingHeight.Text = (FloorHeight + DefaultHeight).ToString();
 			}
 
-			//set the brightness to match the darkest of all the selected sectors by default
 			if (SectorDarkest != int.MaxValue) {
 				sectorBrightness.Text = SectorDarkest.ToString();
 			} else {
@@ -314,24 +308,24 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 		private void ThreeDFloorHelperControl_Paint(object sender, PaintEventArgs e)
 		{
-			Color c = Color.FromArgb(0, 192, 0); //  Color.FromArgb(255, Color.Green);
+			Color c = Color.FromArgb(0, 192, 0);
 
 			if (isnew)
 				ControlPaint.DrawBorder(
 					e.Graphics,
 					this.ClientRectangle,
-					c, // leftColor
-					5, // leftWidth
-					ButtonBorderStyle.Solid, // leftStyle
-					c, // topColor
-					0, // topWidth
-					ButtonBorderStyle.None, // topStyle
-					c, // rightColor
-					0, // rightWidth
-					ButtonBorderStyle.None, // rightStyle
-					c, // bottomColor
-					0, // bottomWidth
-					ButtonBorderStyle.None // bottomStyle
+					c,
+					5,
+					ButtonBorderStyle.Solid,
+					c,
+					0,
+					ButtonBorderStyle.None,
+					c,
+					0,
+					ButtonBorderStyle.None,
+					c,
+					0,
+					ButtonBorderStyle.None
 				);
 		}
 

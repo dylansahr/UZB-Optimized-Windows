@@ -56,28 +56,23 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		internal CompilerInfo(string filename, string name, string path, Configuration cfg)
 		{
 			General.WriteLogLine("Registered compiler configuration \"" + name + "\" from \"" + filename + "\"");
 			
-			// Initialize
 			this.filename = filename;
 			this.path = path;
 			this.name = name;
-			this.files = new HashSet<string>(StringComparer.OrdinalIgnoreCase); //mxd. List -> HashSet
+			this.files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			
-			// Read program file and interface
 			this.programfile = cfg.ReadSetting("compilers." + name + ".program", "");
 			this.programinterface = cfg.ReadSetting("compilers." + name + ".interface", "");
 			
-			// Make list of files required
 			IDictionary cfgfiles = cfg.ReadSetting("compilers." + name, new Hashtable());
 			foreach(DictionaryEntry de in cfgfiles)
 			{
 				if(de.Key.ToString() != "interface" && de.Key.ToString() != "program")
 				{
-                    //mxd
                     string include = de.Value.ToString().Replace('\\', '/');
                     if (files.Contains(include))
 						General.ErrorLogger.Add(ErrorType.Warning, "Include file \"" + de.Value + "\" is double defined in \"" + name + "\" compiler configuration");
@@ -91,7 +86,6 @@ namespace CodeImp.DoomBuilder.Config
 		
 		#region ================== Methods
 		
-		// This creates the actual compiler interface
 		internal Compiler Create()
 		{
 			return Compiler.Create(this);

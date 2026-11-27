@@ -13,18 +13,13 @@
             string offsetstr = "";
             int cindex = 0;
 
-            // This is a bitch to parse because for some bizarre reason someone thought it
-            // was funny to allow quotes here. Read the whole line and start parsing this manually.
             string line = parser.ReadLine();
 
-            // Skip whitespace
             while ((cindex < line.Length) && ((line[cindex] == ' ') || (line[cindex] == '\t')))
                 cindex++;
 
-            // Parse first target
             while ((cindex < line.Length) && (line[cindex] != ':'))
             {
-                // When a comment is reached, we're done here
                 if (line[cindex] == '/')
                 {
                     if ((cindex + 1 < line.Length) && ((line[cindex + 1] == '/') || (line[cindex + 1] == '*')))
@@ -34,11 +29,9 @@
                     }
                 }
 
-                // Whitespace ends the string
                 if ((line[cindex] == ' ') || (line[cindex] == '\t'))
                     break;
 
-                // + sign indicates offset start
                 if (line[cindex] == '+')
                 {
                     cindex++;
@@ -46,7 +39,6 @@
                     break;
                 }
 
-                // Ignore quotes
                 if (line[cindex] != '"')
                     firsttarget += line[cindex];
 
@@ -55,14 +47,11 @@
 
             if (!commentreached && !offsetreached)
             {
-                // Skip whitespace
                 while ((cindex < line.Length) && ((line[cindex] == ' ') || (line[cindex] == '\t')))
                     cindex++;
 
-                // Parse second target
                 while (cindex < line.Length)
                 {
-                    // When a comment is reached, we're done here
                     if (line[cindex] == '/')
                     {
                         if ((cindex + 1 < line.Length) && ((line[cindex + 1] == '/') || (line[cindex + 1] == '*')))
@@ -72,11 +61,9 @@
                         }
                     }
 
-                    // Whitespace ends the string
                     if ((line[cindex] == ' ') || (line[cindex] == '\t'))
                         break;
 
-                    // + sign indicates offset start
                     if (line[cindex] == '+')
                     {
                         cindex++;
@@ -84,7 +71,6 @@
                         break;
                     }
 
-                    // Ignore quotes and semicolons
                     if ((line[cindex] != '"') && (line[cindex] != ':'))
                         secondtarget += line[cindex];
 
@@ -92,10 +78,8 @@
                 }
             }
 
-            // Try to find the offset if we still haven't found it yet
             if (!offsetreached)
             {
-                // Skip whitespace
                 while ((cindex < line.Length) && ((line[cindex] == ' ') || (line[cindex] == '\t')))
                     cindex++;
 
@@ -108,10 +92,8 @@
 
             if (offsetreached)
             {
-                // Parse offset
                 while (cindex < line.Length)
                 {
-                    // When a comment is reached, we're done here
                     if (line[cindex] == '/')
                     {
                         if ((cindex + 1 < line.Length) && ((line[cindex + 1] == '/') || (line[cindex + 1] == '*')))
@@ -121,11 +103,9 @@
                         }
                     }
 
-                    // Whitespace ends the string
                     if ((line[cindex] == ' ') || (line[cindex] == '\t'))
                         break;
 
-                    // Ignore quotes and semicolons
                     if ((line[cindex] != '"') && (line[cindex] != ':'))
                         offsetstr += line[cindex];
 
@@ -133,19 +113,14 @@
                 }
             }
 
-            // We should now have a first target, optionally a second target and optionally a sprite offset
 
-            // Check if we don't have the class specified
             if (string.IsNullOrEmpty(secondtarget))
             {
-                // First target is the state to go to
                 classname = actor.ClassName;
                 statename = firsttarget.ToLowerInvariant().Trim();
             }
             else
             {
-                // First target is the base class to use
-                // Second target is the state to go to
                 classname = firsttarget.ToLowerInvariant().Trim();
                 statename = secondtarget.ToLowerInvariant().Trim();
             }

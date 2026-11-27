@@ -26,15 +26,13 @@
 #define __gltypes_h_
 #define __gl_ATI_h_
 
-/* BEGINNING OF MANUAL CHANGES, DO NOT REMOVE! */
 #ifndef APIENTRY
 	#if defined(_WIN32)
-		//#include <windows.h>
 		#define APIENTRY __stdcall
 	#else
 		#define APIENTRY
 	#endif
-#endif /*APIENTRY*/
+#endif
 
 #ifndef CODEGEN_FUNCPTR
 	#define CODEGEN_REMOVE_FUNCPTR
@@ -43,19 +41,18 @@
 	#else
 		#define CODEGEN_FUNCPTR
 	#endif
-#endif /*CODEGEN_FUNCPTR*/
+#endif
 
 #ifndef GLAPI
 	#define GLAPI extern
 #endif
-/* END OF MANUAL CHANGES, DO NOT REMOVE! */
 
 
 #ifndef GL_LOAD_GEN_BASIC_OPENGL_TYPEDEFS
 #define GL_LOAD_GEN_BASIC_OPENGL_TYPEDEFS
 
 
-#endif /*GL_LOAD_GEN_BASIC_OPENGL_TYPEDEFS*/
+#endif
 
 
 #include <stddef.h>
@@ -105,7 +102,7 @@ typedef unsigned int GLhandleARB;
 
 #ifdef __cplusplus
 extern "C" {
-#endif /*__cplusplus*/
+#endif
 
 extern int ogl_ext_ARB_buffer_storage;
 extern int ogl_ext_ARB_shader_storage_buffer_object;
@@ -717,8 +714,6 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_SRC_ALPHA 0x0302
 #define GL_SRC_ALPHA_SATURATE 0x0308
 #define GL_SRC_COLOR 0x0300
-/*Copied GL_STACK_OVERFLOW From: KHR_debug*/
-/*Copied GL_STACK_UNDERFLOW From: KHR_debug*/
 #define GL_STENCIL 0x1802
 #define GL_STENCIL_BITS 0x0D57
 #define GL_STENCIL_BUFFER_BIT 0x00000400
@@ -799,7 +794,6 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_V3F 0x2A21
 #define GL_VENDOR 0x1F00
 #define GL_VERSION 0x1F02
-/*Copied GL_VERTEX_ARRAY From: KHR_debug*/
 #define GL_VERTEX_ARRAY_POINTER 0x808E
 #define GL_VERTEX_ARRAY_SIZE 0x807A
 #define GL_VERTEX_ARRAY_STRIDE 0x807C
@@ -1268,9 +1262,7 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_MAP_FLUSH_EXPLICIT_BIT 0x0010
 #define GL_MAP_INVALIDATE_BUFFER_BIT 0x0008
 #define GL_MAP_INVALIDATE_RANGE_BIT 0x0004
-/*Copied GL_MAP_READ_BIT From: ARB_buffer_storage*/
 #define GL_MAP_UNSYNCHRONIZED_BIT 0x0020
-/*Copied GL_MAP_WRITE_BIT From: ARB_buffer_storage*/
 #define GL_MAX_ARRAY_TEXTURE_LAYERS 0x88FF
 #define GL_MAX_CLIP_DISTANCES 0x0D32
 #define GL_MAX_COLOR_ATTACHMENTS 0x8CDF
@@ -1714,7 +1706,6 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_MAX_COMBINED_ATOMIC_COUNTERS 0x92D7
 #define GL_MAX_COMBINED_ATOMIC_COUNTER_BUFFERS 0x92D1
 #define GL_MAX_COMBINED_IMAGE_UNIFORMS 0x90CF
-/*Copied GL_MAX_COMBINED_IMAGE_UNITS_AND_FRAGMENT_OUTPUTS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_FRAGMENT_ATOMIC_COUNTERS 0x92D6
 #define GL_MAX_FRAGMENT_ATOMIC_COUNTER_BUFFERS 0x92D0
 #define GL_MAX_FRAGMENT_IMAGE_UNIFORMS 0x90CE
@@ -1775,7 +1766,6 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_COMPUTE_SHADER 0x90ED
 #define GL_AUTO_GENERATE_MIPMAP 0x8295
 #define GL_BLOCK_INDEX 0x92FD
-/*Copied GL_BUFFER From: KHR_debug*/
 #define GL_BUFFER_BINDING 0x9302
 #define GL_BUFFER_DATA_SIZE 0x9303
 #define GL_BUFFER_VARIABLE 0x92E5
@@ -1800,33 +1790,6 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_COMPUTE_SUBROUTINE_UNIFORM 0x92F3
 #define GL_COMPUTE_TEXTURE 0x82A0
 #define GL_COMPUTE_WORK_GROUP_SIZE 0x8267
-/*Copied GL_CONTEXT_FLAG_DEBUG_BIT From: KHR_debug*/
-/*Copied GL_DEBUG_CALLBACK_FUNCTION From: KHR_debug*/
-/*Copied GL_DEBUG_CALLBACK_USER_PARAM From: KHR_debug*/
-/*Copied GL_DEBUG_GROUP_STACK_DEPTH From: KHR_debug*/
-/*Copied GL_DEBUG_LOGGED_MESSAGES From: KHR_debug*/
-/*Copied GL_DEBUG_NEXT_LOGGED_MESSAGE_LENGTH From: KHR_debug*/
-/*Copied GL_DEBUG_OUTPUT From: KHR_debug*/
-/*Copied GL_DEBUG_OUTPUT_SYNCHRONOUS From: KHR_debug*/
-/*Copied GL_DEBUG_SEVERITY_HIGH From: KHR_debug*/
-/*Copied GL_DEBUG_SEVERITY_LOW From: KHR_debug*/
-/*Copied GL_DEBUG_SEVERITY_MEDIUM From: KHR_debug*/
-/*Copied GL_DEBUG_SEVERITY_NOTIFICATION From: KHR_debug*/
-/*Copied GL_DEBUG_SOURCE_API From: KHR_debug*/
-/*Copied GL_DEBUG_SOURCE_APPLICATION From: KHR_debug*/
-/*Copied GL_DEBUG_SOURCE_OTHER From: KHR_debug*/
-/*Copied GL_DEBUG_SOURCE_SHADER_COMPILER From: KHR_debug*/
-/*Copied GL_DEBUG_SOURCE_THIRD_PARTY From: KHR_debug*/
-/*Copied GL_DEBUG_SOURCE_WINDOW_SYSTEM From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_ERROR From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_MARKER From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_OTHER From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_PERFORMANCE From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_POP_GROUP From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_PORTABILITY From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_PUSH_GROUP From: KHR_debug*/
-/*Copied GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR From: KHR_debug*/
 #define GL_DEPTH_COMPONENTS 0x8284
 #define GL_DEPTH_RENDERABLE 0x8287
 #define GL_DEPTH_STENCIL_TEXTURE_MODE 0x90EA
@@ -1888,12 +1851,9 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_MATRIX_STRIDE 0x92FF
 #define GL_MAX_COMBINED_COMPUTE_UNIFORM_COMPONENTS 0x8266
 #define GL_MAX_COMBINED_DIMENSIONS 0x8282
-/*Copied GL_MAX_COMBINED_SHADER_OUTPUT_RESOURCES From: ARB_shader_storage_buffer_object*/
-/*Copied GL_MAX_COMBINED_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_COMPUTE_ATOMIC_COUNTERS 0x8265
 #define GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS 0x8264
 #define GL_MAX_COMPUTE_IMAGE_UNIFORMS 0x91BD
-/*Copied GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_COMPUTE_SHARED_MEMORY_SIZE 0x8262
 #define GL_MAX_COMPUTE_TEXTURE_IMAGE_UNITS 0x91BC
 #define GL_MAX_COMPUTE_UNIFORM_BLOCKS 0x91BB
@@ -1901,31 +1861,20 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_MAX_COMPUTE_WORK_GROUP_COUNT 0x91BE
 #define GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS 0x90EB
 #define GL_MAX_COMPUTE_WORK_GROUP_SIZE 0x91BF
-/*Copied GL_MAX_DEBUG_GROUP_STACK_DEPTH From: KHR_debug*/
-/*Copied GL_MAX_DEBUG_LOGGED_MESSAGES From: KHR_debug*/
-/*Copied GL_MAX_DEBUG_MESSAGE_LENGTH From: KHR_debug*/
 #define GL_MAX_DEPTH 0x8280
 #define GL_MAX_ELEMENT_INDEX 0x8D6B
-/*Copied GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_FRAMEBUFFER_HEIGHT 0x9316
 #define GL_MAX_FRAMEBUFFER_LAYERS 0x9317
 #define GL_MAX_FRAMEBUFFER_SAMPLES 0x9318
 #define GL_MAX_FRAMEBUFFER_WIDTH 0x9315
-/*Copied GL_MAX_GEOMETRY_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_HEIGHT 0x827F
-/*Copied GL_MAX_LABEL_LENGTH From: KHR_debug*/
 #define GL_MAX_LAYERS 0x8281
 #define GL_MAX_NAME_LENGTH 0x92F6
 #define GL_MAX_NUM_ACTIVE_VARIABLES 0x92F7
 #define GL_MAX_NUM_COMPATIBLE_SUBROUTINES 0x92F8
-/*Copied GL_MAX_SHADER_STORAGE_BLOCK_SIZE From: ARB_shader_storage_buffer_object*/
-/*Copied GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS From: ARB_shader_storage_buffer_object*/
-/*Copied GL_MAX_TESS_CONTROL_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
-/*Copied GL_MAX_TESS_EVALUATION_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_UNIFORM_LOCATIONS 0x826E
 #define GL_MAX_VERTEX_ATTRIB_BINDINGS 0x82DA
 #define GL_MAX_VERTEX_ATTRIB_RELATIVE_OFFSET 0x82D9
-/*Copied GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS From: ARB_shader_storage_buffer_object*/
 #define GL_MAX_WIDTH 0x827E
 #define GL_MIPMAP 0x8293
 #define GL_NAME_LENGTH 0x92F9
@@ -1933,11 +1882,8 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_NUM_SHADING_LANGUAGE_VERSIONS 0x82E9
 #define GL_OFFSET 0x92FC
 #define GL_PRIMITIVE_RESTART_FIXED_INDEX 0x8D69
-/*Copied GL_PROGRAM From: KHR_debug*/
 #define GL_PROGRAM_INPUT 0x92E3
 #define GL_PROGRAM_OUTPUT 0x92E4
-/*Copied GL_PROGRAM_PIPELINE From: KHR_debug*/
-/*Copied GL_QUERY From: KHR_debug*/
 #define GL_READ_PIXELS 0x828C
 #define GL_READ_PIXELS_FORMAT 0x828D
 #define GL_READ_PIXELS_TYPE 0x828E
@@ -1947,18 +1893,10 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_REFERENCED_BY_TESS_CONTROL_SHADER 0x9307
 #define GL_REFERENCED_BY_TESS_EVALUATION_SHADER 0x9308
 #define GL_REFERENCED_BY_VERTEX_SHADER 0x9306
-/*Copied GL_SAMPLER From: KHR_debug*/
-/*Copied GL_SHADER From: KHR_debug*/
 #define GL_SHADER_IMAGE_ATOMIC 0x82A6
 #define GL_SHADER_IMAGE_LOAD 0x82A4
 #define GL_SHADER_IMAGE_STORE 0x82A5
-/*Copied GL_SHADER_STORAGE_BARRIER_BIT From: ARB_shader_storage_buffer_object*/
 #define GL_SHADER_STORAGE_BLOCK 0x92E6
-/*Copied GL_SHADER_STORAGE_BUFFER From: ARB_shader_storage_buffer_object*/
-/*Copied GL_SHADER_STORAGE_BUFFER_BINDING From: ARB_shader_storage_buffer_object*/
-/*Copied GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT From: ARB_shader_storage_buffer_object*/
-/*Copied GL_SHADER_STORAGE_BUFFER_SIZE From: ARB_shader_storage_buffer_object*/
-/*Copied GL_SHADER_STORAGE_BUFFER_START From: ARB_shader_storage_buffer_object*/
 #define GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_TEST 0x82AC
 #define GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_WRITE 0x82AE
 #define GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_TEST 0x82AD
@@ -2025,15 +1963,8 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_VIEW_CLASS_S3TC_DXT5_RGBA 0x82CF
 #define GL_VIEW_COMPATIBILITY_CLASS 0x82B6
 
-/*Copied GL_BUFFER_IMMUTABLE_STORAGE From: ARB_buffer_storage*/
-/*Copied GL_BUFFER_STORAGE_FLAGS From: ARB_buffer_storage*/
 #define GL_CLEAR_TEXTURE 0x9365
-/*Copied GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT From: ARB_buffer_storage*/
-/*Copied GL_CLIENT_STORAGE_BIT From: ARB_buffer_storage*/
-/*Copied GL_DYNAMIC_STORAGE_BIT From: ARB_buffer_storage*/
 #define GL_LOCATION_COMPONENT 0x934A
-/*Copied GL_MAP_COHERENT_BIT From: ARB_buffer_storage*/
-/*Copied GL_MAP_PERSISTENT_BIT From: ARB_buffer_storage*/
 #define GL_MAX_VERTEX_ATTRIB_STRIDE 0x82E5
 #define GL_MIRROR_CLAMP_TO_EDGE 0x8743
 #define GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED 0x8221
@@ -2072,13 +2003,13 @@ extern int ogl_ext_ARB_invalidate_subdata;
 #define GL_ARB_buffer_storage 1
 extern void (CODEGEN_FUNCPTR *_ptrc_glBufferStorage)(GLenum target, GLsizeiptr size, const void * data, GLbitfield flags);
 #define glBufferStorage _ptrc_glBufferStorage
-#endif /*GL_ARB_buffer_storage*/ 
+#endif
 
 #ifndef GL_ARB_shader_storage_buffer_object
 #define GL_ARB_shader_storage_buffer_object 1
 extern void (CODEGEN_FUNCPTR *_ptrc_glShaderStorageBlockBinding)(GLuint program, GLuint storageBlockIndex, GLuint storageBlockBinding);
 #define glShaderStorageBlockBinding _ptrc_glShaderStorageBlockBinding
-#endif /*GL_ARB_shader_storage_buffer_object*/ 
+#endif
 
 #ifndef GL_ARB_texture_compression
 #define GL_ARB_texture_compression 1
@@ -2096,7 +2027,7 @@ extern void (CODEGEN_FUNCPTR *_ptrc_glCompressedTexSubImage3DARB)(GLenum target,
 #define glCompressedTexSubImage3DARB _ptrc_glCompressedTexSubImage3DARB
 extern void (CODEGEN_FUNCPTR *_ptrc_glGetCompressedTexImageARB)(GLenum target, GLint level, void * img);
 #define glGetCompressedTexImageARB _ptrc_glGetCompressedTexImageARB
-#endif /*GL_ARB_texture_compression*/ 
+#endif
 
 
 #ifndef GL_EXT_framebuffer_object
@@ -2135,7 +2066,7 @@ extern GLboolean (CODEGEN_FUNCPTR *_ptrc_glIsRenderbufferEXT)(GLuint renderbuffe
 #define glIsRenderbufferEXT _ptrc_glIsRenderbufferEXT
 extern void (CODEGEN_FUNCPTR *_ptrc_glRenderbufferStorageEXT)(GLenum target, GLenum internalformat, GLsizei width, GLsizei height);
 #define glRenderbufferStorageEXT _ptrc_glRenderbufferStorageEXT
-#endif /*GL_EXT_framebuffer_object*/ 
+#endif
 
 
 
@@ -2164,7 +2095,7 @@ extern void (CODEGEN_FUNCPTR *_ptrc_glPopDebugGroup)(void);
 #define glPopDebugGroup _ptrc_glPopDebugGroup
 extern void (CODEGEN_FUNCPTR *_ptrc_glPushDebugGroup)(GLenum source, GLuint id, GLsizei length, const GLchar * message);
 #define glPushDebugGroup _ptrc_glPushDebugGroup
-#endif /*GL_KHR_debug*/ 
+#endif
 
 #ifndef GL_ARB_invalidate_subdata
 #define GL_ARB_invalidate_subdata 1
@@ -2180,7 +2111,7 @@ extern void (CODEGEN_FUNCPTR *_ptrc_glInvalidateTexImage)(GLuint texture, GLint 
 #define glInvalidateTexImage _ptrc_glInvalidateTexImage
 extern void (CODEGEN_FUNCPTR *_ptrc_glInvalidateTexSubImage)(GLuint texture, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth);
 #define glInvalidateTexSubImage _ptrc_glInvalidateTexSubImage
-#endif /*GL_ARB_invalidate_subdata*/ 
+#endif
 
 extern void (CODEGEN_FUNCPTR *_ptrc_glAccum)(GLenum op, GLfloat value);
 #define glAccum _ptrc_glAccum
@@ -4220,6 +4151,6 @@ void* GL_GetProcAddress(const char* proc);
 
 #ifdef __cplusplus
 }
-#endif /*__cplusplus*/
+#endif
 
-#endif /*POINTER_C_GENERATED_HEADER_OPENGL_H*/
+#endif

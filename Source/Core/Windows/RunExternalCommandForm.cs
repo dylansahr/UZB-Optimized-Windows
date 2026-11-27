@@ -207,7 +207,6 @@ namespace CodeImp.DoomBuilder.Windows
 					{
 						rtbOutput.Select(rtbOutput.Text.Length - text.Length, text.Length);
 						rtbOutput.SelectionColor = Color.Red;
-						//haserrors = true;
 					}
 
 					rtbOutput.Select(rtbOutput.Text.Length, 0);
@@ -225,16 +224,14 @@ namespace CodeImp.DoomBuilder.Windows
 			ManagementObjectSearcher processSearcher = new ManagementObjectSearcher("Select * From Win32_Process Where ParentProcessID=" + pid);
 			ManagementObjectCollection processCollection = processSearcher.Get();
 
-			// We must kill child processes first!
 			if (processCollection != null)
 			{
 				foreach (ManagementObject mo in processCollection)
 				{
-					KillProcessAndChildren(Convert.ToInt32(mo["ProcessID"])); //kill child processes(also kills childrens of childrens etc.)
+					KillProcessAndChildren(Convert.ToInt32(mo["ProcessID"]));
 				}
 			}
 
-			// Then kill parents.
 			try
 			{
 				Process proc = Process.GetProcessById(pid);
@@ -242,7 +239,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 			catch (ArgumentException)
 			{
-				// Process already exited.
 			}
 		}
 

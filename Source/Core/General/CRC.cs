@@ -42,12 +42,10 @@ namespace CodeImp.DoomBuilder
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public CRC()
 		{
 			crc = new Crc32();
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -80,7 +78,6 @@ namespace CodeImp.DoomBuilder
 
 		#endregion
 
-		//mxd. Taken from SharpZip
 		#region ================== Crc32
 		sealed class Crc32
 		{
@@ -141,10 +138,6 @@ namespace CodeImp.DoomBuilder
 			0x2D02EF8D
 			};
 
-			/*internal static uint ComputeCrc32(uint oldCrc, byte value) 
-			{
-				return (Crc32.CrcTable[(oldCrc ^ value) & 0xFF] ^ (oldCrc >> 8));
-			}*/
 
 			/// <summary>
 			/// The crc data checksum so far.

@@ -40,13 +40,11 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		
 		#region ================== Constructor / Show
 
-		// Constructor
 		public MakeDoorForm()
 		{
 			InitializeComponent();
 		}
 
-		// This sets the properties and shows the form
 		public DialogResult Show(IWin32Window owner, string doortex, string tracktex, string ceilingtex, string floortex, bool roffsets, bool applyactionspecials, bool applytag)
 		{
 			this.doortexture.TextureName = doortex;
@@ -63,17 +61,14 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		
 		#region ================== Events
 
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// No door texture selected?
 			if(doortexture.TextureName.Length == 0)
 			{
 				MessageBox.Show(this, "Please select a door texture!", "Make Door", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);

@@ -25,13 +25,11 @@ namespace CodeImp.DoomBuilder.Geometry
 			}
 		}
 		
-		//Based on Robert Penner's original easing equations (http://www.robertpenner.com/easing/)
 		public static float Linear(float val1, float val2, float delta)
 		{
 			return delta * val2 + (1.0f - delta) * val1;
 		}
 
-		//Based on Robert Penner's original easing equations (http://www.robertpenner.com/easing/)
 		public static double Linear(double val1, double val2, double delta)
 		{
 			return delta * val2 + (1.0f - delta) * val1;
@@ -63,7 +61,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			return -(val2 - val1) / 2 * (Math.Cos(Angle2D.PI * delta) - 1) + val1;
 		}
 
-		//mxd
 		public static PixelColor InterpolateColor(PixelColor c1, PixelColor c2, double delta)
 		{
 			double invdelta = 1.0f - delta;
@@ -74,7 +71,6 @@ namespace CodeImp.DoomBuilder.Geometry
 			return new PixelColor(a, r, g, b);
 		}
 
-		//mxd
 		public static PixelColor InterpolateColor(PixelColor c1, PixelColor c2, double delta, Mode mode)
 		{
 			byte a = (byte)Math.Round(Interpolate(c1.a, c2.a, delta, mode));

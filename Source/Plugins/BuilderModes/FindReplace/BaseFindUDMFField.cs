@@ -53,13 +53,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return General.Map.UDMF;
 		}
 
-		/// <summary>
-		/// Gets map elements with matching fields
-		/// </summary>
-		/// <param name="key">Field name</param>
-		/// <param name="value">Field value</param>
-		/// <param name="list">List of map elements to check</param>
-		/// <returns></returns>
+		
+
+
+
+
+
+
 		protected FindReplaceObject[] GetObjects(string input, ICollection<MapElement> list)
 		{
 			if (string.IsNullOrWhiteSpace(input))
@@ -110,11 +110,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return objs.ToArray();
 		}
 
-		/// <summary>
-		/// Turns a wildcard string into an regular expression. Taken from https://stackoverflow.com/a/30300521 (by user Dmitry Bychenko)
-		/// </summary>
-		/// <param name="value">String with wildcards</param>
-		/// <returns>String of regular expression</returns>
+		
+
+
+
+
 		private static string WildCardToRegular(string value)
 		{
 			return "^" + Regex.Escape(value).Replace("\\?", ".").Replace("\\*", ".*") + "$";

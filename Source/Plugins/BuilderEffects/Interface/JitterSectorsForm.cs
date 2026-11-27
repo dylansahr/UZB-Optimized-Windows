@@ -25,7 +25,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		private readonly int MaxSafeDistance;
 		private readonly int MaxSafeHeightDistance;
 
-		//settings
 		private static bool keepExistingSideTextures = true;
 		private static bool useFloorVertexHeights;
 		private static bool useCeilingVertexHeights;
@@ -89,7 +88,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 			InitializeComponent();
 
-			//get selection
 			List<Vertex> verts = new List<Vertex>();
 			List<Sector> sectors = new List<Sector>();
 
@@ -99,7 +97,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				List<VisualGeometry> visualGeometry = vm.GetSelectedSurfaces();
 				visualSectors = new List<VisualSector>();
 
-				//get selected visual and regular sectors
 				foreach(VisualGeometry vg in visualGeometry) 
 				{
 					if(vg.GeometryType != VisualGeometryType.CEILING && vg.GeometryType != VisualGeometryType.FLOOR)
@@ -120,7 +117,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					}
 				}
 
-				//also get visual sectors around selected ones (because they also may be affected)
 				List<Vertex> affectedVerts = new List<Vertex>();
 
 				foreach(Sector s in sectors) 
@@ -185,15 +181,11 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				return;
 			}
 
-			//create undo
 			General.Map.UndoRedo.ClearAllRedos();
 			General.Map.UndoRedo.CreateUndo("Randomize " + sectors.Count + (sectors.Count > 1 ? " sectors" : " sector"));
 
-			//update window header
 			this.Text = "Randomize " + sectors.Count + (sectors.Count > 1 ? " sectors" : " sector");
 
-			//store intial properties
-//process verts...
 			Dictionary<Vertex, TranslationOffsetVertexData> data = new Dictionary<Vertex, TranslationOffsetVertexData>();
 
 			foreach(Vertex v in verts) 
@@ -208,20 +200,16 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			{
 				if(v.Linedefs == null) continue;
 
-				//get nearest linedef
 				Linedef closestLine = null;
 				double distance = double.MaxValue;
 
-				// Go for all linedefs in selection
 				foreach(Linedef l in General.Map.Map.Linedefs) 
 				{
 					if(v.Linedefs.Contains(l)) continue;
 
-					// Calculate distance and check if closer than previous find
 					double d = l.SafeDistanceToSq(v.Position, true);
 					if(d < distance) 
 					{
-						// This one is closer
 						closestLine = l;
 						distance = d;
 					}
@@ -231,7 +219,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 				double closestLineDistance = Vector2D.Distance(v.Position, closestLine.NearestOnLine(v.Position));
 
-				//check SafeDistance of closest line
 				if(data.ContainsKey(closestLine.Start) 
 					&& data[closestLine.Start].SafeDistance > closestLineDistance) 
 				{
@@ -247,7 +234,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					data[closestLine.End] = vd;
 				}
 
-				//save SafeDistance
 				int dist = (int)Math.Floor(closestLineDistance);
 				if(data[v].SafeDistance == 0 || data[v].SafeDistance > dist) 
 				{
@@ -257,7 +243,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//store properties
 			vertexData = new TranslationOffsetVertexData[data.Values.Count];
 			data.Values.CopyTo(vertexData, 0);
 
@@ -269,7 +254,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					MaxSafeDistance = vertexData[i].SafeDistance;
 			}
 
-//process sectors and linedes
 			sectorData = new List<SectorData>();
 			sidedefData = new List<SidedefData>();
 
@@ -303,7 +287,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 				foreach(Sidedef side in s.Sidedefs) 
 				{
-					//store initial sidedef properties
 					SidedefData sdd = new SidedefData();
 
 					sdd.Side = side;
@@ -327,12 +310,10 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			floorHeightAmmount.Maximum = MaxSafeHeightDistance;
 			ceilingHeightAmmount.Maximum = MaxSafeHeightDistance;
 
-			//set editing settings
 			cbKeepExistingTextures.Checked = keepExistingSideTextures;
 			ceiloffsetmode.SelectedIndex = storedceiloffsetmode;
 			flooroffsetmode.SelectedIndex = storedflooroffsetmode;
 
-			//vertex heights can not be set in non-UDMF maps
 			if(General.Map.UDMF) 
 			{
 				cbUseFloorVertexHeights.Checked = useFloorVertexHeights;
@@ -349,11 +330,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				cbUseCeilingVertexHeights.Enabled = false;
 			}
 
-			//texture pickers
 			textureLower.Initialize();
 			textureUpper.Initialize();
 
-			//We can't use floor/ceiling textures when MixTexturesFlats is disabled
 			if(General.Map.Config.MixTexturesFlats)
 			{
 				textureLower.TextureName = General.Settings.DefaultFloorTexture;
@@ -369,9 +348,8 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 			cbUpperTexStyle.SelectedIndex = 0;
 			cbLowerTexStyle.SelectedIndex = 0;
-			UpdateTextureSelectors(); //update interface
+			UpdateTextureSelectors();
 
-			//create random values
 			UpdateAngles(); 
 			UpdateFloorHeights();
 			UpdateCeilingHeights();
@@ -451,7 +429,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				vertexData[i].Vertex.Move(new Vector2D(vertexData[i].InitialPosition.x + (int)(Math.Sin(vertexData[i].JitterAngle) * curAmmount), vertexData[i].InitialPosition.y + (int)(Math.Cos(vertexData[i].JitterAngle) * curAmmount)));
 			}
 
-			//update view
 			if(editingModeName == "BaseVisualMode") 
 			{
 				General.Map.Map.Update();
@@ -485,7 +462,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//update view
 			if(editingModeName == "BaseVisualMode") 
 			{
 				General.Map.Map.Update();
@@ -517,7 +493,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//update view
 			if(editingModeName == "BaseVisualMode") 
 			{
 				General.Map.Map.Update();
@@ -532,13 +507,13 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			switch(mode)
 			{
-				case 0: //Raise and lower
+				case 0:
 					return value;
 
-				case 1: //Raise only
+				case 1:
 					return Math.Abs(value);
 
-				case 2: //Lower only
+				case 2:
 					return -Math.Abs(value);
 
 				default:
@@ -572,12 +547,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			if(index == -1) return;
 
-			if(index == 0) //revert
+			if(index == 0)
 			{ 
 				foreach(SidedefData sd in sidedefData)
 					SetUpperTexture(sd, sd.HighTexture);
 			}
-			else if(index == 1) //use ceiling or default texture
+			else if(index == 1)
 			{
 				if(General.Map.Config.MixTexturesFlats)
 				{
@@ -596,7 +571,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					foreach(SidedefData sd in sidedefData) SetUpperTexture(sd, General.Settings.DefaultTexture);
 				}
 			}
-			else if(index == 2) //use given texture
+			else if(index == 2)
 			{
 				foreach(SidedefData sd in sidedefData)
 					SetUpperTexture(sd, textureUpper.TextureName);
@@ -610,12 +585,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		{
 			if(index == -1) return;
 
-			if(index == 0) //revert
+			if(index == 0)
 			{ 
 				foreach(SidedefData sd in sidedefData)
 					SetLowerTexture(sd, sd.LowTexture);
 			}
-			else if(index == 1) //use floor or default texture
+			else if(index == 1)
 			{
 				if(General.Map.Config.MixTexturesFlats)
 				{
@@ -633,7 +608,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					foreach(SidedefData sd in sidedefData) SetLowerTexture(sd, General.Settings.DefaultTexture);
 				}
 			}
-			else if(index == 2) //use given texture
+			else if(index == 2)
 			{
 				foreach(SidedefData sd in sidedefData)
 					SetLowerTexture(sd, textureLower.TextureName);
@@ -737,14 +712,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void bApply_Click(object sender, EventArgs e) 
 		{
-			//store settings
 			keepExistingSideTextures = cbKeepExistingTextures.Checked;
 			useFloorVertexHeights = cbUseFloorVertexHeights.Checked;
 			useCeilingVertexHeights = cbUseCeilingVertexHeights.Checked;
 			storedceiloffsetmode = ceiloffsetmode.SelectedIndex;
 			storedflooroffsetmode = flooroffsetmode.SelectedIndex;
 			
-			// Clean unused sidedef textures
 			foreach(SidedefData sd in sidedefData) 
 			{
 				sd.Side.RemoveUnneededTextures(false);
@@ -753,11 +726,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					sd.Side.Other.RemoveUnneededTextures(false);
 			}
 
-			// Update cached values
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 
-			// Clear selection
 			General.Actions.InvokeAction("builder_clearselection");
 
 			this.DialogResult = DialogResult.OK;
@@ -773,7 +744,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		private void JitterSectorsForm_FormClosing(object sender, FormClosingEventArgs e) 
 		{
 			if(this.DialogResult == DialogResult.Cancel)
-				General.Map.UndoRedo.WithdrawUndo(); //undo changes
+				General.Map.UndoRedo.WithdrawUndo();
 		}
 
 		private void positionJitterAmmount_OnValueChanging(object sender, EventArgs e) 
@@ -795,7 +766,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void cbKeepExistingTextures_CheckedChanged(object sender, EventArgs e) 
 		{
-			//revert possible changes
 			if(cbKeepExistingTextures.Checked) 
 			{
 				foreach(SidedefData sd in sidedefData) 
@@ -818,7 +788,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void cbUseFloorVertexHeights_CheckedChanged(object sender, EventArgs e) 
 		{
-			//Reset values?
 			if(!cbUseFloorVertexHeights.Checked || floorHeightAmmount.Value == 0)
 			{
 				foreach(SectorData data in sectorData)
@@ -828,14 +797,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//update changes
 			ApplyFloorHeightJitter(floorHeightAmmount.Value);
 			UpdateTextureSelectors();
 		}
 
 		private void cbUseCeilingVertexHeights_CheckedChanged(object sender, EventArgs e) 
 		{
-			//Reset values?
 			if(!cbUseCeilingVertexHeights.Checked || ceilingHeightAmmount.Value == 0) 
 			{
 				foreach(SectorData data in sectorData) 
@@ -845,7 +812,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//update changes
 			ApplyCeilingHeightJitter(ceilingHeightAmmount.Value);
 			UpdateTextureSelectors();
 		}
@@ -890,12 +856,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void cbPegTop_CheckedChanged(object sender, EventArgs e) 
 		{
-			if(cbPegTop.Checked) //apply flag
+			if(cbPegTop.Checked)
 			{ 
 				foreach(SidedefData sd in sidedefData)
 					sd.Side.Line.SetFlag(General.Map.Config.UpperUnpeggedFlag, true);
 			} 
-			else //revert to initial setting
+			else
 			{ 
 				foreach(SidedefData sd in sidedefData)
 					sd.Side.Line.SetFlag(General.Map.Config.UpperUnpeggedFlag, sd.PegTop);
@@ -910,12 +876,12 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void cbPegBottom_CheckedChanged(object sender, EventArgs e) 
 		{
-			if(cbPegBottom.Checked) //apply flag
+			if(cbPegBottom.Checked)
 			{ 
 				foreach(SidedefData sd in sidedefData)
 					sd.Side.Line.SetFlag(General.Map.Config.LowerUnpeggedFlag, true);
 			} 
-			else //revert to initial setting
+			else
 			{ 
 				foreach(SidedefData sd in sidedefData)
 					sd.Side.Line.SetFlag(General.Map.Config.LowerUnpeggedFlag, sd.PegBottom);
@@ -932,7 +898,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		#region ================== Texture Picker Events
 
-		//texture pickers
 		private void textureLower_OnValueChanged(object sender, EventArgs e) 
 		{
 			UpdateLowerTextures(cbLowerTexStyle.SelectedIndex, true);
@@ -947,7 +912,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		#region ================== Texture Style Selector Events
 
-		//texture style selectors
 		private void cbUpperTexStyle_SelectedIndexChanged(object sender, EventArgs e) 
 		{
 			UpdateUpperTextures(cbUpperTexStyle.SelectedIndex, true);
@@ -962,7 +926,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		#endregion
 
-		//HALP!
 		private void JitterSectorsForm_HelpRequested(object sender, HelpEventArgs hlpevent) 
 		{
 			General.ShowHelp("gzdb/features/all_modes/jitter.html");

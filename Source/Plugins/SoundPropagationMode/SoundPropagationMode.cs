@@ -36,9 +36,9 @@ using System.Diagnostics;
 namespace CodeImp.DoomBuilder.SoundPropagationMode
 {
 	[EditMode(DisplayName = "Sound Propagation Mode",
-			  SwitchAction = "soundpropagationmode",		// Action name used to switch to this mode
-			  ButtonImage = "SoundPropagationIcon.png",	// Image resource name for the button
-			  ButtonOrder = int.MinValue + 501,	// Position of the button (lower is more to the left)
+			  SwitchAction = "soundpropagationmode",
+			  ButtonImage = "SoundPropagationIcon.png",
+			  ButtonOrder = int.MinValue + 501,
 			  ButtonGroup = "000_editing",
 			  UseByDefault = true,
 			  SafeStartMode = false,
@@ -49,9 +49,8 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 	{
 		#region ================== Variables
 		
-		// Highlighted item
 		private Sector highlighted;
-		private Linedef highlightedline; //mxd
+		private Linedef highlightedline;
 
 		private FlatVertex[] overlayGeometry;
 
@@ -61,7 +60,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		private LeakFinder leakfinder;
 		private PixelColor doublesidedcolor;
 
-		// The blockmap makes is used to make finding lines faster
 		private BlockMap<BlockEntry> blockmap;
 
 		private Sector leakstartsector;
@@ -77,19 +75,16 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		#region ================== Properties
 
 		public override object HighlightedObject { get { return highlighted; } }
-		internal static string BlockSoundFlag { get { return (General.Map.UDMF ? "blocksound" : "64"); } } //mxd
+		internal static string BlockSoundFlag { get { return (General.Map.UDMF ? "blocksound" : "64"); } }
 
 		#endregion
 
 		#region ================== Constructor / Disposer
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -103,7 +98,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			BuilderPlug.Me.DataIsDirty = false;
 			List<FlatVertex> vertsList = new List<FlatVertex>();
 
-			// Go for all sectors
 			foreach(Sector s in General.Map.Map.Sectors) vertsList.AddRange(s.FlatVertices);
 			overlayGeometry = vertsList.ToArray();
 
@@ -111,16 +105,13 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				overlayGeometry[i].c = BuilderPlug.Me.NoSoundColor.WithAlpha(128).ToInt();
 		}
 
-		// This highlights a new item
 		private void Highlight(Sector s)
 		{
-			// Set new highlight
 			highlighted = s;
 
 			UpdateSoundPropagation();
 		}
 
-		//mxd
 		private void ResetSoundPropagation()
 		{
 			sector2domain.Clear();
@@ -139,7 +130,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				if(ld.IsFlagSet(BlockSoundFlag)) BuilderPlug.Me.BlockingLinedefs.Add(ld);
 			}
 
-			//mxd. Create sound propagation for the whole map
 			int counter = 0;
 			foreach(Sector sector in General.Map.Map.Sectors)
 			{
@@ -154,7 +144,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 			if(highlighted == null || highlighted.IsDisposed) return;
 
-			//mxd. Create the list of sectors, which will be affected by noise made in highlighted sector
 			SoundPropagationDomain curdomain = sector2domain[highlighted];
 			Dictionary<int, Sector> noisysectors = new Dictionary<int, Sector>(curdomain.Sectors.Count);
 			foreach(Sector s in curdomain.Sectors)
@@ -171,7 +160,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 			}
 
-			// Update the list of things that will actually go for the player when hearing a noise
 			foreach(Thing thing in General.Map.Map.Things)
 			{
 				if(!General.Map.ThingsFilter.VisibleThings.Contains(thing)) continue;
@@ -180,10 +168,10 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			}
 		}
 
-		/// <summary>
-		/// Create a blockmap containing linedefs. This is used to speed up determining the closest line
-		/// to the mouse cursor
-		/// </summary>
+		
+
+
+
 		private void CreateBlockmap()
 		{
 			RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
@@ -202,17 +190,13 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			General.ShowHelp("gzdb/features/classic_modes/mode_soundpropagation.html");
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
-			// Cancel base class
 			base.OnCancel();
 
-			// Return to previous mode
 			General.Editing.ChangeMode(new SoundPropagationMode());
 		}
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
@@ -231,10 +215,10 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			CustomPresentation presentation = new CustomPresentation();
 			presentation.AddLayer(new PresentLayer(RendererLayer.Background, BlendingMode.Mask, General.Settings.BackgroundAlpha));
 			presentation.AddLayer(new PresentLayer(RendererLayer.Grid, BlendingMode.Mask));
-			presentation.AddLayer(new PresentLayer(RendererLayer.Overlay, BlendingMode.Alpha, 1.0f, true)); // First overlay (0)
+			presentation.AddLayer(new PresentLayer(RendererLayer.Overlay, BlendingMode.Alpha, 1.0f, true));
 			presentation.AddLayer(new PresentLayer(RendererLayer.Things, BlendingMode.Alpha, 1.0f));
 			presentation.AddLayer(new PresentLayer(RendererLayer.Geometry, BlendingMode.Alpha, 1.0f, true));
-			presentation.AddLayer(new PresentLayer(RendererLayer.Overlay, BlendingMode.Alpha, 1.0f, true)); // Second overlay (1)
+			presentation.AddLayer(new PresentLayer(RendererLayer.Overlay, BlendingMode.Alpha, 1.0f, true));
 			renderer.SetPresentation(presentation);
 
 			leakstartlabel = new TextLabel
@@ -257,25 +241,20 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				Text = "E"
 			};
 
-			// Create the blockmap
 			CreateBlockmap();
 
-			// To show things that will wake up we need to know the sector they are in
 			Parallel.ForEach(General.Map.Map.Things, t => t.DetermineSector(blockmap));
 
-			// Convert geometry selection to sectors only
 			General.Map.Map.ConvertSelection(SelectionType.Sectors);
 
 			UpdateSoundPropagation();
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 			General.Interface.RemoveButton(BuilderPlug.Me.MenusForm.ColorConfiguration);
 
-			// Hide highlight info
 			General.Interface.HideInfo();
 
 			if (worker != null)
@@ -285,23 +264,16 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			}
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			List<SoundPropagationDomain> renderedspds = new List<SoundPropagationDomain>();
 			if (BuilderPlug.Me.DataIsDirty) UpdateData();
 
-			// We don't care for the actualy surfaces, but without this the render targets will not be recreated
-			// when the window is resized
 			renderer.RedrawSurface();
 
-			// Render lines and vertices
 			if (renderer.StartPlotter(true))
 			{
 
-				// Plot lines by hand, so that no coloring (line specials, 3D floors etc.) distracts from
-				// the sound propagation. Also don't draw the line's normal. They are not needed here anyway
-				// and can make it harder to see the sound environment propagation
 				if (General.Settings.ParallelizedLinedefPlotting)
 				{
 					Parallel.ForEach(General.Map.Map.Linedefs, ld =>
@@ -319,19 +291,15 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					}
 				}
 
-				// Since there will usually be way less blocking linedefs than total linedefs, it's presumably
-				// faster to draw them on their own instead of checking if each linedef is in BlockingLinedefs
 				foreach (Linedef ld in BuilderPlug.Me.BlockingLinedefs)
 					renderer.PlotLine(ld.Start.Position, ld.End.Position, BuilderPlug.Me.BlockSoundColor, BuilderPlug.LINE_LENGTH_SCALER);
 
-				//mxd. Render highlighted line
 				if (highlightedline != null)
 					renderer.PlotLine(highlightedline.Start.Position, highlightedline.End.Position, General.Colors.Highlight, BuilderPlug.LINE_LENGTH_SCALER);
 
 				renderer.Finish();
 			}
 
-			// Render things
 			if (renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha);
@@ -341,13 +309,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				renderer.Finish();
 			}
 
-			// The sound propagation domain overlay
 			if (renderer.StartOverlay(true))
 			{
-				// Render highlighted domain and domains adjacent to it
 				if (highlighted != null && !highlighted.IsDisposed)
 				{
-					renderer.RenderGeometry(overlayGeometry, null, true); //mxd
+					renderer.RenderGeometry(overlayGeometry, null, true);
 
 					SoundPropagationDomain spd = sector2domain[highlighted];
 					renderer.RenderGeometry(spd.Level1Geometry, null, true);
@@ -362,11 +328,10 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 						}
 					}
 
-					renderer.RenderHighlight(highlighted.FlatVertices, BuilderPlug.Me.HighlightColor.WithAlpha(128).ToInt()); //mxd
+					renderer.RenderHighlight(highlighted.FlatVertices, BuilderPlug.Me.HighlightColor.WithAlpha(128).ToInt());
 				}
 				else
 				{
-					//mxd. Render all domains using domain colors
 					foreach (SoundPropagationDomain spd in propagationdomains)
 						renderer.RenderHighlight(spd.Level1Geometry, spd.Color);
 				}
@@ -374,7 +339,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				renderer.Finish();
 			}
 
-			// The sound leak overlay. This is done so that the path and labels are drawn at the very top
 			if (renderer.StartOverlay(true, 1))
 			{
 				if (leakfinder != null && leakfinder.Finished)
@@ -392,18 +356,14 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			renderer.Present();
 		}
 
-		//mxd. If a linedef is highlighted, toggle the sound blocking flag 
 		protected override void OnSelectEnd()
 		{
 			if(highlightedline == null) return;
 
-			// Make undo
 			General.Map.UndoRedo.CreateUndo("Toggle Linedef Sound Blocking");
 
-			// Toggle flag
 			highlightedline.SetFlag(BlockSoundFlag, !highlightedline.IsFlagSet(BlockSoundFlag));
 			
-			// Update
 			ResetSoundPropagation();
 
 			FindSoundLeak();
@@ -425,21 +385,16 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			return true;
 		}
 
-		//mxd
 		public override void OnUndoEnd()
 		{
 			base.OnUndoEnd();
 
-			// Recreate the blockmap
 			CreateBlockmap();
 
-			// To show things that will wake up we need to know the sector they are in
 			Parallel.ForEach(General.Map.Map.Things, t => t.DetermineSector(blockmap));
 
-			// Recreate the overlay geometry
 			UpdateData();
 
-			// Update
 			ResetSoundPropagation();
 			General.Interface.RedrawDisplay();
 		}
@@ -458,100 +413,79 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			return true;
 		}
 
-		//mxd
 		public override void OnRedoEnd()
 		{
 			base.OnRedoEnd();
 
-			// Recreate the blockmap
 			CreateBlockmap();
 
-			// To show things that will wake up we need to know the sector they are in
 			Parallel.ForEach(General.Map.Map.Things, t => t.DetermineSector(blockmap));
 
-			// Recreate the overlay geometry
 			UpdateData();
 
-			// Update
 			ResetSoundPropagation();
 			General.Interface.RedrawDisplay();
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 
-			// Not holding any buttons?
 			if(e.Button == MouseButtons.None)
 			{
 				General.Interface.SetCursor(Cursors.Default);
 
-				//mxd. Find the nearest linedef within default highlight range
 				Linedef nl = MapSet.NearestLinedefRange(blockmap, mousemappos, 20 / renderer.Scale);
-				//mxd. We are not interested in single-sided lines (unless they have "blocksound" flag set)...
 				if(nl != null && (nl.Front == null || nl.Back == null) && !nl.IsFlagSet(BlockSoundFlag)) nl = null;
 
-				//mxd. Set as highlighted
 				bool redrawrequired = (highlightedline != nl);
 				highlightedline = nl;
 				
-				// Find the nearest linedef within highlight range
 				Linedef l = MapSet.NearestLinedef(blockmap, mousemappos);
 				if(l != null)
 				{
-					// Check on which side of the linedef the mouse is
 					double side = l.SideOfLine(mousemappos);
 					if(side > 0)
 					{
-						// Is there a sidedef here?
 						if(l.Back != null)
 						{
-							// Highlight if not the same
 							if(l.Back.Sector != highlighted)
 							{
 								Highlight(l.Back.Sector);
-								redrawrequired = true; //mxd
+								redrawrequired = true;
 							}
 						}
 						else if(highlighted != null)
 						{
-							// Highlight nothing
 							Highlight(null);
-							redrawrequired = true; //mxd
+							redrawrequired = true;
 						}
 					}
 					else
 					{
-						// Is there a sidedef here?
 						if(l.Front != null)
 						{
-							// Highlight if not the same
 							if(l.Front.Sector != highlighted)
 							{
 								Highlight(l.Front.Sector);
-								redrawrequired = true; //mxd
+								redrawrequired = true;
 							}
 						}
 						else if(highlighted != null)
 						{
-							// Highlight nothing
 							Highlight(null);
-							redrawrequired = true; //mxd
+							redrawrequired = true;
 						}
 					}
 				}
 				else if(highlighted != null)
 				{
-					// Highlight nothing
 					Highlight(null);
-					redrawrequired = true; //mxd
+					redrawrequired = true;
 				}
 
-				//mxd
 				if(redrawrequired)
 				{
-					// Show highlight info
 					if(highlightedline != null && !highlightedline.IsDisposed)
 						General.Interface.ShowLinedefInfo(highlightedline);
 					else if(highlighted != null && !highlighted.IsDisposed)
@@ -559,29 +493,25 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 					else
 						General.Interface.HideInfo();
 
-					// Redraw display
 					General.Interface.RedrawDisplay();
 				}
 			}
 		}
 
-		// Mouse leaves
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Highlight nothing
 			Highlight(null);
 		}
 
-		/// <summary>
-		/// Starts finding a sound leak. Finding the actual leak is done by a background worker that's started from this method
-		/// </summary>
+		
+
+
 		private void FindSoundLeak()
 		{
 			leakfinder = null;
 
-			// Do not show an error if either start or end is not set, since that'll happen when you start out
 			if (leakstartsector == null || leakendsector == null)
 				return;
 
@@ -593,11 +523,9 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 
 			HashSet<Sector> sectors = new HashSet<Sector>(sector2domain[leakstartsector].Sectors);
 
-			// Mash all sectors from the leak start sector's domain and the adjacent domains into one hash set
 			foreach (Sector s in sector2domain[leakstartsector].AdjacentSectors)
 				sectors.UnionWith(sector2domain[s].Sectors);
 
-			// If the leak end sector isn't in the list of sectors there's no way sound can travel between the start and end
 			if (!sectors.Contains(leakendsector))
 			{
 				General.ToastManager.ShowToast(ToastMessages.SOUNDPROPAGATIONMODE, ToastType.WARNING, "Sound propagation", "Sound can not travel between the selected start and end positions");
@@ -619,11 +547,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			worker.RunWorkerAsync(sectors);
 		}
 
-		/// <summary>
-		/// Method for the background worker that finds a sound leak.
-		/// </summary>
-		/// <param name="sender">The sender</param>
-		/// <param name="e">The event arguments</param>
+		
+
+
+
+
 		private void FindSoundLeakStart(object sender, DoWorkEventArgs e)
 		{
 			Stopwatch sw = Stopwatch.StartNew();
@@ -637,11 +565,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		}
 
 
-		/// <summary>
-		/// Method that's called when finding a sound leak finished.
-		/// </summary>
-		/// <param name="sender">The sender</param>
-		/// <param name="e">The event arguments</param>
+		
+
+
+
+
 		private void FindSoundLeakFinished(object sender, RunWorkerCompletedEventArgs e)
 		{
 			General.Interface.RedrawDisplay();
@@ -669,7 +597,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			leakstartlabel.Location = mousemappos;
 			leakfinder = null;
 
-			// Redraw to show the label
 			General.Interface.RedrawDisplay();
 
 			FindSoundLeak();
@@ -683,7 +610,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 			leakendlabel.Location = mousemappos;
 			leakfinder = null;
 
-			// Redraw to show the label
 			General.Interface.RedrawDisplay();
 
 			FindSoundLeak();

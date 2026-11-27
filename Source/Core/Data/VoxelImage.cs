@@ -32,14 +32,11 @@ namespace CodeImp.DoomBuilder.Data
 		
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal VoxelImage(string name, string voxelname)
 		{
-			// Initialize
 			SetName(name);
 			this.voxelname = voxelname;
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
@@ -47,7 +44,6 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Methods
 
-		// This loads the image
 		protected unsafe override LocalLoadResult LocalLoadImage()
 		{
             Bitmap bitmap = null;
@@ -56,12 +52,10 @@ namespace CodeImp.DoomBuilder.Data
             int imgoffsetx = 0;
             int pivotz = 0;
 
-            // Get the lump data stream
-            string voxellocation = string.Empty; //mxd
+            string voxellocation = string.Empty;
 			Stream lumpdata = General.Map.Data.GetVoxelData(voxelname, ref voxellocation);
 			if(lumpdata != null)
 			{
-				// Copy lump data to memory
 				lumpdata.Seek(0, SeekOrigin.Begin);
 				byte[] membytes = new byte[(int)lumpdata.Length];
 				lumpdata.Read(membytes, 0, (int)lumpdata.Length);
@@ -71,15 +65,13 @@ namespace CodeImp.DoomBuilder.Data
 					mem.Seek(0, SeekOrigin.Begin);
 					PixelColor[] palette = new PixelColor[256];
 
-					// Create front projection image from the KVX
 					using(BinaryReader reader = new BinaryReader(mem, Encoding.ASCII))
 					{
-						reader.ReadInt32(); //numbytes, we don't use that
+						reader.ReadInt32();
 						int xsize = reader.ReadInt32();
 						int ysize = reader.ReadInt32();
 						int zsize = reader.ReadInt32();
 
-						// Sanity check
 						if(xsize == 0 || ysize == 0 || zsize == 0)
 						{
 							error =  "Cannot create sprite image for voxel \"" + Path.Combine(voxellocation, voxelname) 
@@ -92,9 +84,8 @@ namespace CodeImp.DoomBuilder.Data
 						int pivoty = (int)Math.Round(reader.ReadInt32() / 256f);
 						pivotz = (int)Math.Round(reader.ReadInt32() / 256f);
 
-						// Read offsets
-						int[] xoffset = new int[xsize + 1]; // why is it xsize + 1, not xsize?..
-						short[,] xyoffset = new short[xsize, ysize + 1]; // why is it ysize + 1, not ysize?..
+						int[] xoffset = new int[xsize + 1];
+						short[,] xyoffset = new short[xsize, ysize + 1];
 
 						for(int i = 0; i < xoffset.Length; i++)
 						{
@@ -109,20 +100,18 @@ namespace CodeImp.DoomBuilder.Data
 							}
 						}
 
-						// Read slabs
 						List<int> offsets = new List<int>(xsize * ysize);
 						for(int x = 0; x < xsize; x++)
 						{
 							for(int y = 0; y < ysize; y++)
 							{
-								offsets.Add(xoffset[x] + xyoffset[x, y] + 28); // for some reason offsets are counted from start of xoffset[]...
+								offsets.Add(xoffset[x] + xyoffset[x, y] + 28);
 							}
 						}
 
 						int counter = 0;
 						int slabsend = (int)(reader.BaseStream.Length - 768);
 
-						// Read palette
 						if(!overridepalette)
 						{
 							reader.BaseStream.Position = slabsend;
@@ -139,11 +128,9 @@ namespace CodeImp.DoomBuilder.Data
 							for(int i = 0; i < 256; i++) palette[i] = General.Map.Data.Palette[i];
 						}
 
-						// Populate projection pixels array
 						int imgwidth, imgheight;
 						bool checkalpha = false;
 
-						// Convert angleoffsets to the nearest cardinal direction...
 						angleoffset = General.ClampAngle((angleoffset + 45) / 90 * 90);
 
 						switch(angleoffset)
@@ -180,7 +167,6 @@ namespace CodeImp.DoomBuilder.Data
 						int numpixels = imgwidth * imgheight;
 						PixelColor[] pixelsarr = new PixelColor[numpixels];
 
-						// Read pixel colors
 						for(int x = 0; x < xsize; x++)
 						{
 							for(int y = 0; y < ysize; y++)
@@ -188,7 +174,6 @@ namespace CodeImp.DoomBuilder.Data
 								reader.BaseStream.Position = offsets[counter];
 								int next = (counter < offsets.Count - 1 ? offsets[counter + 1] : slabsend);
 
-								// Read first color from the slab
 								while(reader.BaseStream.Position < next)
 								{
 									int ztop = reader.ReadByte();
@@ -198,7 +183,6 @@ namespace CodeImp.DoomBuilder.Data
 
 									if(zleng > 0)
 									{
-										// Skip slab if no flags are given (otherwise some garbage pixels may be drawn)
 										if(flags == 0)
 										{
 											reader.BaseStream.Position += zleng;
@@ -215,7 +199,6 @@ namespace CodeImp.DoomBuilder.Data
 										int cstart = 0;
 										while(z < ztop + zleng)
 										{
-											// Get pixel position
 											int pixelpos;
 											switch(angleoffset)
 											{
@@ -226,11 +209,9 @@ namespace CodeImp.DoomBuilder.Data
 												default: throw new InvalidDataException("Invalid AngleOffset");
 											}
 
-											// Add to projection pixels array
 											if((checkalpha && pixelsarr[pixelpos].a == 0) || !checkalpha)
 												pixelsarr[pixelpos] = palette[colorindices[cstart]];
 
-											// Increment counters
 											cstart++;
 											z++;
 										}
@@ -241,7 +222,6 @@ namespace CodeImp.DoomBuilder.Data
 							}
 						}
 
-						// Draw to bitmap
 						bitmap = new Bitmap(imgwidth, imgheight, PixelFormat.Format32bppArgb);
 						BitmapData bmpdata = null;
 
@@ -258,7 +238,6 @@ namespace CodeImp.DoomBuilder.Data
 
 						if(bmpdata != null)
 						{
-							// Apply pixels to image
 							PixelColor* pixels = (PixelColor*)bmpdata.Scan0.ToPointer();
 							int i = 0;
 
@@ -282,7 +261,6 @@ namespace CodeImp.DoomBuilder.Data
 			}
 			else
 			{
-				// Missing voxel lump!
 				error = "Missing voxel lump \"" + voxelname + "\". Forgot to include required resources?";
 			}
 

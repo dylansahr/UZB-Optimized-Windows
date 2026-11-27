@@ -5,18 +5,15 @@ namespace CodeImp.DoomBuilder.Geometry
 {
 	public class Line3D 
 	{
-		// Coordinates
 		public Vector3D Start;
 		public Vector3D End;
 		public PixelColor Color;
 		public readonly bool RenderArrowhead;
 
-		// Changed by Renderer2D.RenderArrows()
 		internal Vector2D Start2D;
 		internal Vector2D End2D;
 		internal bool SkipRendering;
 
-		// Constructors
 		public Line3D(Vector3D start, Vector3D end) 
 		{
 			this.Start = start;
@@ -59,10 +56,8 @@ namespace CodeImp.DoomBuilder.Geometry
 
 		public Vector3D GetDelta() { return End - Start; }
 
-		// This calculates the angle
 		public double GetAngle() 
 		{
-			// Calculate and return the angle
 			Vector2D d = GetDelta();
 			return -Math.Atan2(-d.y, d.x) + Angle2D.PIHALF;
 		}

@@ -97,7 +97,7 @@ namespace ScintillaNET
 		public void MarkerAdd(int marker) { }
 	}
 
-	public class LineCollection // : IEnumerable<Line>
+	public class LineCollection
     {
 		public LineCollection()
         {
@@ -135,7 +135,7 @@ namespace ScintillaNET
 		public StyleCase Case { get; set; }
 	}
 
-	public class StyleCollection // : IEnumerable<Style>
+	public class StyleCollection
     {
 		public StyleCollection()
         {
@@ -167,7 +167,7 @@ namespace ScintillaNET
 		public bool Sensitive { get; set; }
 	}
 
-	public class MarginCollection // : IEnumerable<Margin>
+	public class MarginCollection
 	{
 		public MarginCollection()
         {
@@ -210,7 +210,7 @@ namespace ScintillaNET
 		public void DefineRgbaImage(Bitmap image) { }
 	}
 
-	public class MarkerCollection // : IEnumerable<Marker>
+	public class MarkerCollection
 	{
 		public MarkerCollection()
         {
@@ -237,7 +237,7 @@ namespace ScintillaNET
 		public int Alpha { get; set; }
 	}
 
-	public class IndicatorCollection // : IEnumerable<Indicator>
+	public class IndicatorCollection
     {
 		public IndicatorCollection()
         {

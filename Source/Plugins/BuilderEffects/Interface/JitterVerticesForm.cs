@@ -45,7 +45,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 			InitializeComponent();
 
-			//get selection
 			selection = new List<Vertex>();
 
 			if(editingModeName == "BaseVisualMode") 
@@ -78,7 +77,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					if(vm.VisualVertices.ContainsKey(vert)) visualVerts.Add(vm.VisualVertices[vert]);
 				}
 
-				//update window header
 				this.Text = "Randomize " + linesCount + (linesCount > 1 ? " linedefs" : " linedef");
 
 			} 
@@ -94,7 +92,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					linesCount++;
 				}
 
-				//update window header
 				this.Text = "Randomize " + linesCount + (linesCount > 1 ? " linedefs" : " linedef");
 			} 
 			else 
@@ -102,7 +99,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				ICollection<Vertex> list = General.Map.Map.GetSelectedVertices(true);
 				foreach(Vertex v in list) selection.Add(v);
 
-				//update window header
 				this.Text = "Randomize " + selection.Count + (selection.Count > 1 ? " vertices" : " vertex");
 			}
 
@@ -112,7 +108,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				return;
 			}
 
-			//create undo
 			General.Map.UndoRedo.ClearAllRedos();
 			General.Map.UndoRedo.CreateUndo("Randomize " + selection.Count + (selection.Count > 1 ? " vertices" : " vertex"));
 
@@ -128,20 +123,16 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 			{
 				if(v.Linedefs == null) continue;
 
-				//get nearest linedef
 				Linedef closestLine = null;
 				double distance = double.MaxValue;
 
-				// Go for all linedefs in selection
 				foreach(Linedef l in General.Map.Map.Linedefs) 
 				{
 					if(v.Linedefs.Contains(l)) continue;
 
-					// Calculate distance and check if closer than previous find
 					double d = l.SafeDistanceToSq(v.Position, true);
 					if(d < distance) 
 					{
-						// This one is closer
 						closestLine = l;
 						distance = d;
 					}
@@ -151,7 +142,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 				double closestLineDistance = Vector2D.Distance(v.Position, closestLine.NearestOnLine(v.Position));
 
-				//check SafeDistance of closest line
 				if(data.ContainsKey(closestLine.Start) 
 					&& data[closestLine.Start].SafeDistance > closestLineDistance) 
 				{
@@ -167,7 +157,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 					data[closestLine.End] = vd;
 				}
 
-				//save SafeDistance
 				int dist = (int)Math.Floor(closestLineDistance);
 				if(data[v].SafeDistance == 0 || data[v].SafeDistance > dist) 
 				{
@@ -177,7 +166,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				}
 			}
 
-			//store properties
 			vertexData = new VertexData[data.Values.Count];
 			data.Values.CopyTo(vertexData, 0);
 
@@ -206,7 +194,6 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 				selection[i].Move(new Vector2D(vertexData[i].Position.x + (int)(Math.Sin(vertexData[i].JitterAngle) * curAmmount), vertexData[i].Position.y + (int)(Math.Cos(vertexData[i].JitterAngle) * curAmmount)));
 			}
 
-			//update view
 			if(editingModeName == "BaseVisualMode") 
 			{
 				General.Map.Map.Update();
@@ -242,11 +229,9 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 
 		private void bApply_Click(object sender, EventArgs e) 
 		{
-			// Update cached values
 			General.Map.Map.Update();
 			General.Map.IsChanged = true;
 
-			// Clear selection
 			General.Actions.InvokeAction("builder_clearselection");
 
 			this.DialogResult = DialogResult.OK;
@@ -262,7 +247,7 @@ namespace CodeImp.DoomBuilder.BuilderEffects
 		private void JitterVerticesForm_FormClosing(object sender, FormClosingEventArgs e) 
 		{
 			if(this.DialogResult == DialogResult.Cancel)
-				General.Map.UndoRedo.WithdrawUndo(); //undo changes
+				General.Map.UndoRedo.WithdrawUndo();
 		}
 
 		private void positionJitterAmmount_OnValueChanging(object sender, EventArgs e) 

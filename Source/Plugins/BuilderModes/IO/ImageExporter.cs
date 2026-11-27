@@ -116,9 +116,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 		#region ================== Methods
 
-		/// <summary>
-		/// Exports the sectors to images
-		/// </summary>
+		
+
+
 		public void Export()
 		{
 			Vector2D size;
@@ -126,7 +126,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 			GetSizeAndOffset(out size, out offset);
 
-			// Count the number of triangles for reporting progress
 			numitems = 0;
 			doneitems = 0;
 			donepercent = 0;
@@ -136,16 +135,13 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			if (settings.Tiles)
 				numitems += GetNumTiles();
 
-			// If exporting a brightmap everything has to be done twice
 			if (settings.Brightmap)
 				numitems *= 2;
 
-			// Use the same image for the normal texture and the brightmap because of memory concerns
 			showphase("Preparing");
 			using (Bitmap image = new Bitmap((int)(size.x * settings.Scale), (int)(size.y * settings.Scale), settings.PixelFormat))
 			{
 				showphase("Creating normal image");
-				// Normal texture image
 				CreateImage(image, offset, settings.Scale, false);
 
 				if (settings.Tiles)
@@ -166,7 +162,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					}
 				}
 
-				// The brightmap
 				if (settings.Brightmap)
 				{
 					showphase("Creating brightmap image");
@@ -187,22 +182,21 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			}
 		}
 
-		/// <summary>
-		/// Create the image ready to be exported
-		/// </summary>
-		/// <param name="texturebitmap">The image the graphics will be drawn to</param>
-		/// <param name="offset">The offset of the selection in map space</param>
-		/// <param name="asbrightmap">True if the image should be a brightmap, false if normally textured</param>
-		/// <returns>The image to be exported</returns>
+		
+
+
+
+
+
+
 		private void CreateImage(Bitmap texturebitmap, Vector2D offset, float scale, bool asbrightmap)
 		{
-			// The texture
 			using (Graphics gtexture = Graphics.FromImage(texturebitmap))
 			{
 				if (!settings.Transparency)
 				{
-					gtexture.Clear(Color.Black); // If we don't clear to black we'll see seams where the sectors touch, due to the AA
-					gtexture.SmoothingMode = SmoothingMode.AntiAlias; // Without AA the sector edges will be quite rough
+					gtexture.Clear(Color.Black);
+					gtexture.SmoothingMode = SmoothingMode.AntiAlias;
 				}
 
 				gtexture.InterpolationMode = InterpolationMode.HighQualityBilinear;
@@ -215,14 +209,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					{
 						float rotation = (float)s.Fields.GetValue("rotationfloor", 0.0);
 
-						// If a sector is rotated any offset is on the rotated axes. But we need to offset by
-						// map coordinates. We'll use this vector to compute that offset
 						Vector2D rotationvector = Vector2D.FromAngle(Angle2D.DegToRad(rotation) + Angle2D.PIHALF);
 
-						// Sectors are triangulated, so draw every triangle
 						for (int i = 0; i < s.Triangles.Vertices.Count / 3; i++)
 						{
-							// The GDI image has the 0/0 coordinate in the top left, so invert the y component
 							Vector2D v1 = (s.Triangles.Vertices[i * 3] - offset) * scale; v1.y *= -1.0;
 							Vector2D v2 = (s.Triangles.Vertices[i * 3 + 1] - offset) * scale; v2.y *= -1.0;
 							Vector2D v3 = (s.Triangles.Vertices[i * 3 + 2] - offset) * scale; v3.y *= -1.0;
@@ -246,7 +236,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 						if (asbrightmap)
 						{
-							// Create the brightmap based on the sector brightness
 							int brightness = General.Clamp(s.Brightness, 0, 255);
 							using (SolidBrush sbrush = new SolidBrush(Color.FromArgb(255, brightness, brightness, brightness)))
 								gtexture.FillPath(sbrush, gpath);
@@ -259,50 +248,39 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 
 							if (settings.Floor)
 							{
-								// The image might have a color correction applied, but we need it without. So we use LocalGetBitmap, because it reloads the image,
-								// but doesn't applie the color correction if we set UseColorCorrection to false first
 								ImageData imagedata = General.Map.Data.GetFlatImage(s.FloorTexture);
 								brushtexture = new Bitmap(imagedata.LocalGetBitmap(false));
 
 								textureoffset.x = s.Fields.GetValue("xpanningfloor", 0.0) * scale;
 								textureoffset.y = s.Fields.GetValue("ypanningfloor", 0.0) * scale;
 
-								// GZDoom uses bigger numbers for smaller scales (i.e. a scale of 2 will halve the size), so we need to change the scale
 								texturescale.x = 1.0 / s.Fields.GetValue("xscalefloor", 1.0);
 								texturescale.y = 1.0 / s.Fields.GetValue("yscalefloor", 1.0);
 
-								// Take texture scale (for example from the TEXTURES lump) into account
 								texturescale *= 1.0 / imagedata.Scale;
 							}
 							else
 							{
-								// The image might have a color correction applied, but we need it without. So we use LocalGetBitmap, because it reloads the image,
-								// but doesn't applie the color correction if we set UseColorCorrection to false first
 								ImageData imagedata = General.Map.Data.GetFlatImage(s.CeilTexture);
 								brushtexture = new Bitmap(imagedata.LocalGetBitmap(false));
 
 								textureoffset.x = s.Fields.GetValue("xpanningceiling", 0.0) * scale;
 								textureoffset.y = s.Fields.GetValue("ypanningceiling", 0.0) * scale;
 
-								// GZDoom uses bigger numbers for smaller scales (i.e. a scale of 2 will halve the size), so we need to change the scale
 								texturescale.x = 1.0 / s.Fields.GetValue("xscaleceiling", 1.0);
 								texturescale.y = 1.0 / s.Fields.GetValue("yscaleceiling", 1.0);
 
-								// Take texture scale (for example from the TEXTURES lump) into account
 								texturescale *= 1.0 / imagedata.Scale;
 							}
 
-							// Create the transformation matrix
 							Matrix matrix = new Matrix();
 							matrix.Rotate(rotation);
-							matrix.Translate((float)(-offset.x * scale * rotationvector.x), (float)(offset.x * scale * rotationvector.y)); // Left/right offset from the map origin
-							matrix.Translate((float)(offset.y * scale * rotationvector.y), (float)(offset.y * scale * rotationvector.x)); // Up/down offset from the map origin
-							matrix.Translate(-(float)textureoffset.x, -(float)textureoffset.y); // Texture offset 
+							matrix.Translate((float)(-offset.x * scale * rotationvector.x), (float)(offset.x * scale * rotationvector.y));
+							matrix.Translate((float)(offset.y * scale * rotationvector.y), (float)(offset.y * scale * rotationvector.x));
+							matrix.Translate(-(float)textureoffset.x, -(float)textureoffset.y);
 
-							// Flip and/or resize the brush texture if the texture is scaled
 							if (texturescale.x != 1.0 || texturescale.y != 1.0)
 							{
-								// Flip the brush texture if any of the scales are negative
 								if (texturescale.x < 0.0 && texturescale.y < 0.0)
 									brushtexture.RotateFlip(RotateFlipType.RotateNoneFlipXY);
 								else if (texturescale.x < 0.0)
@@ -310,7 +288,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 								else if (texturescale.y < 0.0)
 									brushtexture.RotateFlip(RotateFlipType.RotateNoneFlipY);
 
-								// Resize the brush texture if necessary
 								if (Math.Abs(texturescale.x) != 1.0 || Math.Abs(texturescale.y) != 1.0)
 									ResizeImage(ref brushtexture, (int)(brushtexture.Width * Math.Abs(texturescale.x)), (int)(brushtexture.Height * Math.Abs(texturescale.y)));
 							}
@@ -321,7 +298,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 								AdjustBrightness(ref brushtexture, brightness > 0 ? brightness / 255.0f : 0.0f);
 							}
 
-							// Take sector colors into account
 							if (settings.ApplySectorColors)
 							{
 								int lightcolor = s.Fields.GetValue("lightcolor", 0xffffff);
@@ -333,31 +309,27 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 							if (scale > 1.0f)
 								ResizeImage(ref brushtexture, brushtexture.Width * (int)scale, brushtexture.Height * (int)scale);
 
-							// Create the texture brush and apply the matrix
 							TextureBrush tbrush = new TextureBrush(brushtexture);
 							tbrush.Transform = matrix;
 
-							// Draw the islands of the sector
 							gtexture.FillPath(tbrush, gpath);
 
-							// Dispose unneeded objects
 							brushtexture.Dispose();
 							tbrush.Dispose();
 							matrix.Dispose();
 						}
 
-						// Reset the graphics path
 						gpath.Reset();
 					}
 				}
 			}
 		}
 
-		/// <summary>
-		/// Saves the image in several uniform sized tiles. It will add numbers starting from 1, going from top left to bottom right, to the filename
-		/// </summary>
-		/// <param name="image">the image to split into tiles</param>
-		/// <param name="suffix">additional suffix for filenames</param>
+		
+
+
+
+
 		private void SaveImageAsTiles(Bitmap image, string suffix="")
 		{
 			int xnum = (int)Math.Ceiling(image.Size.Width / (double)TILE_SIZE);
@@ -371,7 +343,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 					int width = TILE_SIZE;
 					int height = TILE_SIZE;
 
-					// If the width and height are not divisible without remainder make sure only part of the source image is copied
 					if (x * TILE_SIZE + TILE_SIZE > image.Size.Width)
 						width = image.Size.Width - (x * TILE_SIZE);
 
@@ -407,10 +378,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			}
 		}
 
-		/// <summary>
-		/// Generates a list of images file names that will be creates
-		/// </summary>
-		/// <returns>List of image file names</returns>
+		
+
+
+
 		public List<string> GetImageNames()
 		{
 			List<string> imagenames = new List<string>();
@@ -442,10 +413,10 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			return imagenames;
 		}
 
-		/// <summary>
-		/// Gets the total number of tiles
-		/// </summary>
-		/// <returns>Number of tiles</returns>
+		
+
+
+
 		public int GetNumTiles()
 		{
 			Vector2D size;
@@ -459,17 +430,16 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			return xnum * ynum;
 		}
 
-		/// <summary>
-		/// Gets the size of the image, based on the sectors, and the offset from the map origin
-		/// </summary>
-		/// <param name="size">stores the size of the size of the image</param>
-		/// <param name="offset">stores the offset from the map origin</param>
+		
+
+
+
+
 		private void GetSizeAndOffset(out Vector2D size, out Vector2D offset)
 		{
 			offset = new Vector2D(double.MaxValue, double.MinValue);
 			size = new Vector2D(double.MinValue, double.MaxValue);
 
-			// Find the top left and bottom right corners of the selection
 			foreach (Sector s in sectors)
 			{
 				foreach (Sidedef sd in s.Sidedefs)
@@ -491,20 +461,17 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 				}
 			}
 
-			// Right now "size" is the bottom right corener of the selection, so subtract the offset
-			// (top left corner of the selection). y will always be negative, so make it positive
 			size -= offset;
 			size.y *= -1.0;
 		}
 
-		/// <summary>
-		/// Adjusts the brightness of an image. Code by Rod Stephens http://csharphelper.com/blog/2014/10/use-an-imageattributes-object-to-adjust-an-images-brightness-in-c/
-		/// </summary>
-		/// <param name="image">The image to adjust</param>
-		/// <param name="brightness">Brightness between 0.0f and 1.0f</param>
+		
+
+
+
+
 		private void AdjustBrightness(ref Bitmap image, float brightness)
 		{
-			// Make the ColorMatrix.
 			float b = brightness;
 			ColorMatrix cm = new ColorMatrix(new float[][] {
 				new float[] {b, 0, 0, 0, 0},
@@ -516,7 +483,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			ImageAttributes attributes = new ImageAttributes();
 			attributes.SetColorMatrix(cm);
 
-			// Draw the image onto the new bitmap while applying the new ColorMatrix.
 			Point[] points = {
 				new Point(0, 0),
 				new Point(image.Width, 0),
@@ -524,23 +490,19 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			};
 			Rectangle rect = new Rectangle(0, 0, image.Width, image.Height);
 
-			// Make the result bitmap.
 			Bitmap bm = new Bitmap(image.Width, image.Height);
 			using (Graphics gr = Graphics.FromImage(bm))
 			{
 				gr.DrawImage(image, points, rect, GraphicsUnit.Pixel, attributes);
 			}
 
-			// Dispose the original...
 			image.Dispose();
 
-			// ... and set it as the adjusted image
 			image = bm;
 		}
 
 		private void Colorize(ref Bitmap image, float r, float g, float b)
 		{
-			// Make the ColorMatrix.
 			ColorMatrix cm = new ColorMatrix(new float[][] {
 				new float[] {r, 0, 0, 0, 0},
 				new float[] {0, g, 0, 0, 0},
@@ -551,7 +513,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			ImageAttributes attributes = new ImageAttributes();
 			attributes.SetColorMatrix(cm);
 
-			// Draw the image onto the new bitmap while applying the new ColorMatrix.
 			Point[] points = {
 				new Point(0, 0),
 				new Point(image.Width, 0),
@@ -559,27 +520,24 @@ namespace CodeImp.DoomBuilder.BuilderModes.IO
 			};
 			Rectangle rect = new Rectangle(0, 0, image.Width, image.Height);
 
-			// Make the result bitmap.
 			Bitmap bm = new Bitmap(image.Width, image.Height);
 			using (Graphics gr = Graphics.FromImage(bm))
 			{
 				gr.DrawImage(image, points, rect, GraphicsUnit.Pixel, attributes);
 			}
 
-			// Dispose the original...
 			image.Dispose();
 
-			// ... and set it as the adjusted image
 			image = bm;
 		}
 
-		/// <summary>
-		/// Resize the image to the specified width and height. Taken from https://stackoverflow.com/a/24199315 (with some modifications)
-		/// </summary>
-		/// <param name="image">The image to resize.</param>
-		/// <param name="width">The width to resize to.</param>
-		/// <param name="height">The height to resize to.</param>
-		/// <returns>The resized image.</returns>
+		
+
+
+
+
+
+
 		private void ResizeImage(ref Bitmap image, int width, int height)
 		{
 			var destRect = new Rectangle(0, 0, width, height);

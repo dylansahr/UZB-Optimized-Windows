@@ -91,8 +91,6 @@ namespace CodeImp.DoomBuilder
 		{
 			if (Clock.CurrentTime > lasttime + General.Settings.AutosaveInterval * 60 * 1000 && General.Map != null && General.Map.Map != null && General.Map.Map.IsSafeToAccess && General.Map.IsChanged)
 			{
-				// Check if the current editing mode prevents autosaving. If it does return without setting the time,
-				// so that autosaving will be retried ASAP
 				if (!General.Editing.Mode.OnAutoSaveBegin())
 					return;
 
@@ -107,15 +105,12 @@ namespace CodeImp.DoomBuilder
 				}
 				catch(Exception e)
 				{
-					// Autosave is a background safety feature. An unexpected resource or file error
-					// must not take down the editor or interrupt the user's current operation.
 					success = AutosaveResult.Error;
 					General.WriteLogLine("Autosave failed with an exception: " + e);
 				}
 
 				long duration = Clock.CurrentTime - start;
 
-				// Show a toast appropriate for the result of the autosave
 				if (success == AutosaveResult.Success)
 					General.ToastManager.ShowToast("autosave", ToastType.INFO, "Autosave", $"Autosave completed successfully in {duration} ms.");
 				else if (success == AutosaveResult.Error)

@@ -48,7 +48,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 		private int index;
 		private string description;
 		private DecalType type;
-		private Dictionary<string, DecalInfo> childdecals = new Dictionary<string, DecalInfo>(); // Children of decal groups
+		private Dictionary<string, DecalInfo> childdecals = new Dictionary<string, DecalInfo>();
 
 		#endregion
 
@@ -130,7 +130,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					return false;
 				}
 
-				// Decal ends here
 				if (token == "}")
 				{
 					break;
@@ -186,24 +185,19 @@ namespace CodeImp.DoomBuilder.ZDoom
 					return false;
 				}
 
-				// Decal ends here
 				if (token == "}")
 				{
 					break;
 				}
 
-				// Add name of child to the list of children
 				if (childdecals.ContainsKey(token))
 				{
-					// TODO: report problem
 
-					// Overwrite existing decal with new one (who knows if that's the correct way do handle duplicate entries?)
 					childdecals[token] = null;
 				}
 				else
 					childdecals.Add(token, null);
 
-				// Read the probability wheight. We don't use it, though
 				int weight = 0;
 				parser.SkipWhitespace(false);
 				token = parser.ReadToken();

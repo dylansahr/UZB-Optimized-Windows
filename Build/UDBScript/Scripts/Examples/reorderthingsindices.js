@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 4`;
 
@@ -22,6 +21,4 @@ let copies = things.map(t => {
 for(let i=0; i < sorted.length; i++)
     copies[i].copyPropertiesTo(sorted[i]);
 
-// Delete the old things. Have to do it in an extra loop sice it'd just fill
-// up the old thing indexes
 copies.reverse().forEach(t => t.delete());

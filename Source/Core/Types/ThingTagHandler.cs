@@ -31,7 +31,6 @@ namespace CodeImp.DoomBuilder.Types
 
 		protected override EnumList CreateEnumList() 
 		{
-			// Collect tags
 			List<int> tags = new List<int>();
 			EnumList taglist = new EnumList();
 
@@ -42,7 +41,6 @@ namespace CodeImp.DoomBuilder.Types
 					if(t.Tag == 0 || tags.Contains(t.Tag)) continue;
 					if(arginfo != null && arginfo.TargetTypes.Count > 0 && !arginfo.TargetTypes.Contains(t.Type)) continue;
 
-					// Check target class?
 					if(arginfo != null && arginfo.TargetClasses.Count > 0)
 					{
 						ThingTypeInfo info = General.Map.Data.GetThingInfoEx(t.Type);
@@ -53,13 +51,11 @@ namespace CodeImp.DoomBuilder.Types
 					tags.Add(t.Tag);
 				}
 
-				// Now sort them in descending order
 				tags.Sort((a, b) => -1 * a.CompareTo(b));
 
-				// Create enum items
 				foreach(int tag in tags)
 				{
-					if(General.Map.Options.TagLabels.ContainsKey(tag)) // Tag labels
+					if(General.Map.Options.TagLabels.ContainsKey(tag))
 						taglist.Add(new EnumItem(tag.ToString(), General.Map.Options.TagLabels[tag]));
 					else
 						taglist.Add(new EnumItem(tag.ToString(), tag.ToString()));

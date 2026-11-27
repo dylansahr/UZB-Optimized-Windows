@@ -25,15 +25,12 @@ namespace CodeImp.DoomBuilder.ColorPicker
 		private IColorPicker form;
 		private ToolsForm toolsform;
 
-		private Point formLocation; //used to keep form's location constant
+		private Point formLocation;
 
 		public override void OnInitialize() 
 		{
 			base.OnInitialize();
 			me = this;
-
-			// Load menus form
-			toolsform = new ToolsForm();
 
 			General.Actions.BindMethods(this);
 		}
@@ -41,25 +38,32 @@ namespace CodeImp.DoomBuilder.ColorPicker
 		public override void OnMapOpenEnd() 
 		{
 			base.OnMapOpenEnd();
-			if(!General.Map.DOOM) toolsform.Register();
+			RegisterTools();
 		}
 
 		public override void OnMapNewEnd() 
 		{
 			base.OnMapNewEnd();
-			if(!General.Map.DOOM) toolsform.Register();
+			RegisterTools();
 		}
 
 		public override void OnMapCloseEnd() 
 		{
 			base.OnMapCloseEnd();
-			if(!General.Map.DOOM) toolsform.Unregister();
+			if(!General.Map.DOOM) toolsform?.Unregister();
 		}
 
 		public override void OnReloadResources() 
 		{
 			base.OnReloadResources();
-			if(!General.Map.DOOM) toolsform.Register();
+			RegisterTools();
+		}
+
+		private void RegisterTools()
+		{
+			if(General.Map.DOOM) return;
+			if(toolsform == null) toolsform = new ToolsForm();
+			toolsform.Register();
 		}
 
 		public override void Dispose() 
@@ -86,12 +90,10 @@ namespace CodeImp.DoomBuilder.ColorPicker
 			if(General.Editing.Mode == null || General.Map.DOOM) return;
 			string currentModeName = General.Editing.Mode.GetType().Name;
 
-			//display one of colorPickers or tell the user why we can't do that
 			if(currentModeName == "ThingsMode")
 			{
 				if(General.Map.Map.SelectedThingsCount == 0)
 				{
-					// If nothing is selected try to use a highlighted object
 					if (General.Editing.Mode.HighlightedObject != null)
 					{
 						((Thing)General.Editing.Mode.HighlightedObject).Selected = true;
@@ -129,10 +131,8 @@ namespace CodeImp.DoomBuilder.ColorPicker
 			} 
 			else if(currentModeName == "BaseVisualMode") 
 			{
-				//nothing selected in visual mode?
 				if( ((VisualMode)General.Editing.Mode).GetSelectedVisualThings(true).Count == 0 ) 
 				{
-					//check sectors
 					int selectedSectorsCount = ((VisualMode)General.Editing.Mode).GetSelectedVisualSectors(true).Count;
 					if(General.Map.UDMF && (selectedSectorsCount > 0 || General.Map.Map.SelectedSectorsCount > 0)) 
 					{
@@ -149,7 +149,7 @@ namespace CodeImp.DoomBuilder.ColorPicker
 					form = new LightColorPicker();
 				}
 			} 
-			else //wrong mode
+			else
 			{ 
 				General.Interface.DisplayStatus(StatusType.Warning, "Switch to" + (General.Map.UDMF ? " Sectors," : "") + " Things or GZDoom Visual Mode first!");
 				return;

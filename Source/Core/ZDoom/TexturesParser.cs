@@ -42,13 +42,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 		private readonly Dictionary<string, TextureStructure> walltextures;
 		private readonly Dictionary<string, TextureStructure> flats;
 		private readonly Dictionary<string, TextureStructure> sprites;
-		private readonly char[] pathtrimchars = {'_', '.', ' ', '-'}; //mxd
+		private readonly char[] pathtrimchars = {'_', '.', ' ', '-'};
 
 		#endregion
 		
 		#region ================== Properties
 
-		internal override ScriptType ScriptType { get { return ScriptType.TEXTURES; } } //mxd
+		internal override ScriptType ScriptType { get { return ScriptType.TEXTURES; } }
 		
 		public IEnumerable<TextureStructure> Textures { get { return textures.Values; } }
 		public IEnumerable<TextureStructure> WallTextures { get { return walltextures.Values; } }
@@ -59,14 +59,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		public TexturesParser()
 		{
-			// Syntax
-			whitespace = "\n \t\r\u00A0"; //mxd. non-breaking space is also space :)
+			whitespace = "\n \t\r\u00A0";
 			specialtokens = ",{}\n";
 
-			// Initialize
 			textures = new Dictionary<string, TextureStructure>(StringComparer.Ordinal);
 			walltextures = new Dictionary<string, TextureStructure>(StringComparer.Ordinal);
 			flats = new Dictionary<string, TextureStructure>(StringComparer.Ordinal);
@@ -77,27 +74,22 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		#region ================== Parsing
 
-		// This parses the given stream
-		// Returns false on errors
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			//mxd. Make vitrual path from filename
 			string virtualpath;
-			if(data.LumpIndex != -1) // It's TEXTURES lump
+			if(data.LumpIndex != -1)
 			{
 				virtualpath = data.Filename;
 			}
-			else // If it's actual filename, try to use extension(s) as virtualpath
+			else
 			{
 				virtualpath = Path.GetFileName(data.Filename);
 				if(!string.IsNullOrEmpty(virtualpath)) virtualpath = virtualpath.Substring(8).TrimStart(pathtrimchars);
@@ -105,10 +97,8 @@ namespace CodeImp.DoomBuilder.ZDoom
 				if(string.IsNullOrEmpty(virtualpath)) virtualpath = "[TEXTURES]";
 			}
 			
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true))
 			{
-				// Read a token
 				string objdeclaration = ReadToken();
 				if(!string.IsNullOrEmpty(objdeclaration))
 				{
@@ -117,103 +107,87 @@ namespace CodeImp.DoomBuilder.ZDoom
 					{
 						case "texture":
 						{
-							// Read texture structure
 							TextureStructure tx = new TextureStructure(this, TextureNamespace.TEXTURE, virtualpath);
 							if(this.HasError) return false;
 
-							// if a limit for the texture name length is set make sure that it's not exceeded
 							if(tx.Name.Length > General.Map.Config.MaxTextureNameLength)
 							{
 								ReportError("Texture name \"" + tx.Name + "\" too long. Texture names must have a length of " + General.Map.Config.MaxTextureNameLength + " characters or less");
 								return false;
 							}
 
-							//mxd. Can't load image without name
 							if(string.IsNullOrEmpty(tx.Name))
 							{
 								ReportError("Can't load an unnamed texture. Please consider giving names to your resources");
 								return false;
 							}
 
-							// Add the texture
 							textures[tx.Name] = tx;
-							if(!General.Map.Config.MixTexturesFlats) flats[tx.Name] = tx; //mxd. If MixTexturesFlats is set, textures and flats will be mixed in DataManager anyway
+							if(!General.Map.Config.MixTexturesFlats) flats[tx.Name] = tx;
 						}
 						break;
 
 						case "sprite":
 						{
-							// Read sprite structure
 							TextureStructure tx = new TextureStructure(this, TextureNamespace.SPRITE, virtualpath);
 							if(this.HasError) return false;
 
-							//mxd. Sprite name length must be either 6 or 8 chars
 							if(tx.Name.Length != 6 && tx.Name.Length != 8)
 							{
 								ReportError("Sprite name \"" + tx.Name + "\" is incorrect. Sprite names must have a length of 6 or 8 characters");
 								return false;
 							}
 
-							//mxd. Can't load image without name
 							if(string.IsNullOrEmpty(tx.Name))
 							{
 								ReportError("Can't load an unnamed sprite. Please consider giving names to your resources");
 								return false;
 							}
 
-							// Add the sprite
 							sprites[tx.Name] = tx;
 						}
 						break;
 
 						case "walltexture":
 						{
-							// Read walltexture structure
 							TextureStructure tx = new TextureStructure(this, TextureNamespace.WALLTEXTURE, virtualpath);
 							if(this.HasError) return false;
 
-							// if a limit for the walltexture name length is set make sure that it's not exceeded
 							if(tx.Name.Length > General.Map.Config.MaxTextureNameLength)
 							{
 								ReportError("WallTexture name \"" + tx.Name + "\" too long. WallTexture names must have a length of " + General.Map.Config.MaxTextureNameLength + " characters or less");
 								return false;
 							}
 
-							//mxd. Can't load image without name
 							if(string.IsNullOrEmpty(tx.Name))
 							{
 								ReportError("Can't load an unnamed WallTexture. Please consider giving names to your resources");
 								return false;
 							}
 
-							// Add the walltexture
-							if(!walltextures.ContainsKey(tx.Name) /*|| (walltextures[tx.Name].TypeName != "texture") */)
+							if(!walltextures.ContainsKey(tx.Name)  )
 									walltextures[tx.Name] = tx;
 						}
 						break;
 
 						case "flat":
 						{
-							// Read flat structure
 							TextureStructure tx = new TextureStructure(this, TextureNamespace.FLAT, virtualpath);
 							if(this.HasError) return false;
 
-							// if a limit for the flat name length is set make sure that it's not exceeded
 							if(tx.Name.Length > General.Map.Config.MaxTextureNameLength)
 							{
 								ReportError("Flat name \"" + tx.Name + "\" too long. Flat names must have a length of " + General.Map.Config.MaxTextureNameLength + " characters or less");
 								return false;
 							}
 
-							//mxd. Can't load image without name
 							if(string.IsNullOrEmpty(tx.Name))
 							{
 								ReportError("Can't load an unnamed flat. Please consider giving names to your resources");
 								return false;
 							}
 
-							// Add the flat
-							if(!flats.ContainsKey(tx.Name) /*|| (flats[tx.Name].TypeName != "texture") */)
+							if(!flats.ContainsKey(tx.Name)  )
 								flats[tx.Name] = tx;
 						}
 						break;
@@ -222,9 +196,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 						
 						default:
 						{
-							// Unknown structure!
-							// Best we can do now is just find the first { and then
-							// follow the scopes until the matching } is found
 							string token2;
 							do
 							{
@@ -250,7 +221,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
 			}
 			
-			// Return true when no errors occurred
 			return (ErrorDescription == null);
 		}
 

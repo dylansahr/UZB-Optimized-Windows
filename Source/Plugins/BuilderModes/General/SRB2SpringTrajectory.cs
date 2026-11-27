@@ -59,9 +59,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		}
 	}
 
-	// Editor-only SRB2 spring trajectory preview. Nothing from this helper is
-	// serialized; only a deliberate handle drag changes the spring's normal angle
-	// and its normal mobjscale field.
 	internal static class SRB2SpringTrajectory
 	{
 		private const double BASE_GRAVITY = 0.5;
@@ -87,9 +84,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return thing != null && !thing.IsDisposed && TryGetDefinition(thing.Type, out definition);
 		}
 
-		// ThingsFilter replaces its lists when updated. Compare membership only when
-		// that list changes: equal counts can contain different springs, while an
-		// unchanged filter need not discard all already simulated trajectories.
 		public static bool UpdateVisibleThingsSnapshot(ref ICollection<Thing> previous, ICollection<Thing> current)
 		{
 			if(object.ReferenceEquals(previous, current)) return false;
@@ -178,8 +172,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			SpringDefinition definition;
 			if(!TryGetDefinition(spring.Type, out definition)) return false;
 
-			// A trajectory visits the same sector for many simulation tics. Build each
-			// pair of planes once, including action/copy slopes supplied by Visual Mode.
 			Dictionary<Sector, Plane[]> planes = new Dictionary<Sector, Plane[]>();
 			Func<Sector, bool, Plane> cachedplanes = (sector, ceiling) =>
 			{
@@ -215,9 +207,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Vector2D direction = Vector2D.FromAngle(angle);
 			Vector3D start = new Vector3D(spring.Position.x, spring.Position.y, launchz);
 
-			// The simulation tracks the player's feet. For a flipped spring the visible
-			// contact point is the player's head, so render the same physical path one
-			// player-height higher without changing its collision calculations.
 			result = new SRB2SpringTrajectoryResult(spring, definition.Kind, flipped,
 				definition.Color,
 				flipped && definition.Kind != SRB2SpringKind.Horizontal ? playerheight : 0.0);
@@ -348,8 +337,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				double nextvelocityz = velocity.z + (reversegravity ? 1.0 : -1.0)
 					* BASE_GRAVITY * playerscale * GetGravityFactor(sector);
 
-				// A straight-up spring is a height guide, not a full jump arc. Stop at
-				// the first discrete apex instead of drawing the fall back into the spring.
 				if(definition.Kind == SRB2SpringKind.Vertical && result.HasHeightHandle
 					&& ((!flipped && nextvelocityz <= 0.0) || (flipped && nextvelocityz >= 0.0)))
 				{
@@ -474,10 +461,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(definition.Kind == SRB2SpringKind.Horizontal)
 			{
-				// Horizontal springs do not have a natural landing time, so their
-				// marker represents one second (35 tics) of travel. Scaling the
-				// spring changes the real SRB2 launch speed and keeps that guide on
-				// the point the user dragged to.
 				double mapscale = Math.Max(0.001, General.Map.Data.MapInfo.ObjectScale);
 				double required = distance / (definition.HorizontalSpeed * HORIZONTAL_GUIDE_TICS * mapscale);
 				mobjscale = Math.Round(Math.Max(MIN_MOBJ_SCALE,
@@ -497,11 +480,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			double gravity = BASE_GRAVITY * playerscale * GetGravityFactor(startsector);
 			if(gravity <= 0.0001 || definition.HorizontalSpeed <= 0.0) return true;
 
-			// The SRB2 movement order is position += momentum, then gravity is
-			// applied. Solve the corresponding t * (t - 1) flight equation by
-			// binary search. Including the scaled spring height keeps the dragged
-			// marker close to the actual landing point instead of merely matching a
-			// flat, zero-height projectile formula.
 			double gravityframe = reversegravity ? -1.0 : 1.0;
 			Func<double, double> landinggap = candidate =>
 			{
@@ -574,11 +552,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return Math.Round(bestscale, 6);
 		}
 
-		// Keep the editor handle usable when the physical preview hits a wall or an
-		// FOF. The rendered path still ends at the real impact, while this second,
-		// collision-free pass finds the landing point implied by the spring's angle
-		// and scale. Otherwise the draggable handle jumps back onto the obstacle and
-		// makes it unnecessarily difficult to increase the spring enough to clear it.
 		private static Vector3D GetUnobstructedTarget(Vector3D start,
 			Vector3D initialvelocity, Sector startsector,
 			Func<Vector2D, Sector> sectorlookup, bool reversegravity,

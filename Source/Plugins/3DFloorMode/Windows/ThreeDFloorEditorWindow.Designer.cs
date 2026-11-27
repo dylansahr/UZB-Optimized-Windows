@@ -2,15 +2,15 @@
 {
 	partial class ThreeDFloorEditorWindow
 	{
-		/// <summary>
-		/// Erforderliche Designervariable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Verwendete Ressourcen bereinigen.
-		/// </summary>
-		/// <param name="disposing">True, wenn verwaltete Ressourcen gelöscht werden sollen; andernfalls False.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Vom Windows Form-Designer generierter Code
 
-		/// <summary>
-		/// Erforderliche Methode für die Designerunterstützung.
-		/// Der Inhalt der Methode darf nicht mit dem Code-Editor geändert werden.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.components = new System.ComponentModel.Container();
@@ -45,9 +45,6 @@
 			this.uncheckAllButton = new System.Windows.Forms.Button();
 			this.no3dfloorspanel.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// threeDFloorPanel
-			// 
 			this.threeDFloorPanel.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -58,9 +55,6 @@
 			this.threeDFloorPanel.Name = "threeDFloorPanel";
 			this.threeDFloorPanel.Size = new System.Drawing.Size(760, 500);
 			this.threeDFloorPanel.TabIndex = 0;
-			// 
-			// okButton
-			// 
 			this.okButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.okButton.Location = new System.Drawing.Point(616, 513);
 			this.okButton.Name = "okButton";
@@ -69,9 +63,6 @@
 			this.okButton.Text = "OK";
 			this.okButton.UseVisualStyleBackColor = true;
 			this.okButton.Click += new System.EventHandler(this.okButton_Click);
-			// 
-			// cancelButton
-			// 
 			this.cancelButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancelButton.Location = new System.Drawing.Point(697, 513);
@@ -81,9 +72,6 @@
 			this.cancelButton.Text = "Cancel";
 			this.cancelButton.UseVisualStyleBackColor = true;
 			this.cancelButton.Click += new System.EventHandler(this.cancelButton_Click);
-			// 
-			// addThreeDFloorButton
-			// 
 			this.addThreeDFloorButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.addThreeDFloorButton.Location = new System.Drawing.Point(12, 513);
 			this.addThreeDFloorButton.Name = "addThreeDFloorButton";
@@ -92,9 +80,6 @@
 			this.addThreeDFloorButton.Text = "Add 3D floor";
 			this.addThreeDFloorButton.UseVisualStyleBackColor = true;
 			this.addThreeDFloorButton.Click += new System.EventHandler(this.addThreeDFloorButton_Click);
-			// 
-			// sharedThreeDFloorsCheckBox
-			// 
 			this.sharedThreeDFloorsCheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.sharedThreeDFloorsCheckBox.AutoSize = true;
 			this.sharedThreeDFloorsCheckBox.Location = new System.Drawing.Point(93, 517);
@@ -105,9 +90,6 @@
 			this.toolTip1.SetToolTip(this.sharedThreeDFloorsCheckBox, "If checked only shows the 3D floors that\r\nare shared among all selected sectors");
 			this.sharedThreeDFloorsCheckBox.UseVisualStyleBackColor = true;
 			this.sharedThreeDFloorsCheckBox.CheckedChanged += new System.EventHandler(this.sharedThreeDFloorsCheckBox_CheckedChanged);
-			// 
-			// no3dfloorspanel
-			// 
 			this.no3dfloorspanel.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -117,9 +99,6 @@
 			this.no3dfloorspanel.Name = "no3dfloorspanel";
 			this.no3dfloorspanel.Size = new System.Drawing.Size(760, 500);
 			this.no3dfloorspanel.TabIndex = 0;
-			// 
-			// add3dfloorbutton2
-			// 
 			this.add3dfloorbutton2.Anchor = System.Windows.Forms.AnchorStyles.None;
 			this.add3dfloorbutton2.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.add3dfloorbutton2.Location = new System.Drawing.Point(320, 254);
@@ -129,9 +108,6 @@
 			this.add3dfloorbutton2.Text = "Add 3D floor";
 			this.add3dfloorbutton2.UseVisualStyleBackColor = true;
 			this.add3dfloorbutton2.Click += new System.EventHandler(this.addThreeDFloorButton_Click);
-			// 
-			// label1
-			// 
 			this.label1.Anchor = System.Windows.Forms.AnchorStyles.None;
 			this.label1.AutoSize = true;
 			this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -140,9 +116,6 @@
 			this.label1.Size = new System.Drawing.Size(227, 25);
 			this.label1.TabIndex = 0;
 			this.label1.Text = "There are no 3D floors";
-			// 
-			// detachAllButton
-			// 
 			this.detachAllButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.detachAllButton.Location = new System.Drawing.Point(335, 513);
 			this.detachAllButton.Name = "detachAllButton";
@@ -151,9 +124,6 @@
 			this.detachAllButton.Text = "Detach all";
 			this.detachAllButton.UseVisualStyleBackColor = true;
 			this.detachAllButton.Click += new System.EventHandler(this.detachAllButton_Click);
-			// 
-			// splitAllButton
-			// 
 			this.splitAllButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.splitAllButton.Location = new System.Drawing.Point(254, 513);
 			this.splitAllButton.Name = "splitAllButton";
@@ -162,9 +132,6 @@
 			this.splitAllButton.Text = "Split all";
 			this.splitAllButton.UseVisualStyleBackColor = true;
 			this.splitAllButton.Click += new System.EventHandler(this.splitAllButton_Click);
-			// 
-			// checkAllButton
-			// 
 			this.checkAllButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.checkAllButton.Location = new System.Drawing.Point(416, 513);
 			this.checkAllButton.Name = "checkAllButton";
@@ -173,9 +140,6 @@
 			this.checkAllButton.Text = "Check all";
 			this.checkAllButton.UseVisualStyleBackColor = true;
 			this.checkAllButton.Click += new System.EventHandler(this.checkAllButton_Click);
-			// 
-			// uncheckAllButton
-			// 
 			this.uncheckAllButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.uncheckAllButton.Location = new System.Drawing.Point(497, 513);
 			this.uncheckAllButton.Name = "uncheckAllButton";
@@ -184,9 +148,6 @@
 			this.uncheckAllButton.Text = "Uncheck all";
 			this.uncheckAllButton.UseVisualStyleBackColor = true;
 			this.uncheckAllButton.Click += new System.EventHandler(this.uncheckAllButton_Click);
-			// 
-			// ThreeDFloorEditorWindow
-			// 
 			this.AcceptButton = this.okButton;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

@@ -2,15 +2,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 {
 	partial class ErrorCheckForm
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if(disposing && (components != null))
@@ -22,10 +22,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region Windows Form Designer generated code
 
-		/// <summary>
-		/// Required method for Designer support - do not modify
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.components = new System.ComponentModel.Container();
@@ -53,9 +53,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.resultcontextmenustrip.SuspendLayout();
 			this.resultspanel.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// checks
-			// 
 			this.checks.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.checks.AutoScroll = true;
@@ -67,9 +64,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.checks.Size = new System.Drawing.Size(360, 53);
 			this.checks.TabIndex = 0;
 			this.checks.VerticalSpacing = 1;
-			// 
-			// buttoncheck
-			// 
 			this.buttoncheck.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.buttoncheck.Location = new System.Drawing.Point(10, 89);
@@ -80,9 +74,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.buttoncheck.Text = "Start Analysis";
 			this.buttoncheck.UseVisualStyleBackColor = true;
 			this.buttoncheck.Click += new System.EventHandler(this.buttoncheck_Click);
-			// 
-			// results
-			// 
 			this.results.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -98,9 +89,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.results.TabIndex = 0;
 			this.results.SelectedIndexChanged += new System.EventHandler(this.results_SelectedIndexChanged);
 			this.results.KeyUp += new System.Windows.Forms.KeyEventHandler(this.results_KeyUp);
-			// 
-			// resultcontextmenustrip
-			// 
 			this.resultcontextmenustrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.resultselectcurrenttype,
             this.toolStripSeparator2,
@@ -113,67 +101,40 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.resultcontextmenustrip.Name = "resultcontextmenustrip";
 			this.resultcontextmenustrip.Size = new System.Drawing.Size(245, 148);
 			this.resultcontextmenustrip.Opening += new System.ComponentModel.CancelEventHandler(this.resultcontextmenustrip_Opening);
-			// 
-			// resultselectcurrenttype
-			// 
 			this.resultselectcurrenttype.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Show3;
 			this.resultselectcurrenttype.Name = "resultselectcurrenttype";
 			this.resultselectcurrenttype.Size = new System.Drawing.Size(244, 22);
 			this.resultselectcurrenttype.Text = "Select results of this type(s)";
 			this.resultselectcurrenttype.Click += new System.EventHandler(this.resultselectcurrenttype_Click);
-			// 
-			// toolStripSeparator2
-			// 
 			this.toolStripSeparator2.Name = "toolStripSeparator2";
 			this.toolStripSeparator2.Size = new System.Drawing.Size(241, 6);
-			// 
-			// resultshowall
-			// 
 			this.resultshowall.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Show;
 			this.resultshowall.Name = "resultshowall";
 			this.resultshowall.Size = new System.Drawing.Size(244, 22);
 			this.resultshowall.Text = "Show all results";
 			this.resultshowall.Click += new System.EventHandler(this.resultshowall_Click);
-			// 
-			// resulthidecurrent
-			// 
 			this.resulthidecurrent.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Hide;
 			this.resulthidecurrent.Name = "resulthidecurrent";
 			this.resulthidecurrent.Size = new System.Drawing.Size(244, 22);
 			this.resulthidecurrent.Text = "Hide selected results";
 			this.resulthidecurrent.Click += new System.EventHandler(this.resulthidecurrent_Click);
-			// 
-			// resulthidecurrenttype
-			// 
 			this.resulthidecurrenttype.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.HideAll;
 			this.resulthidecurrenttype.Name = "resulthidecurrenttype";
 			this.resulthidecurrenttype.Size = new System.Drawing.Size(244, 22);
 			this.resulthidecurrenttype.Text = "Hide results of this type(s)";
 			this.resulthidecurrenttype.Click += new System.EventHandler(this.resulthidecurrenttype_Click);
-			// 
-			// resultshowonlycurrent
-			// 
 			this.resultshowonlycurrent.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Show2;
 			this.resultshowonlycurrent.Name = "resultshowonlycurrent";
 			this.resultshowonlycurrent.Size = new System.Drawing.Size(244, 22);
 			this.resultshowonlycurrent.Text = "Show only results of this type(s)";
 			this.resultshowonlycurrent.Click += new System.EventHandler(this.resultshowonlycurrent_Click);
-			// 
-			// toolStripSeparator1
-			// 
 			this.toolStripSeparator1.Name = "toolStripSeparator1";
 			this.toolStripSeparator1.Size = new System.Drawing.Size(241, 6);
-			// 
-			// resultcopytoclipboard
-			// 
 			this.resultcopytoclipboard.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Copy;
 			this.resultcopytoclipboard.Name = "resultcopytoclipboard";
 			this.resultcopytoclipboard.Size = new System.Drawing.Size(244, 22);
 			this.resultcopytoclipboard.Text = "Copy description(s) to clipboard";
 			this.resultcopytoclipboard.Click += new System.EventHandler(this.resultcopytoclipboard_Click);
-			// 
-			// resultspanel
-			// 
 			this.resultspanel.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -187,9 +148,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.resultspanel.Name = "resultspanel";
 			this.resultspanel.Size = new System.Drawing.Size(379, 442);
 			this.resultspanel.TabIndex = 2;
-			// 
-			// fix3
-			// 
 			this.fix3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.fix3.Location = new System.Drawing.Point(256, 404);
 			this.fix3.Name = "fix3";
@@ -199,9 +157,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.fix3.UseVisualStyleBackColor = true;
 			this.fix3.Visible = false;
 			this.fix3.Click += new System.EventHandler(this.fix3_Click);
-			// 
-			// fix2
-			// 
 			this.fix2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.fix2.Location = new System.Drawing.Point(133, 404);
 			this.fix2.Name = "fix2";
@@ -211,9 +166,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.fix2.UseVisualStyleBackColor = true;
 			this.fix2.Visible = false;
 			this.fix2.Click += new System.EventHandler(this.fix2_Click);
-			// 
-			// resultinfo
-			// 
 			this.resultinfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.resultinfo.Enabled = false;
@@ -223,9 +175,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.resultinfo.TabIndex = 5;
 			this.resultinfo.Text = "Select a result from the list to see more information.\r\nRight-click on a result t" +
 				"o show context menu.";
-			// 
-			// fix1
-			// 
 			this.fix1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.fix1.Location = new System.Drawing.Point(10, 404);
 			this.fix1.Name = "fix1";
@@ -235,9 +184,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.fix1.UseVisualStyleBackColor = true;
 			this.fix1.Visible = false;
 			this.fix1.Click += new System.EventHandler(this.fix1_Click);
-			// 
-			// progress
-			// 
 			this.progress.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.progress.Location = new System.Drawing.Point(10, 3);
@@ -246,9 +192,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.progress.Size = new System.Drawing.Size(360, 18);
 			this.progress.TabIndex = 3;
 			this.progress.Value = 30;
-			// 
-			// closebutton
-			// 
 			this.closebutton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.closebutton.Location = new System.Drawing.Point(-500, 134);
 			this.closebutton.Name = "closebutton";
@@ -257,9 +200,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.closebutton.Text = "Close";
 			this.closebutton.UseVisualStyleBackColor = true;
 			this.closebutton.Click += new System.EventHandler(this.closebutton_Click);
-			// 
-			// toggleall
-			// 
 			this.toggleall.AutoSize = true;
 			this.toggleall.Checked = true;
 			this.toggleall.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -270,9 +210,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.toggleall.Text = "Toggle all";
 			this.toggleall.UseVisualStyleBackColor = true;
 			this.toggleall.CheckedChanged += new System.EventHandler(this.toggleall_CheckedChanged);
-			// 
-			// ErrorCheckForm
-			// 
 			this.AcceptButton = this.buttoncheck;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

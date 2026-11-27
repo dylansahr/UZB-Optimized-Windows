@@ -1,4 +1,3 @@
-/// <reference path="../udbscript.d.ts" />
 
 class SRB2ControlSector {
     static fofActions = new Set([100, 120, 150, 160, 170, 190, 200, 202, 220, 223, 250, 251, 254, 257, 258, 259]);

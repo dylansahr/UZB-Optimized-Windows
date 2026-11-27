@@ -10,7 +10,6 @@ using CodeImp.DoomBuilder.GZBuilder.Data;
 
 #endregion
 
-//mxd. ACS parser used to create ScriptItems for use in script editor's navigator
 namespace CodeImp.DoomBuilder.ZDoom.Scripting
 {
 	internal sealed class AcsParserSE : ZDTextParser
@@ -24,7 +23,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
 		#region ================== Variables
 
-		private readonly Dictionary<string, HashSet<string>> includes; // <either "SCRIPTS" or Source library name, <List of files it #includes>>
+		private readonly Dictionary<string, HashSet<string>> includes;
 		private HashSet<string> includestoskip;
 		private string libraryname;
 
@@ -84,27 +83,21 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 			string source = data.Filename.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
 			bool skipnextscript = false;
 
-			//INFO: files included or imported inside a library are not visible to the code outside it 
-			//and must be included/imported separately
 
-			// Includes tracking. "Regular" includes go to "SCRIPTS" group, library includes are tracked per-library
 			string includecategory = (processincludes && includetype == IncludeType.LIBRARY ? source : "SCRIPTS");
 			if(!includes.ContainsKey(includecategory)) includes.Add(includecategory, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
 			includestoskip = configincludes;
 			int bracelevel = 0;
 
-			// Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Keep local data
 			Stream localstream = datastream;
 			string localsourcename = sourcename;
 			int localsourcelumpindex = sourcelumpindex;
@@ -112,13 +105,11 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 			DataLocation locallocation = datalocation;
 			string localincludecategory = includecategory;
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true)) 
 			{
 				string token = ReadToken().ToLowerInvariant();
 				if(string.IsNullOrEmpty(token)) continue;
 
-				// Ignore inner scope stuff
 				if(token == "{") { bracelevel++; continue; }
 				if(token == "}") { bracelevel--; continue; }
 				if(bracelevel > 0) continue;
@@ -134,35 +125,28 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 						int startpos = (int)datastream.Position;
 						token = ReadToken();
 
-						// Is this a named script?
 						if(token.IndexOf('"') != -1) 
 						{
 							startpos += 1;
 							string scriptname = StripQuotes(token);
 
-							// Try to parse argument names
 							List<KeyValuePair<string, string>> args = ParseArgs();
 							List<string> argnames = new List<string>();
 							foreach(KeyValuePair<string, string> group in args) argnames.Add(group.Value);
 
-							// Make full name
 							if(AddArgumentsToScriptNames) scriptname += " " + GetArgumentNames(args);
 
-							// Add to collection
 							namedscripts.Add(new ScriptItem(scriptname, argnames, startpos, includetype != IncludeType.NONE, skipnextscript));
 
 							skipnextscript = false;
 						}
-						// Should be numbered script
 						else
 						{ 
 							int n;
 							if(int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) 
 							{
-								// Try to parse argument names
 								List<KeyValuePair<string, string>> args = ParseArgs();
 								
-								// Now find the opening brace
 								do 
 								{
 									if(!SkipWhitespace(true)) break;
@@ -176,7 +160,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 								if(!string.IsNullOrEmpty(token))
 								{
 									int commentstart = token.IndexOf("//", StringComparison.Ordinal);
-									if(commentstart != -1) // Found comment
+									if(commentstart != -1)
 									{ 
 										commentstart += 2;
 										name = token.Substring(commentstart, token.Length - commentstart).Trim();
@@ -189,10 +173,8 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 								List<string> argnames = new List<string>();
 								foreach(KeyValuePair<string, string> group in args) argnames.Add(group.Value);
 
-								// Make full name
 								if(AddArgumentsToScriptNames) name += " " + GetArgumentNames(args);
 
-								// Add to collection
 								numberedscripts.Add(new ScriptItem(n, name, argnames, startpos, includetype != IncludeType.NONE, customname, skipnextscript));
 
 								skipnextscript = false;
@@ -204,20 +186,17 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 					case "function":
 					{
 						SkipWhitespace(true);
-						string funcname = ReadToken(); // Read return type
+						string funcname = ReadToken();
 						SkipWhitespace(true);
 						int startpos = (int)datastream.Position;
-						funcname += " " + ReadToken(); // Read function name
+						funcname += " " + ReadToken();
 
-						// Try to parse argument names
 						List<KeyValuePair<string, string>> args = ParseArgs();
 						List<string> argnames = new List<string>();
 						foreach(KeyValuePair<string, string> group in args) argnames.Add(group.Value);
 
-						// Make full name
 						if(AddArgumentsToScriptNames) funcname += GetArgumentNames(args);
 
-						// Add to collection
 						functions.Add(new ScriptItem(funcname, argnames, startpos, includetype != IncludeType.NONE, false));
 					}
 					break;
@@ -230,7 +209,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 						}
 						
 						SkipWhitespace(true);
-						string libname = ReadToken(false); // Don't skip newline
+						string libname = ReadToken(false);
 
 						if(!libname.StartsWith("\"") || !libname.EndsWith("\""))
 						{
@@ -246,7 +225,6 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 							return IgnoreErrors;
 						}
 
-						// Store only when the script compiling was executed for is library
 						if(includetype == IncludeType.NONE)
 						{
 							libraryname = libname;
@@ -258,13 +236,9 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 					default:
 						if(processincludes && (token == "#include" || token == "#import")) 
 						{
-							//INFO: ZDoom ACC include paths can be absolute ("d:\stuff\coollib.acs"), relative ("../coollib.acs") 
-							//and can use forward and backward slashes ("acs\map01/script.acs")
-							//also include paths must be quoted
-							//long filenames are supported
 							
 							SkipWhitespace(true);
-							string includelump = ReadToken(false); // Don't skip newline
+							string includelump = ReadToken(false);
 
 							if(!includelump.StartsWith("\"") || !includelump.EndsWith("\""))
 							{
@@ -282,50 +256,40 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
 							includelump = includelump.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
 
-							// Compiler files? Track them, but don't parse them
 							if(includestoskip.Contains(includelump))
 							{
-								// These can also be included several times...
 								if(includes[includecategory].Contains(includelump))
 								{
 									if(!IgnoreErrors) ReportError("Already parsed \"" + includelump + "\". Check your " + token + " directives.");
 									return IgnoreErrors;
 								}
 
-								// Add to collection
 								includes[includecategory].Add(includelump);
 								continue;
 							}
 
-							// Convert to a path we can use
 							string includelumppath = GetRootedPath(source, includelump);
 
-							// Rooting succeeded?
 							if(this.HasError || string.IsNullOrEmpty(includelumppath))
 								return IgnoreErrors;
 
-							// Already parsed?
 							if(includes[includecategory].Contains(includelumppath))
 							{
 								if(!IgnoreErrors) ReportError("Already parsed \"" + includelump + "\". Check your " + token + " directives.");
 								return IgnoreErrors;
 							}
 
-							// Add to collection
 							includes[includecategory].Add(includelumppath);
 
-							// Callback to parse this file
 							if(OnInclude != null)
 							{
 								IsMapScriptsLump = false;
 								if(!OnInclude(this, includelumppath, (token == "#import" ? IncludeType.LIBRARY : IncludeType.INCLUDE)))
-									return IgnoreErrors; // Bail out on errors
+									return IgnoreErrors;
 							}
 
-							// Bail out on error
 							if(this.HasError) return IgnoreErrors;
 
-							// Set our buffers back to continue parsing
 							datastream = localstream;
 							datareader = localreader;
 							sourcename = localsourcename;
@@ -351,17 +315,16 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 				foreach(string include in group.Value) result.Add(include);
 			}
 
-			result.ExceptWith(includestoskip); // Remove compiler includes
+			result.ExceptWith(includestoskip);
 			return result;
 		} 
 
-		private List<KeyValuePair<string, string>> ParseArgs() //type, name
+		private List<KeyValuePair<string, string>> ParseArgs()
 		{
 			List<KeyValuePair<string, string>> argnames = new List<KeyValuePair<string, string>>();
 			SkipWhitespace(true);
 			string token = ReadToken();
 			
-			// Should be ENTER/OPEN etc. script type
 			if(token != "(")
 			{
 				argnames.Add(new KeyValuePair<string, string>(token.ToUpperInvariant(), string.Empty));
@@ -370,7 +333,7 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
 			while(SkipWhitespace(true))
 			{
-				string argtype = ReadToken(); // should be type
+				string argtype = ReadToken();
 				if(IsSpecialToken(argtype)) break;
 				if(argtype.ToUpperInvariant() == "VOID")
 				{
@@ -379,11 +342,11 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 				}
 
 				SkipWhitespace(true);
-				token = ReadToken(); // should be arg name
+				token = ReadToken();
 				argnames.Add(new KeyValuePair<string, string>(argtype, token));
 
 				SkipWhitespace(true);
-				token = ReadToken(); // should be comma or ")"
+				token = ReadToken();
 				if(token != ",") break;
 			}
 
@@ -392,7 +355,6 @@ namespace CodeImp.DoomBuilder.ZDoom.Scripting
 
 		private static string GetArgumentNames(List<KeyValuePair<string, string>> args)
 		{
-			// Make full name
 			if(args.Count > 0)
 			{
 				List<string> argdescs = new List<string>(args.Count);

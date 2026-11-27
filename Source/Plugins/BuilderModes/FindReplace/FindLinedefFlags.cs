@@ -52,27 +52,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue)
 		{
-			//mxd. Combine regular and activation flags
 			Dictionary<string, string> flags = new Dictionary<string, string>(General.Map.Config.LinedefFlags);
 			foreach(LinedefActivateInfo ai in General.Map.Config.LinedefActivates) flags.Add(ai.Key, ai.Title);
 
 			return FlagsForm.ShowDialog(Form.ActiveForm, initialvalue, flags);
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Where to search?
 			ICollection<Linedef> list = withinselection ? General.Map.Map.GetSelectedLinedefs(true) : General.Map.Map.Linedefs;
 
-			// Find what? (mxd)
 			Dictionary<string, bool> findflagslist = new Dictionary<string, bool>();
 			foreach(string flag in value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) 
 			{
@@ -92,7 +85,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return objs.ToArray();
 			}
 
-			// Replace with what? (mxd)
 			Dictionary<string, bool> replaceflagslist = new Dictionary<string, bool>();
 			if(replace) 
 			{
@@ -116,15 +108,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Go for all linedefs
 			foreach(Linedef l in list)
 			{
 				bool match = true;
 
-				// Parse the value string...
 				foreach(KeyValuePair<string, bool> group in findflagslist)
 				{
-					// ...and check if the flag doesn't match
 					if(group.Value != l.IsFlagSet(group.Key))
 					{
 						match = false;
@@ -132,17 +121,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Flags matches?
 				if(match)
 				{
-					// Replace flags (mxd)
 					if(replace) 
 					{
-						// Set new flags
 						foreach(KeyValuePair<string, bool> group in replaceflagslist) l.SetFlag(group.Key, group.Value);
 					}
 					
-					// Add to list
 					LinedefActionInfo info = General.Map.Config.GetLinedefActionInfo(l.Action);
 					if(!info.IsNull)
 						objs.Add(new FindReplaceObject(l, "Linedef " + l.Index + " (" + info.Title + ")"));

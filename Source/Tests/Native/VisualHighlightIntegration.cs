@@ -100,8 +100,6 @@ internal static class VisualHighlightIntegration
             AddRoom(text, 2, -2040, 8192);
             AddRoomsWithDivider(text);
             text.AppendLine("thing { x = -2240.0; y = -2176.0; type = 3328; }");
-            // Saving an archive with a duplicate map replaces both copies. The
-            // texture range following them moves when the directory is rewritten.
             for(int i = 0; i < 2; i++)
             {
                 AddLump(wad, "MAP01", new byte[0]);
@@ -317,7 +315,6 @@ internal static class VisualHighlightIntegration
             var farRoom = General.Map.Map.Sectors.Single(sector => sector.Index == 2);
             var visualSectors = (Dictionary<Sector, VisualSector>)Get(mode, "allsectors");
             Check(!visualSectors.ContainsKey(roomB), "The distant room is still waiting for its first visible cull");
-            // The floor across the gap can already be in the cache from a previous visit.
             mode.GetVisualSector(farRoom);
 
             SetCamera(positionB, Math.PI * 3 / 2, Math.PI + Math.Atan(0.2));
@@ -351,8 +348,6 @@ internal static class VisualHighlightIntegration
             mode.GetType().GetMethod("EndSelect").Invoke(mode, null);
             Check(Target(mode).Selected && PickedLine(Target(mode)) == 6, "Normal selection acts on the highlighted wall");
 
-            // Turn downward while a click is still held. A redraw must keep the
-            // original drag/click target until that mouse gesture ends.
             mode.GetType().GetMethod("BeginSelect").Invoke(mode, null);
             Check((bool)Get(mode, "locktarget"), "The mouse press locks its current target");
             SetCamera(positionB, Math.PI * 3 / 2, Math.PI + Math.Atan(0.8));

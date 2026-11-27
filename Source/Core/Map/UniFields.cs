@@ -16,7 +16,6 @@ namespace CodeImp.DoomBuilder.Map
 	{
 		#region ================== Variables
 
-		// Owner of this list
 		private MapElement owner;
 
 		#endregion
@@ -29,15 +28,12 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Constructors
 
-		// New constructor
 		///<summary></summary>
 		public UniFields() : base(2) { }
 
-		// New constructor
 		///<summary></summary>
 		public UniFields(int capacity) : base(capacity) { }
 
-		// Copy constructor (makes a deep copy)
 		///<summary></summary>
 		public UniFields(UniFields copyfrom) : base(copyfrom.Count)
 		{
@@ -45,27 +41,24 @@ namespace CodeImp.DoomBuilder.Map
 				this.Add(v.Key, new UniValue(v.Value));
 		}
 		
-		// New constructor
 		///<summary></summary>
 		public UniFields(MapElement owner) : base(2)
 		{
 			this.owner = owner;
 		}
 
-		// New constructor
 		///<summary></summary>
 		public UniFields(MapElement owner, int capacity) : base(capacity)
 		{
 			this.owner = owner;
 		}
 
-		// Copy constructor
 		///<summary></summary>
 		public UniFields(MapElement owner, UniFields copyfrom) : base(copyfrom.Count)
 		{
 			this.owner = owner;
 
-			foreach(KeyValuePair<string, UniValue> v in copyfrom) //mxd. No-no-no, David Blaine, I don't want to copy these by reference!
+			foreach(KeyValuePair<string, UniValue> v in copyfrom)
 				this.Add(v.Key, new UniValue(v.Value));
 		}
 
@@ -99,7 +92,6 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== mxd. Static methods
 
-		// float
 		public static void SetFloat(UniFields fields, string key, double value) { SetFloat(fields, key, value, 0.0); }
 		public static void SetFloat(UniFields fields, string key, double value, double defaultvalue)
 		{
@@ -109,7 +101,6 @@ namespace CodeImp.DoomBuilder.Map
 				if(!fields.ContainsKey(key)) fields.Add(key, new UniValue(UniversalType.Float, value));
 				else fields[key].Value = value;
 			}
-			// Don't save default value
 			else if(fields.ContainsKey(key)) 
 			{
 				fields.Remove(key);
@@ -123,7 +114,6 @@ namespace CodeImp.DoomBuilder.Map
 			return fields.GetValue(key, defaultvalue);
 		}
 
-		// int
 		public static void SetInteger(UniFields fields, string key, int value) { SetInteger(fields, key, value, 0); }
 		public static void SetInteger(UniFields fields, string key, int value, int defaultvalue)
 		{
@@ -133,7 +123,6 @@ namespace CodeImp.DoomBuilder.Map
 				if(!fields.ContainsKey(key)) fields.Add(key, new UniValue(UniversalType.Integer, value));
 				else fields[key].Value = value;
 			}
-			// Don't save default value
 			else if(fields.ContainsKey(key)) 
 			{
 				fields.Remove(key);
@@ -147,7 +136,6 @@ namespace CodeImp.DoomBuilder.Map
 			return fields.GetValue(key, defaultvalue);
 		}
 
-		// String
 		public static void SetString(UniFields fields, string key, string value, string defaultvalue)
 		{
 			if(fields == null) return;
@@ -156,7 +144,6 @@ namespace CodeImp.DoomBuilder.Map
 				if(!fields.ContainsKey(key)) fields.Add(key, new UniValue(UniversalType.String, value));
 				else fields[key].Value = value;
 			}
-			// Don't save default value
 			else if(fields.ContainsKey(key)) 
 			{
 				fields.Remove(key);
@@ -200,7 +187,6 @@ namespace CodeImp.DoomBuilder.Map
 
 		private static bool CustomFieldsMatch(UniFields fields1, UniFields fields2, MapElementType type)
 		{
-			// Collect non-UI fields
 			UniFields filtered1 = new UniFields();
 			UniFields filtered2 = new UniFields();
 

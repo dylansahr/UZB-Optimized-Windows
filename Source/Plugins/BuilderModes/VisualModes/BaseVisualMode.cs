@@ -40,18 +40,17 @@ using CodeImp.DoomBuilder.Data;
 namespace CodeImp.DoomBuilder.BuilderModes
 {
 	[EditMode(DisplayName = "Visual Mode",
-			  SwitchAction = "gzdbvisualmode", // Action name used to switch to this mode
-			  ButtonImage = "VisualMode.png",	// Image resource name for the button
-			  ButtonOrder = 1,					// Position of the button (lower is more to the left)
+			  SwitchAction = "gzdbvisualmode",
+			  ButtonImage = "VisualMode.png",
+			  ButtonOrder = 1,
 			  ButtonGroup = "001_visual",
 			  UseByDefault = true)]
 
 	public class BaseVisualMode : VisualMode
 	{
 		#region ================== Constants
-		// Object picking
 		private const long PICK_INTERVAL = 32;
-		private const long PICK_INTERVAL_PAINT_SELECT = 10; // biwa
+		private const long PICK_INTERVAL_PAINT_SELECT = 10;
 		private const long TEXTURE_COMPLETION_POLL_INTERVAL = 16;
 		private const long TEXTURE_COMPLETION_IDLE_RESCAN_INTERVAL = 100;
 		private const int TEXTURE_REFRESH_BUDGET_MS = 2;
@@ -65,19 +64,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private const int UNDO_VISIBLE_REFRESH_MAX_SECTORS = 32;
 		private const int SKYBOX_IDLE_REFRESH_INTERVAL_MS = 125;
 
-		// Gravity
 		private const float GRAVITY = -0.06f;
 		
 		#endregion
 		
 		#region ================== Variables
 
-		// Gravity
 		private Vector3D gravity;
-		private double cameraflooroffset = 41.0;		// same as in doom
+		private double cameraflooroffset = 41.0;
 		private double cameraceilingoffset = 10.0;
 		
-		// Object picking
 		private VisualPickResult target;
 		private long lastpicktime;
 		private long lastpickgeometryversion;
@@ -93,8 +89,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly HashSet<VisualGeometry> pendingtexturegeometryset;
 		private readonly HashSet<VisualSector> textureupdatedsectors;
 		private bool locktarget;
-		private bool useSelectionFromClassicMode;//mxd
-		private readonly Timer selectioninfoupdatetimer; //mxd
+		private bool useSelectionFromClassicMode;
+		private readonly Timer selectioninfoupdatetimer;
 		private readonly List<VisualVertex> rendervisualvertices;
 		private readonly HashSet<Vertex> rendervisualvertexset;
 		private long rendervisualverticesversion = -1;
@@ -138,36 +134,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private const int SKYBOX_CENTER_MATCH_VIEWPOINT = -2;
 		private const int SKYBOX_CENTER_NONE = -1;
 
-		// This keeps extra element info
 		private Dictionary<Sector, SectorData> sectordata;
 		private Dictionary<Thing, ThingData> thingdata;
-		private Dictionary<Vertex, VertexData> vertexdata; //mxd
+		private Dictionary<Vertex, VertexData> vertexdata;
 		private long elementdatamapversion;
 		private long textureeditbaseversion = -1;
 		private readonly HashSet<Sector> vertexoffseteffectsectors;
-		//private Dictionary<Thing, EffectDynamicLight> lightdata; //mxd
 		private MouseEventArgs lockedmousemoveargs;
 		private MouseButtons lockedmousemovebuttons;
 		
-		// This is true when a selection was made because the action is performed
-		// on an object that was not selected. In this case the previous selection
-		// is cleared and the targeted object is temporarely selected to perform
-		// the action on. After the action is completed, the object is deselected.
 		private bool singleselection;
 		
-		// We keep these to determine if we need to make a new undo level
 		private bool selectionchanged;
 		private int lastundogroup;
 		private VisualActionResult actionresult;
 		private bool undocreated;
 
-		// List of selected objects when an action is performed
 		private List<IVisualEventReceiver> selectedobjects;
 		private readonly HashSet<BaseVisualGeometrySector> changedvisualsurfaces;
 
-		// Visible SRB2 spring trajectory previews. A combined signature keeps the
-		// helper-line buffer stable while the camera moves without hiding unselected
-		// springs or requiring the crosshair to remain on their sprites.
 		private long springtrajectorysignature;
 		private long springtrajectorymapversion;
 		private long springtrajectorynextupdatetime;
@@ -186,27 +171,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly List<Sector> springtrajectorysectors;
 		private readonly HashSet<Linedef> springtrajectorylinedefs;
 		
-		//mxd. Used in Cut/PasteSelection actions
 		private readonly List<ThingCopyData> copybuffer;
 		private Type lasthighlighttype;
 
-		// biwa. Info for paint selection
 		protected bool paintselectpressed;
 		protected Type paintselecttype = null;
-		private IVisualEventReceiver lastpaintselectedobject1; // Last
-		private IVisualEventReceiver lastpaintselectedobject2; // Second last
-		protected IVisualPickable highlighted; // biwa
+		private IVisualEventReceiver lastpaintselectedobject1;
+		private IVisualEventReceiver lastpaintselectedobject2;
+		protected IVisualPickable highlighted;
 
-		//mxd. Moved here from Tools
 		private struct SidedefAlignJob
 		{
 			public Sidedef sidedef;
 
 			public double offsetx;
-			public double scaleX; //mxd
-			public double scaleY; //mxd
+			public double scaleX;
+			public double scaleY;
 
-			private Sidedef controlside; //mxd
+			private Sidedef controlside;
 			public Sidedef controlSide
 			{
 				get
@@ -220,13 +202,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			private int ceilingheight; //mxd
-			public int ceilingHeight { get { return ceilingheight; } } //mxd
+			private int ceilingheight;
+			public int ceilingHeight { get { return ceilingheight; } }
 
-			// When this is true, the previous sidedef was on the left of
-			// this one and the texture X offset of this sidedef can be set
-			// directly. When this is false, the length of this sidedef
-			// must be subtracted from the X offset first.
 			public bool forward;
 		}
 		
@@ -238,7 +216,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			get
 			{
-				// Geometry picked?
 				VisualGeometry vg = target.picked as VisualGeometry;
 				if(vg != null)
 				{
@@ -246,7 +223,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(vg.Sector != null) return vg.Sector;
 					return null;
 				}
-				// Thing picked?
 				VisualThing vt = target.picked as VisualThing;
 				if(vt != null) return vt.Thing;
 
@@ -254,19 +230,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		public object HighlightedTarget { get { return target.picked; } } //mxd
-		public bool UseSelectionFromClassicMode { get { return useSelectionFromClassicMode; } } //mxd
+		public object HighlightedTarget { get { return target.picked; } }
+		public bool UseSelectionFromClassicMode { get { return useSelectionFromClassicMode; } }
 
 		new public IRenderer3D Renderer { get { return renderer; } }
 		
 		public bool IsSingleSelection { get { return singleselection; } }
 		public bool SelectionChanged { get { return selectionchanged; } set { selectionchanged |= value; } }
 
-		public bool PaintSelectPressed { get { return paintselectpressed; } } // biwa
-		public Type PaintSelectType { get { return paintselecttype; } set { paintselecttype = value; } } // biwa
-		internal IVisualEventReceiver LastPaintSelectedObject1 { get { return lastpaintselectedobject1; } set { lastpaintselectedobject1 = value; } } // biwa
-		internal IVisualEventReceiver LastPaintSelectedObject2 { get { return lastpaintselectedobject2; } set { lastpaintselectedobject2 = value; } } // biwa
-		public IVisualPickable Highlighted { get { return highlighted; } } // biwa
+		public bool PaintSelectPressed { get { return paintselectpressed; } }
+		public Type PaintSelectType { get { return paintselecttype; } set { paintselecttype = value; } }
+		internal IVisualEventReceiver LastPaintSelectedObject1 { get { return lastpaintselectedobject1; } set { lastpaintselectedobject1 = value; } }
+		internal IVisualEventReceiver LastPaintSelectedObject2 { get { return lastpaintselectedobject2; } set { lastpaintselectedobject2 = value; } }
+		public IVisualPickable Highlighted { get { return highlighted; } }
 		public Group3D SelectedGroup3D { get; internal set; }
 		public Group3D LastSelectedGroup3D { get; internal set; }
 
@@ -274,10 +250,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public BaseVisualMode()
 		{
-			// Initialize
 			this.gravity = new Vector3D(0.0f, 0.0f, 0.0f);
 			this.selectedobjects = new List<IVisualEventReceiver>();
 			this.changedvisualsurfaces = new HashSet<BaseVisualGeometrySector>();
@@ -297,7 +271,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.springtrajectorynextupdatetime = 0;
 			this.elementdatamapversion = -1;
 			
-			//mxd
 			this.copybuffer = new List<ThingCopyData>();
 			this.rendervisualvertices = new List<VisualVertex>();
 			this.rendervisualvertexset = new HashSet<Vertex>();
@@ -339,19 +312,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			selectioninfoupdatetimer.Interval = 100;
 			selectioninfoupdatetimer.Tick += SelectioninfoupdatetimerOnTick;
 			
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 				HideSkyboxSelector();
-				selectioninfoupdatetimer.Dispose(); //mxd
+				selectioninfoupdatetimer.Dispose();
 				rendervisualvertices.Clear();
 				rendervisualvertexset.Clear();
 				pendingalignedsidedefs.Clear();
@@ -370,7 +339,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				skyboxcenterpointselector.Dispose();
 				skyboxcenterpointlabel.Dispose();
 				
-				// Done
 				base.Dispose();
 			}
 		}
@@ -379,7 +347,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This calculates brightness level
 		internal int CalculateBrightness(int level)
 		{
 			return renderer.CalculateBrightness(level);
@@ -429,8 +396,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// SRB2 begins with ID 0. If this map only defines alternate IDs, leave
-			// the live preview off until the mapper explicitly selects one.
 			if(selectedskyboxid < 0 || selectedskyboxid >= skyboxviewpoints.Length
 				|| skyboxviewpoints[selectedskyboxid] == null)
 			{
@@ -601,7 +566,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Map.UndoRedo.CreateUndo("Adjust spring peak height");
 				springheightdragundo = true;
 			}
-			// Keyboard height actions already visit each selected handle separately.
 			Dictionary<Thing, double> scales = SRB2SpringTrajectory.GetObjectScales(handle.Spring, scale,
 				createundo ? null : GetSelectedSpringThings());
 			General.Map.IsChanged = true;
@@ -695,8 +659,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void RefreshSpringHandleTrajectory(Thing spring)
 		{
-			// A handle changes only its spring's angle/scale. Keep every other cached
-			// trajectory, even though setting IsChanged advances the map revision.
 			springtrajectorycache.Remove(spring);
 			springtrajectorymapversion = General.Map.ChangeVersion;
 			springtrajectorysignature = long.MinValue;
@@ -734,8 +696,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				double topto = Math.Max(floorto, ceilingto);
 				double bottomto = Math.Min(floorto, ceilingto);
 
-				// Player head crossing an FOF underside. Comparing signed gaps also
-				// handles sloped FOFs when the spring path itself is horizontal.
 				if(effect.BlocksFromBelow)
 				{
 					double gapfrom = bottomfrom - (from.z + playerheight);
@@ -758,7 +718,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Player feet crossing an FOF top.
 				if(effect.BlocksFromAbove)
 				{
 					double gapfrom = from.z - topfrom;
@@ -780,8 +739,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Entering an FOF's target sector through a vertical side does not
-				// cross either plane, so catch the player's volume inside it here.
 				if(enteredsector && bestfraction == double.MaxValue
 					&& to.z < topto - epsilon
 					&& to.z + playerheight > bottomto + epsilon)
@@ -903,11 +860,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(springtrajectorysignature != long.MinValue
 				&& now < springtrajectorynextupdatetime) return;
 
-			// Spring sprites are culled by the camera frustum, but their trajectory can
-			// still cross the view after the spring itself has left it. Cull the cached
-			// trajectories by the renderer's distance instead. This keeps an arc stable
-			// while looking along it and avoids rebuilding the helper buffer merely
-			// because the source sprite crossed a frustum edge.
 			springtrajectorynextupdatetime = now + Math.Max(1L, Stopwatch.Frequency / 4L);
 			springtrajectorythings.Clear();
 			springtrajectorythingset.Clear();
@@ -920,8 +872,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			bool pending = false;
 			long buildstart = Stopwatch.GetTimestamp();
 
-			// A selected spring responds immediately. Discover other guides in bounded
-			// batches so entering a spring-heavy view cannot simulate them all in one frame.
 			if(SRB2SpringTrajectory.IsSpring(focused))
 			{
 				SRB2SpringTrajectoryResult trajectory;
@@ -930,9 +880,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					springtrajectorythings.Add(focused);
 			}
 
-			// Discover new guides from the already-computed visual thing cull. This
-			// avoids simulating every spring in a large map when only a small part is in
-			// view, which was the source of the periodic trajectory-preview stutter.
 			foreach(VisualThing visualthing in visiblethings)
 			{
 				Thing spring = visualthing.Thing;
@@ -945,10 +892,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(springtrajectorythingset.Add(spring)) springtrajectorythings.Add(spring);
 			}
 
-			// Retain a previously discovered guide while any part of the guide remains
-			// inside the renderer distance. Its spring sprite may now be behind the
-			// camera or outside the frustum, but the arc/landing marker can still be the
-			// part the user is looking at.
 			foreach(KeyValuePair<Thing, SRB2SpringTrajectoryResult> entry in springtrajectorycache)
 			{
 				Thing spring = entry.Key;
@@ -961,9 +904,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(pending)
 				springtrajectorynextupdatetime = now + Math.Max(1L, Stopwatch.Frequency / 60L);
 
-			// Candidate discovery order changes when a spring sprite crosses a frustum
-			// edge even though the same guides remain visible. Keep the signature and
-			// line-buffer order deterministic so that transition causes no GPU upload.
 			springtrajectorythings.Sort((left, right) => left.Index.CompareTo(right.Index));
 
 			long signature = 17;
@@ -1026,23 +966,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			skyboxselectorvisible = false;
 		}
 
-		private void RefreshInvisibleFOFPreview()
-		{
-			foreach(VisualSector vs in allsectors.Values)
-			{
-				BaseVisualSector sector = vs as BaseVisualSector;
-				if(sector != null) sector.Changed = true;
-			}
-
-			RebuildElementData();
-			UpdateChangedObjects();
-			General.Interface.RedrawDisplay();
-		}
-
 		private void RefreshInvisibleFOFPreview(IEnumerable<Linedef> controllines)
 		{
-			if(!General.Settings.SRB2RenderingEffects || controllines == null
-				|| sectordata == null || allsectors == null) return;
+			if(controllines == null || sectordata == null || allsectors == null) return;
 
 			ResetChangedVisualSurfaces();
 			List<VisualSector> rebuiltsectors = RebuildFOFSectorsForControlLines(controllines);
@@ -1064,9 +990,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				line != null && !line.IsDisposed));
 			if(controls.Count == 0) return rebuiltsectors;
 
-			// Updating one affected SectorData can discover another dependency and add it
-			// to sectordata. Find all targets from a stable snapshot before updating any
-			// of them, otherwise undo/redo can modify the dictionary during enumeration.
 			List<KeyValuePair<Sector, SectorData>> datasnapshot = sectordata.ToList();
 			Dictionary<Sector, SectorData> affectedtargets = new Dictionary<Sector, SectorData>();
 			foreach(KeyValuePair<Sector, SectorData> pair in datasnapshot)
@@ -1094,10 +1017,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					currentdata.UpdateForced();
 			}
 
-			// A visible FOF wall belongs to the visual sector on one side of the boundary,
-			// but reads ExtraFloors from the sector on the other side. Rebuild both the
-			// tagged targets and their neighbours so retained selected walls cannot keep
-			// the pre-undo missing texture.
 			HashSet<Sector> affectedvisualsectors = new HashSet<Sector>(affectedtargets.Keys);
 			foreach(Sector targetsector in affectedtargets.Keys)
 			{
@@ -1311,9 +1230,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(!skyboxviewpointsectorpositionsvalid[skyboxid]
 				|| skyboxviewpointsectorpositions[skyboxid] != currentposition)
 			{
-				// A skybox viewpoint is normally stationary. Determine its containing sector
-				// only when first used or moved instead of allocating point-query scratch
-				// collections on every rendered skybox frame.
 				thing.DetermineSector(blockmap);
 				skyboxviewpointsectorpositions[skyboxid] = currentposition;
 				skyboxviewpointsectorpositionsvalid[skyboxid] = true;
@@ -1361,8 +1277,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				position.y += offset.y;
 			}
 
-			// SRB2 intentionally scales the absolute player-view Z, not a delta from
-			// the centerpoint's Z.
 			position.z += ApplySkyboxScale(camera.z, General.Map.Data.MapInfo.SkyboxScaleZ);
 			double angle = General.Map.VisualCamera.AngleXY + skyboxrotation;
 			Vector3D direction = Vector3D.FromAngleXYZ(angle, General.Map.VisualCamera.AngleZ) * 100.0;
@@ -1370,23 +1284,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		//mxd. This calculates brightness level with doom-style shading
 		internal int CalculateBrightness(int level, Sidedef sd) 
 		{
 			return renderer.CalculateBrightness(level, sd);
 		}
 		
-		// This adds a selected object
 		internal void AddSelectedObject(IVisualEventReceiver obj)
 		{
 			selectedobjects.Add(obj);
 			lastpaintselectedobject2 = lastpaintselectedobject1;
 			lastpaintselectedobject1 = obj;
 			selectionchanged = true;
-			selectioninfoupdatetimer.Start(); //mxd
+			selectioninfoupdatetimer.Start();
 		}
 		
-		// This removes a selected object
 		internal void RemoveSelectedObject(IVisualEventReceiver obj)
 		{
 			selectedobjects.Remove(obj);
@@ -1396,10 +1307,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				lastpaintselectedobject2 = null;
 			}
 			selectionchanged = true;
-			selectioninfoupdatetimer.Start(); //mxd
+			selectioninfoupdatetimer.Start();
 		}
 		
-		// This is called before an action is performed
 		public void PreAction(int multiselectionundogroup)
 		{
 			textureeditbaseversion = General.Map.ChangeVersion;
@@ -1407,14 +1317,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			PickTargetUnlocked();
 
-			// If the action is not performed on a selected object, clear the
-			// current selection and make a temporary selection for the target.
 			if ((target.picked != null) && !target.picked.Selected && (BuilderPlug.Me.VisualModeClearSelection || (selectedobjects.Count == 0)))
 			{
-				// Single object, no selection
 				singleselection = true;
 
-				// Only clear the selection if anything is selected, since it can be very time consuming on huge maps
 				if(BuilderPlug.Me.VisualModeClearSelection && selectedobjects.Count > 0)
 					ClearSelection();
 
@@ -1424,25 +1330,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				singleselection = false;
 				
-				// Check if we should make a new undo level
-				// We don't want to do this if this is the same action with the same
-				// selection and the action wants to group the undo levels
 				if((lastundogroup != multiselectionundogroup) || (lastundogroup == UndoGroup.None) ||
 				   (multiselectionundogroup == UndoGroup.None) || selectionchanged)
 				{
-					// We want to create a new undo level, but not just yet
 					lastundogroup = multiselectionundogroup;
 					undocreated = false;
 				}
 				else
 				{
-					// We don't want to make a new undo level (changes will be combined)
 					undocreated = true;
 				}
 			}
 		}
 
-		// Called before an action is performed. This does not make an undo level
 		private void PreActionNoChange()
 		{
 			actionresult = new VisualActionResult();
@@ -1450,23 +1350,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			undocreated = false;
 		}
 		
-		// This is called after an action is performed
 		private void PostAction()
 		{
 			PostAction(true, true, false);
 		}
 
-		// Selection-only actions do not modify map geometry or the inspected target.
-		// Skipping the global changed-object pass here avoids walking every visible
-		// sector and thing twice for a single mouse click on large maps.
 		private void PostAction(bool updategeometry, bool updateinfo)
 		{
 			PostAction(updategeometry, updateinfo, false);
 		}
 
-		// forcevisibilityrefresh is used for sector-height edits. Those edits can
-		// expose a wall that was not part of the previous visibility list, so merely
-		// replacing already-visible geometry is insufficient while the camera is still.
 		private void PostAction(bool updategeometry, bool updateinfo, bool forcevisibilityrefresh)
 		{
 			if(!string.IsNullOrEmpty(actionresult.displaystatus))
@@ -1474,7 +1367,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			
 			selectionchanged = false;
 
-			// Only clear the selection if anything is selected, since it can be very time consuming on huge maps
 			if (singleselection && selectedobjects.Count > 0) ClearSelection();
 			
 			if(updategeometry)
@@ -1486,26 +1378,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					PickTargetUnlocked();
 				}
 				ResetChangedVisualSurfaces();
-				// Map-edit actions can run while the camera is completely still. The
-				// status bar repaints independently, but the Visual Mode surface would
-				// otherwise keep its previous frame until the next timer/camera update.
-				// Present the rebuilt floor, ceiling and wall geometry immediately.
 				General.Interface.RedrawDisplay();
 			}
 			if(updateinfo)
 			{
-				// Repeated wheel edits are grouped into one undo level, so the map's
-				// general change version does not advance for every step. The information
-				// panel caches by that version and otherwise keeps showing the first floor
-				// or ceiling height even though the geometry is already moving. Explicitly
-				// invalidate that cache before showing the current target.
 				General.Interface.RefreshInfo();
 				ShowTargetInfo();
 			}
 		}
 
-		// Used by the live sector-properties form, whose modal loop pauses normal
-		// Visual Mode frame processing.
 		internal void RefreshChangedGeometryImmediately()
 		{
 			UpdateChangedObjects();
@@ -1515,9 +1396,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		// Updates only visual things which have actually been materialized. This is
-		// substantially cheaper than scanning every Thing in the map for a local
-		// sector edit, while preserving the exact same visible result.
 		internal void UpdateVisualThingsInSector(Sector sector, bool rebuild)
 		{
 			if(sector == null || sector.IsDisposed) return;
@@ -1548,20 +1426,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			changedvisualsurfaces.Clear();
 		}
 		
-		// This sets the result for an action
 		public void SetActionResult(VisualActionResult result)
 		{
 			actionresult = result;
 		}
 
-		// This sets the result for an action
 		public void SetActionResult(string displaystatus)
 		{
 			actionresult = new VisualActionResult {displaystatus = displaystatus};
 		}
 		
-		// This creates an undo, when only a single selection is made
-		// When a multi-selection is made, the undo is created by the PreAction function
 		public int CreateUndo(string description, int group, int grouptag)
 		{
 			if(!undocreated)
@@ -1576,17 +1450,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return 0;
 		}
 
-		// This creates an undo, when only a single selection is made
-		// When a multi-selection is made, the undo is created by the PreAction function
 		public int CreateUndo(string description)
 		{
 			return CreateUndo(description, UndoGroup.None, 0);
 		}
 
-		// This makes a list of the selected object
 		private void RebuildSelectedObjectsList()
 		{
-			// Make list of selected objects
 			selectedobjects = new List<IVisualEventReceiver>();
 			foreach(VisualSpringHandle handle in springheighthandles.Values)
 				if(handle.Selected && !handle.Spring.IsDisposed) selectedobjects.Add(handle);
@@ -1600,7 +1470,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if((bvs.Floor != null) && bvs.Floor.Selected) selectedobjects.Add(bvs.Floor);
 					if((bvs.Ceiling != null) && bvs.Ceiling.Selected) selectedobjects.Add(bvs.Ceiling);
 					
-					// Also check extra floors
 					if (bvs.ExtraFloors.Count > 0)
 						foreach (VisualFloor vf in bvs.ExtraFloors)
 							if (vf.Selected) selectedobjects.Add(vf);
@@ -1609,7 +1478,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						foreach (VisualFloor vf in bvs.ExtraBackFloors)
 							if (vf.Selected) selectedobjects.Add(vf);
 
-					// Also check extra ceilings
 					if (bvs.ExtraCeilings.Count > 0)
 						foreach (VisualCeiling vc in bvs.ExtraCeilings)
 							if (vc.Selected) selectedobjects.Add(vc);
@@ -1638,7 +1506,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd
 			if(General.Map.UDMF && General.Map.Config.VertexHeightSupport && General.Settings.GZShowVisualVertices)
 			{
 				foreach(KeyValuePair<Vertex, VisualVertexPair> pair in vertices) 
@@ -1659,11 +1526,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd
 			UpdateSelectionInfo();
 		}
 
-		//mxd. Need this to apply changes to 3d-floor even if control sector doesn't exist as BaseVisualSector
 		internal BaseVisualSector CreateBaseVisualSector(Sector s)
 		{
 			EnsureVertexOffsetEffect(s);
@@ -1672,12 +1537,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return vs;
 		}
 
-		// This creates a visual sector
 		protected override VisualSector CreateVisualSector(Sector s)
 		{
 			EnsureVertexOffsetEffect(s);
 			BaseVisualSector vs = new BaseVisualSector(this, s);
-			allsectors.Add(s, vs); //mxd
+			allsectors.Add(s, vs);
 			return vs;
 		}
 
@@ -1701,16 +1565,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			VisualVertexSlope handle = new VisualVertexSlope(this, level, v, s, up);
 
-			/*
-			if (!allslopehandles.ContainsKey(level.sector))
-				allslopehandles.Add(level.sector, new List<VisualSlope>());
-
-			if (!vertexslopehandles.ContainsKey(level.sector))
-				vertexslopehandles.Add(level.sector, new List<VisualSlope>());
-
-			allslopehandles[level.sector].Add(handle);
-			vertexslopehandles[level.sector].Add(handle);
-			*/
 
 			if (!allslopehandles.ContainsKey(s))
 				allslopehandles.Add(s, new List<VisualSlope>());
@@ -1724,7 +1578,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return handle;
 		}
 
-		// This creates a visual thing
 		protected override VisualThing CreateVisualThing(Thing t)
 		{
 			BaseVisualThing vt = new BaseVisualThing(this, t);
@@ -1736,37 +1589,29 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return GetVisualSector(s) as BaseVisualSector;
 		}
 
-		// This locks the target so that it isn't changed until unlocked
 		public void LockTarget()
 		{
 			locktarget = true;
 		}
 		
-		// This unlocks the target so that is changes to the aimed geometry again
 		public void UnlockTarget()
 		{
 			locktarget = false;
 		}
 		
-		// This picks a new target, if not locked
 		private void PickTargetUnlocked()
 		{
 			if(!locktarget) PickTarget();
 		}
 
-		// Geometry can change while the camera remains perfectly still. Invalidate
-		// the stationary-view pick cache so the crosshair never keeps pointing at a
-		// wall object that was rebuilt or whose bounds/texture coordinates changed.
 		private void InvalidatePickTarget(bool repicknow)
 		{
 			haslastpickview = false;
 			if(repicknow) PickTargetUnlocked();
 		}
 		
-		// This picks a new target
 		private void PickTarget()
 		{
-			// Find the object we are aiming at
 			Vector3D start = General.Map.VisualCamera.Position;
 			Vector3D direction = PickingDir;
 			long geometryversion = visiblegeometryversion;
@@ -1779,8 +1624,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					if(!General.Map.ThingsFilter.IsThingVisible(spring)) continue;
 					VisualSpringHandle handle;
-					// Editor handles are drawn over geometry so their picking matches that
-					// display, including a peak beyond a floor/ceiling which blocks the arc.
 					double fraction = closesthandle;
 					if(springheighthandles.TryGetValue(spring, out handle)
 						&& handle.PickAccurate(start, start + delta, direction, ref fraction))
@@ -1803,17 +1646,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			VisualSlope pickedhandle = null;
 			
-			// Should we update the info on panels?
 			bool updateinfo = (newtarget.picked != target.picked);
 			if(updateinfo && (newtarget.picked is VisualSpringHandle || target.picked is VisualSpringHandle))
 				springtrajectorysignature = long.MinValue;
 
-			// Operating on slope handles is potentially expensive, so only do it it absolutely necessary (i.e. when a new slope handle was selected)
 			if (updateinfo)
 			{
-				if (target.picked is VisualSlope) // Old target
+				if (target.picked is VisualSlope)
 				{
-					// Remove all smart pivot handles from being processed. There should only be exactly one, but better save than sorry
 					List<VisualSlope> sph = new List<VisualSlope>();
 
 					foreach (VisualSlope vs in usedslopehandles)
@@ -1827,7 +1667,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					foreach (VisualSlope vs in sph)
 						usedslopehandles.Remove(vs);
 
-					// Don't render old slope handle anymore
 					if (!((VisualSlope)target.picked).Selected && !((VisualSlope)target.picked).Pivot)
 						usedslopehandles.Remove((VisualSlope)target.picked);
 				}
@@ -1840,14 +1679,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Apply new target
 			target = newtarget;
 
-			// Keep the lightweight highlighted-object state in sync with picking when
-			// no paint gesture is active. During paint selection, OnMouseMove compares
-			// the newly picked object with the previous highlight to detect that the
-			// crosshair entered another surface. Updating highlighted here first made
-			// every object after the initial one look already processed.
 			if(!paintselectpressed)
 			{
 				if(target.picked is VisualGeometry)
@@ -1858,11 +1691,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					highlighted = null;
 			}
 
-			// The surface under the crosshair must never wait behind the background
-			// preload or the per-frame bulk GPU upload budget. Decode it at visible
-			// priority, then create its one texture immediately once decoding completes.
-			// This restores the original editor's near-instant aimed-surface response
-			// without allowing an entire newly visible area to stall one frame.
 			VisualGeometry aimedgeometry = target.picked as VisualGeometry;
 			if(aimedgeometry != null && aimedgeometry.Texture != null)
 			{
@@ -1875,8 +1703,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Get the smart pivot handle for the targeted slope handle, so that it can be drawn. We have to do it after the current
-			// target is set because otherwise it might get wrong results if the old target was a floor/ceiling
 			if (pickedhandle != null)
 			{
 				VisualSlope handle = pickedhandle.GetSmartPivotHandle();
@@ -1887,13 +1713,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Show target info
 			if (updateinfo)
 				ShowTargetInfo();
 
-			// Remember the exact view used for this pick. Actions force a fresh pick
-			// before operating, while the regular processing loop can now avoid tracing
-			// the same stationary ray dozens of times per second.
 			lastpickposition = start;
 			lastpickdirection = direction;
 			lastpickmode = pickingmode;
@@ -1906,8 +1728,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			if(locktarget) return;
 
-			// A delayed cull can make a wall available to the picker after the camera
-			// has stopped. Refresh that hit on the frame that first draws the wall.
 			if(!haslastpickview || visiblegeometryversion != lastpickgeometryversion || pickingmode != lastpickmode)
 			{
 				PickTarget();
@@ -1921,7 +1741,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				PickTarget();
 		}
 
-		// This shows the picked target information
 		public void ShowTargetInfo()
 		{
 			VisualSpringHandle springhandle = target.picked as VisualSpringHandle;
@@ -1930,36 +1749,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.ShowThingInfo(springhandle.Spring);
 				return;
 			}
-			// Any result?
 			if(target.picked != null)
 			{
-				// Geometry picked?
 				if(target.picked is VisualGeometry)
 				{
 					VisualGeometry pickedgeo = (VisualGeometry)target.picked;
 					
-					// Sidedef?
 					if(pickedgeo is BaseVisualGeometrySidedef)
 					{
 						BaseVisualGeometrySidedef pickedsidedef = (BaseVisualGeometrySidedef)pickedgeo;
 						Linedef controlline = pickedsidedef.GetControlLinedef();
 						Sidedef infoside = pickedsidedef.Sidedef;
 
-						// A 3D-floor wall is rendered on a target-sector sidedef, but its
-						// editable texture and action live on the control linedef. Passing the
-						// target side alongside the control line left neither side highlighted
-						// in the information panel. Always choose a side owned by the line that
-						// is actually being displayed.
 						if(controlline != null && (infoside == null || infoside.Line != controlline))
 							infoside = (controlline.Front != null ? controlline.Front : controlline.Back);
 
-						General.Interface.ShowLinedefInfo(controlline, infoside); //mxd
+						General.Interface.ShowLinedefInfo(controlline, infoside, GetWallPegging(pickedsidedef));
 					}
-					// Sector?
 					else if(pickedgeo is BaseVisualGeometrySector)
 					{
 						BaseVisualGeometrySector pickedsector = (BaseVisualGeometrySector)pickedgeo;
-						bool isceiling = (pickedsector is VisualCeiling); //mxd
+						bool isceiling = (pickedsector is VisualCeiling);
 						General.Interface.ShowSectorInfo(pickedsector.Level.sector, isceiling, !isceiling);
 					}
 					else
@@ -1967,13 +1777,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						General.Interface.HideInfo();
 					}
 				} 
-				// Thing picked?
 				else if(target.picked is VisualThing) 
 				{ 
 					VisualThing pickedthing = (VisualThing)target.picked;
 					General.Interface.ShowThingInfo(pickedthing.Thing);
 				} 
-				//mxd. Vertex picked?
 				else if(target.picked is VisualVertex)
 				{
 					VisualVertex pickedvert = (VisualVertex)target.picked;
@@ -1986,7 +1794,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This updates the VisualSectors and VisualThings that have their Changed property set
 		internal void TrackPendingTexture(VisualGeometry geometry)
 		{
 			if(pendingtexturegeometryset.Add(geometry))
@@ -2014,9 +1821,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				lasttexturecompletionversion = completionversion;
 				pendingtexturescanremaining = pendingtexturegeometry.Count;
 			}
-			// A completed image starts one bounded pass over the remaining surfaces.
-			// Avoid spinning over still-loading images between completions; a fallback
-			// pass also covers synchronous loads whose caller suppressed notification.
 			if(pendingtexturescanremaining <= 0) return;
 			lasttexturecompletionpolltime = Clock.CurrentTime;
 			lasttexturegeometryscantime = lasttexturecompletionpolltime;
@@ -2065,7 +1869,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This updates the VisualSectors and VisualThings that have their Changed property set
 		internal void UpdateChangedObjects()
 		{
 			List<VisualSector> rebuiltsectors = new List<VisualSector>();
@@ -2081,7 +1884,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						rebuiltsectors.Add(bvs);
 						geometrychanged = true;
 
-						// Also update slope handles
 						if (allslopehandles.ContainsKey(vs.Key))
 							foreach (VisualSlope handle in allslopehandles[vs.Key])
 								handle.Update();
@@ -2102,31 +1904,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd
 			if(General.Map.UDMF && General.Map.Config.VertexHeightSupport)
 			{
 				foreach(KeyValuePair<Vertex, VisualVertexPair> pair in vertices)
 					pair.Value.Update();
 			}
 
-			// Rebuild replaces geometry instances. Refresh only rebuilt sectors in the
-			// current visible set so exposed missing-texture walls do not wait for the
-			// next camera movement, and avoid a costly whole-frustum cull per wheel tick.
 			RefreshVisibleSectorGeometry(rebuiltsectors);
 			if(geometrychanged)
 			{
 				InvalidatePickTarget(true);
-				// Grouped wheel edits do not always advance ChangeVersion. Invalidate the
-				// physical previews explicitly when their supporting geometry changes.
 				springtrajectorymapversion = -1;
 			}
 
-			//mxd. Update event lines (still better than updating them on every frame redraw)
 			if(General.Settings.GZShowEventLines)
 				renderer.SetEventLines(General.Map.GetVisualEventLines(blockmap));
 		}
 
-		//mxd
 		protected override void MoveSelectedThings(Vector2D direction, bool absoluteposition) 
 		{
 			List<VisualThing> visualthings = GetSelectedVisualThings(true);
@@ -2138,7 +1932,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			for(int i = 0; i < visualthings.Count; i++)
 				coords[i] = visualthings[i].Thing.Position;
 
-			//move things...
 			Vector3D[] translatedcoords = TranslateCoordinates(coords, direction, absoluteposition);
 			for(int i = 0; i < visualthings.Count; i++) 
 			{
@@ -2146,28 +1939,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				t.OnMove(translatedcoords[i]);
 			}
 
-			// Things may've changed sectors...
 			FillBlockMap();
 
 			PostAction();
 		}
 
-		//mxd
 		private static Vector3D[] TranslateCoordinates(Vector3D[] coordinates, Vector2D direction, bool absolutePosition) 
 		{
 			if(coordinates.Length == 0) return null;
 
 			Vector3D[] translatedCoords = new Vector3D[coordinates.Length];
 
-			//move things...
-			if(!absolutePosition) //...relatively (that's easy)
+			if(!absolutePosition)
 			{ 
 				int camAngle = (int)Math.Round(Angle2D.RadToDeg(General.Map.VisualCamera.AngleXY));
 				int sector = General.ClampAngle(camAngle - 45) / 90;
 				direction = direction.GetRotated(sector * Angle2D.PIHALF);
 
-				// When one of the values were zero before rotation the resulting value
-				// will be really small but not zero, so we round them here
 				direction.x = Math.Round(direction.x, 6);
 				direction.y = Math.Round(direction.y, 6);
 
@@ -2177,20 +1965,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return translatedCoords;
 			}
 
-			//...to specified location preserving relative positioning (that's harder)
-			if(coordinates.Length == 1) //just move it there
+			if(coordinates.Length == 1)
 			{
 				translatedCoords[0] = new Vector3D(direction.x, direction.y, coordinates[0].z);
 				return translatedCoords;
 			}
 
-			//we need some reference
 			double minX = coordinates[0].x;
 			double maxX = minX;
 			double minY = coordinates[0].y;
 			double maxY = minY;
 
-			//get bounding coordinates for selected things
 			for(int i = 1; i < coordinates.Length; i++) 
 			{
 				if(coordinates[i].x < minX)
@@ -2206,17 +1991,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			Vector2D selectionCenter = new Vector2D(minX + (maxX - minX) / 2, minY + (maxY - minY) / 2);
 
-			//move them
 			for(int i = 0; i < coordinates.Length; i++)
 				translatedCoords[i] = new Vector3D(Math.Round(direction.x - (selectionCenter.x - coordinates[i].x)), Math.Round(direction.y - (selectionCenter.y - coordinates[i].y)), Math.Round(coordinates[i].z));
 
 			return translatedCoords;
 		}
 
-		//mxd
 		public override void UpdateSelectionInfo() 
 		{
-			// Collect info
 			int numWalls = 0;
 			int numFloors = 0;
 			int numCeilings = 0;
@@ -2242,7 +2024,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(numThings > 0) results.Add(numThings + (numThings > 1 ? " things" : " thing"));
 			if(numVerts > 0) results.Add(numVerts + (numVerts > 1 ? " vertices" : " vertex"));
 
-			// Display results
 			string result = string.Empty;
 			if(results.Count > 0) 
 			{
@@ -2255,7 +2036,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.DisplayStatus(StatusType.Selection, result);
 		}
 
-		//mxd
 		internal void StartRealtimeInterfaceUpdate(SelectionType selectiontype)
 		{
 			textureeditbaseversion = General.Map.ChangeVersion;
@@ -2275,7 +2055,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		internal void StopRealtimeInterfaceUpdate(SelectionType selectiontype)
 		{
 			switch(selectiontype)
@@ -2298,10 +2077,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			List<VisualSidedefSlope> handles = GetSelectedSlopeHandles();
 
-			// No handles selected, try to slope between highlighted handle and it smart pivot
 			if (handles.Count == 0 && HighlightedTarget is VisualSidedefSlope)
 			{
-				//VisualSidedefSlope handle = VisualSidedefSlope.GetSmartPivotHandle((VisualSidedefSlope)HighlightedTarget, this);
 				VisualSidedefSlope handle = (VisualSidedefSlope)((VisualSidedefSlope)HighlightedTarget).GetSmartPivotHandle();
 				if (handle == null)
 				{
@@ -2312,7 +2089,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				handles.Add((VisualSidedefSlope)HighlightedTarget);
 				handles.Add(handle);
 			}
-			// One handle selected, try to slope between it and the highlighted handle or the selected one's smart pivot
 			else if (handles.Count == 1)
 			{
 				if (HighlightedTarget == handles[0] || !(HighlightedTarget is VisualSidedefSlope))
@@ -2337,13 +2113,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					handles.Add((VisualSidedefSlope)HighlightedTarget);
 				}
 			}
-			// Return if more than two handles are selected
 			else if (handles.Count > 2)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Too many slope handles selected.");
 				return handles;
 			}
-			// Everything else
 			else if (handles.Count != 2)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "No slope handles selected or highlighted.");
@@ -2439,33 +2213,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Extended Methods
 
-		// This requests a sector's extra data
 		internal SectorData GetSectorData(Sector s)
 		{
-			// Make fresh sector data when it doesn't exist yet
 			if(!sectordata.ContainsKey(s))
 				sectordata[s] = new SectorData(this, s);
 			
 			return sectordata[s];
 		}
 
-		//mxd. This requests a sector's extra data or null if given sector doesn't have it
 		internal SectorData GetSectorDataEx(Sector s)
 		{
 			return (sectordata.ContainsKey(s) ? sectordata[s] : null);
 		}
 
-		// This requests a things's extra data
 		internal ThingData GetThingData(Thing t)
 		{
-			// Make fresh sector data when it doesn't exist yet
 			if(!thingdata.ContainsKey(t))
 				thingdata[t] = new ThingData(this, t);
 			
 			return thingdata[t];
 		}
 
-		//mxd
 		internal VertexData GetVertexData(Vertex v) 
 		{
 			if(!vertexdata.ContainsKey(v))
@@ -2481,7 +2249,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return (floor ? (BaseVisualVertex)vertices[v].FloorVertex : (BaseVisualVertex)vertices[v].CeilingVertex);
 		}
 
-		//mxd
 		internal void UpdateVertexHandle(Vertex v)
 		{
 			if(!vertices.ContainsKey(v))
@@ -2542,9 +2309,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			bool backfloor = back != null && floorsources.ContainsKey(back);
 			bool backceiling = back != null && ceilingsources.ContainsKey(back);
 
-			// SRB2 chooses the first tagged sector which already has a slope. Copies
-			// never replace an existing slope, and sharing runs after tag copying.
-			// Keep the original source so chains cannot acquire recursive flat caches.
 			CopyTaggedSRB2Slope(front, line.Args[0], tags, floorsources);
 			CopyTaggedSRB2Slope(front, line.Args[1], tags, ceilingsources);
 			CopyTaggedSRB2Slope(back, line.Args[2], tags, floorsources);
@@ -2571,25 +2335,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This rebuilds the sector data
-		// This requires that the blockmap is up-to-date!
 		internal void RebuildElementData()
 		{
 			springtrajectorymapversion = -1;
-			HashSet<Sector> effectsectors = null; //mxd
+			HashSet<Sector> effectsectors = null;
 			List<Linedef>[] slopelinedefpass = new List<Linedef>[] { new List<Linedef>(), new List<Linedef>() };
 			List<VisualBlockEntry> vertexblocks = new List<VisualBlockEntry>(8);
 
-			if (!General.Settings.EnhancedRenderingEffects || !General.Settings.SRB2RenderingEffects) //mxd
+			if (!General.Settings.EnhancedRenderingEffects)
 			{
-				// Store all sectors with effects
 				if (sectordata != null && sectordata.Count > 0)
 					effectsectors = new HashSet<Sector>(sectordata.Keys);
 			}
 			
-			if (!General.Settings.EnhancedRenderingEffects) //mxd
+			if (!General.Settings.EnhancedRenderingEffects)
 			{
-				// Remove all vertex handles from selection
 				if(vertices != null && vertices.Count > 0) 
 				{
                     for (int i = 0; i < selectedobjects.Count; i++)
@@ -2610,14 +2370,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			sectordata = new Dictionary<Sector, SectorData>(General.Map.Map.Sectors.Count);
 			thingdata = new Dictionary<Thing, ThingData>(General.Map.Map.Things.Count);
 
-			//mxd. Rebuild all sectors with effects
 			if(effectsectors != null) 
 			{
 				foreach(Sector s in effectsectors)
 				{
 					if(!VisualSectorExists(s)) continue;
 
-					// The visual sector associated is now outdated
 					BaseVisualSector vs = GetBaseVisualSector(s);
 					vs.UpdateSectorGeometry(true);
 				}
@@ -2625,7 +2383,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(General.Map.UDMF) 
 			{
-				vertexdata = new Dictionary<Vertex, VertexData>(General.Map.Map.Vertices.Count); //mxd
+				vertexdata = new Dictionary<Vertex, VertexData>(General.Map.Map.Vertices.Count);
 				vertices.Clear();
 				vertexoffseteffectsectors.Clear();
 			}
@@ -2633,10 +2391,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(!General.Settings.EnhancedRenderingEffects)
 			{
 				elementdatamapversion = General.Map.ChangeVersion;
-				return; //mxd
+				return;
 			}
 			
-			// Find all sector who's tag is not 0 and hash them so that we can find them quickly
 			foreach(Sector s in General.Map.Map.Sectors)
 			{
 				if(General.Map.UDMF)
@@ -2651,7 +2408,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					sectortags[tag].Add(s);
 				}
 
-				// ========== Thing vertex slope, vertices with UDMF vertex offsets ==========
 				if (s.Sidedefs.Count == 3)
 				{
 					if(General.Map.UDMF)
@@ -2664,9 +2420,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							hasceilingoffset |= !double.IsNaN(v.ZCeiling);
 						}
 
-						// Existing offsets must participate in effect dependency building now.
-						// Flat triangular sectors are initialized when first visible, avoiding
-						// thousands of unused SectorData and visual-handle objects on entry.
 						if(hasflooroffset || hasceilingoffset) EnsureVertexOffsetEffect(s);
 						if(hasflooroffset) floorslopesources[s] = s;
 						if(hasceilingoffset) ceilingslopesources[s] = s;
@@ -2678,7 +2431,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						Vertex v = sd.IsFront ? sd.Line.End : sd.Line.Start;
 
-						// Check if a thing is at this vertex
 						blockmap.GetBlocks(v.Position, vertexblocks);
 						foreach (VisualBlockEntry block in vertexblocks)
 						{
@@ -2696,7 +2448,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 					}
 
-					// Slope any floor vertices?
 					if (slopefloorthings.Count > 0)
 					{
 						SectorData sd = GetSectorData(s);
@@ -2704,7 +2455,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						floorslopesources[s] = s;
 					}
 
-					// Slope any ceiling vertices?
 					if (slopeceilingthings.Count > 0)
 					{
 						SectorData sd = GetSectorData(s);
@@ -2714,7 +2464,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Index SRB2 vertex-slope things by tag.
 			foreach (Thing t in General.Map.Map.Things)
 			{
 				if (t.Type == 750)
@@ -2724,21 +2473,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Find interesting linedefs (such as line slopes)
-			// This also determines which slope lines belong to pass one and pass two. See https://zdoom.org/wiki/Slope
 			foreach (Linedef l in General.Map.Map.Linedefs)
 			{
-				//mxd. Rewritten to use action ID instead of number
 				if (l.Action == 0 || !General.Map.Config.LinedefActions.ContainsKey(l.Action)) continue;
 
 				switch(General.Map.Config.LinedefActions[l.Action].Id.ToLowerInvariant())
 				{
-					// ========== Plane Align (181) (see http://zdoom.org/wiki/Plane_Align) ==========
 					case "plane_align":
 						slopelinedefpass[0].Add(l);
 						break;
 
-					// ========== Plane Copy (118) (mxd) (see http://zdoom.org/wiki/Plane_Copy) ==========
 					case "plane_copy":
 						slopelinedefpass[1].Add(l);
 						break;
@@ -2780,11 +2524,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 					}
 
-					// ========== Sector 3D floor (160) (see http://zdoom.org/wiki/Sector_Set3dFloor) ==========
 					case "sector_set3dfloor":
 						if(l.Front != null)
 						{
-							//mxd. Added hi-tag/line ID check 
 							int sectortag = (General.Map.UDMF || (l.Args[1] & (int)Effect3DFloor.FloorTypes.HiTagIsLineID) != 0) ? l.Args[0] : l.Args[0] + (l.Args[4] << 8);
 							if(sectortags.ContainsKey(sectortag)) 
 							{
@@ -2806,33 +2548,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					case "srb2_fofbustable":
 					case "srb2_foflaser":
 					case "srb2_fofcustom":
-						if (l.Front != null && sectortags.ContainsKey(l.Args[0]))
-						{
-							List<Sector> sectors = sectortags[l.Args[0]];
-							foreach (Sector s in sectors)
-							{
-								SectorData sd = GetSectorData(s);
-								sd.AddEffect3DFloor(l);
-							}
-						}
-						break;
-
 					case "srb2_foflight":
 					case "srb2_foffog":
 					case "srb2_fofintangibleinvisible":
-						if (General.Settings.SRB2RenderingEffects && l.Front != null && sectortags.ContainsKey(l.Args[0]))
+						if (l.Front != null && sectortags.TryGetValue(l.Args[0], out List<Sector> targets))
 						{
-							List<Sector> sectors = sectortags[l.Args[0]];
-							foreach (Sector s in sectors)
-							{
-								SectorData sd = GetSectorData(s);
-								//sd.AddEffectBrightnessLevel(l);
-								sd.AddEffect3DFloor(l);
-							}
+							foreach (Sector targetsector in targets)
+								GetSectorData(targetsector).AddEffect3DFloor(l);
 						}
 						break;
 
-					// ========== Transfer Brightness (50) (see http://zdoom.org/wiki/ExtraFloor_LightOnly) =========
 					case "extrafloor_lightonly":
 						if(l.Front != null && sectortags.ContainsKey(l.Args[0]))
 						{
@@ -2845,7 +2570,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						break;
 
-					// ========== mxd. Transfer Floor Brightness (210) (see http://www.zdoom.org/w/index.php?title=Transfer_FloorLight) =========
 					case "transfer_floorlight":
 						if(l.Front != null && sectortags.ContainsKey(l.Args[0])) 
 						{
@@ -2858,7 +2582,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						break;
 
-					// ========== mxd. Transfer Ceiling Brightness (211) (see http://www.zdoom.org/w/index.php?title=Transfer_CeilingLight) =========
 					case "transfer_ceilinglight":
 						if(l.Front != null && sectortags.ContainsKey(l.Args[0])) 
 						{
@@ -2871,7 +2594,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						break;
 
-					// ========== mxd. BOOM: Set Tagged Floor Lighting to Lighting on 1st Sidedef's Sector (213) =========
 					case "boom_transfer_floorlight":
 						if(l.Front != null && sectortags.ContainsKey(l.Tag))
 						{
@@ -2884,7 +2606,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						break;
 
-					// ========== mxd. BOOM: Set Tagged Ceiling Lighting to Lighting on 1st Sidedef's Sector (261) =========
 					case "boom_transfer_ceilinglight":
 						if(l.Front != null && sectortags.ContainsKey(l.Tag))
 						{
@@ -2899,15 +2620,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Pass one for linedefs
 			foreach (Linedef l in slopelinedefpass[0])
 			{
-				//mxd. Rewritten to use action ID instead of number
 				if (l.Action == 0 || !General.Map.Config.LinedefActions.ContainsKey(l.Action)) continue;
 
 				switch (General.Map.Config.LinedefActions[l.Action].Id.ToLowerInvariant())
 				{
-					// ========== Plane Align (181) (see http://zdoom.org/wiki/Plane_Align) ==========
 					case "plane_align":
 						if (((l.Args[0] == 1) || (l.Args[1] == 1)) && (l.Front != null))
 						{
@@ -2933,14 +2651,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Pass two for linedefs
 			foreach (Linedef l in slopelinedefpass[1])
 			{
 				if (l.Action == 0 || !General.Map.Config.LinedefActions.ContainsKey(l.Action)) continue;
 
 				switch (General.Map.Config.LinedefActions[l.Action].Id.ToLowerInvariant())
 				{
-					// ========== Plane Copy (118) (mxd) (see http://zdoom.org/wiki/Plane_Copy) ==========
 					case "plane_copy":
 						{
 							if(l.Action == 720)
@@ -2948,7 +2664,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								AddSRB2CopySlopes(l, sectortags, floorslopesources, ceilingslopesources);
 								break;
 							}
-							//check the flags...
 							bool floorCopyToBack = false;
 							bool floorCopyToFront = false;
 							bool ceilingCopyToBack = false;
@@ -2962,7 +2677,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								ceilingCopyToFront = (l.Args[4] & 8) == 8;
 							}
 
-							// Copy slope to front sector
 							if (l.Front != null)
 							{
 								if ((l.Args[0] > 0 || l.Args[1] > 0) || (l.Back != null && (floorCopyToFront || ceilingCopyToFront)))
@@ -2972,7 +2686,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								}
 							}
 
-							// Copy slope to back sector
 							if (l.Back != null)
 							{
 								if ((l.Args[2] > 0 || l.Args[3] > 0) || (l.Front != null && (floorCopyToBack || ceilingCopyToBack)))
@@ -2986,10 +2699,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Slope planes must be ready before the first visible sector is created.
-			// Leaving these effects lazy made a freshly opened map show a flat plane
-			// until any edit happened to reset and update that sector. Work from a
-			// snapshot because an effect can discover another dependent SectorData.
 			List<SectorData> slopedata = new List<SectorData>();
 			foreach(SectorData data in new List<SectorData>(sectordata.Values))
 			{
@@ -3007,7 +2716,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(SectorData data in slopedata)
 				if(!data.Updated) data.Update();
 
-			// Visual slope handles
 			foreach (KeyValuePair<Sector, List<VisualSlope>> kvp in allslopehandles)
 			{
 				foreach (VisualSlope handle in kvp.Value)
@@ -3022,9 +2730,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			sidedefslopehandles.Clear();
 			vertexslopehandles.Clear();
 
-			// Slope handles are numerous (two per surface/side, plus 3D floors),
-			// but they are only pickable in an explicit slope-picking mode. Defer
-			// building the all-map handle graph until the user requests that mode.
 			slopehandlesdirty = General.Map.UDMF;
 			if (pickingmode != PickingMode.Default) EnsureSlopeHandles();
 			elementdatamapversion = General.Map.ChangeVersion;
@@ -3053,20 +2758,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				SectorData sectordata = GetSectorData(s);
 				sectordata.Update();
 
-				// Clear old data
 				if (allslopehandles.ContainsKey(s)) allslopehandles.Remove(s);
 				if (sidedefslopehandles.ContainsKey(s))	sidedefslopehandles.Remove(s);
 				if (vertexslopehandles.ContainsKey(s)) vertexslopehandles.Remove(s);
 
 
-				// Create visual sidedef slope handles
 				foreach (Sidedef sidedef in s.Sidedefs)
 				{
-					// Create handles for the regular floor and ceiling
 					CreateVisualSlopeHandle(sectordata.Floor, sidedef, true);
 					CreateVisualSlopeHandle(sectordata.Ceiling, sidedef, false);
 
-					// Create handles for 3D floors
 					if (sectordata.ExtraFloors.Count > 0)
 					{
 						foreach (Effect3DFloor floor in sectordata.ExtraFloors)
@@ -3078,7 +2779,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Create visual vertex slope handles
 			foreach(Vertex v in General.Map.Map.Vertices)
 			{
 				if (v.IsDisposed || v.Linedefs.Count == 0)
@@ -3086,7 +2786,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				HashSet<Sector> vertexsectors = new HashSet<Sector>();
 
-				// Find all sectors that have lines connected to this vertex
 				foreach(Linedef ld in v.Linedefs)
 				{
 					if (ld.IsDisposed)
@@ -3101,11 +2800,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					SectorData sectordata = GetSectorData(s);
 					sectordata.Update();
 
-					// Create handles for the regular floor and ceiling
 					CreateVisualSlopeHandle(sectordata.Floor, v, s, true);
 					CreateVisualSlopeHandle(sectordata.Ceiling, v, s, false);
 
-					// Create handles for 3D floors
 					if (sectordata.ExtraFloors.Count > 0)
 					{
 						foreach (Effect3DFloor floor in sectordata.ExtraFloors)
@@ -3122,13 +2819,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// Help!
 		public override void OnHelp()
 		{
 			General.ShowHelp("e_visual.html");
 		}
 
-		// When entering this mode
 		public override void OnEngage()
 		{
 			EndSpringHeightDrag();
@@ -3141,27 +2836,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			springtrajectorycache.Clear();
 			renderer.SetHelperLines(null);
 
-			// A BaseVisualMode instance is kept alive for quick round-trips to the
-			// classic modes. Never carry its old ray hit (or a target lock left by an
-			// interrupted edit) into the new Visual Mode session: geometry may have
-			// been rebuilt while the camera position and direction stayed identical,
-			// which otherwise leaves an unrelated surface permanently highlighted.
 			locktarget = false;
 			target = new VisualPickResult();
 			highlighted = null;
 			lasthighlighttype = null;
 			haslastpickview = false;
 
-			//mxd
 			useSelectionFromClassicMode = BuilderPlug.Me.SyncSelection ? !General.Interface.ShiftState : General.Interface.ShiftState;
 			if(useSelectionFromClassicMode)	UpdateSelectionInfo();
 
-			// Read settings
 			cameraflooroffset = General.Map.Config.ReadSetting("cameraflooroffset", cameraflooroffset);
 			cameraceilingoffset = General.Map.Config.ReadSetting("cameraceilingoffset", cameraceilingoffset);
 
-			// Fog colors and the spatial blockmap remain valid across an unchanged
-			// round-trip through a classic mode. Avoid two full-map passes in that case.
 			if(!BlockMapIsCurrent)
 			{
 				foreach(Sector s in General.Map.Map.Sectors)
@@ -3169,8 +2855,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			long fogready = engagewatch.ElapsedMilliseconds;
 
-			// biwa. We need a blockmap for the slope things. Can't wait until it's built in base.OnEngage
-			// This was the root cause for issue #160
 			if(!BlockMapIsCurrent) FillBlockMap();
 			long blockmapready = engagewatch.ElapsedMilliseconds;
 
@@ -3179,9 +2863,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(rebuiltelementdata)
 			{
 				RebuildElementData();
-				// A cached Visual Mode can survive a classic-mode round trip. If its map
-				// changed without a prior effect refresh, replace only its materialized
-				// sectors so none keep planes from the preceding dependency table.
 				if(allsectors.Count > 0)
 				{
 					foreach(VisualSector visualsector in allsectors.Values)
@@ -3195,10 +2876,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			RefreshSkyboxObjects();
 			long effectsready = engagewatch.ElapsedMilliseconds;
 
-			// Objects are only selected when they are created, so for objects that are selected we have to make sure
-			// that they are created immediately. Otherwise the selection order will not be correct, or the objects
-			// will not be selected at all if they are out of the user's camera range when entering visual mode
-			// See https://github.com/jewalky/UltimateDoomBuilder/issues/938
 			if (useSelectionFromClassicMode)
 			{
 				foreach (Sector s in General.Map.Map.GetSelectedSectors(true))
@@ -3208,11 +2885,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					bvs.Floor.PerformAutoSelection();
 				}
 
-				// Things are automatically selected on creation
 				foreach (Thing t in General.Map.Map.GetSelectedThings(true))
 					allthings[t] = CreateVisualThing(t);
 
-				// For linedefs it's a bit more complicated...
 				foreach (Linedef ld in General.Map.Map.GetSelectedLinedefs(true))
 				{
 					foreach (Sidedef sd in new Sidedef[] { ld.Front, ld.Back })
@@ -3242,15 +2917,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd. Update event lines
 			renderer.SetEventLines(General.Map.GetVisualEventLines(blockmap));
 			long eventlinesready = engagewatch.ElapsedMilliseconds;
 
-			// [ZZ] this enables calling of this object from the outside world. Only after properly initialized pls.
 			base.OnEngage();
-			// haslastpickview deliberately remains false. The first processing pass
-			// performs visibility culling before picking, so the fresh ray can also hit
-			// geometry that was not retained from the previous mode.
+			if(General.Map.UDMF && General.Map.Config.UseLocalSidedefTextureOffsets)
+				General.Interface.AddButton(BuilderPlug.Me.MenusForm.FitTextureWidth, ToolbarSection.Geometry);
 			General.WriteLogLine("Visual Mode setup timings: fog " + fogready + " ms, blockmap "
 				+ (blockmapready - fogready) + " ms, effects " + (effectsready - blockmapready)
 				+ " ms, selection/event lines " + (eventlinesready - effectsready)
@@ -3258,9 +2930,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				+ " ms, total " + engagewatch.ElapsedMilliseconds + " ms");
         }
 
-		// When returning to another mode
 		public override void OnDisengage()
 		{
+			var fitwidth = BuilderPlug.Me.MenusForm.FitTextureWidth;
+			if(fitwidth.Owner != null) General.Interface.RemoveButton(fitwidth);
 			EndSpringHeightDrag();
 			HideSkyboxSelector();
 			renderer.SetHelperLines(null);
@@ -3273,13 +2946,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			gravity = new Vector3D(0.0, 0.0, 0.0);
 			base.OnDisengage();
 
-			//mxd
 			if(BuilderPlug.Me.SyncSelection ? !General.Interface.ShiftState : General.Interface.ShiftState)
 			{
-				//clear previously selected stuff
 				General.Map.Map.ClearAllSelected();
 				
-				//refill selection
 				List<int> selectedsectorindices = new List<int>();
 				List<int> selectedlineindices = new List<int>();
 				List<int> selectedvertexindices = new List<int>();
@@ -3323,14 +2993,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			General.Map.Map.Update();
 
-			// This Visual Mode instance may be cached for a fast unchanged round-trip.
-			// Preserve any requested selection transfer to the 2D map above, but never
-			// retain the old 3D surface selection inside the cached renderer objects.
 			ClearSelection(true, true, true, true, true, false);
 			SelectedGroup3D = null;
 
-			// Do not retain references to visual objects that may be replaced while a
-			// classic editing mode is active.
 			locktarget = false;
 			target = new VisualPickResult();
 			highlighted = null;
@@ -3338,30 +3003,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			haslastpickview = false;
 		}
 		
-		// Processing
 		public override void OnProcess(long deltatime)
 		{
-			// Process things?
 			base.ProcessThings = (BuilderPlug.Me.ShowVisualThings != 0);
 			
-			// Setup the move multiplier depending on gravity
 			Vector3D movemultiplier = new Vector3D(1.0, 1.0, 1.0);
 			if(BuilderPlug.Me.UseGravity) movemultiplier.z = 0.0;
 			General.Map.VisualCamera.MoveMultiplier = movemultiplier;
 			
-			// Apply gravity?
 			if(BuilderPlug.Me.UseGravity && (General.Map.VisualCamera.Sector != null))
 			{
 				SectorData sd = GetSectorData(General.Map.VisualCamera.Sector);
 				if(!sd.Updated) sd.Update();
 
-				// Camera below floor level?
 				Vector3D feetposition = General.Map.VisualCamera.Position;
 				SectorLevel floorlevel = sd.GetFloorBelow(feetposition) ?? sd.Floor;
 				double floorheight = floorlevel.plane.GetZ(General.Map.VisualCamera.Position);
 				if(General.Map.VisualCamera.Position.z < (floorheight + cameraflooroffset + 0.1))
 				{
-					// Stay above floor
 					gravity = new Vector3D(0.0, 0.0, 0.0);
 					General.Map.VisualCamera.Position = new Vector3D(General.Map.VisualCamera.Position.x,
 																	 General.Map.VisualCamera.Position.y,
@@ -3369,14 +3028,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else
 				{
-					// Fall down
 					gravity.z += GRAVITY * General.Map.VisualCamera.Gravity * deltatime;
 					if(gravity.z > 3.0) gravity.z = 3.0;
 
-					// Test if we don't go through a floor
 					if((General.Map.VisualCamera.Position.z + gravity.z) < (floorheight + cameraflooroffset + 0.1))
 					{
-						// Stay above floor
 						gravity = new Vector3D(0.0, 0.0, 0.0);
 						General.Map.VisualCamera.Position = new Vector3D(General.Map.VisualCamera.Position.x,
 																		 General.Map.VisualCamera.Position.y,
@@ -3384,18 +3040,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					else
 					{
-						// Apply gravity vector
 						General.Map.VisualCamera.Position += gravity;
 					}
 				}
 
-				// Camera above ceiling?
 				feetposition = General.Map.VisualCamera.Position - new Vector3D(0, 0, cameraflooroffset - 7.0);
 				SectorLevel ceillevel = sd.GetCeilingAbove(feetposition) ?? sd.Ceiling;
 				double ceilheight = ceillevel.plane.GetZ(General.Map.VisualCamera.Position);
 				if(General.Map.VisualCamera.Position.z > (ceilheight - cameraceilingoffset - 0.01))
 				{
-					// Stay below ceiling
 					General.Map.VisualCamera.Position = new Vector3D(General.Map.VisualCamera.Position.x,
 																	 General.Map.VisualCamera.Position.y,
 																	 ceilheight - cameraceilingoffset);
@@ -3409,10 +3062,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(draggingspringheight != null && Control.MouseButtons == MouseButtons.None)
 				EndSpringHeightDrag();
 
-			// A mouse-up can be lost when focus changes or another window opens while
-			// selecting a surface. That used to leave locktarget set indefinitely, so
-			// the same wall stayed highlighted until UZB was restarted. Keep the lock
-			// only while an action which deliberately owns it is active.
 			if(locktarget
 				&& (Control.MouseButtons == MouseButtons.None
 						|| (!General.Actions.CheckActionActive(General.ThisAssembly, "visualedit")
@@ -3423,21 +3072,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				InvalidatePickTarget(false);
 			}
 
-			// Update the camera and visibility. OnRedrawDisplay will pick against
-			// the resulting scene just before handing the target to the renderer.
 			base.OnProcess(deltatime);
 
-			// Refresh texture coordinates from alignment/undo in small batches. A
-			// large connected wall chain must not monopolize the UI thread.
-			ProcessPendingRetainedVisuals();
-			ProcessPendingAlignedSidedefs();
-
-			// Include surfaces whose unloaded texture produced zero triangles. They are
-			// absent from visiblegeometry and could never receive the old load poll.
-			ProcessPendingTextureGeometry(deltatime);
-			// Locked-camera mouse processing is only needed while a gesture is active.
-			// Calling the complete hover/drag path on every high-rate render tick while
-			// idle repeated virtual dispatch and Help-panel checks for no visible change.
 			if(!cursorunlocked)
 			{
 				MouseButtons buttons = General.Interface.MouseButtons;
@@ -3453,7 +3089,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
+		public override void OnPropertyPreview(long deltatime)
+		{
+			ProcessPendingPreviewUpdates(deltatime);
+		}
+
+		protected override void ProcessPendingPreviewUpdates(long deltatime)
+		{
+			ProcessPendingRetainedVisuals();
+			ProcessPendingAlignedSidedefs();
+			ProcessPendingTextureGeometry(deltatime);
+		}
+
 		public override void OnClockReset()
 		{
 			base.OnClockReset();
@@ -3474,7 +3121,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			InvalidatePickTarget(false);
 		}
 
-		// This draws a frame
 		public override void OnRedrawDisplay()
 		{
 			RefreshThingsFilter();
@@ -3482,14 +3128,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			RefreshPickBeforeDrawing();
 			renderer.SetClassicLightingColorMap(General.Map.Data.MainColorMap);
 
-			// Start drawing
 			if(renderer.Start())
 			{
-				// Use fog!
 				renderer.SetFogMode(true);
 
-				// Set target for highlighting
-				renderer.ShowSelection = General.Settings.GZOldHighlightMode || General.Settings.UseHighlight; //mxd
+				renderer.ShowSelection = General.Settings.GZOldHighlightMode || General.Settings.UseHighlight;
 
 				if(General.Settings.UseHighlight)
 					renderer.SetHighlightedObject(target.picked);
@@ -3509,17 +3152,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					bool cameramoved = !hasskyboxframe || maincameraposition != lastskyboxcameraposition
 						|| maincameratarget != lastskyboxcameratarget;
 					long skyboxframeage = currenttime - lastskyboxrendertime;
-					// A time-limited moving refresh made the normal world update at the
-					// selected frame rate while the projected skybox advanced in 16 ms
-					// steps. At high FPS that looks like the skybox jitters against the map.
-					// Render every changed camera view; retain the slower refresh only while
-					// stationary so asynchronously loaded skybox textures still appear.
 					bool updateskyboxframe = cameramoved || skyboxframeage < 0
 						|| skyboxframeage >= SKYBOX_IDLE_REFRESH_INTERVAL_MS;
 					if(updateskyboxframe)
 					{
-						// Keep the skybox camera and its culling set on the same offscreen frame.
-						// The completed target remains composited only while the view is still.
 						renderer.PositionAndLookAt(skyboxposition, skyboxtarget);
 						renderer.ApplyCurrentView();
 						UpdateSkyboxVisibility(skyboxposition);
@@ -3559,29 +3195,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.DrawThingCages = normalcages;
 				}
 
-				// Begin with normal-map geometry
 				renderer.StartGeometry();
 
-				// Render all visible sectors
 				foreach(VisualGeometry g in visiblegeometry)
 					renderer.AddSectorGeometry(g);
 
 				if(BuilderPlug.Me.ShowVisualThings != 0)
 				{
-					// Render things in cages?
 					renderer.DrawThingCages = ((BuilderPlug.Me.ShowVisualThings & 2) != 0);
 					
-					// Render all visible things
 					foreach(VisualThing t in visiblethings)
 						renderer.AddThingGeometry(t);
 				}
 
-				//mxd
 				if(General.Map.UDMF && General.Map.Config.VertexHeightSupport && General.Settings.GZShowVisualVertices && vertices.Count > 0)
 				{
-					// Membership changes only when the culling result changes. Keep the
-					// compact visible-handle list between redraws instead of rebuilding its
-					// hash set on every high-rate camera frame.
 					if(rendervisualverticesversion != visiblegeometryversion)
 					{
 						rendervisualvertices.Clear();
@@ -3602,18 +3230,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				renderer.SetVisualSlopeHandles(usedslopehandles);
 
-				// Done rendering geometry
 				renderer.FinishGeometry();
 
-				// Render crosshair
 				renderer.RenderCrosshair();
 				
-				// Present!
 				renderer.Finish();
 			}
 		}
 		
-		// Bulk geometry changes need fresh slope, FOF, thing and picking data.
 		public override void OnMapElementsChanged()
 		{
 			base.OnMapElementsChanged();
@@ -3623,7 +3247,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		// After resources were reloaded
 		protected override void ResourcesReloaded()
 		{
 			pendingtexturegeometry.Clear();
@@ -3646,9 +3269,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			pendingalignedsidedefset.Clear();
 			alignmentrefreshactive = false;
 
-			// F8 may replace SOC-derived ThingTypeInfo instances while existing map
-			// things still hold their previous cached size/height information. Refresh
-			// those values before the new visual things are constructed.
 			foreach(Thing thing in General.Map.Map.Things)
 				if(!thing.IsDisposed) thing.UpdateConfiguration();
 
@@ -3657,9 +3277,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			InvalidatePickTarget(false);
 		}
 
-		// Expand core undo/redo marks through the effect graph before visual sectors
-		// are retained. This keeps control-sector slopes, 3D floors and thing/vertex
-		// effects from leaving an unmarked dependent sector with stale geometry.
 		protected override void ExpandPartialReloadMarks()
 		{
 			base.ExpandPartialReloadMarks();
@@ -3754,20 +3371,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		protected override void PreparePartialReloadResources()
 		{
 			base.PreparePartialReloadResources();
-			// The offscreen skybox image, controller lookup and visibility set describe
-			// the pre-undo map. Refresh them before the immediate redo redraw, including
-			// any viewpoint/centerpoint tags changed by the restored snapshot.
 			RefreshSkyboxObjects();
 
-			// A queued wall refresh from the state before an undo is obsolete. The map
-			// values now contain the authoritative offsets and rebuilt walls will use them.
 			pendingalignedsidedefs.Clear();
 			pendingalignedsidedefset.Clear();
 			alignmentrefreshactive = false;
 
-			// This must run after FillBlockMap and before DoCulling. Recreating sectors
-			// against the previous effect graph produced stretched planes and missing
-			// floors until a later camera movement happened to rebuild them.
 			RebuildElementData();
 		}
 
@@ -3789,15 +3398,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 
-		// This usually happens when geometry is changed by undo, redo, cut or paste actions
-		// and uses the marks to check what needs to be reloaded.
 		protected override void ResourcesReloadedPartial()
 		{
-			// Texture alignment changes only sidedef offsets/scales. The generic undo
-			// path disposes marked sectors, rebuilds the spatial index and then rebuilds
-			// every visible sector; that work is unnecessary and caused multi-second
-			// pauses on large maps. Keep the existing geometry and refresh only touched
-			// wall parts through the small per-frame alignment queue.
 			List<Sidedef> markedtexturesides = null;
 			List<Sector> markedtexturesectors = null;
 			if(texturealignmentundoredo && !General.Map.UndoRedo.GeometryChanged
@@ -3808,9 +3410,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(markedtexturesectors == null)
 					markedtexturesectors = General.Map.Map.GetMarkedSectors(true);
 
-				// Sidedef property changes also mark their owning sectors. Exclude those
-				// incidental marks so a large wall alignment does not recalculate every
-				// floor and ceiling touching the aligned wall chain.
 				HashSet<Sector> wallsectors = new HashSet<Sector>();
 				foreach(Sidedef side in markedtexturesides)
 				{
@@ -3827,14 +3426,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				UpdateAlignedSidedefs(markedtexturesides, true);
 
 				UpdateChangedFlatSurfaces(markedflats);
-				PickTarget();
-				General.Interface.RedrawDisplay();
 				return;
 			}
 
-			// Visual objects can be replaced by a partial rebuild even though their map
-			// elements remain. Remember the stable map identities and reselect their new
-			// visual counterparts after the synchronous or deferred refresh completes.
 			foreach(IVisualEventReceiver selectedobject in selectedobjects)
 			{
 				if(selectedobject == null || selectedobject is VisualSpringHandle) continue;
@@ -3843,13 +3437,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					pendingselectionrestore.Add(element);
 			}
 
-			// Let the core update the spatial index and retain changed live visuals.
 			base.ResourcesReloadedPartial();
 
-			// The core retained changed visual objects so their old geometry remains on
-			// screen. Rebuild those objects in bounded batches between rendered frames;
-			// running the legacy synchronous rebuild below would both defeat the frame
-			// budget and briefly expose an empty replacement sector.
 			bool retainedvisuals = pendingretainedsectors.Count > 0 || pendingretainedthings.Count > 0;
 			if(retainedvisuals)
 			{
@@ -3867,19 +3456,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if (General.Map.UndoRedo.GeometryChanged)
 			{
-				// The base doesn't know anything about slobe handles, so we have to clear them up ourself
 				if (General.Map.UDMF)
 				{
 					List<Sector> removedsectors = new List<Sector>();
 
-					// Get the sectors that were disposed...
 					foreach(Sector s in allslopehandles.Keys)
 					{
 						if (s.IsDisposed)
 							removedsectors.Add(s);
 					}
 
-					// ... so that we can remove their slope handles
 					foreach(Sector s in removedsectors)
 					{
 						allslopehandles[s].Clear();
@@ -3892,8 +3478,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						vertexslopehandles.Remove(s);
 					}
 
-					// Rebuild changed handles only when the lazy handle graph has
-					// actually been materialized.
 					if (!slopehandlesdirty)
 						BuildSlopeHandles(General.Map.Map.GetMarkedSectors(true));
 				}
@@ -3906,7 +3490,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				bool sectorsmarked = false;
 
-				// Neighbour sectors must be updated as well
 				foreach (Sector s in General.Map.Map.Sectors)
 				{
 					if(s.Marked)
@@ -3920,7 +3503,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 				
-				// Go for all sidedefs to update
 				foreach(Sidedef sd in General.Map.Map.Sidedefs)
 				{
 					if(sd.Marked && VisualSectorExists(sd.Sector))
@@ -3932,7 +3514,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 				
-				// Go for all sectors to update
 				foreach(Sector s in General.Map.Map.Sectors)
 				{
 					if(s.Marked)
@@ -3940,9 +3521,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						SectorData sd = GetSectorDataEx(s);
 						if(sd != null)
 						{
-							sd.Reset(false); //mxd (changed Reset implementation)
+							sd.Reset(false);
 
-							// UpdateSectorGeometry for associated sectors (sd.UpdateAlso) as well!
 							foreach(KeyValuePair<Sector, bool> us in sd.UpdateAlso)
 							{
 								if(VisualSectorExists(us.Key))
@@ -3953,7 +3533,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							}
 						}
 						
-						// And update for this sector ofcourse
 						if(VisualSectorExists(s))
 						{
 							BaseVisualSector vs = GetBaseVisualSector(s);
@@ -3964,19 +3543,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				
 				if(!sectorsmarked)
 				{
-					// No sectors or geometry changed. So we only have
-					// to update things when they have changed.
-					HashSet<Thing> toremove = new HashSet<Thing>(); //mxd
+					HashSet<Thing> toremove = new HashSet<Thing>();
 					foreach(KeyValuePair<Thing, VisualThing> vt in allthings)
 					{
 						if((vt.Value != null) && vt.Key.Marked)
 						{
-							if(vt.Key.IsDisposed) toremove.Add(vt.Key); //mxd. Disposed things will cause problems
+							if(vt.Key.IsDisposed) toremove.Add(vt.Key);
 							else ((BaseVisualThing)vt.Value).Rebuild();
 						}
 					}
 
-					//mxd. Remove disposed things
 					foreach(Thing t in toremove)
 					{
 						if(allthings[t] != null) allthings[t].Dispose();
@@ -3985,8 +3561,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else
 				{
-					// Rebuild only things located in one of the changed sectors. The core
-					// partial reload already retained every unaffected visual thing.
 					HashSet<Thing> toremove = new HashSet<Thing>();
 					foreach(KeyValuePair<Thing, VisualThing> vt in allthings)
 					{
@@ -3999,34 +3573,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					foreach(Thing thing in toremove) allthings.Remove(thing);
 				}
 				
-				// Clear visibility collections
 				visiblesectors.Clear();
 				visibleblocks.Clear();
 				visiblegeometry.Clear();
 				visiblethings.Clear();
 				
-				// The core partial reload rebuilt effect dependencies before its first
-				// culling pass. Apply any Changed flags raised above, then recull because
-				// rebuilding a sector replaces the geometry objects in the visible list.
 				UpdateChangedObjects();
 				
-				// Visibility culling (this re-creates the needed resources)
 				DoCulling();
 			}
 			
-			// Determine what we're aiming at now
 			PickTarget();
 			RestorePendingSelection();
 		}
 		
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
 			IVisualEventReceiver o = GetTargetEventReceiver(true);
 			o.OnMouseMove(e);
 
-			//mxd. Show hints!
 			if(o.GetType() != lasthighlighttype) 
 			{
 				if(General.Interface.ActiveDockerTabName == "Help") 
@@ -4056,7 +3622,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				lasthighlighttype = o.GetType();
 			}
 
-			// biwa
 			if (o is NullVisualEventReceiver)
 				highlighted = null;
 			else if (o is VisualGeometry)
@@ -4113,18 +3678,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Sector priority = undorefreshprioritysector;
 			undorefreshprioritysector = null;
 
-			// The surface under the cursor must never remain backed by the pre-undo
-			// FOF graph. Rebuild it before the user can click again, even when a large
-			// edit leaves the rest of the map on the frame-budgeted refresh queue.
 			if(RebuildPendingRetainedSector(priority)) rebuiltimmediate = true;
 
-			// The first post-undo frame should show the new state everywhere the camera
-			// can currently see. Spend a modest one-frame budget on those sectors before
-			// continuing the off-screen work through the retained refresh queue.
 			if(RebuildVisiblePendingRetainedSectors() > 0) rebuiltimmediate = true;
 
-			// Small undos are cheaper to finish now than to expose one or more frames
-			// containing old textures. Large edits keep the existing bounded queue.
 			if(pendingretainedsectorset.Count <= 6 && pendingretainedthingset.Count <= 32)
 			{
 				while(retainedrefreshactive) ProcessPendingRetainedVisuals();
@@ -4191,7 +3748,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return rebuilt;
 		}
 
-		// Undo performed
 		public override void OnUndoEnd()
 		{
 			try
@@ -4205,11 +3761,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				texturealignmentundoredo = false;
 			}
 
-			// We can't group with this undo level anymore
 			lastundogroup = UndoGroup.None;
 		}
 		
-		// Redo performed
 		public override void OnRedoEnd()
 		{
 			try
@@ -4230,10 +3784,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			FillBlockMap();
 
-			// Effects may've become invalid
 			if (sectordata != null && sectordata.Count > 0) RebuildElementData();
 
-			// As well as geometry...
 			foreach (VisualSector sector in visiblesectors)
 			{
 				BaseVisualSector vs = (BaseVisualSector)sector;
@@ -4243,7 +3795,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			RebuildSelectedObjectsList();
 		}
 
-		//mxd
 		private void Interface_OnSectorEditFormValuesChanged(object sender, EventArgs e) 
 		{
 			if(allsectors == null) return;
@@ -4262,16 +3813,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		private void Interface_OnThingEditFormValuesChanged(object sender, EventArgs e) 
 		{
-			//update visual sectors, which are affected by certain things
 			List<Thing> things = GetSelectedThings();
 			foreach(Thing t in things) 
 			{
 				if(thingdata.ContainsKey(t)) 
 				{
-					// Update what must be updated
 					ThingData td = GetThingData(t);
 					foreach(KeyValuePair<Sector, bool> s in td.UpdateAlso) 
 					{
@@ -4289,7 +3837,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		private void Interface_OnEditFormValuesChanged(object sender, EventArgs e) 
 		{
 			UpdateChangedObjects();
@@ -4301,7 +3848,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			UpdateChangedObjects();
 		}
 
-		//mxd
 		private void SelectioninfoupdatetimerOnTick(object sender, EventArgs eventArgs) 
 		{
 			selectioninfoupdatetimer.Stop();
@@ -4312,11 +3858,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Action Assist
 
-		// Because some actions can only be called on a single (the targeted) object because
-		// they show a dialog window or something, these functions help applying the result
-		// to all compatible selected objects.
 		
-		// Apply texture offsets
 		public void ApplyTextureOffsetChange(int dx, int dy)
 		{
 			BeginTextureEditBatch();
@@ -4324,29 +3866,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				List<IVisualEventReceiver> objs = GetSelectedObjects(false, true, false, false, false);
 				
-				//mxd. Because Upper/Middle/Lower textures offsets should be threated separately in UDMF
-				//MaxW. But they're not for Eternity, so this needs its own config setting
 				if(General.Map.UDMF && General.Map.Config.UseLocalSidedefTextureOffsets)
 				{
-					HashSet<BaseVisualGeometrySidedef> donesides = new HashSet<BaseVisualGeometrySidedef>();
-					HashSet<Sidedef> donefofcontrols = new HashSet<Sidedef>();
-					foreach(IVisualEventReceiver i in objs) 
+					var doneWalls = new HashSet<BaseVisualGeometrySidedef>();
+					var doneFofX = new HashSet<Sidedef>();
+					var doneFofY = new HashSet<Sidedef>();
+					foreach(BaseVisualGeometrySidedef wall in objs)
 					{
-						BaseVisualGeometrySidedef vs = (BaseVisualGeometrySidedef)i; //mxd
-						VisualMiddle3D fofside = vs as VisualMiddle3D;
-						if(fofside != null)
-						{
-							Sidedef controlside;
-							if(!fofside.TryGetControlSide(out controlside) || !donefofcontrols.Add(controlside)) continue;
-						}
-						if(!donesides.Contains(vs)) 
-						{
-							//mxd. added scaling by texture scale
-							if(vs.Texture.UsedInMap) //mxd. Otherwise it's MissingTexture3D and we probably don't want to drag that
-								vs.OnChangeTextureOffset((int)(dx / vs.Texture.Scale.x), (int)(dy / vs.Texture.Scale.y), false);
+						if(!doneWalls.Add(wall) || !wall.Texture.UsedInMap) continue;
+						int x = (int)(dx / wall.Texture.Scale.x);
+						int y = (int)(dy / wall.Texture.Scale.y);
 
-							donesides.Add(vs);
+						if(wall is VisualMiddle3D fof)
+						{
+							if(!fof.TryGetControlSide(out Sidedef source)) continue;
+							if(x != 0 && !doneFofX.Add(fof.GetHorizontalOffsetSide(source))) x = 0;
+							if(y != 0 && !doneFofY.Add(source)) y = 0;
 						}
+
+						if(x != 0 || y != 0) wall.OnChangeTextureOffset(x, y, false);
 					}
 				}
 				else
@@ -4354,11 +3892,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					HashSet<Sidedef> donesides = new HashSet<Sidedef>();
 					foreach(IVisualEventReceiver i in objs) 
 					{
-						BaseVisualGeometrySidedef vs = (BaseVisualGeometrySidedef)i; //mxd
+						BaseVisualGeometrySidedef vs = (BaseVisualGeometrySidedef)i;
 						if(!donesides.Contains(vs.Sidedef)) 
 						{
-							//mxd. added scaling by texture scale
-							if(vs.Texture.UsedInMap) //mxd. Otherwise it's MissingTexture3D and we probably don't want to drag that
+							if(vs.Texture.UsedInMap)
 								vs.OnChangeTextureOffset((int)(dx / vs.Texture.Scale.x), (int)(dy / vs.Texture.Scale.y), false);
 
 							donesides.Add(vs.Sidedef);
@@ -4369,7 +3906,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			finally { EndTextureEditBatch(); }
 		}
 
-		// Apply flat offsets
 		public void ApplyFlatOffsetChange(int dx, int dy)
 		{
 			HashSet<int> donesectors = new HashSet<int>();
@@ -4379,25 +3915,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				BaseVisualGeometrySector bvs = (BaseVisualGeometrySector)i;
 				if(bvs != null && !donesectors.Contains(bvs.Sector.Sector.Index))
 				{
-					//mxd. Sector surface belongs to 3d-floor?
 					if(bvs.Level.sector.Index != bvs.Sector.Sector.Index)
 					{
-						// Don't update control sector several times
 						if(!donesectors.Contains(bvs.Level.sector.Index))
 						{
-							// Update the offsets
 							bvs.OnChangeTextureOffset(dx, dy, false);
 
-							// Update control sector
 							SectorData sd = GetSectorData(bvs.Level.sector);
 							sd.Update();
 							BaseVisualSector vs = GetBaseVisualSector(bvs.Level.sector);
 							vs.Rebuild();
 
-							// Add to collection
 							donesectors.Add(bvs.Level.sector.Index);
 
-							// Update 3d-floors
 							List<Sector> updatealso = new List<Sector>(sd.UpdateAlso.Keys);
 							foreach(Sector other in updatealso)
 							{
@@ -4406,7 +3936,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									BaseVisualSector vsother = GetBaseVisualSector(other);
 									vsother.Rebuild();
 
-									// Add to collection
 									donesectors.Add(other.Index);
 								}
 							}
@@ -4414,40 +3943,50 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					else
 					{
-						//mxd. Regular sector surface. Just update the offsets
 						bvs.OnChangeTextureOffset(dx, dy, false);
 
-						//mxd. Add to collection
 						donesectors.Add(bvs.Sector.Sector.Index);
 					}
 
-					//mxd. Update sector geometry
 					bvs.Sector.Rebuild();
 				}
 			}
 		}
 
-		// Apply upper unpegged flag
 		public void ApplyUpperUnpegged(bool set)
 		{
-			List<IVisualEventReceiver> objs = GetSelectedObjects(false, true, false, false, false);
-			foreach(IVisualEventReceiver i in objs)
+			bool srb2 = string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase);
+			foreach(IVisualEventReceiver wall in GetSelectedObjects(false, true, false, false, false))
 			{
-				i.ApplyUpperUnpegged(set);
+				if(srb2 && wall is VisualMiddle3D) continue;
+				wall.ApplyUpperUnpegged(set);
 			}
 		}
 
-		// Apply lower unpegged flag
 		public void ApplyLowerUnpegged(bool set)
 		{
-			List<IVisualEventReceiver> objs = GetSelectedObjects(false, true, false, false, false);
-			foreach(IVisualEventReceiver i in objs)
+			var changed = new HashSet<Sidedef>();
+			bool srb2 = string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase);
+			string flag = General.Map.Config.LowerUnpeggedFlag;
+			foreach(BaseVisualGeometrySidedef wall in GetSelectedObjects(false, true, false, false, false))
 			{
-				i.ApplyLowerUnpegged(set);
+				if(srb2 && wall is VisualMiddle3D) continue;
+				Linedef line = wall.GetLowerUnpeggedLinedef();
+				if(line == null || line.IsDisposed || line.IsFlagSet(flag) == set) continue;
+				wall.ApplyLowerUnpegged(set);
+				changed.Add(line.Front);
+				changed.Add(line.Back);
 			}
+			if(changed.Count != 0) UpdateAlignedSidedefs(changed, true);
 		}
 
-		// Apply specified flag
+		internal SRB2WallPegging? GetWallPegging(BaseVisualGeometrySidedef wall)
+		{
+			if(!(wall is VisualMiddle3D fof) || wall.Sidedef == null || wall.Sidedef.IsDisposed
+				|| !string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase)) return null;
+			return new SRB2WallPegging(fof.GetLowerUnpeggedLinedef(), fof.GetControlLinedef());
+		}
+
 		public void ApplyLineFlag(string flag, string name, string explanation = null)
 		{
 			List<IVisualEventReceiver> objs = GetSelectedObjects(false, true, false, false, false);
@@ -4456,8 +3995,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				BaseVisualGeometrySidedef wall = receiver as BaseVisualGeometrySidedef;
 				if(wall == null) continue;
-				Linedef line = (wall.GeometryType == VisualGeometryType.WALL_MIDDLE_3D)
-					? wall.GetControlLinedef() : wall.Sidedef.Line;
+				Linedef line = wall.Sidedef.Line;
+				if(wall is VisualMiddle3D fof)
+					line = flag == "skewtd" ? fof.GetSlopeSkewLinedef() : fof.GetControlLinedef();
 				if(line != null && !line.IsDisposed) lines.Add(line);
 			}
 			if(lines.Count == 0) return;
@@ -4465,12 +4005,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			CreateUndo("Change " + name + " flag");
 			foreach(Linedef line in lines) line.SetFlag(flag, !line.IsFlagSet(flag));
 
-			// Resolve every loaded sector affected by the line once. A control linedef
-			// can produce many FOF walls, while a normal midtexture can exist on either
-			// side of the line. Rebuilding the owning sectors after all flags are changed
-			// is both cheaper and more reliable than updating individual wall objects:
-			// those objects may be replaced by the flag change and leave the visible list
-			// holding the old geometry until Visual Mode is re-entered.
 			HashSet<Sidedef> refreshsides = new HashSet<Sidedef>();
 			HashSet<Sector> refreshsectors = new HashSet<Sector>();
 			foreach(Linedef line in lines)
@@ -4489,7 +4023,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					foreach(VisualGeometry geometry in sector.GetSidedefGeometry(side))
 					{
 						VisualMiddle3D fofwall = geometry as VisualMiddle3D;
-						if(fofwall != null && lines.Contains(fofwall.GetControlLinedef()))
+						if(fofwall != null && (lines.Contains(fofwall.GetControlLinedef())
+							|| (flag == "skewtd" && lines.Contains(fofwall.GetSlopeSkewLinedef()))))
 						{
 							refreshsides.Add(side);
 							break;
@@ -4517,19 +4052,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			SetActionResult(result);
 		}
 
-		// Apply texture change
 		public void ApplySelectTexture(string texture, bool flat)
 		{
 			List<IVisualEventReceiver> objs;
 			
 			if(General.Map.Config.MixTexturesFlats)
 			{
-				// Apply on all compatible types
 				objs = GetSelectedObjects(true, true, false, false, false);
 			}
 			else
 			{
-				// We don't want to mix textures and flats, so apply only on the appropriate type
 				objs = GetSelectedObjects(flat, !flat, false, false, false);
 			}
 			
@@ -4539,7 +4071,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-        // This returns all selected objects
         internal List<IVisualEventReceiver> GetSelectedObjects(bool includesectors, bool includesidedefs, bool includethings, bool includevertices, bool includeslopehandles, bool includespringhandles = false)
 		{
 			List<IVisualEventReceiver> objs = new List<IVisualEventReceiver>();
@@ -4549,11 +4080,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				else if(includesidedefs && (i is BaseVisualGeometrySidedef)) objs.Add(i);
 				else if(includethings && i is BaseVisualThing) objs.Add(i);
 				else if(includespringhandles && i is VisualSpringHandle) objs.Add(i);
-				else if(includevertices && (i is BaseVisualVertex)) objs.Add(i); //mxd
-				else if (includeslopehandles && (i is VisualSlope)) objs.Add(i); // biwa
+				else if(includevertices && (i is BaseVisualVertex)) objs.Add(i);
+				else if (includeslopehandles && (i is VisualSlope)) objs.Add(i);
 			}
 
-			// Add highlight?
 			if(selectedobjects.Count == 0)
 			{
 				IVisualEventReceiver i = (target.picked as IVisualEventReceiver);
@@ -4561,14 +4091,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				else if(includesidedefs && (i is BaseVisualGeometrySidedef)) objs.Add(i);
 				else if(includethings && i is BaseVisualThing) objs.Add(i);
 				else if(includespringhandles && i is VisualSpringHandle) objs.Add(i);
-				else if(includevertices && (i is BaseVisualVertex)) objs.Add(i); //mxd
-				else if (includeslopehandles && (i is VisualSlope)) objs.Add(i); // biwa
+				else if(includevertices && (i is BaseVisualVertex)) objs.Add(i);
+				else if (includeslopehandles && (i is VisualSlope)) objs.Add(i);
 			}
 
 			return objs;
 		}
 
-		//mxd
 		private static IEnumerable<IVisualEventReceiver> RemoveDuplicateSidedefs(IEnumerable<IVisualEventReceiver> objs) 
 		{
 			HashSet<Sidedef> processed = new HashSet<Sidedef>();
@@ -4577,7 +4106,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(General.Map.UDMF)
 			{
-				// For UDMF maps, we only need to remove duplicate extrafloor sidedefs
 				foreach(IVisualEventReceiver i in objs)
 				{
 					if(i is VisualMiddle3D)
@@ -4586,9 +4114,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						Sidedef controlside;
 						if(vm.Sidedef == null || !vm.TryGetControlSide(out controlside)) continue;
 
-						// The same target sidedef may contain several independent FOF walls.
-						// Remove duplicate visual copies of one layer, but keep layers backed
-						// by different control sides so each receives its own scale/offset.
 						long partkey = ((long)vm.Sidedef.Line.Index << 32) | (uint)controlside.Index;
 						if(processedfofparts.Add(partkey))
 						{
@@ -4603,7 +4128,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			else
 			{
-				// For Doom/Hexen maps, we need to remove all duplicates
 				foreach(IVisualEventReceiver i in objs)
 				{
 					BaseVisualGeometrySidedef sidedef = i as BaseVisualGeometrySidedef;
@@ -4625,7 +4149,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return result;
 		}
 
-		// This returns all selected sectors, no doubles
 		public List<Sector> GetSelectedSectors()
 		{
 			HashSet<Sector> added = new HashSet<Sector>();
@@ -4640,7 +4163,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Add highlight?
 			if((selectedobjects.Count == 0) && (target.picked is BaseVisualGeometrySector))
 			{
 				Sector s = ((BaseVisualGeometrySector)target.picked).Level.sector;
@@ -4650,12 +4172,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return sectors;
 		}
 
-		/// <summary>
-		/// Determines if the floor and/or ceiling of a sector is selected.
-		/// </summary>
-		/// <param name="sector">The sector to check</param>
-		/// <param name="floor">If floor is selected or not</param>
-		/// <param name="ceiling">If ceiling is selected or not</param>
+		
+
+
+
+
+
 		public void GetSelectedSurfaceTypesBySector(Sector sector, out bool floor, out bool ceiling)
 		{
 			floor = ceiling = false;
@@ -4739,42 +4261,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This returns all selected linedefs, no doubles
-		public List<Linedef> GetSelectedLinedefs()
+		public List<Linedef> GetSelectedLinedefs() { return GetSelectedLinedefs(false); }
+
+		internal List<Linedef> GetSelectedLinedefs(bool editFofTexture)
 		{
-			HashSet<Linedef> added = new HashSet<Linedef>();
-			List<Linedef> linedefs = new List<Linedef>();
-			foreach(IVisualEventReceiver i in selectedobjects)
+			var added = new HashSet<Linedef>();
+			var linedefs = new List<Linedef>();
+			foreach(BaseVisualGeometrySidedef wall in GetSelectedObjects(false, true, false, false, false))
 			{
-				BaseVisualGeometrySidedef sidedef = i as BaseVisualGeometrySidedef;
-				if(sidedef != null)
-				{
-					Linedef l = sidedef.GetControlLinedef(); //mxd
-					if(!added.Contains(l))
-					{
-						linedefs.Add(l);
-						added.Add(l);
-					}
-				}
+				Linedef line = wall.GetLinedefEditSide(editFofTexture)?.Line;
+				if(line != null && !line.IsDisposed && added.Add(line)) linedefs.Add(line);
 			}
-
-			// Add highlight?
-			if((selectedobjects.Count == 0) && (target.picked is BaseVisualGeometrySidedef))
-			{
-				Linedef l = ((BaseVisualGeometrySidedef)target.picked).GetControlLinedef(); //mxd
-				if(!added.Contains(l)) linedefs.Add(l);
-			}
-
 			return linedefs;
 		}
 
-		/// <summary>
-		/// Determines if the upper/middle/lower parts of a sidedef are selected.
-		/// </summary>
-		/// <param name="sidedef">The sidedef tzo check</param>
-		/// <param name="upper">If the upper part is selected</param>
-		/// <param name="middle">If the middle part is selected</param>
-		/// <param name="lower">If the lower part is selected</param>
+		
+
+
+
+
+
+
 		public void GetSelectedSurfaceTypesBySidedef(Sidedef sidedef, out bool upper, out bool middle, out bool lower)
 		{
 			upper = middle = lower = false;
@@ -4832,7 +4339,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 		}
 
-		// This returns all selected sidedefs, no doubles
 		public List<Sidedef> GetSelectedSidedefs()
 		{
 			HashSet<Sidedef> added = new HashSet<Sidedef>();
@@ -4847,19 +4353,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Add highlight?
-			/*
-			if((selectedobjects.Count == 0) && (target.picked is BaseVisualGeometrySidedef))
-			{
-				Sidedef sd = ((BaseVisualGeometrySidedef)target.picked).Sidedef;
-				if(!added.Contains(sd)) sidedefs.Add(sd);
-			}
-			*/
 
 			return sidedefs;
 		}
 
-		// This returns all selected things, no doubles
 		public List<Thing> GetSelectedThings()
 		{
 			HashSet<Thing> added = new HashSet<Thing>();
@@ -4874,7 +4371,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Add highlight?
 			if((selectedobjects.Count == 0) && (target.picked is BaseVisualThing))
 			{
 				Thing t = ((BaseVisualThing)target.picked).Thing;
@@ -4884,7 +4380,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return things;
 		}
 
-		//mxd. This returns all selected vertices, no doubles
 		public List<Vertex> GetSelectedVertices() 
 		{
 			HashSet<Vertex> added = new HashSet<Vertex>();
@@ -4900,7 +4395,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Add highlight?
 			if((selectedobjects.Count == 0) && (target.picked is BaseVisualVertex)) 
 			{
 				Vertex v = ((BaseVisualVertex)target.picked).Vertex;
@@ -4910,7 +4404,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return verts;
 		}
 
-		// This returns all selected slope handles, no doubles
 		private List<VisualSidedefSlope> GetSelectedSlopeHandles()
 		{
 			HashSet<VisualSidedefSlope> added = new HashSet<VisualSidedefSlope>();
@@ -4926,7 +4419,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Add highlight?
 			if((selectedobjects.Count == 0) && (target.picked is VisualSidedefSlope))
 			{
 				VisualSidedefSlope handle = (VisualSidedefSlope)target.picked;
@@ -4936,7 +4428,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return handles;
 		}
 		
-		// This returns the IVisualEventReceiver on which the action must be performed
 		private IVisualEventReceiver GetTargetEventReceiver(bool targetonly)
 		{
 			if(target.picked != null)
@@ -4958,16 +4449,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return new NullVisualEventReceiver();
 		}
 
-		// Select the actual geometry under the crosshair. Sky-hack wall polygons
-		// still represent an editable linedef and must not be redirected to the
-		// neighbouring F_SKY1 ceiling or floor.
 		private IVisualEventReceiver GetSelectionTargetEventReceiver()
 		{
 			return GetTargetEventReceiver(true);
 		}
 
-		//mxd. Copied from BuilderModes.ThingsMode
-		// This creates a new thing
 		private static Thing CreateThing(Vector2D pos) 
 		{
 			if(pos.x < General.Map.Config.LeftBoundary || pos.x > General.Map.Config.RightBoundary ||
@@ -4977,7 +4463,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return null;
 			}
 
-			// Create thing
 			Thing t = General.Map.Map.CreateThing();
 			if(t != null) 
 			{
@@ -4986,18 +4471,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				t.UpdateConfiguration();
 				General.Map.IsChanged = true;
 				
-				// Update things filter so that it includes this thing
 				General.Map.ThingsFilter.Update();
 
-				// Snap to grid enabled?
 				if(General.Interface.SnapToGrid) 
 				{
-					// Snap to grid
 					t.SnapToGrid();
 				} 
 				else 
 				{
-					// Snap to map format accuracy
 					t.SnapToAccuracy();
 				}
 			}
@@ -5079,7 +4560,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return visualFloors;
 		}
 
-		// Hack for UDBScript
 		internal Dictionary<string, object> GetVisualObjectAsDictionary(object o)
 		{
 			var dict = new Dictionary<string, object>();
@@ -5128,7 +4608,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return dict;
 		}
 
-		// Hack for UDBScript
 		public List<Dictionary<string, object>> GetSelectedObjectsAsDictionary()
 		{
 			var list = new List<Dictionary<string, object>>();
@@ -5136,12 +4615,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			list.Select(o => GetVisualObjectAsDictionary(o));
 			foreach (var o in selectedobjects)
 				list.Add(GetVisualObjectAsDictionary(o));
-			//list.(GetVisualObjectAsDictionary(o));
 
 			return list;
 		}
 
-		// Hack for UDBScript
 		public Dictionary<string, object> GetHighlightedObjectAsDictionary()
 		{
 			return GetVisualObjectAsDictionary(HighlightedTarget);
@@ -5174,7 +4651,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Actions
 
-        // [ZZ] I moved this out of ClearSelection because "cut selection" action needs this to only affect things.
         private void ClearSelection(bool clearsectors, bool clearsidedefs, bool clearthings, bool clearvertices, bool clearslopehandles, bool displaystatus)
         {
 			if(clearthings)
@@ -5192,7 +4668,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						(obj is VisualSlope && clearslopehandles));
             });
 
-            //
             foreach (KeyValuePair<Sector, VisualSector> vs in allsectors)
             {
                 if (vs.Value != null)
@@ -5204,15 +4679,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
                         if (bvs.Ceiling != null) bvs.Ceiling.Selected = false;
                         foreach (VisualFloor vf in bvs.ExtraFloors) vf.Selected = false;
                         foreach (VisualCeiling vc in bvs.ExtraCeilings) vc.Selected = false;
-                        foreach (VisualFloor vf in bvs.ExtraBackFloors) vf.Selected = false; //mxd
-                        foreach (VisualCeiling vc in bvs.ExtraBackCeilings) vc.Selected = false; //mxd
+                        foreach (VisualFloor vf in bvs.ExtraBackFloors) vf.Selected = false;
+                        foreach (VisualCeiling vc in bvs.ExtraBackCeilings) vc.Selected = false;
                     }
 
                     if (clearsidedefs)
                     {
                         foreach (Sidedef sd in vs.Key.Sidedefs)
                         {
-                            //mxd. VisualSidedefParts can contain references to visual geometry, which is not present in VisualSector.sidedefgeometry
                             bvs.GetSidedefParts(sd).DeselectAllParts();
                         }
                     }
@@ -5231,7 +4705,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
                 }
             }
 
-            //mxd
             if (clearvertices)
             {
                 if (General.Map.UDMF)
@@ -5240,7 +4713,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
                 }
             }
 
-			// biwa
 			if (clearslopehandles)
 			{
 				if (General.Map.UDMF)
@@ -5251,7 +4723,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						foreach (VisualSlope handle in kvp.Value)
 						{
-							// We want to keep the old smart pivot handle
 							if (handle.SmartPivot)
 								oldsmartpivot = handle;
 
@@ -5263,9 +4734,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					usedslopehandles.Clear();
 
-					// Clearing the used slopes also clears the currently highlighted handle and the smart pivot handle. For
-					// performance reasons PickTarget() will not do its slope handle stuff if the current and new pick are
-					// the same, so we need to re-add the currently picked slope handle and its smart pivot handle
 					if (target.picked is VisualSlope)
 					{
 						usedslopehandles.Add((VisualSlope)target.picked);
@@ -5279,7 +4747,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			//mxd
 			if (displaystatus)
             {
                General.Interface.DisplayStatus(StatusType.Selection, string.Empty);
@@ -5308,7 +4775,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			IVisualEventReceiver target = GetSelectionTargetEventReceiver();
 			target.OnSelectEnd();
 
-			//mxd
 			bool rangeselected = false;
 			if(General.Interface.ShiftState && General.Interface.CtrlState && target.Selected
 				&& target is BaseVisualGeometrySidedef)
@@ -5337,9 +4803,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction(false, false);
 		}
 
-		// Ctrl+Shift-click selects the shortest connected run of matching wall
-		// parts between the last selected endpoint and the clicked endpoint. This
-		// is intentionally separate from Shift-click's texture flood selection.
 		private bool TrySelectTextureRange(BaseVisualGeometrySidedef end)
 		{
 			BaseVisualGeometrySidedef start = null;
@@ -5359,8 +4822,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// With only one endpoint, leave the clicked surface selected and wait for
-			// the second Ctrl+Shift-click rather than flooding every matching texture.
 			if(start == null)
 			{
 				SetActionResult("Wall range start selected. Ctrl+Shift-click the other connected wall face.");
@@ -5429,10 +4890,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					if(line == null || line.IsDisposed || line == current.Sidedef.Line) continue;
 
-					// Follow one oriented wall face around the shared vertex. This is the
-					// same topology rule used by Visual Mode's neighbour selection: it can
-					// continue through adjoining sectors, but never jumps through a
-					// two-sided linedef to the wall on its opposite side.
 					Sidedef side = null;
 					if(forward)
 					{
@@ -5497,7 +4954,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(8);
 			PostAction(true, true, true);
@@ -5509,7 +4966,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(-8);
 			PostAction(true, true, true);
@@ -5520,7 +4977,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	        PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(1);
 			PostAction(true, true, true);
@@ -5531,7 +4988,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	        PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(-1);
 			PostAction(true, true, true);
@@ -5542,7 +4999,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	        PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(128);
 			PostAction(true, true, true);
@@ -5553,7 +5010,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	        PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(-128);
 			PostAction(true, true, true);
@@ -5565,7 +5022,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(General.Map.Grid.GridSize);
 			PostAction(true, true, true);
@@ -5577,14 +5034,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PreAction(UndoGroup.SectorHeightChange);
 			List<IVisualEventReceiver> objs = GetSelectedObjects(true, true, true, true, true, true);
 			bool hasvisualslopehandles = objs.Any(o => o is VisualSlope);
-			foreach (IVisualEventReceiver i in objs) // If slope handles are selected only apply the action to them
+			foreach (IVisualEventReceiver i in objs)
 				if (!hasvisualslopehandles || (hasvisualslopehandles && i is VisualSlope))
 					i.OnChangeTargetHeight(-General.Map.Grid.GridSize);
 			PostAction(true, true, true);
 		}
 
 
-		//mxd
 		[BeginAction("raisesectortonearest")]
 		public void RaiseSectorToNearest() 
 		{
@@ -5633,7 +5089,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				List<BaseVisualThing> things = new List<BaseVisualThing>();
 				bool withinSelection = General.Interface.CtrlState;
 
-				// Get selection
 				if (selectedobjects.Count == 0)
 				{
 					if (target.picked is VisualFloor)
@@ -5672,7 +5127,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Check what we have
 				if (floors.Count + ceilings.Count == 0 && (things.Count == 0 || !General.Map.FormatInterface.HasThingHeight))
 				{
 					General.Interface.DisplayStatus(StatusType.Warning, "No suitable objects found!");
@@ -5698,12 +5152,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Process floors...
 				int maxSelectedHeight = int.MinValue;
 				int minSelectedCeilingHeight = int.MaxValue;
 				int targetCeilingHeight = int.MaxValue;
 
-				// Get highest ceiling height from selection
 				foreach (KeyValuePair<Sector, VisualCeiling> group in ceilings)
 				{
 					if (group.Key.CeilHeight > maxSelectedHeight) maxSelectedHeight = group.Key.CeilHeight;
@@ -5711,12 +5163,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if (withinSelection)
 				{
-					// We are raising, so we don't need to check anything
 					targetCeilingHeight = maxSelectedHeight;
 				}
 				else
 				{
-					// Get next higher floor or ceiling from surrounding unselected sectors
 					foreach (Sector s in BuilderModesTools.GetSectorsAround(this, ceilings.Keys))
 					{
 						if (s.FloorHeight < targetCeilingHeight && s.FloorHeight > maxSelectedHeight)
@@ -5726,11 +5176,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Ceilings...
 				maxSelectedHeight = int.MinValue;
 				int targetFloorHeight = int.MaxValue;
 
-				// Get maximum floor and minimum ceiling heights from selection
 				foreach (KeyValuePair<Sector, VisualFloor> group in floors)
 				{
 					if (group.Key.FloorHeight > maxSelectedHeight) maxSelectedHeight = group.Key.FloorHeight;
@@ -5739,7 +5187,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if (withinSelection)
 				{
-					// Check heights
 					if (minSelectedCeilingHeight < maxSelectedHeight)
 					{
 						General.Interface.DisplayStatus(StatusType.Warning, "Can't do: lowest ceiling is lower than highest floor!");
@@ -5749,7 +5196,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else
 				{
-					// Get next higher floor or ceiling from surrounding unselected sectors
 					foreach (Sector s in BuilderModesTools.GetSectorsAround(this, floors.Keys))
 					{
 						if (s.FloorHeight > maxSelectedHeight && s.FloorHeight < targetFloorHeight && s.FloorHeight <= minSelectedCeilingHeight)
@@ -5759,12 +5205,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				//CHECK VALUES
 				string alignFailDescription = string.Empty;
 
 				if (floors.Count > 0 && targetFloorHeight == int.MaxValue)
 				{
-					// Raise to lowest ceiling?
 					if (!withinSelection && minSelectedCeilingHeight > maxSelectedHeight)
 					{
 						targetFloorHeight = minSelectedCeilingHeight;
@@ -5787,10 +5231,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					return;
 				}
 
-				//APPLY VALUES
 				PreAction(UndoGroup.SectorHeightChange);
 
-				// Change floors heights
 				if (floors.Count > 0)
 				{
 					foreach (KeyValuePair<Sector, VisualFloor> group in floors)
@@ -5800,7 +5242,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Change ceilings heights
 				if (ceilings.Count > 0)
 				{
 					foreach (KeyValuePair<Sector, VisualCeiling> group in ceilings)
@@ -5810,7 +5251,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Change things heights. Align to higher 3d floor or actual ceiling.
 				if (General.Map.FormatInterface.HasThingHeight)
 				{
 					foreach (BaseVisualThing vt in things)
@@ -5825,7 +5265,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		[BeginAction("lowersectortonearest")]
 		public void LowerSectorToNearest() 
 		{
@@ -5874,7 +5313,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				List<BaseVisualThing> things = new List<BaseVisualThing>();
 				bool withinSelection = General.Interface.CtrlState;
 
-				// Get selection
 				if (selectedobjects.Count == 0)
 				{
 					if (target.picked is VisualFloor)
@@ -5913,7 +5351,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Check what we have
 				if (floors.Count + ceilings.Count == 0 && (things.Count == 0 || !General.Map.FormatInterface.HasThingHeight))
 				{
 					General.Interface.DisplayStatus(StatusType.Warning, "No suitable objects found!");
@@ -5939,11 +5376,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Process floors...
 				int minSelectedHeight = int.MaxValue;
 				int targetFloorHeight = int.MinValue;
 
-				// Get minimum floor height from selection
 				foreach (KeyValuePair<Sector, VisualFloor> group in floors)
 				{
 					if (group.Key.FloorHeight < minSelectedHeight) minSelectedHeight = group.Key.FloorHeight;
@@ -5951,12 +5386,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if (withinSelection)
 				{
-					// We are lowering, so we don't need to check anything
 					targetFloorHeight = minSelectedHeight;
 				}
 				else
 				{
-					// Get next lower ceiling or floor from surrounding unselected sectors
 					foreach (Sector s in BuilderModesTools.GetSectorsAround(this, floors.Keys))
 					{
 						if (s.CeilHeight > targetFloorHeight && s.CeilHeight < minSelectedHeight)
@@ -5966,12 +5399,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Ceilings...
 				minSelectedHeight = int.MaxValue;
 				int maxSelectedFloorHeight = int.MinValue;
 				int targetCeilingHeight = int.MinValue;
 
-				// Get minimum ceiling and maximum floor heights from selection
 				foreach (KeyValuePair<Sector, VisualCeiling> group in ceilings)
 				{
 					if (group.Key.CeilHeight < minSelectedHeight) minSelectedHeight = group.Key.CeilHeight;
@@ -5989,7 +5420,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else
 				{
-					// Get next lower ceiling or floor from surrounding unselected sectors
 					foreach (Sector s in BuilderModesTools.GetSectorsAround(this, ceilings.Keys))
 					{
 						if (s.CeilHeight > targetCeilingHeight && s.CeilHeight < minSelectedHeight && s.CeilHeight >= maxSelectedFloorHeight)
@@ -5999,7 +5429,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				//CHECK VALUES:
 				string alignFailDescription = string.Empty;
 
 				if (floors.Count > 0 && targetFloorHeight == int.MinValue)
@@ -6007,7 +5436,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if (ceilings.Count > 0 && targetCeilingHeight == int.MinValue)
 				{
-					// Drop to highest floor?
 					if (!withinSelection && maxSelectedFloorHeight < minSelectedHeight)
 					{
 						targetCeilingHeight = maxSelectedFloorHeight;
@@ -6025,10 +5453,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					return;
 				}
 
-				//APPLY VALUES:
 				PreAction(UndoGroup.SectorHeightChange);
 
-				// Change floor height
 				if (floors.Count > 0)
 				{
 					foreach (KeyValuePair<Sector, VisualFloor> group in floors)
@@ -6038,7 +5464,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Change ceiling height
 				if (ceilings.Count > 0)
 				{
 					foreach (KeyValuePair<Sector, VisualCeiling> group in ceilings)
@@ -6048,7 +5473,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				// Change things height. Drop to lower 3d floor or to actual sector's floor.
 				if (General.Map.FormatInterface.HasThingHeight)
 				{
 					foreach (BaseVisualThing vt in things)
@@ -6063,11 +5487,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		[BeginAction("matchbrightness")]
 		public void MatchBrightness() 
 		{
-			//check input
 			if(!General.Map.UDMF) 
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "'Match Brightness' action works only in UDMF map format!");
@@ -6088,7 +5510,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			//get target brightness
 			int targetbrightness;
 			if(highlighted is VisualFloor) 
 			{
@@ -6139,11 +5560,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			//make undo
 			CreateUndo("Match Brightness");
 			targetbrightness = General.Clamp(targetbrightness, 0, 255);
 
-			//apply new brightness
 			foreach(IVisualEventReceiver obj in selectedobjects) 
 			{
 				if(obj == highlighted) continue;
@@ -6198,12 +5617,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						UniFields.SetInteger(v.Sidedef.Fields, "light", targetbrightness - v.Sidedef.Sector.Brightness, 0);
 					}
 
-					//Update 'lightfog' flag
 					Tools.UpdateLightFogFlag(v.Sidedef);
 				}
 			}
 
-			//Done
 			General.Interface.DisplayStatus(StatusType.Action, "Matched brightness for " + selectedobjects.Count + " surfaces.");
 			Interface_OnSectorEditFormValuesChanged(this, EventArgs.Empty);
 		}
@@ -6252,12 +5669,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		[BeginAction("movetextureright8")]	public void MoveTextureRight8() { MoveTextureByOffset(8, 0); }
 		[BeginAction("movetextureup8")]		public void MoveTextureUp8() { MoveTextureByOffset(0, -8); }
 		[BeginAction("movetexturedown8")]	public void MoveTextureDown8() { MoveTextureByOffset(0, 8); }
-		[BeginAction("movetextureleftgs")]	public void MoveTextureLeftGrid() { MoveTextureByOffset(-General.Map.Grid.GridSize, 0); }  //mxd
-		[BeginAction("movetexturerightgs")]	public void MoveTextureRightGrid() { MoveTextureByOffset(General.Map.Grid.GridSize, 0); }  //mxd
-		[BeginAction("movetextureupgs")]	public void MoveTextureUpGrid() { MoveTextureByOffset(0, -General.Map.Grid.GridSize); } //mxd
-		[BeginAction("movetexturedowngs")]	public void MoveTextureDownGrid() { MoveTextureByOffset(0, General.Map.Grid.GridSize); } //mxd
+		[BeginAction("movetextureleftgs")]	public void MoveTextureLeftGrid() { MoveTextureByOffset(-General.Map.Grid.GridSize, 0); }
+		[BeginAction("movetexturerightgs")]	public void MoveTextureRightGrid() { MoveTextureByOffset(General.Map.Grid.GridSize, 0); }
+		[BeginAction("movetextureupgs")]	public void MoveTextureUpGrid() { MoveTextureByOffset(0, -General.Map.Grid.GridSize); }
+		[BeginAction("movetexturedowngs")]	public void MoveTextureDownGrid() { MoveTextureByOffset(0, General.Map.Grid.GridSize); }
 
-		//mxd
 		private void MoveTextureByOffset(int ox, int oy)
 		{
 			PreAction(UndoGroup.TextureOffsetChange);
@@ -6266,7 +5682,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				IEnumerable<IVisualEventReceiver> objs = RemoveDuplicateSidedefs(GetSelectedObjects(true, true, false, false, false));
 
-				// Apply one offset change per source sidedef, even when selected faces share it.
 				HashSet<Sidedef> processed = new HashSet<Sidedef>();
 				foreach (IVisualEventReceiver i in objs)
 				{
@@ -6287,26 +5702,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("scaleup")]	public void ScaleTextureUp() { ScaleTexture(1, 1); }
 		[BeginAction("scaledown")]  public void ScaleTextureDown() { ScaleTexture(-1, -1); }
 		[BeginAction("scaleupx")]   public void ScaleTextureUpX() { ScaleTexture(1, 0); }
 		[BeginAction("scaledownx")] public void ScaleTextureDownX() { ScaleTexture(-1, 0); }
 		[BeginAction("scaleupy")]   public void ScaleTextureUpY() { ScaleTexture(0, 1); } 
 		[BeginAction("scaledowny")] public void ScaleTextureDownY() { ScaleTexture(0, -1); }
-		//sphere
 		[BeginAction("scalemultiply")] public void ScaleTextureMultiply() { ScaleTexture(2, 2); }
 		[BeginAction("scaledivide")] public void ScaleTextureDivide() { ScaleTexture(-2, -2); }
 		[BeginAction("invertscalex")] public void ScaleInvertX() { ScaleTexture(3, 0); }
 		[BeginAction("invertscaley")] public void ScaleInvertY() { ScaleTexture(0, 3); }
 
-		//mxd
 		private void ScaleTexture(int incrementx, int incrementy)
 		{
 			PreAction(UndoGroup.TextureScaleChange);
 			IEnumerable<IVisualEventReceiver> objs = RemoveDuplicateSidedefs(GetSelectedObjects(true, true, true, false, false));
 
-			// sphere: Have to keep track of processed FOF sides, so they don't get scaled multiple times
 			HashSet<Sidedef> processed = new HashSet<Sidedef>();
 			foreach (IVisualEventReceiver i in objs)
 			{
@@ -6344,8 +5755,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			PreActionNoChange();
 			IVisualEventReceiver i = GetTargetEventReceiver(true);
-			i.OnCopyTexture(); //mxd
-			if(!(i is VisualThing)) copybuffer.Clear(); //mxd. Not copying things any more...
+			i.OnCopyTexture();
+			if(!(i is VisualThing)) copybuffer.Clear();
 			PostAction();
 		}
 
@@ -6358,7 +5769,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("visualautoalign")]
 		public void TextureAutoAlign()
 		{
@@ -6395,7 +5805,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(!undocreated) General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		[BeginAction("visualautoaligntoselection")]
 		public void TextureAlignToSelected() 
 		{
@@ -6410,7 +5819,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("visualautoaligntoselectionx")]
 		public void TextureAlignToSelectedX() 
 		{
@@ -6425,7 +5833,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("visualautoaligntoselectiony")]
 		public void TextureAlignToSelectedY() 
 		{
@@ -6440,7 +5847,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		private void AutoAlignTexturesToSelected(bool alignX, bool alignY) 
 		{
 			string rest;
@@ -6450,37 +5856,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			SetActionResult("Auto-aligned textures to selected sidedefs " + rest + ".");
 
-			// Clear all marks, this will align everything it can
 			General.Map.Map.ClearMarkedSidedefs(false);
 			
-			//get selection
 			List<IVisualEventReceiver> objs = GetSelectedObjects(false, true, false, false, false);
 
-			// Align everything first, then refresh each changed sidedef once. The old
-			// implementation scanned the complete map and rebuilt already-processed
-			// sides after every selected starting wall.
 			HashSet<Sidedef> changes = new HashSet<Sidedef>();
 			foreach(IVisualEventReceiver i in objs)
 			{
 				BaseVisualGeometrySidedef side = (BaseVisualGeometrySidedef)i;
 				
-				// Make sure the texture is loaded (we need the texture size)
 				if(!side.Texture.IsImageLoaded) side.Texture.LoadImageNow();
 
-				//Align textures
 				changes.UnionWith(AutoAlignTextures(side, side.Texture, alignX, alignY, false, false));
 			}
 
 			UpdateAlignedSidedefs(changes, true);
 		}
 
-		//mxd
 		[BeginAction("visualfittextures")]
 		private void FitTextures() 
 		{
 			PreAction(UndoGroup.None);
 			
-			// Get selection
 			IEnumerable<IVisualEventReceiver> objs = RemoveDuplicateSidedefs(GetSelectedObjects(false, true, false, false, false));
 			List<BaseVisualGeometrySidedef> sides = new List<BaseVisualGeometrySidedef>();
 			foreach(IVisualEventReceiver i in objs)
@@ -6496,18 +5893,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Show form
 			FitTexturesForm form = new FitTexturesForm();
 
-			// Undo changes?
 			if(form.Setup(sides) && form.ShowDialog((Form)General.Interface) == DialogResult.Cancel)
 				General.Map.UndoRedo.WithdrawUndo();
 
 			PostAction();
 		}
 
-		// Exact one-repeat fit for the common case: make each selected/highlighted
-		// wall texture match that surface's width and height without opening a dialog.
 		[BeginAction("visualautofittexture")]
 		private void AutoFitTexture()
 		{
@@ -6545,20 +5938,107 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
+		[BeginAction("visualfittexturewidth")]
+		private void FitTextureWidth()
+		{
+			if(!General.Map.UDMF || !General.Map.Config.UseLocalSidedefTextureOffsets)
+			{
+				General.Interface.DisplayStatus(StatusType.Warning, "Fit Texture Width requires UDMF wall scales.");
+				return;
+			}
+
+			PreAction(UndoGroup.None);
+			var scales = new Dictionary<(Sidedef Side, string Field), double>();
+			var conflicting = new HashSet<(Sidedef Side, string Field)>();
+			foreach(BaseVisualGeometrySidedef wall in GetSelectedObjects(false, true, false, false, false)
+				.OfType<BaseVisualGeometrySidedef>())
+			{
+				Sidedef side = wall.Sidedef;
+				ImageData image = wall.Texture;
+				if(side == null || side.IsDisposed || side.Line == null || wall.Triangles == 0
+					|| wall.TextureLoadPending || image == null || !image.IsImageLoaded || image.LoadFailed
+					|| image == General.Map.Data.MissingTexture3D || image == General.Map.Data.UnknownTexture3D) continue;
+
+				if(wall is VisualMiddle3D fof && !fof.TryGetControlSide(out side)) continue;
+				string field = wall.GeometryType == VisualGeometryType.WALL_UPPER ? "scalex_top"
+					: wall.GeometryType == VisualGeometryType.WALL_LOWER ? "scalex_bottom" : "scalex_mid";
+				double length = wall.Sidedef.Line.Length;
+				if(length <= 0.0 || image.ScaledWidth <= 0.0) continue;
+				double scale = Math.Round(image.ScaledWidth / length, General.Map.FormatInterface.VertexDecimals);
+				if(scale <= 0.0 || double.IsNaN(scale) || double.IsInfinity(scale)) continue;
+				if(side.Fields.GetValue(field, 1.0) < 0.0) scale = -scale;
+
+				var key = (side, field);
+				if(scales.TryGetValue(key, out double previous) && previous != scale) conflicting.Add(key);
+				else scales[key] = scale;
+			}
+
+			var edits = new SidedefTextureAlignment();
+			foreach(var entry in scales)
+				if(!conflicting.Contains(entry.Key)) edits.Set(entry.Key.Side, entry.Key.Field, entry.Value);
+			HashSet<Sidedef> changes = edits.Apply(() => CreateUndo("Fit texture width to linedef"));
+			if(changes.Count != 0) UpdateAlignedSidedefs(changes, true);
+
+			if(conflicting.Count != 0)
+				SetActionResult("Skipped shared FOF texture scales that would need different values for the selected widths.");
+			else if(changes.Count != 0)
+				SetActionResult("Fitted texture width to the linedef.");
+			else if(scales.Count == 0)
+				SetActionResult("Aim at or select a wall with a loaded texture.");
+			else SetActionResult("The selected texture widths already fit their linedefs.");
+			PostAction(false, true);
+		}
+
 		[BeginAction("toggleupperunpegged")]
 		public void ToggleUpperUnpegged()
 		{
 			PreAction(UndoGroup.None);
-			GetTargetEventReceiver(false).OnToggleUpperUnpegged();
-			PostAction();
+			if(!TryToggleAimedWallPegging(true))
+				GetTargetEventReceiver(false).OnToggleUpperUnpegged();
+			PostAction(true, true);
 		}
 
 		[BeginAction("togglelowerunpegged")]
 		public void ToggleLowerUnpegged()
 		{
 			PreAction(UndoGroup.None);
+			if(TryToggleAimedWallPegging(false))
+			{
+				PostAction(true, true);
+				return;
+			}
 			GetTargetEventReceiver(false).OnToggleLowerUnpegged();
 			PostAction();
+		}
+
+		private bool TryToggleAimedWallPegging(bool upper)
+		{
+			if(!(GetTargetEventReceiver(false) is VisualMiddle3D wall)) return false;
+			SRB2WallPegging? aimed = GetWallPegging(wall);
+			if(!aimed.HasValue) return false;
+
+			SRB2WallPegging pegging = aimed.Value;
+			if(upper && !pegging.IsUnpegged(true))
+			{
+				SetActionResult("FOF sides use Lower Unpegged to choose the texture anchor.");
+				return true;
+			}
+			if(!pegging.IsAvailable)
+			{
+				SetActionResult("This FOF side needs a matching control linedef.");
+				return true;
+			}
+			bool enabled = !pegging.IsUnpegged(upper);
+			CreateUndo(upper ? "Remove Upper Unpegged" : enabled ? "Set Lower Unpegged" : "Remove Lower Unpegged");
+			pegging.SetUnpegged(upper, enabled);
+			UpdateAlignedSidedefs(new[] { pegging.Line.Front, pegging.Line.Back, wall.Sidedef }, true);
+			SetActionResult(UnpeggedStatus(upper, enabled));
+			return true;
+		}
+
+		internal static string UnpeggedStatus(bool upper, bool enabled)
+		{
+			return (upper ? "Upper Unpegged" : "Lower Unpegged") + (enabled ? " enabled." : " cleared.");
 		}
 
 		[BeginAction("togglepegmidtexture")]
@@ -6622,7 +6102,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public void TextureCopyOffsets()
 		{
 			PreActionNoChange();
-			GetTargetEventReceiver(true).OnCopyTextureOffsets(); //mxd
+			GetTargetEventReceiver(true).OnCopyTextureOffsets();
 			PostAction();
 		}
 
@@ -6639,7 +6119,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public void CopyProperties()
 		{
 			PreActionNoChange();
-			GetTargetEventReceiver(true).OnCopyProperties(); //mxd
+			GetTargetEventReceiver(true).OnCopyProperties();
 			PostAction();
 		}
 
@@ -6652,22 +6132,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("pastepropertieswithoptions")]
 		public void PastePropertiesWithOptions()
 		{
-			// Which options to show?
 			HashSet<int> added;
 			var targettypes = new List<MapElementType>();
 			var selection = new List<IVisualEventReceiver>();
 
-			// Sectors selected?
 			var obj = GetSelectedObjects(true, false, false, false, false);
 			if(obj.Count > 0)
 			{
 				targettypes.Add(MapElementType.SECTOR);
 
-				// Don't add duplicates
 				added = new HashSet<int>();
 				foreach(IVisualEventReceiver receiver in obj)
 				{
@@ -6680,13 +6156,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Sidedefs selected?
 			obj = GetSelectedObjects(false, true, false, false, false);
 			if(obj.Count > 0)
 			{
 				targettypes.Add(MapElementType.SIDEDEF);
 
-				// Don't add duplicates
 				added = new HashSet<int>();
 				foreach(IVisualEventReceiver receiver in obj)
 				{
@@ -6699,13 +6173,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Things selected?
 			obj = GetSelectedObjects(false, false, true, false, false);
 			if(obj.Count > 0)
 			{
 				targettypes.Add(MapElementType.THING);
 
-				// Don't add duplicates
 				added = new HashSet<int>();
 				foreach(IVisualEventReceiver receiver in obj)
 				{
@@ -6718,13 +6190,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Vertices selected?
 			obj = GetSelectedObjects(false, false, false, true, false);
 			if(obj.Count > 0)
 			{
 				targettypes.Add(MapElementType.VERTEX);
 
-				// Don't add duplicates
 				added = new HashSet<int>();
 				foreach(IVisualEventReceiver receiver in obj)
 				{
@@ -6737,25 +6207,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Anything selected?
 			if(selection.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires highlight or selection!");
 				return;
 			}
 
-			// Show the form
 			PastePropertiesOptionsForm form = new PastePropertiesOptionsForm();
 			if(form.Setup(targettypes) && form.ShowDialog(General.Interface) == DialogResult.OK)
 			{
-				// Paste properties
 				PreAction(UndoGroup.None);
 				foreach(IVisualEventReceiver i in selection)i.OnPasteProperties(true);
 				PostAction();
 			}
 		}
 
-		//mxd. now we can insert things in Visual modes
 		[BeginAction("insertitem", BaseAction = true)] 
 		public void InsertThing()
 		{
@@ -6780,17 +6246,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			// Edit the thing?
 			if(BuilderPlug.Me.EditNewThing) General.Interface.ShowEditThings(new List<Thing> { t });
 
-			//add thing to blockmap
 			blockmap.AddThing(t);
 
 			General.Interface.DisplayStatus(StatusType.Action, "Inserted a new thing.");
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("deleteitem", BaseAction = true)]
 		public void Delete()
 		{
@@ -6803,7 +6266,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					if (i is BaseVisualThing)
 					{
-						visiblethings.Remove((BaseVisualThing)i); // [ZZ] if any
+						visiblethings.Remove((BaseVisualThing)i);
 						allthings.Remove(((BaseVisualThing)i).Thing);
 					}
 					i.OnDelete();
@@ -6818,7 +6281,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ClearSelection();
 		}
 
-		//mxd
 		[BeginAction("copyselection", BaseAction = true)]
 		public void CopySelection() 
 		{
@@ -6836,13 +6298,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.DisplayStatus(StatusType.Info, "Copied " + rest);
 		}
 
-		//mxd
 		[BeginAction("cutselection", BaseAction = true)]
 		public void CutSelection() 
 		{
 			CopySelection();
 
-			//Create undo
 			string rest = copybuffer.Count + (copybuffer.Count > 1 ? " things." : " thing.");
 			CreateUndo("Cut " + rest);
 			General.Interface.DisplayStatus(StatusType.Info, "Cut " + rest);
@@ -6851,7 +6311,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(IVisualEventReceiver i in objs) 
 			{
 				BaseVisualThing thing = (BaseVisualThing)i;
-                visiblethings.Remove(thing); // [ZZ] if any
+                visiblethings.Remove(thing);
                 thing.Thing.Fields.BeforeFieldsChange();
 				thing.Thing.Dispose();
 				thing.Dispose();
@@ -6860,21 +6320,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Map.IsChanged = true;
 			General.Map.ThingsFilter.Update();
 
-            // [ZZ] Clear selected things.
             ClearSelection(false, false, true, false, false, false);
 
-            // Update event lines
 			if(General.Settings.GZShowEventLines)
 				renderer.SetEventLines(General.Map.GetVisualEventLines(blockmap));
 		}
 
-		//mxd. We'll just use currently selected objects 
 		[BeginAction("pasteselection", BaseAction = true)]
 		public void PasteSelection() 
 		{
 			if(copybuffer.Count == 0)
 			{
-				TexturePaste(); // I guess we may paste a texture or two instead
+				TexturePaste();
 				return;
 			}
 			
@@ -6896,14 +6353,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PreActionNoChange();
 			ClearSelection();
 
-			//get translated positions
 			Vector3D[] coords = new Vector3D[copybuffer.Count];
 			for(int i = 0; i < copybuffer.Count; i++ )
 				coords[i] = copybuffer[i].Position;
 
 			Vector3D[] translatedCoords = TranslateCoordinates(coords, hitpos, true);
 
-			//create things from copyBuffer
 			for(int i = 0; i < copybuffer.Count; i++) 
 			{
 				Thing t = CreateThing(new Vector2D());
@@ -6911,7 +6366,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					copybuffer[i].ApplyTo(t);
 					t.Move(translatedCoords[i]);
-					//add thing to blockmap
 					blockmap.AddThing(t);
 				}
 			}
@@ -6922,21 +6376,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd. Rotate clockwise
 		[BeginAction("rotateclockwise")]
 		public void RotateCW() 
 		{
 			RotateThingsAndTextures(General.Map.Config.DoomThingRotationAngles ? 45 : 5, 5);
 		}
 
-		//mxd. Rotate counterclockwise
 		[BeginAction("rotatecounterclockwise")]
 		public void RotateCCW() 
 		{
 			RotateThingsAndTextures(General.Map.Config.DoomThingRotationAngles ? -45 : -5, - 5);
 		}
 
-		//mxd
 		private void RotateThingsAndTextures(int thingangleincrement, int textureangleincrement) 
 		{
 			PreAction(UndoGroup.ThingAngleChange);
@@ -6954,10 +6405,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(General.Map.Config.DoomThingRotationAngles) newangle = newangle / 45 * 45;
 					t.SetAngle(General.ClampAngle(newangle));
 
-					// Visual sectors may be affected by this thing...
 					if(thingdata.ContainsKey(t.Thing))
 					{
-						// Update what must be updated
 						ThingData td = GetThingData(t.Thing);
 						foreach(KeyValuePair<Sector, bool> s in td.UpdateAlso)
 						{
@@ -6984,21 +6433,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd. Change pitch clockwise
 		[BeginAction("pitchclockwise")]
 		public void PitchCW() 
 		{
 			ChangeThingsPitch(-5);
 		}
 
-		//mxd. Change pitch counterclockwise
 		[BeginAction("pitchcounterclockwise")]
 		public void PitchCCW() 
 		{
 			ChangeThingsPitch(5);
 		}
 
-		//mxd
 		private void ChangeThingsPitch(int increment) 
 		{
 			PreAction(UndoGroup.ThingPitchChange);
@@ -7015,21 +6461,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd. Change pitch clockwise
 		[BeginAction("rollclockwise")]
 		public void RollCW() 
 		{
 			ChangeThingsRoll(-5);
 		}
 
-		//mxd. Change pitch counterclockwise
 		[BeginAction("rollcounterclockwise")]
 		public void RollCCW() 
 		{
 			ChangeThingsRoll(5);
 		}
 
-		//mxd
 		private void ChangeThingsRoll(int increment) 
 		{
 			PreAction(UndoGroup.ThingRollChange);
@@ -7046,7 +6489,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			PostAction();
 		}
 
-		//mxd
 		[BeginAction("gztoggleenhancedrendering", BaseAction = true)]
 		public void ToggleEnhancedRendering() 
 		{
@@ -7056,20 +6498,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(sector != null) sector.Changed = true;
 			}
 
-			// Actual toggling is done in MainForm.ToggleEnhancedRendering(), so we only need to update the view here
 			RebuildElementData();
 			UpdateChangedObjects();
 		}
 
-		//sphere
-		[BeginAction("togglesrb2invisiblefof", BaseAction = true)]
-		public void ToggleSRB2InvisibleFOFRendering()
-		{
-			// Actual toggling is done in MainForm.ToggleSRB2InvisibleFOFRendering(), so we only need to update the view here
-			RefreshInvisibleFOFPreview();
-		}
-
-		//mxd
 		[BeginAction("thingaligntowall")]
 		public void AlignThingsToWall() 
 		{
@@ -7086,7 +6518,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(VisualThing vt in visualThings)
 				things.Add(vt.Thing);
 
-			// Make undo
 			if(things.Count > 1) 
 			{
 				General.Map.UndoRedo.CreateUndo("Align " + things.Count + " things");
@@ -7098,7 +6529,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				General.Interface.DisplayStatus(StatusType.Action, "Aligned a thing.");
 			}
 
-			//align things
 			foreach(Thing t in things) 
 			{
 				HashSet<Linedef> excludedLines = new HashSet<Linedef>();
@@ -7123,13 +6553,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				} while(!aligned);
 			}
 
-			//apply changes to Visual Things
 			for(int i = 0; i < visualThings.Count; i++) 
 			{
 				BaseVisualThing t = (BaseVisualThing)visualThings[i];
 				t.Changed = true;
 
-				// Update what must be updated
 				ThingData td = GetThingData(t.Thing);
 				foreach(KeyValuePair<Sector, bool> s in td.UpdateAlso) 
 				{
@@ -7145,7 +6573,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			ShowTargetInfo();
 		}
 
-		//mxd
 		[BeginAction("lookthroughthing")]
 		public void LookThroughThing() 
 		{
@@ -7157,17 +6584,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			//set position and angles
 			Thing t = visualThings[0].Thing;
-			if((t.Type == 9072 || t.Type == 9073) && t.Args[3] > 0) //AimingCamera or MovingCamera with target?
+			if((t.Type == 9072 || t.Type == 9073) && t.Args[3] > 0)
 			{ 
-				//position
-				if(t.Type == 9072 && (t.Args[0] > 0 || t.Args[1] > 0)) //positon MovingCamera at targeted interpolation point
+				if(t.Type == 9072 && (t.Args[0] > 0 || t.Args[1] > 0))
 				{ 
 					int ipTag = t.Args[0] + (t.Args[1] << 8);
 					Thing ip = null;
 
-					//find interpolation point
 					foreach(Thing tgt in General.Map.Map.Things) 
 					{
 						if(tgt.Tag == ipTag && tgt.Type == 9070) 
@@ -7191,20 +6615,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							targetPos = vTarget.CenterV3D;
 						}
 
-						General.Map.VisualCamera.Position = targetPos; //position at interpolation point
+						General.Map.VisualCamera.Position = targetPos;
 					} 
 					else 
 					{
-						General.Map.VisualCamera.Position = visualThings[0].CenterV3D; //position at camera
+						General.Map.VisualCamera.Position = visualThings[0].CenterV3D;
 					}
 
 				}
 				else
 				{
-					General.Map.VisualCamera.Position = visualThings[0].CenterV3D; //position at camera
+					General.Map.VisualCamera.Position = visualThings[0].CenterV3D;
 				}
 
-				//angle
 				Thing target = null;
 
 				foreach(Thing tgt in General.Map.Map.Things) 
@@ -7242,15 +6665,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					General.Map.VisualCamera.AngleZ = pitch ? -delta.GetAngleZ() : Angle2D.PI;
 				}
 			} 
-			else if((t.Type == 9025 || t.Type == 9073 || t.Type == 9070) && t.Args[0] != 0) //InterpolationPoint, SecurityCamera or AimingCamera with pitch?
+			else if((t.Type == 9025 || t.Type == 9073 || t.Type == 9070) && t.Args[0] != 0)
 			{ 
-				General.Map.VisualCamera.Position = visualThings[0].CenterV3D; //position at camera
+				General.Map.VisualCamera.Position = visualThings[0].CenterV3D;
 				General.Map.VisualCamera.AngleXY = t.Angle - Angle2D.PI;
 				General.Map.VisualCamera.AngleZ = Angle2D.PI + Angle2D.DegToRad(t.Args[0]);
 			} 
-			else //nope, just a generic thing
+			else
 			{ 
-				General.Map.VisualCamera.Position = visualThings[0].CenterV3D; //position at thing
+				General.Map.VisualCamera.Position = visualThings[0].CenterV3D;
 				General.Map.VisualCamera.AngleXY = t.Angle - Angle2D.PI;
 
 				if (General.Map.UDMF)
@@ -7260,7 +6683,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		[BeginAction("toggleslope")]
 		public void ToggleSlope() 
 		{
@@ -7275,17 +6697,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			List<BaseVisualSector> toUpdate = new List<BaseVisualSector>();
 			General.Map.UndoRedo.CreateUndo("Toggle Slope");
 
-			//check selection
 			foreach(VisualGeometry vg in selection) 
 			{
 				bool update = false;
 
-				//assign/remove action
 				if(vg.GeometryType == VisualGeometryType.WALL_LOWER) 
 				{
 					if(vg.Sidedef.Line.Action == 0 || (vg.Sidedef.Line.Action == 700 && vg.Sidedef.Line.Args[0] == 0)) 
 					{
-						//check if the sector already has floor slopes
 						foreach(Sidedef side in vg.Sidedef.Sector.Sidedefs) 
 						{
 							if(side == vg.Sidedef || side.Line.Action != 700) continue;
@@ -7294,15 +6713,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 							if(side.Line.Args[0] == arg) 
 							{
-								//if only floor is affected, remove action
 								if(side.Line.Args[1] == 0)
 									side.Line.Action = 0;
-								else //clear floor alignment
+								else
 									side.Line.Args[0] = 0;
 							}
 						}
 
-						//set action
 						vg.Sidedef.Line.Action = 700;
 						vg.Sidedef.Line.Args[0] = (vg.Sidedef == vg.Sidedef.Line.Front ? 1 : 2);
 						update = true;
@@ -7312,7 +6729,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					if(vg.Sidedef.Line.Action == 0 || (vg.Sidedef.Line.Action == 700 && vg.Sidedef.Line.Args[1] == 0)) 
 					{
-						//check if the sector already has ceiling slopes
 						foreach(Sidedef side in vg.Sidedef.Sector.Sidedefs) 
 						{
 							if(side == vg.Sidedef || side.Line.Action != 700) continue;
@@ -7321,15 +6737,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 							if(side.Line.Args[1] == arg) 
 							{
-								//if only ceiling is affected, remove action
 								if(side.Line.Args[0] == 0)
 									side.Line.Action = 0;
-								else //clear ceiling alignment
+								else
 									side.Line.Args[1] = 0;
 							}
 						}
 
-						//set action
 						vg.Sidedef.Line.Action = 700;
 						vg.Sidedef.Line.Args[1] = (vg.Sidedef == vg.Sidedef.Line.Front ? 1 : 2);
 						update = true;
@@ -7337,7 +6751,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				} 
 				else if(vg.GeometryType == VisualGeometryType.CEILING) 
 				{
-					//check if the sector has ceiling slopes
 					foreach(Sidedef side in vg.Sector.Sector.Sidedefs) 
 					{
 						if(side.Line.Action != 700)	continue;
@@ -7346,10 +6759,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 						if(side.Line.Args[1] == arg) 
 						{
-							//if only ceiling is affected, remove action
 							if(side.Line.Args[0] == 0)
 								side.Line.Action = 0;
-							else //clear ceiling alignment
+							else
 								side.Line.Args[1] = 0;
 
 							update = true;
@@ -7358,7 +6770,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				} 
 				else if(vg.GeometryType == VisualGeometryType.FLOOR) 
 				{
-					//check if the sector has floor slopes
 					foreach(Sidedef side in vg.Sector.Sector.Sidedefs) 
 					{
 						if(side.Line.Action != 700)	continue;
@@ -7367,10 +6778,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 						if(side.Line.Args[0] == arg) 
 						{
-							//if only floor is affected, remove action
 							if(side.Line.Args[1] == 0)
 								side.Line.Action = 0;
-							else //clear floor alignment
+							else
 								side.Line.Args[0] = 0;
 
 							update = true;
@@ -7378,11 +6788,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				//add to update list
 				if(update) toUpdate.Add((BaseVisualSector)vg.Sector);
 			}
 
-			//update changed geometry
 			if(toUpdate.Count > 0) 
 			{
 				RebuildElementData();
@@ -7398,7 +6806,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.DisplayStatus(StatusType.Action, "Toggled Slope for " + toUpdate.Count + (toUpdate.Count == 1 ? " surface." : " surfaces."));
 		}
 
-		//mxd
 		[BeginAction("alphabasedtexturehighlighting")]
 		public void ToggleAlphaBasedTextureHighlighting()
 		{
@@ -7406,7 +6813,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.DisplayStatus(StatusType.Info, "Alpha-based textures highlighting is " + (BuilderPlug.Me.AlphaBasedTextureHighlighting ? "ENABLED" : "DISABLED"));
 		}
 
-		// biwa
 		[BeginAction("visualpaintselect")]
 		protected virtual void OnPaintSelectBegin()
 		{
@@ -7414,7 +6820,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			GetTargetEventReceiver(true).OnPaintSelectBegin();
 		}
 
-		// biwa
 		[EndAction("visualpaintselect")]
 		protected virtual void OnPaintSelectEnd()
 		{
@@ -7448,7 +6853,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				pickingmode = PickingMode.Default;
 
-				// Clear smart pivot handles, otherwise it will keep being displayed
 				foreach (KeyValuePair<Sector, List<VisualSlope>> kvp in allslopehandles)
 					foreach (VisualSlope checkhandle in kvp.Value)
 						if (checkhandle.SmartPivot && !(checkhandle.Selected || checkhandle.Pivot))
@@ -7482,7 +6886,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				pickingmode = PickingMode.Default;
 
-				// Clear smart pivot handles, otherwise it will keep being displayed
 				foreach (KeyValuePair<Sector, List<VisualSlope>> kvp in allslopehandles)
 					foreach (VisualSlope checkhandle in kvp.Value)
 						if (checkhandle.SmartPivot && !(checkhandle.Selected || checkhandle.Pivot))
@@ -7528,15 +6931,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			int numfloors = 0;
 			int numceilings = 0;
 
-			// Reset slope
 			foreach (BaseVisualGeometrySector bvgs in selectedsectors)
 			{
 				SectorLevel level = bvgs.Level;
 				bool applytoceiling = false;
 				if (level.extrafloor != null)
 				{
-					// The top side of 3D floors is the ceiling of the sector, but it's a "floor" in UDB, so the
-					// ceiling of the control sector has to be modified
 					if (level.type == SectorLevelType.Floor)
 						applytoceiling = true;
 				}
@@ -7548,10 +6948,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				if (applytoceiling)
 				{
-					// Set the ceiling height to something hopefully sensible
-					// biwa. Do not reset to the z position of the plane of the center of the sector anymore, since 
-					// that will result in pretty crazy values of 3D floor control sectors
-					//level.sector.CeilHeight = (int)Math.Round(level.plane.GetZ(level.sector.BBox.X + level.sector.BBox.Width / 2, level.sector.BBox.Y + level.sector.BBox.Height / 2));
 
 					level.sector.CeilSlopeOffset = double.NaN;
 					level.sector.CeilSlope = new Vector3D();
@@ -7559,17 +6955,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 				else
 				{
-					// Set the floor height to something hopefully sensible
-					// biwa. Do not reset to the z position of the plane of the center of the sector anymore, since 
-					// that will result in pretty crazy values of 3D floor control sectors
-					//level.sector.FloorHeight = (int)Math.Round(level.plane.GetZ(level.sector.BBox.X + level.sector.BBox.Width / 2, level.sector.BBox.Y + level.sector.BBox.Height / 2));
 
 					level.sector.FloorSlopeOffset = double.NaN;
 					level.sector.FloorSlope = new Vector3D();
 					numfloors++;
 				}
 
-				// Rebuild sector
 				BaseVisualSector vs;
 				if (VisualSectorExists(level.sector))
 				{
@@ -7612,13 +7003,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			General.Map.UndoRedo.CreateUndo("Slope between slope handles");
 
-			// Create the new plane
 			Vector3D p1 = new Vector3D(handles[0].Sidedef.Line.Start.Position, handles[0].Level.plane.GetZ(handles[0].Sidedef.Line.Start.Position));
 			Vector3D p2 = new Vector3D(handles[0].Sidedef.Line.End.Position, handles[0].Level.plane.GetZ(handles[0].Sidedef.Line.End.Position));
 			Vector3D p3 = new Vector3D(handles[1].Sidedef.Line.Line.GetCoordinatesAt(0.5f), handles[1].Level.plane.GetZ(handles[1].Sidedef.Line.Line.GetCoordinatesAt(0.5f)));
 			Plane plane = new Plane(p1, p2, p3, true);
 
-			// Apply slope
 			foreach (BaseVisualGeometrySector bvgs in selectedsectors)
 			{
 				VisualSidedefSlope.ApplySlope(bvgs.Level, plane, this);
@@ -7630,9 +7019,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.DisplayStatus(StatusType.Action, "Sloped between slope handles.");
 		}
 
-		/// <summary>
-		/// Applies plane equation slopes to selected sectors, based on the selected slope handles
-		/// </summary>
+		
+
+
 		[BeginAction("archbetweenhandles")]
 		public void ArchBetweenHandles()
 		{
@@ -7661,7 +7050,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			double theta;
 			double offsetangle;
 
-			// Compute theta and the offset angle. Special handling if the slope handles are at the same height
 			if (zdiff == 0.0)
 			{
 				theta = Math.PI;
@@ -7693,9 +7081,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		/// <summary>
-		/// Applies the Visual Mode's current camera pitch and yaw to the selected things
-		/// </summary>
+		
+
+
 		[BeginAction("applycamerarotationtothings")]
 		public void ApplyCameraRotationToThings()
 		{
@@ -7902,7 +7290,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Texture Alignment
 
-		//mxd. If checkSelectedSidedefParts is set to true, only selected linedef parts will be aligned (when a sidedef has both top and bottom parts, but only bottom is selected, top texture won't be aligned)
 		internal HashSet<Sidedef> AutoAlignTextures(BaseVisualGeometrySidedef start, ImageData texture, bool alignx, bool aligny, bool resetsidemarks, bool checkSelectedSidedefParts)
 		{
 			HashSet<Sidedef> changes = new HashSet<Sidedef>();
@@ -7937,9 +7324,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return changes;
 		}
 
-		// Several visual surfaces may be edited by one command. Updating the used
-		// texture list scans the entire map, so defer it until the command completes
-		// instead of repeating the same scan once for every selected surface.
 		internal void RequestUsedTexturesUpdate()
 		{
 			if(textureeditbatchdepth > 0)
@@ -7973,9 +7357,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Texture-only edits keep effect planes, things and the spatial index valid.
-		// Include the walls which read changed FOF controls before refreshing parts,
-		// so normal edits, undo/redo and modal previews use the same dependencies.
 		private HashSet<Sidedef> GetTextureRefreshSidedefs(IEnumerable<Sidedef> changes)
 		{
 			HashSet<Sidedef> result = new HashSet<Sidedef>();
@@ -7988,7 +7369,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				result.Add(side);
 				if(side.Line != null && !side.Line.IsDisposed) lines.Add(side.Line);
 				if(side.Sector != null && !side.Sector.IsDisposed) sourcesectors.Add(side.Sector);
-				// Both visual copies may depend on the changed sidedef.
 				if(side.Other != null && !side.Other.IsDisposed) result.Add(side.Other);
 			}
 			if(result.Count == 0 || sectordata == null) return result;
@@ -8031,8 +7411,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			if(textureeditbaseversion < 0) return;
 			long current = General.Map.ChangeVersion;
-			// Advance only caches known to have been current when this edit began.
-			// An already-invalid slope, collision or dependency cache stays invalid.
 			if(elementdatamapversion == textureeditbaseversion) elementdatamapversion = current;
 			if(springtrajectorymapversion == textureeditbaseversion) springtrajectorymapversion = current;
 			PreserveBlockMapForTextureChange(textureeditbaseversion);
@@ -8055,10 +7433,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(prioritizeVisible && candidates.Count > 0)
 			{
-				HashSet<Linedef> visiblelineset = new HashSet<Linedef>(visiblelines);
 				foreach(Sidedef sd in new List<Sidedef>(candidates))
 				{
-					if(!visiblelineset.Contains(sd.Line) || !VisualSectorExists(sd.Sector)) continue;
+					if(!IsLineVisible(sd.Line) || !VisualSectorExists(sd.Sector)) continue;
 					BaseVisualSector vs = GetBaseVisualSector(sd.Sector);
 					if(!visiblesectors.Contains(vs)) continue;
 					vs.RefreshSidedefGeometry(sd);
@@ -8079,9 +7456,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					+ " Visual Mode sidedef refreshes after texture alignment");
 			}
 
-			// Ordinary edits are small enough to complete before the next frame. Large
-			// chains retain the bounded queue, but every wall already on screen was
-			// refreshed above so the action still appears instantaneous.
 			if(pendingalignedsidedefs.Count <= 96)
 				while(pendingalignedsidedefs.Count > 0) ProcessPendingAlignedSidedefs();
 
@@ -8092,24 +7466,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Property dialogs suspend the regular processing timer while they are open, so
-		// the normal frame-budgeted sidedef queue cannot provide a live preview. Refresh
-		// only wall geometry that is already on screen and draw one frame immediately;
-		// the complete (including off-screen) refresh is still queued when the dialog
-		// closes. This keeps scale/offset previews responsive even for huge selections.
 		internal void UpdateAlignedSidedefsRealtime(IEnumerable<Sidedef> changes)
 		{
 			AcknowledgeTextureOnlyChange();
 			HashSet<Sidedef> candidates = GetTextureRefreshSidedefs(changes);
 			if(candidates.Count == 0) return;
 
-			HashSet<Sidedef> refreshed = new HashSet<Sidedef>();
 			HashSet<VisualSector> refreshedsectors = new HashSet<VisualSector>();
-			HashSet<Linedef> visiblelineset = new HashSet<Linedef>(visiblelines);
+			bool visiblechanged = false;
 			foreach(Sidedef sd in candidates)
 			{
-				if(!visiblelineset.Contains(sd.Line) || !refreshed.Add(sd)
-					|| !VisualSectorExists(sd.Sector)) continue;
+				if(!IsLineVisible(sd.Line)) continue;
+				visiblechanged = true;
+				if(!VisualSectorExists(sd.Sector)) continue;
 				BaseVisualSector vs = GetBaseVisualSector(sd.Sector);
 				if(!visiblesectors.Contains(vs)) continue;
 				vs.RefreshSidedefGeometry(sd);
@@ -8117,7 +7486,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			RefreshVisibleSectorGeometry(refreshedsectors);
 
-			if(refreshed.Count > 0)
+			if(visiblechanged)
 			{
 				InvalidatePickTarget(true);
 				General.Interface.RedrawDisplay();
@@ -8151,11 +7520,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					RefreshChangedFlatSurface(ceiling, changedcontrols, refreshed);
 			}
 
-			// A floor or ceiling texture also controls whether bordering upper/lower
-			// walls are rendered as sky. Rebuild only wall parts that already exist,
-			// including the opposite side of each boundary. This makes F_SKY1-to-flat
-			// changes (and undo/redo) visible immediately without dirtying or rebuilding
-			// every visual sector in the map.
 			HashSet<Sidedef> refreshedwalls = new HashSet<Sidedef>();
 			foreach(Sector changed in changedcontrols)
 			{
@@ -8187,8 +7551,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(surface == null || !changedcontrols.Contains(surface.GetControlSector())
 				|| !refreshed.Add(surface)) return;
 
-			// Setup updates UVs in place and leaves the visual sector resident. This avoids
-			// exposing empty geometry while an otherwise texture-only undo is processed.
 			surface.Setup(surface.Level, surface.ExtraFloor);
 		}
 
@@ -8196,9 +7558,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			if(sd == null || sd.IsDisposed || !VisualSectorExists(sd.Sector)) return 0;
 			BaseVisualSector vs = GetBaseVisualSector(sd.Sector);
-			// Unseen walls will be built later from their already-updated map
-			// offsets. Refresh only geometry that currently exists, avoiding a
-			// second synchronous build wave after a large alignment operation.
 			if(!vs.SidedefGeometryReady(sd) || !pendingalignedsidedefset.Add(sd)) return 0;
 			pendingalignedsidedefs.Enqueue(sd);
 			return 1;
@@ -8241,9 +7600,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			int rebuiltsectors = 0;
 			int rebuiltthings = 0;
 
-			// Rebuild a few complete sectors atomically. Until a sector reaches this
-			// point its previous geometry stays resident and drawable; after Rebuild,
-			// the following cull swaps the visible lists to the replacement objects.
 			while(pendingretainedsectors.Count > 0
 				&& rebuiltsectors < RETAINED_REFRESH_MAX_SECTORS_PER_FRAME
 				&& (rebuiltsectors == 0 || Clock.CurrentTime - start < RETAINED_REFRESH_BUDGET_MS))
@@ -8252,8 +7608,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(RebuildPendingRetainedSector(sector)) rebuiltsectors++;
 			}
 
-			// Geometry has priority. Once it is caught up, refresh changed sprites and
-			// models with whatever remains of the same small frame allowance.
 			while(pendingretainedsectors.Count == 0 && pendingretainedthings.Count > 0
 				&& (rebuiltsectors + rebuiltthings == 0
 					|| Clock.CurrentTime - start < RETAINED_REFRESH_BUDGET_MS))
@@ -8286,6 +7640,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void ProcessPendingAlignedSidedefs()
 		{
+			if(pendingalignedsidedefs.Count == 0 && !alignmentrefreshactive) return;
+
 			long start = Clock.CurrentTime;
 			int refreshed = 0;
 			HashSet<VisualSector> refreshedsectors = new HashSet<VisualSector>();
@@ -8318,33 +7674,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd. Moved here from Tools
-		// This performs texture alignment along all walls that match with the same texture
-		// NOTE: This method uses the sidedefs marking to indicate which sides have been aligned
-		// When resetsidemarks is set to true, all sidedefs will first be marked false (not aligned).
-		// Setting resetsidemarks to false is usefull to align only within a specific selection
-		// (set the marked property to true for the sidedefs outside the selection)
 		private void AutoAlignTextures(BaseVisualGeometrySidedef start, ImageData texture, bool alignx, bool aligny, bool resetsidemarks, SidedefTextureAlignment edits)
 		{
 			Stack<SidedefAlignJob> todo = new Stack<SidedefAlignJob>(50);
 			double scalex = (General.Map.Config.ScaledTextureOffsets && !texture.WorldPanning) ? texture.Scale.x : 1.0f;
 			double scaley = (General.Map.Config.ScaledTextureOffsets && !texture.WorldPanning) ? texture.Scale.y : 1.0f;
 
-			// Mark all sidedefs false (they will be marked true when the texture is aligned).
 			if(resetsidemarks) General.Map.Map.ClearMarkedSidedefs(false);
 
-			// Begin with first sidedef
 			SidedefAlignJob first = new SidedefAlignJob();
 			first.sidedef = start.Sidedef;
 			first.offsetx = start.Sidedef.OffsetX;
-			int ystartalign = start.Sidedef.OffsetY; //mxd
+			int ystartalign = start.Sidedef.OffsetY;
 
-			//mxd
 			if(start.GeometryType == VisualGeometryType.WALL_MIDDLE_3D) 
 			{
 				first.controlSide = start.GetControlLinedef().Front;
-				//first.offsetx += first.controlSide.OffsetX;
-				//ystartalign += first.controlSide.OffsetY;
 				ystartalign = first.controlSide.OffsetY;
 			} 
 			else 
@@ -8352,9 +7697,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				first.controlSide = start.Sidedef;
 			}
 
-			// We potentially need to deal with 2 textures (because of long and short texture names). This is even important
-			// for classic texture alignments, since for example Eternity Engine doesn't support local sidedef texture offsets,
-			// but full texture names from a /textures directory
 			HashSet<long> texturehashes = new HashSet<long> { texture.LongName };
 			switch (start.GeometryType)
 			{
@@ -8375,23 +7717,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			first.forward = true;
 			todo.Push(first);
 
-			// Continue until nothing more to align
 			while(todo.Count > 0) 
 			{
-				// Get the align job to do
 				SidedefAlignJob j = todo.Pop();
 
-				// Make sure to not align already aligned textures. This prevents unexpected
-				// results when aligning textures on circular shapes
 				if (j.sidedef.Marked)
 					continue;
 
 				if(j.forward)
 				{
-					// Apply alignment
-					// SRB2 flips the usage of control & in-level lines' sides
-					//if(alignx) j.controlSide.OffsetX = (int)j.offsetx;
-					//if(aligny) j.sidedef.OffsetY = (int)Math.Round((first.ceilingHeight - j.ceilingHeight) / scaley) + ystartalign;
 					int newx = (int)j.offsetx;
 					int newy = (int)Math.Round((first.ceilingHeight - j.ceilingHeight) / scaley) + ystartalign;
 					int forwardoffset = (int)j.offsetx + (int)Math.Round(j.sidedef.Line.Length / scalex);
@@ -8399,31 +7733,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					j.sidedef.Marked = true;
 
-					// Wrap the value within the width of the texture (to prevent ridiculous values)
-					// NOTE: We don't use ScaledWidth here because the texture offset is in pixels, not mappixels
 					if(texture.IsImageLoaded && BuilderModesTools.SidedefTextureMatch(this, j.sidedef, texturehashes)) 
 					{
 						if(alignx) newx %= texture.Width;
-						//if(aligny) j.sidedef.OffsetY %= texture.Height;
-						if(aligny) newy %= texture.Height; // SRB2, see above
+						if(aligny) newy %= texture.Height;
 					}
 					if(alignx) edits.SetGlobalX(j.sidedef, newx, texture.IsImageLoaded ? texture.Width : 0);
 					if(aligny) edits.SetGlobalY(j.controlSide, newy,
 						texture.IsImageLoaded && j.controlSide != j.sidedef ? texture.Height : 0);
 
-					// Add sidedefs backward (connected to the left vertex)
 					Vertex v = j.sidedef.IsFront ? j.sidedef.Line.Start : j.sidedef.Line.End;
 					AddSidedefsForAlignment(todo, v, false, backwardoffset, 1.0f, texturehashes, false, null);
-					// Add sidedefs forward (connected to the right vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.End : j.sidedef.Line.Start;
 					AddSidedefsForAlignment(todo, v, true, forwardoffset, 1.0f, texturehashes, false, null);
 				}
 				else
 				{
-					// Apply alignment
-					// SRB2 flips the usage of control & in-level lines' sides
-					//if(alignx) j.controlSide.OffsetX = (int)j.offsetx - (int)Math.Round(j.sidedef.Line.Length / scalex);
-					//if(aligny) j.sidedef.OffsetY = (int)Math.Round((first.ceilingHeight - j.ceilingHeight) / scaley) + ystartalign;
 					int newx = (int)j.offsetx - (int)Math.Round(j.sidedef.Line.Length / scalex);
 					int newy = (int)Math.Round((first.ceilingHeight - j.ceilingHeight) / scaley) + ystartalign;
 					int forwardoffset = (int)j.offsetx;
@@ -8431,41 +7756,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					j.sidedef.Marked = true;
 
-					// Wrap the value within the width of the texture (to prevent ridiculous values)
-					// NOTE: We don't use ScaledWidth here because the texture offset is in pixels, not mappixels
 					if(texture.IsImageLoaded && BuilderModesTools.SidedefTextureMatch(this, j.sidedef, texturehashes)) 
 					{
 						if(alignx) newx %= texture.Width;
-						//if(aligny) j.sidedef.OffsetY %= texture.Height;
-						if(aligny) newy %= texture.Height; // SRB2, see above
+						if(aligny) newy %= texture.Height;
 					}
 					if(alignx) edits.SetGlobalX(j.sidedef, newx, texture.IsImageLoaded ? texture.Width : 0);
 					if(aligny) edits.SetGlobalY(j.controlSide, newy,
 						texture.IsImageLoaded && j.controlSide != j.sidedef ? texture.Height : 0);
 
-					// Add sidedefs forward (connected to the right vertex)
 					Vertex v = j.sidedef.IsFront ? j.sidedef.Line.End : j.sidedef.Line.Start;
 					AddSidedefsForAlignment(todo, v, true, forwardoffset, 1.0f, texturehashes, false, null);
 
-					// Add sidedefs backward (connected to the left vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.Start : j.sidedef.Line.End;
 					AddSidedefsForAlignment(todo, v, false, backwardoffset, 1.0f, texturehashes, false, null);
 				}
 			}
 		}
 
-		//mxd. Moved here from GZDoomEditing plugin
-		// This performs UDMF texture alignment along all walls that match with the same texture
-		// NOTE: This method uses the sidedefs marking to indicate which sides have been aligned
-		// When resetsidemarks is set to true, all sidedefs will first be marked false (not aligned).
-		// Setting resetsidemarks to false is usefull to align only within a specific selection
-		// (set the marked property to true for the sidedefs outside the selection)
 		private void AutoAlignTexturesUDMF(BaseVisualGeometrySidedef start, ImageData texture, bool alignx, bool aligny, bool resetsidemarks, bool checkselectedsidedefparts, SidedefTextureAlignment edits)
 		{
-			// Keep selection at wall-part precision. A normal wall and an FOF can occupy
-			// the same map sidedef, so sidedef marking alone cannot tell which one the
-			// user selected. Mixed alignment is enabled only when both surface types with
-			// this texture were explicitly selected.
 			HashSet<long> selectedVisualSideParts = new HashSet<long>();
 			bool selectedordinary = false;
 			bool selectedfof = false;
@@ -8488,17 +7798,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 
 			bool allowmixedselectedalignment = selectedordinary && selectedfof;
-			// Keep the surface under the crosshair as the alignment reference. In a mixed
-			// ordinary-wall/FOF selection the old fallback replaced an FOF reference with
-			// the first ordinary wall, which moved the FOF the user was looking at instead
-			// of aligning the other selected surfaces to it.
 
 			HashSet<long> alignedsides = new HashSet<long>(100);
-			// Mark all sidedefs false (they will be marked true when the texture is aligned)
 			if(resetsidemarks) General.Map.Map.ClearMarkedSidedefs(false);
 			if(!texture.IsImageLoaded) return;
 
-			bool worldpanning = texture.WorldPanning || General.Map.Data.MapInfo.ForceWorldPanning;
+			bool srb2 = string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase);
+			bool worldpanning = !srb2 && (texture.WorldPanning || General.Map.Data.MapInfo.ForceWorldPanning);
+			int offsetDecimals = srb2 ? 0 : General.Map.FormatInterface.VertexDecimals;
+			double ReadOffset(Sidedef side, string field)
+			{
+				double value = side.Fields.GetValue(field, 0.0);
+				return srb2 ? Math.Truncate(value) : value;
+			}
 
 			Stack<SidedefAlignJob> todo = new Stack<SidedefAlignJob>(50);
 			double scalex = (General.Map.Config.ScaledTextureOffsets && !texture.WorldPanning) ? texture.Scale.x : 1.0f;
@@ -8510,7 +7822,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Sidedef alignmentcontrolside = aligning3dfloor ? first.controlSide : null;
 			Sidedef firstsource = aligning3dfloor ? SRB2FOFOffsets.Source(first.sidedef, first.controlSide.Line) : first.controlSide;
 
-			//mxd. We potentially need to deal with 2 textures (because of long and short texture names)...
 			HashSet<long> texturehashes = new HashSet<long> { texture.LongName };
 			switch(start.GeometryType)
 			{
@@ -8528,7 +7839,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					break;
 			}
 
-			//mxd. Scale
 			switch(start.GeometryType) 
 			{
 				case VisualGeometryType.WALL_UPPER:
@@ -8545,57 +7855,47 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					first.scaleY = start.Sidedef.Fields.GetValue("scaley_bottom", 1.0);
 					break;
 			}
-			// biwa
 			double vwidth = worldpanning ? texture.ScaledWidth / first.scaleX : texture.Width;
 			double vheight = worldpanning ? texture.ScaledHeight / first.scaleY : texture.Height;
 
-			// Determine the Y alignment
 			double ystartalign = start.Sidedef.OffsetY;
 			switch(start.GeometryType) 
 			{
 				case VisualGeometryType.WALL_UPPER:
-					ystartalign += Tools.GetSidedefTopOffsetY(start.Sidedef, start.Sidedef.Fields.GetValue("offsety_top", 0.0), worldpanning ? 1.0 : first.scaleY / scaley, false);//mxd
+					ystartalign += Tools.GetSidedefTopOffsetY(start.Sidedef, ReadOffset(start.Sidedef, "offsety_top"), worldpanning ? 1.0 : first.scaleY / scaley, false);
 					break;
 				case VisualGeometryType.WALL_MIDDLE:
-					ystartalign += Tools.GetSidedefMiddleOffsetY(start.Sidedef, start.Sidedef.Fields.GetValue("offsety_mid", 0.0), worldpanning ? 1.0 : first.scaleY / scaley, false);//mxd
+					ystartalign += Tools.GetSidedefMiddleOffsetY(start.Sidedef, ReadOffset(start.Sidedef, "offsety_mid"), worldpanning ? 1.0 : first.scaleY / scaley, false);
 					break;
-				case VisualGeometryType.WALL_MIDDLE_3D: //mxd. 3d-floors are not affected by Lower/Upper unpegged flags
-					// SRB2 takes an FOF side's Y offset only from its control side.
-					// Keep the target wall's normal middle-texture Y fields independent.
-					ystartalign = SRB2FOFOffsets.Get(start.Sidedef, first.controlSide.Line).y
+				case VisualGeometryType.WALL_MIDDLE_3D:
+					ystartalign = firstsource.OffsetY + ReadOffset(firstsource, "offsety_mid")
 						- (start.Sidedef.Sector.CeilHeight - first.ceilingHeight);
 					break;
 				case VisualGeometryType.WALL_LOWER:
-					ystartalign += Tools.GetSidedefBottomOffsetY(start.Sidedef, start.Sidedef.Fields.GetValue("offsety_bottom", 0.0), worldpanning ? 1.0 : first.scaleY / scaley, false);//mxd
+					ystartalign += Tools.GetSidedefBottomOffsetY(start.Sidedef, ReadOffset(start.Sidedef, "offsety_bottom"), worldpanning ? 1.0 : first.scaleY / scaley, false);
 					break;
 			}
 
-			// Begin with first sidedef
 			switch(start.GeometryType) 
 			{
 				case VisualGeometryType.WALL_UPPER:
-					first.offsetx += start.Sidedef.Fields.GetValue("offsetx_top", 0.0);
+					first.offsetx += ReadOffset(start.Sidedef, "offsetx_top");
 					break;
 				case VisualGeometryType.WALL_MIDDLE:
-					first.offsetx += start.Sidedef.Fields.GetValue("offsetx_mid", 0.0);
+					first.offsetx += ReadOffset(start.Sidedef, "offsetx_mid");
 					break;
 				case VisualGeometryType.WALL_MIDDLE_3D:
-					// SRB2 adds the FOF control side's local X contribution to the
-					// target wall's normal middle X offset. Its classic X offset is
-					// deliberately not part of the thick-side formula.
-					first.offsetx = SRB2FOFOffsets.Get(start.Sidedef, first.controlSide.Line).x;
+					first.offsetx += ReadOffset(start.Sidedef, "offsetx_mid") + ReadOffset(firstsource, "offsetx_mid");
 					break;
 				case VisualGeometryType.WALL_LOWER:
-					first.offsetx += start.Sidedef.Fields.GetValue("offsetx_bottom", 0.0);
+					first.offsetx += ReadOffset(start.Sidedef, "offsetx_bottom");
 					break;
 			}
+			if(srb2 && first.scaleX < 0 && (start.GeometryType == VisualGeometryType.WALL_UPPER
+				|| start.GeometryType == VisualGeometryType.WALL_LOWER)) first.offsetx = -first.offsetx;
 			first.forward = true;
 			todo.Push(first);
 
-			// A selected FOF can share the exact target sidedef with the ordinary
-			// reference wall. Traversing connected vertices would never discover that
-			// alternate surface, so seed its control-side jobs explicitly. Exact surface
-			// selection below filters out every unselected FOF in the stack.
 			if(allowmixedselectedalignment)
 			{
 				foreach(Sidedef controlside in GetControlSides(first.sidedef, true))
@@ -8611,7 +7911,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Continue until nothing more to align
 			while(todo.Count > 0) 
 			{
 				Vertex v;
@@ -8620,26 +7919,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				bool matchmid = false;
 				bool matchbottom = false;
 
-				// Get the align job to do
 				SidedefAlignJob j = todo.Pop();
 				bool jobis3dfloor = j.controlSide != j.sidedef;
 				Sidedef jobsource = jobis3dfloor ? SRB2FOFOffsets.Source(j.sidedef, j.controlSide.Line) : j.controlSide;
 
-				// Make sure that each combination of sidedef and control side is only aligned once. 
-				// This prevents unexpected results when aligning textures on circular shapes
 				long checksum = (long)j.sidedef.Index << 32 | (long)j.controlSide.Index;
 				if (alignedsides.Contains(checksum))
 					continue;
 				else
 					alignedsides.Add(checksum);
 
-				//mxd. Get visual parts
+				VisualSidedefParts parts = default(VisualSidedefParts);
 				if (VisualSectorExists(j.sidedef.Sector))
 				{
 					BaseVisualSector visualsector = GetBaseVisualSector(j.sidedef.Sector);
 					visualsector.PrepareSidedefGeometry(j.sidedef);
-					VisualSidedefParts parts = visualsector.GetSidedefParts(j.sidedef);
-					//VisualSidedefParts controlparts = (j.sidedef != j.controlSide ? GetBaseVisualSector(j.controlSide.Sector).GetSidedefParts(j.controlSide) : parts);
+					parts = visualsector.GetSidedefParts(j.sidedef);
 
 					matchtop = (!j.sidedef.Marked && (!singleselection || texturehashes.Contains(j.sidedef.LongHighTexture)) && (parts.upper != null && parts.upper.Triangles > 0));
 					matchbottom = (!j.sidedef.Marked && (!singleselection || texturehashes.Contains(j.sidedef.LongLowTexture)) && (parts.lower != null && parts.lower.Triangles > 0));
@@ -8648,9 +7943,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						matchtop = false;
 						matchbottom = false;
 
-						// A target sidedef can host several stacked FOF walls as well as a
-						// normal midtexture. Match the exact control linedef that the user
-						// aimed at instead of treating every middle surface as one part.
 						if(parts.middle3d != null)
 						{
 							foreach(VisualMiddle3D vm3d in parts.middle3d)
@@ -8668,15 +7960,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					else
 					{
-						// Normal midtextures remain independent from any FOFs rendered on
-						// the same target sidedef, even when they use the same image.
 						matchmid = ((!singleselection || texturehashes.Contains(j.sidedef.LongMiddleTexture))
 							&& ((parts.middledouble != null && parts.middledouble.Triangles > 0)
 								|| (parts.middlesingle != null && parts.middlesingle.Triangles > 0)));
 					}
 
 
-					//mxd. If there's a selection, check if matched part is actually selected
 					if(checkselectedsidedefparts && !singleselection)
 					{
 						if(matchtop) matchtop = parts.upper.Selected;
@@ -8692,13 +7981,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				if(!matchbottom && !matchtop && !matchmid) continue; //mxd
+				if(!matchbottom && !matchtop && !matchmid) continue;
 
-				// With a temporary single-surface selection, identical images on the
-				// other parts of the starting sidedef are not part of the operation. The
-				// starting side still remains in the traversal so connected walls align,
-				// but looking at an upper texture can no longer move its lower twin (and
-				// vice versa).
 				if(singleselection && !jobis3dfloor && j.sidedef == start.Sidedef)
 				{
 					switch(start.GeometryType)
@@ -8718,7 +8002,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 
-				//mxd. We want to skip realigning of the starting wall part
 				if(matchtop) matchtop = (j.sidedef != start.Sidedef || start.GeometryType != VisualGeometryType.WALL_UPPER);
 				if(matchmid)
 				{
@@ -8729,9 +8012,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					matchmid = !startingpart;
 				}
 				if(matchbottom) matchbottom = (j.sidedef != start.Sidedef || start.GeometryType != VisualGeometryType.WALL_LOWER);
-				if(matchmid && jobis3dfloor && !edits.ClaimMiddle(jobsource)) matchmid = false;
+				bool localFofX = alignx && matchmid && jobis3dfloor && CanUseLocalFofOffsetX(j.sidedef);
+				if(matchmid && jobis3dfloor)
+				{
+					if(aligning3dfloor && jobsource == firstsource)
+					{
+						if(localFofX && !(start is VisualMiddleBack))
+							PlanSharedFofSideOffsetX(start.Sidedef, j.sidedef, parts, vwidth, edits);
+						localFofX = false;
+						matchmid = false;
+					}
+					else if(!edits.ClaimMiddle(jobsource)) matchmid = false;
+				}
 
-				//mxd. Apply Scale
 				if(matchtop)
 				{
 					if(alignx) edits.Set(j.sidedef, "scalex_top", first.scaleX);
@@ -8748,10 +8041,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					if(aligny) edits.Set(j.sidedef, "scaley_bottom", j.scaleY);
 				}
 
+				double srb2span = srb2 ? j.sidedef.Line.Length / scalex * first.scaleX : 0.0;
+				if(srb2 && alignx)
+				{
+					double phase = j.forward ? j.offsetx : j.offsetx - srb2span;
+					double middle = phase - j.sidedef.OffsetX;
+					double wall = (first.scaleX < 0 ? -phase : phase) - j.sidedef.OffsetX;
+					if(matchtop) edits.Set(j.sidedef, "offsetx_top", Math.Round(wall % vwidth), vwidth);
+					if(matchbottom) edits.Set(j.sidedef, "offsetx_bottom", Math.Round(wall % vwidth), vwidth);
+					if(localFofX)
+						edits.Set(j.sidedef, "offsetx_mid", Math.Round((middle - ReadOffset(jobsource, "offsetx_mid")) % vwidth), vwidth);
+					else if(matchmid)
+					{
+						if(jobis3dfloor) middle -= ReadOffset(j.sidedef, "offsetx_mid");
+						edits.Set(jobsource, "offsetx_mid", Math.Round(middle % vwidth), vwidth);
+					}
+				}
+
 				if(j.forward) 
 				{
-					// Apply alignment
-					if(alignx)
+					if(alignx && !srb2)
 					{
 						double offset = j.offsetx;
 						offset -= j.sidedef.OffsetX;
@@ -8764,19 +8073,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						{
 							edits.Set(j.sidedef, "offsetx_bottom", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
 						}
-						if(matchmid) 
+						if(localFofX)
+							edits.Set(j.sidedef, "offsetx_mid", Math.Round((offset - jobsource.Fields.GetValue("offsetx_mid", 0.0))
+								% vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
+						else if(matchmid)
 						{
-							if(jobis3dfloor)
-							{
-								// Preserve any ordinary middle texture on the target wall. The
-								// remaining value is SRB2's separate FOF control contribution.
-								offset -= j.sidedef.Fields.GetValue("offsetx_mid", 0.0);
-								edits.Set(jobsource, "offsetx_mid", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
-							}
-							else
-							{
-								edits.Set(j.sidedef, "offsetx_mid", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
-							}
+							if(jobis3dfloor) offset -= j.sidedef.Fields.GetValue("offsetx_mid", 0.0);
+							edits.Set(jobsource, "offsetx_mid", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
 						}
 					}
 
@@ -8785,7 +8088,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						double offset;
 
 						if (!worldpanning)
-							offset = ((start.Sidedef.Sector.CeilHeight - j.ceilingHeight) / scaley) * Math.Abs(j.scaleY)  + ystartalign - j.sidedef.OffsetY; //mxd
+							offset = ((start.Sidedef.Sector.CeilHeight - j.ceilingHeight) / scaley) * Math.Abs(j.scaleY)  + ystartalign - j.sidedef.OffsetY;
 						else
 							offset = (start.Sidedef.Sector.CeilHeight - j.ceilingHeight + ystartalign - j.sidedef.OffsetY);
 
@@ -8793,22 +8096,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						{
 							double scale = !worldpanning ? j.scaleY / scaley : 1.0f;
 
-							edits.Set(j.sidedef, "offsety_top", Math.Round(Tools.GetSidedefTopOffsetY(j.sidedef, offset, scale, true) % vheight, General.Map.FormatInterface.VertexDecimals), vheight); //mxd
+							edits.Set(j.sidedef, "offsety_top", Math.Round(Tools.GetSidedefTopOffsetY(j.sidedef, offset, scale, true) % vheight, offsetDecimals), vheight);
 
 						}
 						if (matchbottom)
 						{
 							double scale = !worldpanning ? j.scaleY / scaley : 1.0f;
 
-							edits.Set(j.sidedef, "offsety_bottom", Math.Round(Tools.GetSidedefBottomOffsetY(j.sidedef, offset, scale, true) % vheight, General.Map.FormatInterface.VertexDecimals), vheight); //mxd
+							edits.Set(j.sidedef, "offsety_bottom", Math.Round(Tools.GetSidedefBottomOffsetY(j.sidedef, offset, scale, true) % vheight, offsetDecimals), vheight);
 						}
 						if(matchmid) 
 						{
-							//mxd. Side is part of a 3D floor?
 							if(jobis3dfloor)
 							{
 								double controloffset = offset + j.sidedef.OffsetY - jobsource.OffsetY;
-								edits.Set(jobsource, "offsety_mid", Math.Round(controloffset % vheight, General.Map.FormatInterface.VertexDecimals), vheight);
+								edits.Set(jobsource, "offsety_mid", Math.Round(controloffset % vheight, offsetDecimals), vheight);
 							} 
 							else
 							{
@@ -8821,16 +8123,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									bool startisnonwrappedmidtex = (start.Sidedef.Other != null && start.GeometryType == VisualGeometryType.WALL_MIDDLE && !start.Sidedef.IsFlagSet("wrapmidtex") && !start.Sidedef.Line.IsFlagSet("wrapmidtex"));
 									bool cursideisnonwrappedmidtex = (j.sidedef.Other != null && !j.sidedef.IsFlagSet("wrapmidtex") && !j.sidedef.Line.IsFlagSet("wrapmidtex"));
 									
-									//mxd. Only clamp when the texture is wrapped 
 									if(!cursideisnonwrappedmidtex) offset %= vheight;
 
 									if(!startisnonwrappedmidtex && cursideisnonwrappedmidtex)
 									{
-										//mxd. This should be doublesided non-wrapped line. Find the nearset aligned position
 										double curoffset = UniFields.GetFloat(j.sidedef.Fields, "offsety_mid") + j.sidedef.OffsetY;
 										offset += vheight * Math.Round(curoffset / vheight - 0.5f * Math.Sign(j.scaleY));
 
-										// Make sure the surface stays between floor and ceiling
 										if(j.sidedef.Line.IsFlagSet(General.Map.Config.PegMidtextureFlag) || Math.Sign(j.scaleY) == -1)
 										{
 											if(offset < -vheight)
@@ -8848,7 +8147,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									}
 								}
 
-								edits.Set(j.sidedef, "offsety_mid", Math.Round(offset, General.Map.FormatInterface.VertexDecimals),
+								edits.Set(j.sidedef, "offsety_mid", Math.Round(offset, offsetDecimals),
 									j.sidedef.Other != null && !j.sidedef.IsFlagSet("wrapmidtex")
 										&& !j.sidedef.Line.IsFlagSet("wrapmidtex") ? 0.0 : vheight);
 							}
@@ -8857,7 +8156,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					backwardoffset = j.offsetx;
 
-					if (!worldpanning)
+					if(srb2)
+						forwardoffset = (j.offsetx + srb2span) % vwidth;
+					else if (!worldpanning)
 					{
 						if (texture is HiResImage)
 							forwardoffset = j.offsetx + Math.Round((j.sidedef.Line.Length / scalex) % vwidth, General.Map.FormatInterface.VertexDecimals);
@@ -8867,21 +8168,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					else
 						forwardoffset = Math.Round((j.offsetx + j.sidedef.Line.Length) % vwidth, General.Map.FormatInterface.VertexDecimals);
 
-					// Done this sidedef
 					j.sidedef.Marked = true;
 
-					// Add sidedefs backward (connected to the left vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.Start : j.sidedef.Line.End;
 					AddSidedefsForAlignment(todo, v, false, backwardoffset, j.scaleY, texturehashes, true, alignmentcontrolside, allowmixedselectedalignment);
 
-					// Add sidedefs forward (connected to the right vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.End : j.sidedef.Line.Start;
 					AddSidedefsForAlignment(todo, v, true, forwardoffset, j.scaleY, texturehashes, true, alignmentcontrolside, allowmixedselectedalignment);
 				} 
-				else // backward
+				else
 				{
-					// Apply alignment
-					if(alignx) 
+					if(alignx && !srb2) 
 					{
 						double offset;
 						
@@ -8903,44 +8200,39 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						{
 							edits.Set(j.sidedef, "offsetx_bottom", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
 						}
-						if(matchmid)
+						if(localFofX)
+							edits.Set(j.sidedef, "offsetx_mid", Math.Round((offset - jobsource.Fields.GetValue("offsetx_mid", 0.0))
+								% vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
+						else if(matchmid)
 						{
-							if(jobis3dfloor)
-							{
-								offset -= j.sidedef.Fields.GetValue("offsetx_mid", 0.0);
-								edits.Set(jobsource, "offsetx_mid", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
-							}
-							else
-							{
-								edits.Set(j.sidedef, "offsetx_mid", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
-							}
+							if(jobis3dfloor) offset -= j.sidedef.Fields.GetValue("offsetx_mid", 0.0);
+							edits.Set(jobsource, "offsetx_mid", Math.Round(offset % vwidth, General.Map.FormatInterface.VertexDecimals), vwidth);
 						}
 					}
 
 					if(aligny) 
 					{
-						double offset = ((start.Sidedef.Sector.CeilHeight - j.ceilingHeight) / scaley) * Math.Abs(j.scaleY) + ystartalign; //mxd
-						offset -= j.sidedef.OffsetY; //mxd
+						double offset = ((start.Sidedef.Sector.CeilHeight - j.ceilingHeight) / scaley) * Math.Abs(j.scaleY) + ystartalign;
+						offset -= j.sidedef.OffsetY;
 
 						if(matchtop)
 						{
 							double scale = !worldpanning ? j.scaleY / scaley : 1.0f;
 
-							edits.Set(j.sidedef, "offsety_top", Math.Round(Tools.GetSidedefTopOffsetY(j.sidedef, offset, scale, true) % vheight, General.Map.FormatInterface.VertexDecimals), vheight); //mxd
+							edits.Set(j.sidedef, "offsety_top", Math.Round(Tools.GetSidedefTopOffsetY(j.sidedef, offset, scale, true) % vheight, offsetDecimals), vheight);
 						}
 						if(matchbottom)
 						{
 							double scale = !worldpanning ? j.scaleY / scaley : 1.0f;
 
-							edits.Set(j.sidedef, "offsety_bottom", Math.Round(Tools.GetSidedefBottomOffsetY(j.sidedef, offset, scale, true) % vheight, General.Map.FormatInterface.VertexDecimals), vheight); //mxd
+							edits.Set(j.sidedef, "offsety_bottom", Math.Round(Tools.GetSidedefBottomOffsetY(j.sidedef, offset, scale, true) % vheight, offsetDecimals), vheight);
 						}
 						if(matchmid) 
 						{
-							//mxd. Side is part of a 3D floor?
 							if(jobis3dfloor)
 							{
 								double controloffset = offset + j.sidedef.OffsetY - jobsource.OffsetY;
-								edits.Set(jobsource, "offsety_mid", Math.Round(controloffset % vheight, General.Map.FormatInterface.VertexDecimals), vheight);
+								edits.Set(jobsource, "offsety_mid", Math.Round(controloffset % vheight, offsetDecimals), vheight);
 							} 
 							else 
 							{
@@ -8953,16 +8245,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									bool startisnonwrappedmidtex = (start.Sidedef.Other != null && start.GeometryType == VisualGeometryType.WALL_MIDDLE && !start.Sidedef.IsFlagSet("wrapmidtex") && !start.Sidedef.Line.IsFlagSet("wrapmidtex"));
 									bool cursideisnonwrappedmidtex = (j.sidedef.Other != null && !j.sidedef.IsFlagSet("wrapmidtex") && !j.sidedef.Line.IsFlagSet("wrapmidtex"));
 									
-									//mxd. Only clamp when the texture is wrapped 
 									if(!cursideisnonwrappedmidtex) offset %= vheight;
 
 									if(!startisnonwrappedmidtex && cursideisnonwrappedmidtex)
 									{
-										//mxd. This should be doublesided non-wrapped line. Find the nearset aligned position
 										double curoffset = UniFields.GetFloat(j.sidedef.Fields, "offsety_mid") + j.sidedef.OffsetY;
 										offset += tex.Height * Math.Round(curoffset / vheight - 0.5f * Math.Sign(j.scaleY));
 
-										// Make sure the surface stays between floor and ceiling
 										if(j.sidedef.Line.IsFlagSet(General.Map.Config.PegMidtextureFlag) || Math.Sign(j.scaleY) == -1)
 										{
 											if(offset < -vheight)
@@ -8980,7 +8269,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									}
 								}
 
-								edits.Set(j.sidedef, "offsety_mid", Math.Round(offset, General.Map.FormatInterface.VertexDecimals),
+								edits.Set(j.sidedef, "offsety_mid", Math.Round(offset, offsetDecimals),
 									j.sidedef.Other != null && !j.sidedef.IsFlagSet("wrapmidtex")
 										&& !j.sidedef.Line.IsFlagSet("wrapmidtex") ? 0.0 : vheight);
 							}
@@ -8989,7 +8278,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					forwardoffset = j.offsetx;
 
-					if (!worldpanning)
+					if(srb2)
+						backwardoffset = (j.offsetx - srb2span) % vwidth;
+					else if (!worldpanning)
 					{
 						if (texture is HiResImage)
 							backwardoffset = Math.Round((j.offsetx - j.sidedef.Line.Length / scalex) % vwidth, General.Map.FormatInterface.VertexDecimals);
@@ -8999,21 +8290,73 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					else
 						backwardoffset = Math.Round((j.offsetx - j.sidedef.Line.Length) % vwidth, General.Map.FormatInterface.VertexDecimals);
 
-					// Done this sidedef
 					j.sidedef.Marked = true;
 
-					// Add sidedefs forward (connected to the right vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.End : j.sidedef.Line.Start;
 					AddSidedefsForAlignment(todo, v, true, forwardoffset, j.scaleY, texturehashes, true, alignmentcontrolside, allowmixedselectedalignment);
 
-					// Add sidedefs backward (connected to the left vertex)
 					v = j.sidedef.IsFront ? j.sidedef.Line.Start : j.sidedef.Line.End;
 					AddSidedefsForAlignment(todo, v, false, backwardoffset, j.scaleY, texturehashes, true, alignmentcontrolside, allowmixedselectedalignment);
 				}
 			}
 		}
 
-		// This adds the matching, unmarked sidedefs from a vertex for texture alignment
+		internal bool CanUseLocalFofOffsetX(Sidedef side)
+		{
+			if(side == null || side.IsDisposed || side.Line == null || side.Other == null
+				|| !string.Equals(General.Map.Config.EngineName, "srb2", StringComparison.OrdinalIgnoreCase)
+				|| !General.Map.UDMF || !General.Map.Config.UseLocalSidedefTextureOffsets
+				|| side.LongMiddleTexture != MapSet.EmptyLongName) return false;
+
+			if(side.IsFront && side.Sector?.Sidedefs != null)
+			{
+				foreach(Sidedef control in side.Sector.Sidedefs)
+				{
+					if(control == null || control.IsDisposed || !control.IsFront || control.Line.Action == 0
+						|| (control != side && !SRB2FOFOffsets.UsesTransferLine(control.Line))) continue;
+					if(General.Map.Config.LinedefActions.TryGetValue(control.Line.Action, out LinedefActionInfo info)
+						&& info.Id.StartsWith("srb2_fof", StringComparison.OrdinalIgnoreCase)) return false;
+				}
+			}
+			return true;
+		}
+
+		private void PlanSharedFofSideOffsetX(Sidedef reference, Sidedef side, VisualSidedefParts parts,
+			double texturewidth, SidedefTextureAlignment edits)
+		{
+			if(reference.Other == null || side.Other.Sector != reference.Other.Sector
+				|| (parts.middleback != null && parts.middleback.Count > 0)) return;
+
+			Vector2D referenceleft = (reference.IsFront ? reference.Line.Start : reference.Line.End).Position;
+			Vector2D referenceright = (reference.IsFront ? reference.Line.End : reference.Line.Start).Position;
+			Vector2D axis = (referenceright - referenceleft).GetNormal();
+			Vector2D left = (side.IsFront ? side.Line.Start : side.Line.End).Position - referenceleft;
+			Vector2D right = (side.IsFront ? side.Line.End : side.Line.Start).Position - referenceleft;
+			double distance = Vector2D.DotProduct(left, axis);
+			double enddistance = Vector2D.DotProduct(right, axis);
+			if(enddistance <= distance || (left - distance * axis).GetLengthSq() > 0.000001
+				|| (right - enddistance * axis).GetLengthSq() > 0.000001) return;
+
+			double scale = 1.0;
+			foreach(VisualMiddle3D layer in parts.middle3d)
+			{
+				Linedef control = layer.GetControlLinedef();
+				if(control == null || control.Front == side || control.IsFlagSet("transfer") || control.IsFlagSet("32768")
+					|| (layer.Triangles > 0 && (layer.Texture == null || layer.Texture.Scale.x != 1.0))) return;
+				scale = control.Front.Fields.GetValue("scalex_mid", 1.0);
+				if(parts.middle3d.Count > 1 && scale != 1.0) return;
+			}
+
+			double offset = Math.Round(reference.OffsetX + Math.Truncate(reference.Fields.GetValue("offsetx_mid", 0.0))
+				+ distance * scale - side.OffsetX, MidpointRounding.AwayFromZero);
+			if((offset < short.MinValue || offset > short.MaxValue) && parts.middle3d.Count == 1 && texturewidth > 0.0)
+				offset %= texturewidth;
+			if(offset < short.MinValue || offset > short.MaxValue
+				|| SidedefTextureAlignment.Equivalent(side.Fields.GetValue("offsetx_mid", 0.0), offset, texturewidth)) return;
+
+			edits.Set(side, "offsetx_mid", offset);
+		}
+
 		private void AddSidedefsForAlignment(Stack<SidedefAlignJob> stack, Vertex v, bool forward, double offsetx, double scaleY, HashSet<long> texturelongnames, bool udmf, Sidedef alignmentcontrolside, bool allowmixedselectedalignment = false)
 		{
 			foreach(Linedef ld in v.Linedefs)
@@ -9021,21 +8364,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Sidedef side1 = forward ? ld.Front : ld.Back;
 				Sidedef side2 = forward ? ld.Back : ld.Front;
 
-				// Preserve the original traversal rule: once either face of a line has
-				// been handled, do not enter that line again from the opposite direction.
 				if((side1 != null && side1.Marked) || (side2 != null && side2.Marked)) continue;
 
 				if((ld.Start == v) && (side1 != null) && !side1.Marked)
 				{
-					List<Sidedef> controlSides = GetControlSides(side1, udmf); //mxd
+					List<Sidedef> controlSides = GetControlSides(side1, udmf);
 
 					foreach(Sidedef s in controlSides)
 					{
-						// Normal middle textures must stay on the visible sidedef. When
-						// aligning an FOF, however, follow every matching FOF control
-						// side at the connected wall. Requiring the exact starting control
-						// side prevented A from crossing into an adjacent FOF that uses a
-						// different control line with the same texture.
 						bool correctpart = allowmixedselectedalignment
 							|| (alignmentcontrolside == null ? s == side1 : s != side1);
 						if(correctpart && (!singleselection || BuilderModesTools.SidedefTextureMatch(this, s, texturelongnames)))
@@ -9043,16 +8379,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							SidedefAlignJob nj = new SidedefAlignJob();
 							nj.forward = forward;
 							nj.offsetx = offsetx;
-							nj.scaleY = scaleY; //mxd
+							nj.scaleY = scaleY;
 							nj.sidedef = side1;
-							nj.controlSide = s; //mxd
+							nj.controlSide = s;
 							stack.Push(nj);
 						}
 					}
 				} 
 				else if((ld.End == v) && (side2 != null) && !side2.Marked) 
 				{
-					List<Sidedef> controlSides = GetControlSides(side2, udmf); //mxd
+					List<Sidedef> controlSides = GetControlSides(side2, udmf);
 
 					foreach(Sidedef s in controlSides) 
 					{
@@ -9063,9 +8399,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							SidedefAlignJob nj = new SidedefAlignJob();
 							nj.forward = forward;
 							nj.offsetx = offsetx;
-							nj.scaleY = scaleY; //mxd
+							nj.scaleY = scaleY;
 							nj.sidedef = side2;
-							nj.controlSide = s; //mxd
+							nj.controlSide = s;
 							stack.Push(nj);
 						}
 					}
@@ -9073,7 +8409,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private static long GetVisualSidePartKey(BaseVisualGeometrySidedef side)
 		{
 			Sidedef controlside = null;
@@ -9087,14 +8422,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private static long GetVisualSidePartKey(Sidedef side, VisualGeometryType geoType, Sidedef controlside)
 		{
-			// Positive low words identify individual FOF control sides. Negative low
-			// words identify ordinary wall-part types, keeping both namespaces apart.
 			int part = (geoType == VisualGeometryType.WALL_MIDDLE_3D && controlside != null)
 				? controlside.Index : ~((int)geoType);
 			return ((long)side.Index << 32) | (uint)part;
 		}
 
-		//mxd
 		private List<Sidedef> GetControlSides(Sidedef side, bool udmf) 
 		{
 			if(side.Other == null) return new List<Sidedef> { side };
@@ -9108,9 +8440,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				sides.Add(ef.Linedef.Front);
 
 			if(udmf)
-				sides.Add(side); //UDMF map format
+				sides.Add(side);
 			else
-				sides.Insert(0, side); //Doom/Hexen map format: if a sidedef has lower/upper parts, they take predecence in alignment
+				sides.Insert(0, side);
 
 			return sides;
 		}

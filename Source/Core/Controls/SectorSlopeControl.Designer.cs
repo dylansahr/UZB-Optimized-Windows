@@ -46,9 +46,6 @@
 			this.slopeoffset = new CodeImp.DoomBuilder.Controls.ButtonsNumericTextbox();
 			((System.ComponentModel.ISupportInitialize)(this.angletrackbar)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// label23
-			// 
 			this.label23.AutoSize = true;
 			this.label23.Location = new System.Drawing.Point(35, 75);
 			this.label23.Name = "label23";
@@ -56,9 +53,6 @@
 			this.label23.TabIndex = 28;
 			this.label23.Text = "Slope angle:";
 			this.label23.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// label24
-			// 
 			this.label24.AutoSize = true;
 			this.label24.Location = new System.Drawing.Point(51, 45);
 			this.label24.Name = "label24";
@@ -66,9 +60,6 @@
 			this.label24.TabIndex = 26;
 			this.label24.Text = "Rotation:";
 			this.label24.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// reset
-			// 
 			this.reset.Location = new System.Drawing.Point(107, 130);
 			this.reset.Name = "reset";
 			this.reset.Size = new System.Drawing.Size(82, 25);
@@ -76,9 +67,6 @@
 			this.reset.Text = "Reset";
 			this.reset.UseVisualStyleBackColor = true;
 			this.reset.Click += new System.EventHandler(this.reset_Click);
-			// 
-			// label18
-			// 
 			this.label18.AutoSize = true;
 			this.label18.Location = new System.Drawing.Point(31, 105);
 			this.label18.Name = "label18";
@@ -86,9 +74,6 @@
 			this.label18.TabIndex = 23;
 			this.label18.Text = "Height offset:";
 			this.label18.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// angletrackbar
-			// 
 			this.angletrackbar.BackColor = System.Drawing.SystemColors.Control;
 			this.angletrackbar.Location = new System.Drawing.Point(175, 72);
 			this.angletrackbar.Maximum = 85;
@@ -98,9 +83,6 @@
 			this.angletrackbar.TabIndex = 57;
 			this.angletrackbar.TickFrequency = 10;
 			this.angletrackbar.ValueChanged += new System.EventHandler(this.angletrackbar_ValueChanged);
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(67, 6);
 			this.label1.Name = "label1";
@@ -108,9 +90,6 @@
 			this.label1.TabIndex = 58;
 			this.label1.Text = "Pivot:";
 			this.label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// pivotmodeselector
-			// 
 			this.pivotmodeselector.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			this.pivotmodeselector.FormattingEnabled = true;
 			this.pivotmodeselector.Items.AddRange(new object[] {
@@ -122,9 +101,6 @@
 			this.pivotmodeselector.Size = new System.Drawing.Size(132, 21);
 			this.pivotmodeselector.TabIndex = 59;
 			this.pivotmodeselector.SelectedIndexChanged += new System.EventHandler(this.pivotmodeselector_SelectedIndexChanged);
-			// 
-			// cbuselineangles
-			// 
 			this.cbuselineangles.AutoSize = true;
 			this.cbuselineangles.Location = new System.Drawing.Point(175, 44);
 			this.cbuselineangles.Name = "cbuselineangles";
@@ -134,9 +110,6 @@
 			this.cbuselineangles.Text = "Use linedef angles";
 			this.cbuselineangles.UseVisualStyleBackColor = true;
 			this.cbuselineangles.CheckedChanged += new System.EventHandler(this.cbuselineangles_CheckedChanged);
-			// 
-			// rotationcontrol
-			// 
 			this.rotationcontrol.Angle = 0;
 			this.rotationcontrol.AngleOffset = 0;
 			this.rotationcontrol.DoomAngleClamping = false;
@@ -145,9 +118,6 @@
 			this.rotationcontrol.Size = new System.Drawing.Size(44, 44);
 			this.rotationcontrol.TabIndex = 56;
 			this.rotationcontrol.AngleChanged += new System.EventHandler(this.rotationcontrol_AngleChanged);
-			// 
-			// slopeangle
-			// 
 			this.slopeangle.AllowDecimal = true;
 			this.slopeangle.AllowExpressions = false;
 			this.slopeangle.AllowNegative = true;
@@ -164,9 +134,6 @@
 			this.slopeangle.StepValues = null;
 			this.slopeangle.TabIndex = 29;
 			this.slopeangle.WhenTextChanged += new System.EventHandler(this.slopeangle_WhenTextChanged);
-			// 
-			// sloperotation
-			// 
 			this.sloperotation.AllowDecimal = true;
 			this.sloperotation.AllowExpressions = false;
 			this.sloperotation.AllowNegative = true;
@@ -183,9 +150,6 @@
 			this.sloperotation.StepValues = null;
 			this.sloperotation.TabIndex = 27;
 			this.sloperotation.WhenTextChanged += new System.EventHandler(this.sloperotation_WhenTextChanged);
-			// 
-			// slopeoffset
-			// 
 			this.slopeoffset.AllowDecimal = true;
 			this.slopeoffset.AllowExpressions = true;
 			this.slopeoffset.AllowNegative = true;
@@ -202,9 +166,6 @@
 			this.slopeoffset.StepValues = null;
 			this.slopeoffset.TabIndex = 24;
 			this.slopeoffset.WhenTextChanged += new System.EventHandler(this.slopeoffset_WhenTextChanged);
-			// 
-			// SectorSlopeControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.cbuselineangles);

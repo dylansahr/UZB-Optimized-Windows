@@ -24,13 +24,13 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	public struct StatusInfo
 	{
-		public const string NO_SELECTION = "Nothing selected."; //mxd
+		public const string NO_SELECTION = "Nothing selected.";
 		public const string LOADING_TEXT = "Loading resources...";
 		public const string READY_TEXT = "Ready.";
 		
 		public readonly StatusType type;
 		public readonly string message;
-		public readonly string selectioninfo; //mxd
+		public readonly string selectioninfo;
 		internal bool displayed;
 		
 		public StatusInfo(StatusType type, string message)
@@ -60,7 +60,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.displayed = false;
 		}
 
-		//mxd
 		public override string ToString()
 		{
 			if(string.IsNullOrEmpty(selectioninfo)) return message;
@@ -102,7 +101,6 @@ namespace CodeImp.DoomBuilder.Windows
 		Warning
 	}
 
-	//mxd. StatusInfo used by Script Editor
 	public struct ScriptStatusInfo
 	{
 		public const string READY_TEXT = "Ready.";
@@ -135,7 +133,6 @@ namespace CodeImp.DoomBuilder.Windows
 		}
 	}
 
-	//mxd. StatusType used by Script Editor
 	public enum ScriptStatusType
 	{
 		/// <summary>

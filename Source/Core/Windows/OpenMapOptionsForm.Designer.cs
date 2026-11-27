@@ -52,14 +52,8 @@ namespace CodeImp.DoomBuilder.Windows
             label3 = new System.Windows.Forms.Label();
             this.panelres.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // columnHeader1
-            // 
             columnHeader1.Text = "Map name";
             columnHeader1.Width = -1;
-            // 
-            // label1
-            // 
             label1.AutoSize = true;
             label1.Location = new System.Drawing.Point(15, 24);
             label1.Name = "label1";
@@ -67,9 +61,6 @@ namespace CodeImp.DoomBuilder.Windows
             label1.TabIndex = 14;
             label1.Text = "Game Configuration:";
             label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // label2
-            // 
             label2.AutoSize = true;
             label2.Location = new System.Drawing.Point(12, 89);
             label2.Name = "label2";
@@ -77,9 +68,6 @@ namespace CodeImp.DoomBuilder.Windows
             label2.TabIndex = 16;
             label2.Text = "With the above selected configuration, the maps shown below were found \r\nin the c" +
     "hosen file. Please select the map to load for editing.";
-            // 
-            // label3
-            // 
             label3.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             label3.AutoSize = true;
@@ -88,9 +76,6 @@ namespace CodeImp.DoomBuilder.Windows
             label3.Size = new System.Drawing.Size(299, 52);
             label3.TabIndex = 17;
             label3.Text = resources.GetString("label3.Text");
-            // 
-            // panelres
-            // 
             this.panelres.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -104,9 +89,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.panelres.TabIndex = 2;
             this.panelres.TabStop = false;
             this.panelres.Text = " Resources ";
-            // 
-            // longtexturenames
-            // 
             this.longtexturenames.AutoSize = true;
             this.longtexturenames.Location = new System.Drawing.Point(14, 45);
             this.longtexturenames.Name = "longtexturenames";
@@ -114,9 +96,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.longtexturenames.TabIndex = 20;
             this.longtexturenames.Text = "Use long texture names";
             this.longtexturenames.UseVisualStyleBackColor = true;
-            // 
-            // strictpatches
-            // 
             this.strictpatches.AutoSize = true;
             this.strictpatches.Location = new System.Drawing.Point(14, 21);
             this.strictpatches.Name = "strictpatches";
@@ -124,9 +103,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.strictpatches.TabIndex = 19;
             this.strictpatches.Text = "Strictly load patches between P_START and P_END only for this file";
             this.strictpatches.UseVisualStyleBackColor = true;
-            // 
-            // datalocations
-            // 
             this.datalocations.AllowDrop = true;
             this.datalocations.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -138,9 +114,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.datalocations.Size = new System.Drawing.Size(367, 124);
             this.datalocations.TabIndex = 0;
             this.datalocations.OnWarningsChanged += new CodeImp.DoomBuilder.Controls.ResourceListEditor.WarningsChanged(this.datalocations_OnWarningsChanged);
-            // 
-            // apply
-            // 
             this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.apply.Location = new System.Drawing.Point(178, 510);
             this.apply.Name = "apply";
@@ -149,9 +122,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.apply.Text = "OK";
             this.apply.UseVisualStyleBackColor = true;
             this.apply.Click += new System.EventHandler(this.apply_Click);
-            // 
-            // cancel
-            // 
             this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancel.Location = new System.Drawing.Point(296, 510);
@@ -161,9 +131,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.cancel.Text = "Cancel";
             this.cancel.UseVisualStyleBackColor = true;
             this.cancel.Click += new System.EventHandler(this.cancel_Click);
-            // 
-            // config
-            // 
             this.config.DropDownHeight = 206;
             this.config.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.config.FormattingEnabled = true;
@@ -173,9 +140,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.config.Size = new System.Drawing.Size(267, 21);
             this.config.TabIndex = 0;
             this.config.SelectedIndexChanged += new System.EventHandler(this.config_SelectedIndexChanged);
-            // 
-            // mapslist
-            // 
             this.mapslist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.mapslist.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
@@ -195,9 +159,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.mapslist.View = System.Windows.Forms.View.List;
             this.mapslist.ItemSelectionChanged += new System.Windows.Forms.ListViewItemSelectionChangedEventHandler(this.mapslist_ItemSelectionChanged);
             this.mapslist.DoubleClick += new System.EventHandler(this.mapslist_DoubleClick);
-            // 
-            // scriptcompiler
-            // 
             this.scriptcompiler.DropDownHeight = 206;
             this.scriptcompiler.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.scriptcompiler.Enabled = false;
@@ -207,9 +168,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.scriptcompiler.Name = "scriptcompiler";
             this.scriptcompiler.Size = new System.Drawing.Size(267, 21);
             this.scriptcompiler.TabIndex = 17;
-            // 
-            // scriptcompilerlabel
-            // 
             this.scriptcompilerlabel.Enabled = false;
             this.scriptcompilerlabel.Location = new System.Drawing.Point(15, 52);
             this.scriptcompilerlabel.Name = "scriptcompilerlabel";
@@ -217,9 +175,6 @@ namespace CodeImp.DoomBuilder.Windows
             this.scriptcompilerlabel.TabIndex = 18;
             this.scriptcompilerlabel.Text = "Script Type:";
             this.scriptcompilerlabel.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // OpenMapOptionsForm
-            // 
             this.AcceptButton = this.apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

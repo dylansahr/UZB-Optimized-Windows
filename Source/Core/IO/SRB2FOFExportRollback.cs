@@ -7,8 +7,6 @@ using System.Text;
 
 namespace CodeImp.DoomBuilder.IO
 {
-	// Recognize the records written by the retired per-face export. Original
-	// FOF controls, ordinary sidedefs and their texture offsets stay in the map.
 	internal static class SRB2FOFExportRollback
 	{
 		private const string Marker = "user_uzb_facebank";
@@ -89,8 +87,6 @@ namespace CodeImp.DoomBuilder.IO
 				used[Reference(line, "v2", vertices.Length)] = true;
 			}
 
-			// These exports appended their helpers. If another editor has mixed
-			// authored geometry into those indices, leave the WAD for manual review.
 			CheckAppended(helperlines);
 			CheckAppended(helpersides);
 			CheckAppended(helpersectors);

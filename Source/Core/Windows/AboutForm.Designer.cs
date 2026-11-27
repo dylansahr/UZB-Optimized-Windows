@@ -75,9 +75,6 @@ namespace CodeImp.DoomBuilder.Windows
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// pictureBox5
-			// 
 			pictureBox5.BackgroundImage = global::CodeImp.DoomBuilder.Properties.Resources.GZDB_Logo_small;
 			pictureBox5.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			pictureBox5.Location = new System.Drawing.Point(12, 10);
@@ -86,9 +83,6 @@ namespace CodeImp.DoomBuilder.Windows
 			pictureBox5.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
 			pictureBox5.TabIndex = 19;
 			pictureBox5.TabStop = false;
-			// 
-			// pictureBox3
-			// 
 			pictureBox3.BackgroundImage = global::CodeImp.DoomBuilder.Properties.Resources.Splash3_small;
 			pictureBox3.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			pictureBox3.Location = new System.Drawing.Point(12, 129);
@@ -97,9 +91,6 @@ namespace CodeImp.DoomBuilder.Windows
 			pictureBox3.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
 			pictureBox3.TabIndex = 23;
 			pictureBox3.TabStop = false;
-			// 
-			// label4
-			// 
 			label4.BackColor = System.Drawing.SystemColors.Window;
 			label4.FlatStyle = System.Windows.Forms.FlatStyle.System;
 			label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -111,9 +102,6 @@ namespace CodeImp.DoomBuilder.Windows
 			label4.Text = "Doom Builder is designed and programmed by Pascal vd Heiden.\r\nSeveral game config" +
     "urations were written by various members of the Doom community. See the website " +
     "for a complete list of credits.";
-			// 
-			// close
-			// 
 			this.close.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.close.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.close.Location = new System.Drawing.Point(472, 298);
@@ -122,9 +110,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.close.TabIndex = 5;
 			this.close.Text = "Close";
 			this.close.UseVisualStyleBackColor = true;
-			// 
-			// tabControl1
-			// 
 			this.tabControl1.Controls.Add(this.tabPage2);
 			this.tabControl1.Controls.Add(this.tabPage1);
 			this.tabControl1.Controls.Add(this.tabPage3);
@@ -135,9 +120,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabControl1.SelectedIndex = 0;
 			this.tabControl1.Size = new System.Drawing.Size(576, 280);
 			this.tabControl1.TabIndex = 2;
-			// 
-			// tabPage2
-			// 
 			this.tabPage2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(32)))), ((int)(((byte)(40)))));
 			this.tabPage2.Controls.Add(this.label5);
 			this.tabPage2.Controls.Add(this.linkLabel1);
@@ -150,9 +132,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabPage2.Size = new System.Drawing.Size(568, 254);
 			this.tabPage2.TabIndex = 3;
 			this.tabPage2.Text = "About Ultimate Zone Builder";
-			// 
-			// linkLabel1
-			// 
 			this.linkLabel1.ActiveLinkColor = System.Drawing.Color.Blue;
 			this.linkLabel1.AutoSize = true;
 			this.linkLabel1.LinkColor = System.Drawing.Color.Silver;
@@ -164,9 +143,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.linkLabel1.Text = "https://srb2.org";
 			this.linkLabel1.VisitedLinkColor = System.Drawing.Color.Gray;
 			this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
-			// 
-			// label1
-			// 
 			this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.label1.ForeColor = System.Drawing.Color.White;
 			this.label1.Location = new System.Drawing.Point(196, 115);
@@ -174,9 +150,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label1.Size = new System.Drawing.Size(142, 16);
 			this.label1.TabIndex = 22;
 			this.label1.Text = "for Sonic Robo Blast 2:";
-			// 
-			// pictureBox1
-			// 
 			this.pictureBox1.Image = global::CodeImp.DoomBuilder.Properties.Resources.UZB_Splash;
 			this.pictureBox1.Location = new System.Drawing.Point(6, 6);
 			this.pictureBox1.Name = "pictureBox1";
@@ -184,9 +157,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
 			this.pictureBox1.TabIndex = 21;
 			this.pictureBox1.TabStop = false;
-			// 
-			// panel1
-			// 
 			this.panel1.BackColor = System.Drawing.SystemColors.Window;
 			this.panel1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
 			this.panel1.Controls.Add(this.version);
@@ -195,9 +165,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.panel1.Name = "panel1";
 			this.panel1.Size = new System.Drawing.Size(366, 38);
 			this.panel1.TabIndex = 20;
-			// 
-			// version
-			// 
 			this.version.AutoSize = true;
 			this.version.BackColor = System.Drawing.SystemColors.Window;
 			this.version.FlatStyle = System.Windows.Forms.FlatStyle.System;
@@ -207,18 +174,12 @@ namespace CodeImp.DoomBuilder.Windows
 			this.version.Size = new System.Drawing.Size(207, 13);
 			this.version.TabIndex = 11;
 			this.version.Text = "Ultimate Zone Builder some version";
-			// 
-			// copyversion
-			// 
 			this.copyversion.Location = new System.Drawing.Point(280, 6);
 			this.copyversion.Name = "copyversion";
 			this.copyversion.Size = new System.Drawing.Size(81, 25);
 			this.copyversion.TabIndex = 13;
 			this.copyversion.Text = "Copy Version";
 			this.copyversion.UseVisualStyleBackColor = true;
-			// 
-			// tabPage1
-			// 
 			this.tabPage1.BackgroundImage = global::CodeImp.DoomBuilder.Properties.Resources.AboutBack;
 			this.tabPage1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.tabPage1.Controls.Add(this.gitlink);
@@ -232,9 +193,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabPage1.TabIndex = 0;
 			this.tabPage1.Text = "About Ultimate Doom Builder";
 			this.tabPage1.UseVisualStyleBackColor = true;
-			// 
-			// gitlink
-			// 
 			this.gitlink.AutoSize = true;
 			this.gitlink.LinkColor = System.Drawing.Color.White;
 			this.gitlink.Location = new System.Drawing.Point(174, 225);
@@ -244,9 +202,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.gitlink.TabStop = true;
 			this.gitlink.Text = "Project page at github.com";
 			this.gitlink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.gitlink_LinkClicked);
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.ForeColor = System.Drawing.Color.White;
 			this.label2.Location = new System.Drawing.Point(19, 65);
@@ -254,9 +209,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label2.Size = new System.Drawing.Size(343, 143);
 			this.label2.TabIndex = 17;
 			this.label2.Text = resources.GetString("label2.Text");
-			// 
-			// zdoomorglink
-			// 
 			this.zdoomorglink.AutoSize = true;
 			this.zdoomorglink.LinkColor = System.Drawing.Color.White;
 			this.zdoomorglink.Location = new System.Drawing.Point(19, 225);
@@ -266,9 +218,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.zdoomorglink.TabStop = true;
 			this.zdoomorglink.Text = "Official thread at ZDoom.org";
 			this.zdoomorglink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.zdoomorglink_LinkClicked);
-			// 
-			// tabPage3
-			// 
 			this.tabPage3.Controls.Add(this.linkLabel4);
 			this.tabPage3.Controls.Add(this.linkLabel3);
 			this.tabPage3.Controls.Add(pictureBox3);
@@ -286,9 +235,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.tabPage3.TabIndex = 2;
 			this.tabPage3.Text = "Based on...";
 			this.tabPage3.UseVisualStyleBackColor = true;
-			// 
-			// linkLabel4
-			// 
 			this.linkLabel4.ActiveLinkColor = System.Drawing.Color.Firebrick;
 			this.linkLabel4.AutoSize = true;
 			this.linkLabel4.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -300,9 +246,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.linkLabel4.TabStop = true;
 			this.linkLabel4.Text = "Project page at github.com";
 			this.linkLabel4.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel4_LinkClicked);
-			// 
-			// linkLabel3
-			// 
 			this.linkLabel3.ActiveLinkColor = System.Drawing.Color.Firebrick;
 			this.linkLabel3.AutoSize = true;
 			this.linkLabel3.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -314,9 +257,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.linkLabel3.TabStop = true;
 			this.linkLabel3.Text = "Official thread at ZDoom.org";
 			this.linkLabel3.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel3_LinkClicked);
-			// 
-			// codeimplink
-			// 
 			this.codeimplink.ActiveLinkColor = System.Drawing.Color.Firebrick;
 			this.codeimplink.AutoSize = true;
 			this.codeimplink.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -327,9 +267,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.codeimplink.TabIndex = 26;
 			this.codeimplink.TabStop = true;
 			this.codeimplink.Text = "www.codeimp.com";
-			// 
-			// pictureBox4
-			// 
 			this.pictureBox4.BackgroundImage = global::CodeImp.DoomBuilder.Properties.Resources.CLogo;
 			this.pictureBox4.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.pictureBox4.Location = new System.Drawing.Point(474, 129);
@@ -338,9 +275,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pictureBox4.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
 			this.pictureBox4.TabIndex = 27;
 			this.pictureBox4.TabStop = false;
-			// 
-			// builderlink
-			// 
 			this.builderlink.ActiveLinkColor = System.Drawing.Color.Firebrick;
 			this.builderlink.AutoSize = true;
 			this.builderlink.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -351,9 +285,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.builderlink.TabIndex = 25;
 			this.builderlink.TabStop = true;
 			this.builderlink.Text = "www.doombuilder.com";
-			// 
-			// label3
-			// 
 			this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.label3.Location = new System.Drawing.Point(244, 10);
 			this.label3.Name = "label3";
@@ -361,9 +292,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label3.TabIndex = 22;
 			this.label3.Text = "GZDoom Builder is designed and programmed by MaxED; GZDoom Builder uses game conf" +
     "igurations created by Gez.";
-			// 
-			// pictureBox6
-			// 
 			this.pictureBox6.BackgroundImage = global::CodeImp.DoomBuilder.Properties.Resources.MLogo;
 			this.pictureBox6.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.pictureBox6.Location = new System.Drawing.Point(476, 6);
@@ -372,9 +300,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pictureBox6.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
 			this.pictureBox6.TabIndex = 21;
 			this.pictureBox6.TabStop = false;
-			// 
-			// label5
-			// 
 			this.label5.AutoSize = true;
 			this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
 			this.label5.ForeColor = System.Drawing.Color.White;
@@ -383,9 +308,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.label5.Size = new System.Drawing.Size(202, 13);
 			this.label5.TabIndex = 24;
 			this.label5.Text = "Ultimate Zone Builder optimized x64 preview build";
-			// 
-			// AboutForm
-			// 
 			this.AcceptButton = this.close;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

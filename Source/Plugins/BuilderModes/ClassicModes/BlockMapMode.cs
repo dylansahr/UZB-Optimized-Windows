@@ -67,18 +67,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		public BlockMapMode()
 		{
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Dispose base
 				base.Dispose();
 			}
 		}
@@ -91,17 +87,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// Mode engages
 		public override void OnEngage()
 		{
 			base.OnEngage();
 
-			// Nothing highlighted
 			highlighted = null;
 			hx = -1;
 			hy = -1;
 			
-			// Custom presentation to hide the grid
 			CustomPresentation p = new CustomPresentation();
 			p.AddLayer(new PresentLayer(RendererLayer.Background, BlendingMode.Mask, General.Settings.BackgroundAlpha));
 			p.AddLayer(new PresentLayer(RendererLayer.Surface, BlendingMode.Mask));
@@ -110,7 +103,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			p.AddLayer(new PresentLayer(RendererLayer.Geometry, BlendingMode.Alpha, 1f, true));
 			renderer.SetPresentation(p);
 			
-			// Make the blockmap
 			RectangleF area = MapSet.CreateArea(General.Map.Map.Vertices);
 			area = MapSet.IncreaseArea(area, General.Map.Map.Things);
 			blockmap = new BlockMap<BlockEntry>(area);
@@ -119,19 +111,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			blockmap.AddThingsSet(General.Map.Map.Things);
 		}
 
-		// When disengaged
 		public override void OnDisengage()
 		{
 			base.OnDisengage();
 
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			renderer.RedrawSurface();
 			
-			// Render lines and vertices
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -148,7 +137,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, Presentation.THINGS_HIDDEN_ALPHA);
@@ -165,7 +153,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render blocks
 			if(renderer.StartOverlay(true))
 			{
 				for(int x = 0; x <= blockmap.Size.Width; x++)
@@ -195,7 +182,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.Present();
 		}
 
-		// Mouse moves over display
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
@@ -204,7 +190,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			hx = -1;
 			hy = -1;
 			
-			// Determine highlighted block
 			float nhx = (mousemappos.x - blockmap.Range.Left) / (float)blockmap.BlockSize;
 			float nhy = (mousemappos.y - blockmap.Range.Top) / (float)blockmap.BlockSize;
 			if((nhx < (float)blockmap.Size.Width) && (nhy < (float)blockmap.Size.Height) && (nhx >= 0.0f) && (nhy >= 0.0f))

@@ -41,8 +41,6 @@ namespace CodeImp.DoomBuilder.Editing
 			if(Inside(snapped, bounds)) return PreserveExact(position, snapped);
 			if(Math.Abs(rotation) < 0.0000000001)
 			{
-				// Clamp lattice indices rather than coordinates: 32767 is inside the
-				// SRB2 map, but is not a valid point on a 32 MP grid.
 				double minx = Math.Ceiling((bounds.Left - origin.x) / spacing), maxx = Math.Floor((bounds.Right - origin.x) / spacing);
 				double miny = Math.Ceiling((bounds.Top - origin.y) / spacing), maxy = Math.Floor((bounds.Bottom - origin.y) / spacing);
 				if(minx > maxx || miny > maxy) throw new InvalidOperationException("This grid has no points within the map boundaries.");

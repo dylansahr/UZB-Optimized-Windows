@@ -35,8 +35,8 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 		#region ================== Properties
 
 		internal ViewStats ViewStats { get { return viewstats; } }
-		internal bool OpenDoors { get { return cbopendoors.Checked; } } //mxd
-		internal bool ShowHeatmap { get { return cbheatmap.Checked; } } //mxd
+		internal bool OpenDoors { get { return cbopendoors.Checked; } }
+		internal bool ShowHeatmap { get { return cbheatmap.Checked; } }
 		internal int ViewHeight { get { return viewheight; } }
 		internal int ViewHeightDefault { get { return viewheightdefault; } }
 
@@ -44,13 +44,12 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public InterfaceForm()
 		{
 			viewheightdefault = General.Map.Config.VisplaneViewHeightDefault;
 			InitializeComponent();
-			cbopendoors.Checked = General.Settings.ReadPluginSetting("opendoors", false); //mxd
-			cbheatmap.Checked = General.Settings.ReadPluginSetting("showheatmap", false); //mxd
+			cbopendoors.Checked = General.Settings.ReadPluginSetting("opendoors", false);
+			cbheatmap.Checked = General.Settings.ReadPluginSetting("showheatmap", false);
 			viewheight = General.Settings.ReadPluginSetting("viewheight", viewheightdefault);
 			viewheightcustom = General.Settings.ReadPluginSetting("viewheightcustom", 0);
 
@@ -61,37 +60,33 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 
 		#region ================== Methods
 
-		// This adds the buttons to the toolbar
 		public void AddToInterface()
 		{
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.AddButton(statsbutton);
-			General.Interface.AddButton(separator); //mxd
-			General.Interface.AddButton(cbopendoors); //mxd
-			General.Interface.AddButton(cbheatmap); //mxd
+			General.Interface.AddButton(separator);
+			General.Interface.AddButton(cbopendoors);
+			General.Interface.AddButton(cbheatmap);
 			General.Interface.AddButton(heightbutton);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 		}
 
-		// This removes the buttons from the toolbar
 		public void RemoveFromInterface()
 		{
-			General.Interface.BeginToolbarUpdate(); //mxd
+			General.Interface.BeginToolbarUpdate();
 			General.Interface.RemoveButton(heightbutton);
-			General.Interface.RemoveButton(cbheatmap); //mxd
-			General.Interface.RemoveButton(cbopendoors); //mxd
-			General.Interface.RemoveButton(separator); //mxd
+			General.Interface.RemoveButton(cbheatmap);
+			General.Interface.RemoveButton(cbopendoors);
+			General.Interface.RemoveButton(separator);
 			General.Interface.RemoveButton(statsbutton);
-			General.Interface.EndToolbarUpdate(); //mxd
+			General.Interface.EndToolbarUpdate();
 
-			//mxd. Save settings
 			General.Settings.WritePluginSetting("opendoors", cbopendoors.Checked);
 			General.Settings.WritePluginSetting("showheatmap", cbheatmap.Checked);
 			General.Settings.WritePluginSetting("viewheight", viewheight);
 			General.Settings.WritePluginSetting("viewheightcustom", viewheightcustom);
 		}
 
-		// This shows a tooltip
 		public void ShowTooltip(string text, Point p)
 		{
 			Point sp = General.Interface.Display.PointToScreen(p);
@@ -105,7 +100,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			}
 		}
 
-		// This hides the tooltip
 		public void HideTooltip()
 		{
 			tooltip.Hide(General.Interface);
@@ -115,7 +109,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 
 		#region ================== Events
 
-		// Selecting a type of stats to view
 		private void stats_Click(object sender, EventArgs e)
 		{
 			foreach(ToolStripMenuItem i in statsbutton.DropDownItems)
@@ -129,19 +122,16 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		private void cbheatmap_Click(object sender, EventArgs e)
 		{
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		private void cbopendoors_Click(object sender, EventArgs e)
 		{
 			if(OnVisplaneSettingsChanged != null) OnVisplaneSettingsChanged(this, EventArgs.Empty);
 		}
 
-		// Select the height above the floor the Visplane Explorer renderer draws from.
 		private void viewheight_Click(object sender, EventArgs e)
 		{
 			foreach (ToolStripMenuItem i in heightbutton.DropDownItems)
@@ -158,7 +148,6 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 			if(OnVisplaneSettingsChanged != null) OnVisplaneSettingsChanged(this, EventArgs.Empty);
 		}
 
-		// Prompt user to enter a custom height, saving to the menu dropdown.
 		private void heightcustomadd_Click(object sender, EventArgs e)
 		{
 			customheightdialog.CustomHeight = viewheightcustom;

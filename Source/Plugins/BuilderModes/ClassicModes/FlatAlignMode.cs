@@ -78,28 +78,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private Sector editsector;
 		protected IList<SectorInfo> sectorinfo;
 		private ImageData texture;
-		//private Vector2D selectionoffset;
 		private ModifyMode mode;
 		private bool autopanning;
 		private bool modealreadyswitching;
 		
-		// Modification
-		// NOTE: This offset is in world space. ZDoom's offset is done before
-		// rotation (not my idea) so we will transform this when applying
-		// changes to sectors.
 		private double rotation;
 		private Vector2D scale = new Vector2D(1.0f, 1.0f);
 		private Vector2D offset;
 
-		// Rectangle components
-		private readonly Vector2D[] corners = new Vector2D[4]; // lefttop, righttop, rightbottom, leftbottom
+		private readonly Vector2D[] corners = new Vector2D[4];
 		private FlatVertex[] cornerverts = new FlatVertex[6];
-		private readonly Vector2D[] extends = new Vector2D[2]; // right, bottom
-		private readonly RectangleF[] resizegrips = new RectangleF[2];	// right, bottom
-		private readonly RectangleF[] rotategrips = new RectangleF[2];   // righttop, leftbottom
+		private readonly Vector2D[] extends = new Vector2D[2];
+		private readonly RectangleF[] resizegrips = new RectangleF[2];
+		private readonly RectangleF[] rotategrips = new RectangleF[2];
 		private Line2D extensionline;
 		
-		// Aligning
 		private RectangleF alignrect;
 		private Vector2D alignoffset;
 		private bool showalignoffset;
@@ -110,12 +103,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private double rotationoffset;
 		private Vector2D rotationcenter;
 
-		//mxd. View mode
 		private ViewMode prevviewmode;
 
-		// Options
-		private bool snaptogrid;		// SHIFT to toggle
-		private bool snaptonearest;		// CTRL to enable
+		private bool snaptogrid;
+		private bool snaptonearest;
 		
 		#endregion
 
@@ -134,19 +125,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected abstract ImageData GetTexture(Sector editsector);
 
-		// This checks if a point is in a rect
 		private static bool PointInRectF(RectangleF rect, Vector2D point)
 		{
 			return (point.x >= rect.Left) && (point.x <= rect.Right) && (point.y >= rect.Top) && (point.y <= rect.Bottom);
 		}
 
-		// Transforms p from Texture space into World space
 		private Vector2D TexToWorld(Vector2D p)
 		{
 			return TexToWorld(p, sectorinfo[0]);
 		}
 		
-		// Transforms p from Texture space into World space
 		protected Vector2D TexToWorld(Vector2D p, SectorInfo s)
 		{
 			p /= scale * s.scale;
@@ -157,13 +145,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return p;
 		}
 
-		// Transforms p from World space into Texture space
 		private Vector2D WorldToTex(Vector2D p)
 		{
 			return WorldToTex(p, sectorinfo[0]);
 		}
 		
-		// Transforms p from World space into Texture space
 		protected Vector2D WorldToTex(Vector2D p, SectorInfo s)
 		{
 			p += offset;
@@ -173,7 +159,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return p;
 		}
 
-		// This updates all sectors
 		private void UpdateSectors()
 		{
 			int index = 0;
@@ -194,7 +179,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This restores all sectors to original values
 		private void RestoreSectors()
 		{
 			int index = 0;
@@ -213,18 +197,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This updates the selection
 		private void Update()
 		{
-			// Not in any modifying mode?
 			if(mode == ModifyMode.None)
 			{
 				Vector2D prevdragoffset = alignoffset;
 				alignoffset = new Vector2D(double.MinValue, double.MinValue);
 				showalignoffset = false;
 				
-				// Check what grip the mouse is over
-				// and change cursor accordingly
 				Grip mousegrip = CheckMouseGrip();
 				switch(mousegrip)
 				{
@@ -243,7 +223,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						}
 						switch(closestcorner)
 						{
-							// TODO:
 							case 0: alignoffset = new Vector2D(0f, 0f); break;
 							case 1: alignoffset = new Vector2D(texture.ScaledWidth, 0f); break;
 							case 2: alignoffset = new Vector2D(texture.ScaledWidth, -texture.ScaledHeight); break;
@@ -264,7 +243,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					case Grip.SizeV:
 						alignoffset = new Vector2D(0f, 0f);
 						showalignoffset = true;
-						// Pick the best matching cursor depending on rotation and side
 						double resizeangle = -(rotation + sectorinfo[0].rotation);
 						if(mousegrip == Grip.SizeH) resizeangle += Angle2D.PIHALF;
 						resizeangle = Angle2D.Normalized(resizeangle);
@@ -287,14 +265,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				Vector2D snappedmappos = mousemappos;
 				bool dosnaptogrid = snaptogrid;
 				
-				// Options
 				snaptogrid = General.Interface.ShiftState ^ General.Interface.SnapToGrid;
 				snaptonearest = General.Interface.CtrlState ^ General.Interface.AutoMerge;
 
-				// Change to crosshair cursor so we can clearly see around the mouse cursor
 				General.Interface.SetCursor(Cursors.Cross);
 				
-				// Check what modifying mode we are in
 				switch(mode)
 				{
 					case ModifyMode.Dragging:
@@ -302,32 +277,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						offset = -mousemappos - dragoffset;
 						Vector2D transformedpos = TexToWorld(alignoffset);
 
-						// Snap to nearest vertex?
 						if(snaptonearest)
 						{
 							float vrange = BuilderPlug.Me.StitchRange / renderer.Scale;
 
-							// Try the nearest vertex
 							Vertex nv = MapSet.NearestVertexSquareRange(General.Map.Map.Vertices, transformedpos, vrange);
 							if(nv != null)
 							{
-								// Change offset to snap to target
 								offset -= nv.Position - transformedpos;
 								dosnaptogrid = false;
 							}
 							else
 							{
-								// Find the nearest line within range
 								Linedef nl = MapSet.NearestLinedefRange(General.Map.Map.Linedefs, transformedpos, vrange);
 								if(nl != null)
 								{
-									// Snap to grid?
 									if(dosnaptogrid)
 									{
-										// Get grid intersection coordinates
 										List<Vector2D> coords = nl.GetGridIntersections(General.Map.Grid.GridRotate, General.Map.Grid.GridOriginX, General.Map.Grid.GridOriginY);
 
-										// Find nearest grid intersection
 										double found_distance = double.MaxValue;
 										Vector2D found_pos = new Vector2D(float.NaN, float.NaN);
 										foreach(Vector2D v in coords)
@@ -335,35 +303,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 											Vector2D dist = transformedpos - v;
 											if(dist.GetLengthSq() < found_distance)
 											{
-												// Found a better match
 												found_distance = dist.GetLengthSq();
 												found_pos = v;
 
-												// Do not snap to grid anymore
 												dosnaptogrid = false;
 											}
 										}
 
-										// Found something?
 										if(!double.IsNaN(found_pos.x))
 										{
-											// Change offset to snap to target
 											offset -= found_pos - transformedpos;
 										}
 									}
 									else
 									{
-										// Change offset to snap onto the line
 										offset -= nl.NearestOnLine(transformedpos) - transformedpos;
 									}
 								}
 							}
 						}
 
-						// Snap to grid?
 						if(dosnaptogrid)
 						{
-							// Change offset to align to grid
 							offset -= General.Map.Grid.SnappedToGrid(transformedpos) - transformedpos;
 						}
 						
@@ -371,12 +332,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					case ModifyMode.Resizing:
 						
-						// Snap to nearest vertex?
 						if(snaptonearest)
 						{
 							float vrange = BuilderPlug.Me.StitchRange / renderer.Scale;
 
-							// Try the nearest vertex
 							Vertex nv = MapSet.NearestVertexSquareRange(General.Map.Map.Vertices, snappedmappos, vrange);
 							if(nv != null)
 							{
@@ -385,10 +344,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 							}
 						}
 
-						// Snap to grid?
 						if(dosnaptogrid)
 						{
-							// Aligned to grid
 							snappedmappos = General.Map.Grid.SnappedToGrid(snappedmappos);
 						}
 
@@ -398,7 +355,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						if(double.IsInfinity(scale.x) || double.IsNaN(scale.x)) scale.x = 99999f;
 						if(double.IsInfinity(scale.y) || double.IsNaN(scale.y)) scale.y = 99999f;
 
-						// Show the extension line so that the user knows what it is aligning to
 						UpdateRectangleComponents();
 						Line2D edgeline;
 						if(resizefilter.x > resizefilter.y)
@@ -415,20 +371,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 					case ModifyMode.Rotating:
 
-						// Snap to nearest vertex?
 						extensionline = new Line2D();
 						if(snaptonearest)
 						{
 							float vrange = BuilderPlug.Me.StitchRange / renderer.Scale;
 
-							// Try the nearest vertex
 							Vertex nv = MapSet.NearestVertexSquareRange(General.Map.Map.Vertices, snappedmappos, vrange);
 							if(nv != null)
 							{
 								snappedmappos = nv.Position;
 								dosnaptogrid = false;
 
-								// Show the extension line so that the user knows what it is aligning to
 								extensionline = new Line2D(corners[0], snappedmappos);
 							}
 						}
@@ -436,21 +389,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						Vector2D delta = snappedmappos - rotationcenter;
 						double deltaangle = -delta.GetAngle();
 						
-						// Snap to grid?
 						if(dosnaptogrid)
 						{
-							// We make 24 vectors that the rotation can snap to
 							double founddistance = double.MaxValue;
 							double foundrotation = rotation;
 							Vector3D rotvec = Vector2D.FromAngle(deltaangle + rotationoffset);
 
 							for(int i = 0; i < 24; i++)
 							{
-								// Make the vectors
-								double angle = i * Angle2D.PI * 0.08333333333f; //mxd. 15-degree increments
+								double angle = i * Angle2D.PI * 0.08333333333f;
 								Vector2D gridvec = Vector2D.FromAngle(angle);
 
-								// Check distance
 								double dist = 2.0f - Vector2D.DotProduct(gridvec, rotvec);
 								if(dist < founddistance)
 								{
@@ -459,7 +408,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								}
 							}
 
-							// Keep rotation
 							rotation = foundrotation - sectorinfo[0].rotation;
 						}
 						else
@@ -474,19 +422,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 		
-		// This updates the selection rectangle components
 		private void UpdateRectangleComponents()
 		{
 			float gripsize = GRIP_SIZE / renderer.Scale;
 			PixelColor rectcolor = General.Colors.Highlight.WithAlpha(RECTANGLE_ALPHA);
 
-			// Corners in world space
 			corners[0] = TexToWorld(new Vector2D(0f, 0f));
 			corners[1] = TexToWorld(new Vector2D(texture.ScaledWidth, 0f));
 			corners[2] = TexToWorld(new Vector2D(texture.ScaledWidth, -texture.ScaledHeight));
 			corners[3] = TexToWorld(new Vector2D(0f, -texture.ScaledHeight));
 
-			// Vertices
 			cornerverts = new FlatVertex[6];
 			for(int i = 0; i < 6; i++)
 			{
@@ -507,15 +452,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			cornerverts[5].x = (float)corners[3].x;
 			cornerverts[5].y = (float)corners[3].y;
 
-			// Extended points for rotation corners
 			extends[0] = TexToWorld(new Vector2D(texture.ScaledWidth + (20f * Math.Sign(scale.x * sectorinfo[0].scale.x)) / renderer.Scale * (scale.x * sectorinfo[0].scale.x), 0f));
 			extends[1] = TexToWorld(new Vector2D(0f, -texture.ScaledHeight + (-20f * Math.Sign(scale.y * sectorinfo[0].scale.y))  / renderer.Scale * (scale.y * sectorinfo[0].scale.y)));
 
-			// Middle points between corners
 			Vector2D middle12 = corners[1] + (corners[2] - corners[1]) * 0.5f;
 			Vector2D middle23 = corners[2] + (corners[3] - corners[2]) * 0.5f;
 			
-			// Resize grips
 			resizegrips[0] = new RectangleF((float)(middle12.x - gripsize * 0.5f),
 											(float)(middle12.y - gripsize * 0.5f),
 											gripsize, gripsize);
@@ -523,7 +465,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 											(float)(middle23.y - gripsize * 0.5f),
 											gripsize, gripsize);
 
-			// Rotate grips
 			rotategrips[0] = new RectangleF((float)(extends[0].x - gripsize * 0.5f),
 											(float)(extends[0].y - gripsize * 0.5f),
 											gripsize, gripsize);
@@ -540,7 +481,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// This checks and returns the grip the mouse pointer is in
 		private Grip CheckMouseGrip()
 		{
 			if(PointInRectF(resizegrips[0], mousemappos)) return Grip.SizeH;
@@ -555,38 +495,30 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Events
 
-		// Mode engages
 		public override void OnEngage()
 		{
-			prevviewmode = General.Map.Renderer2D.ViewMode; //mxd
+			prevviewmode = General.Map.Renderer2D.ViewMode;
 			base.OnEngage();
 
-			// We don't want to record this for undoing while we move the geometry around.
-			// This will be set back to normal when we're done.
 			General.Map.UndoRedo.IgnorePropChanges = true;
 
-			// Presentation
 			renderer.SetPresentation(Presentation.Standard);
 
-			// Selection
 			General.Map.Map.ConvertSelection(SelectionType.Sectors);
 			General.Map.Map.SelectionType = SelectionType.Sectors;
 			if(General.Map.Map.SelectedSectorsCount == 0)
 			{
-				// Find the nearest linedef within highlight range
 				Linedef l = General.Map.Map.NearestLinedef(mousemappos);
 				if(l != null)
 				{
 					Sector selectsector = null;
 					
-					// Check on which side of the linedef the mouse is and which sector there is
 					double side = l.SideOfLine(mousemappos);
 					if((side > 0) && (l.Back != null))
 						selectsector = l.Back.Sector;
 					else if((side <= 0) && (l.Front != null))
 						selectsector = l.Front.Sector;
 
-					// Select the sector!
 					if(selectsector != null)
 					{
 						selectsector.Selected = true;
@@ -596,7 +528,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Get sector selection
 			selection = General.Map.Map.GetSelectedSectors(true);
 			if(selection.Count == 0)
 			{
@@ -607,7 +538,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			editsector = General.GetByIndex(selection, 0);
 
-			// Get the texture
 			texture = GetTexture(editsector);
 			if((texture == null) || (texture == General.Map.Data.WhiteTexture) ||
 			   (texture.Width <= 0) || (texture.Height <= 0) || !texture.IsImageLoaded)
@@ -618,7 +548,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 			
-			// Cache the transformation values
 			sectorinfo = new List<SectorInfo>(selection.Count);
 			foreach(Sector s in selection)
 			{
@@ -631,20 +560,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				sectorinfo.Add(si);
 			}
 
-			// We want the texture corner nearest to the center of the sector
 			Vector2D fp;
 			fp.x = (editsector.BBox.Left + editsector.BBox.Right) / 2;
 			fp.y = (editsector.BBox.Top + editsector.BBox.Bottom) / 2;
 
-			// Transform the point into texture space
 			fp = WorldToTex(fp);
 			
-			// Snap to the nearest left-top corner
 			fp.x = Math.Floor(fp.x / texture.ScaledWidth) * texture.ScaledWidth;
 			fp.y = Math.Ceiling(fp.y / texture.ScaledHeight) * texture.ScaledHeight;
 
-			// Now move the offset so that the 0,0 point is at this location
-			// We want to work with the 0,0 location because it makes things easier.
 			SectorInfo si0 = sectorinfo[0];
 			si0.offset -= fp / si0.scale;
 			sectorinfo[0] = si0;
@@ -653,7 +577,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			UpdateSectors();
 		}
 
-		// Mode disengages
 		public override void OnDisengage()
 		{
 			switch(prevviewmode) 
@@ -666,20 +589,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			
 			base.OnDisengage();
 
-			// When not cancelled manually, we assume it is accepted
 			if(!cancelled)
 			{
 				modealreadyswitching = true;
 				General.Editing.AcceptMode();
 			}
 			
-			// Hide highlight info
 			General.Interface.SetCursor(Cursors.Default);
 			General.Interface.HideInfo();
 			General.Interface.RedrawDisplay();
 		}
 
-		// When accepted
 		public override void OnAccept()
 		{
 			base.OnAccept();
@@ -688,93 +608,74 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				modealreadyswitching = true;
 				
-				// Restore original values
 				RestoreSectors();
 				General.Map.Map.Update();
 
-				// Make undo
 				General.Map.UndoRedo.CreateUndo(UndoDescription);
 
-				// Resume normal undo/redo recording
 				General.Map.UndoRedo.IgnorePropChanges = false;
 
-				// Apply changes
 				UpdateSectors();
 				General.Map.Map.Update();
 
-				// Clear selection
 				if(selection.Count == 1)
 					General.Map.Map.ClearAllSelected();
 
-				// Done
 				General.Map.IsChanged = true;
 				selection = null;
 				sectorinfo = null;
 				
-				// Return to previous stable mode
 				General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 			}
 		}
 
-		// Cancel mode
 		public override void OnCancel()
 		{
 			base.OnCancel();
 			modealreadyswitching = true;
 			
-			// Restore original values
 			RestoreSectors();
 			General.Map.Map.Update();
 
-			// Resume normal undo/redo recording
 			General.Map.UndoRedo.IgnorePropChanges = false;
 
-			// Return to previous stable mode
 			General.Editing.ChangeMode(General.Editing.PreviousStableMode.Name);
 		}
 
-		// Mouse moves
 		public override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
-			if(panning) return; //mxd. Skip all this jazz while panning
+			if(panning) return;
 			Update();
 		}
 
-		// Mouse leaves the display
 		public override void OnMouseLeave(EventArgs e)
 		{
 			base.OnMouseLeave(e);
 
-			// Reset cursor
 			General.Interface.SetCursor(Cursors.Default);
 		}
 
 
-		// When edit button is pressed
 		protected override void OnEditBegin()
 		{
 			base.OnEditBegin();
 			OnSelectBegin();
 		}
 
-		// When edit button is released
 		protected override void OnEditEnd()
 		{
 			base.OnEditEnd();
 			OnSelectEnd();
 		}
 
-		// When select button is pressed
 		protected override void OnSelectBegin()
 		{
 			base.OnSelectBegin();
 			if(mode != ModifyMode.None) return;
 
-			// Check what grip the mouse is over
 			switch(CheckMouseGrip())
 			{
-				// Drag main rectangle
 				case Grip.Main:
 					dragoffset = -mousemappos - offset;
 					mode = ModifyMode.Dragging;
@@ -782,27 +683,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					autopanning = true;
 					break;
 
-				// Scale
 				case Grip.SizeH:
-					// The resize vector is a unit vector in the direction of the resize.
-					// We multiply this with the sign of the current size, because the
-					// corners may be reversed when the selection is flipped.
 					resizevector = corners[1] - corners[0];
 					resizevector = resizevector.GetNormal() * Math.Sign(scale.x);
 
-					// Make the resize axis. This is a line with the length and direction
-					// of basesize used to calculate the resize percentage.
 					resizeaxis = new Line2D(corners[0], corners[0] + resizevector * texture.ScaledWidth / Math.Abs(sectorinfo[0].scale.x));
 
-					// Original axis filter
 					resizefilter = new Vector2D(1.0f, 0.0f);
 					
 					mode = ModifyMode.Resizing;
 					break;
 
-				// Scale
 				case Grip.SizeV:
-					// See description above
 					resizevector = corners[2] - corners[1];
 					resizevector = resizevector.GetNormal() * Math.Sign(scale.y);
 					resizeaxis = new Line2D(corners[1], corners[1] + resizevector * texture.ScaledHeight / Math.Abs(sectorinfo[0].scale.y));
@@ -810,7 +702,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					mode = ModifyMode.Resizing;
 					break;
 
-				// Rotate
 				case Grip.RotateRT:
 					rotationoffset = Angle2D.PIHALF;
 					if(Math.Sign(scale.x * sectorinfo[0].scale.x) < 0)
@@ -819,7 +710,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					mode = ModifyMode.Rotating;
 					break;
 
-				// Rotate
 				case Grip.RotateLB:
 					rotationoffset = 0f;
 					if(Math.Sign(scale.y * sectorinfo[0].scale.y) < 0)
@@ -828,20 +718,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					mode = ModifyMode.Rotating;
 					break;
 					
-				// Outside the selection?
 				default:
-					// Accept and be done with it
 					General.Editing.AcceptMode();
 					break;
 			}
 		}
 
-		// When selected button is released
 		protected override void OnSelectEnd()
 		{
 			base.OnSelectEnd();
 
-			// Remove extension line
 			extensionline = new Line2D();
 
 			if(autopanning)
@@ -850,21 +736,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				autopanning = false;
 			}
 
-			// No modifying mode
 			mode = ModifyMode.None;
 
-			// Redraw
 			General.Map.Map.Update();
 			General.Interface.RedrawDisplay();
 		}
 
-		// This redraws the display
 		public override void OnRedrawDisplay()
 		{
 			if(sectorinfo != null) UpdateRectangleComponents();
 			renderer.RedrawSurface();
 
-			// Render lines
 			if(renderer.StartPlotter(true))
 			{
 				renderer.PlotLinedefSet(General.Map.Map.Linedefs);
@@ -872,7 +754,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render things
 			if(renderer.StartThings(true))
 			{
 				renderer.RenderThingSet(General.Map.ThingsFilter.HiddenThings, General.Settings.HiddenThingsAlpha);
@@ -881,12 +762,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				renderer.Finish();
 			}
 
-			// Render overlay
 			if(sectorinfo != null)
 			{
 				if(renderer.StartOverlay(true))
 				{
-					// Rectangle
 					PixelColor rectcolor = General.Colors.Highlight.WithAlpha(RECTANGLE_ALPHA);
 					renderer.RenderGeometry(cornerverts, null, true);
 					if(extensionline.GetLengthSq() > 0.0f)
@@ -896,13 +775,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.RenderLine(corners[2], corners[3], 4, rectcolor, true);
 					renderer.RenderLine(corners[3], corners[0], 4, rectcolor, true);
 
-					// Lines
 					renderer.RenderLine(corners[0], extends[0], 1f, General.Colors.Highlight, true);
 					renderer.RenderLine(corners[0], extends[1], 1f, General.Colors.Highlight, true);
 					renderer.RenderLine(corners[1], corners[2], 0.5f, General.Colors.Highlight, true);
 					renderer.RenderLine(corners[2], corners[3], 0.5f, General.Colors.Highlight, true);
 
-					// Handles
 					renderer.RenderRectangleFilled(rotategrips[0], General.Colors.Background, true);
 					renderer.RenderRectangleFilled(rotategrips[1], General.Colors.Background, true);
 					renderer.RenderRectangle(rotategrips[0], 2f, General.Colors.Indication, true);
@@ -912,7 +789,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					renderer.RenderRectangle(resizegrips[0], 2f, General.Colors.Highlight, true);
 					renderer.RenderRectangle(resizegrips[1], 2f, General.Colors.Highlight, true);
 
-					// Rotate/align point
 					if(showalignoffset)
 						renderer.RenderRectangleFilled(alignrect, General.Colors.Selection, true);
 
@@ -927,33 +803,27 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Actions
 
-		// This clears the selection
 		[BeginAction("clearselection", BaseAction = true)]
 		public void ClearSelection()
 		{
-			// Accept changes
 			General.Editing.AcceptMode();
 			General.Map.Map.ClearAllSelected();
 			General.Interface.RedrawDisplay();
 		}
 
-		// Flip vertically
 		[BeginAction("flipselectionv")]
 		public void FlipVertically()
 		{
 			scale.y = -scale.y;
-			//offset.y -= texture.Height * scale.y; // This doesn't account for rotated textures yet
 
 			UpdateSectors();
 			General.Interface.RedrawDisplay();
 		}
 		
-		// Flip horizontally
 		[BeginAction("flipselectionh")]
 		public void FlipHorizontally()
 		{
 			scale.x = -scale.x;
-			//offset.x += texture.Width * scale.x; // This doesn't account for rotated textures yet
 
 			UpdateSectors();
 			General.Interface.RedrawDisplay();

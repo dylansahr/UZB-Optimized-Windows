@@ -40,27 +40,23 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 			
 			char[] dots = { ':' };
 			char[] brace = { '[' };
 
-			// Continue until at the end of the stream
 			while(SkipWhitespace(true))
 			{
 				string token = ReadToken();
 
 				if(!string.IsNullOrEmpty(token))
 				{
-					// Sound sequence definition
 					if(token.StartsWith(":"))
 					{
 						string val = token.TrimStart(dots);
@@ -70,7 +66,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 							seqencenames.Add(val.ToUpper());
 						}
 					}
-					// Group definition
 					else if(token.StartsWith("["))
 					{
 						string val = token.TrimStart(brace);
@@ -90,14 +85,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 		{
 			List<string> result = new List<string>(sequencegroups.Count + sequences.Count);
 			
-			// Add to the collection
 			sequencegroups.Sort();
 			result.AddRange(sequencegroups);
 
 			sequences.Sort();
 			result.AddRange(sequences);
 
-			// Return the collection
 			return result.ToArray();
 		}
 

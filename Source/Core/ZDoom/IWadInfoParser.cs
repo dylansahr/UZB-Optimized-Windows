@@ -74,7 +74,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return true;
 			}
 
-			// Cannot process?
 			if (!base.Parse(data, clearerrors)) return false;
 
 			while (SkipWhitespace(true))
@@ -122,7 +121,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 			if(token.Length > 0 && IsWhitespace(token[0]))
 			{
-				// Keys actually don't need a value
 				return true;
 			}
 			if(token != "=")
@@ -131,7 +129,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				return false; 
 			}
 
-			// Get all values
 			do
 			{
 				SkipWhitespace(true);
@@ -161,7 +158,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				string key;
 				List<string> values;
 
-				// If we encounter a closing swirly bracke the end of the block is reached
 				if(NextTokenIs("}", false))
 				{
 					iwads.Add(iwad);

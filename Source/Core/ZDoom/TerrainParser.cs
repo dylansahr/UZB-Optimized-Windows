@@ -19,17 +19,14 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 		public override bool Parse(TextResourceData data, bool clearerrors)
 		{
-			//mxd. Already parsed?
 			if(!base.AddTextResource(data))
 			{
 				if(clearerrors) ClearError();
 				return true;
 			}
 
-			// Cannot process?
 			if(!base.Parse(data, clearerrors)) return false;
 
-			// Continue until at the end of the stream
 			bool skipdefinitions = false;
 			while(SkipWhitespace(true))
 			{
@@ -62,7 +59,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 						skipdefinitions = (General.Map.Config.BaseGame != GameType.STRIFE);
 						break;
 
-					case "ifdoom": // TODO: is it even a thing?..
+					case "ifdoom":
 						skipdefinitions = (General.Map.Config.BaseGame != GameType.DOOM);
 						break;
 
@@ -75,12 +72,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 							return false;
 						}
 
-						// Add to collection
 						if(!terrainnames.Contains(token)) terrainnames.Add(token);
 						break;
 
 					case "{":
-						// Skip inner properties
 						do
 						{
 							SkipWhitespace(true);

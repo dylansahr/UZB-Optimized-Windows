@@ -2,15 +2,15 @@
 {
 	partial class DrawGridOptionsPanel
 	{
-		/// <summary> 
-		/// Required designer variable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary> 
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing) 
 		{
 			if(disposing && (components != null)) 
@@ -22,10 +22,10 @@
 
 		#region Component Designer generated code
 
-		/// <summary> 
-		/// Required method for Designer support - do not modify 
-		/// the contents of this method with the code editor.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent() 
 		{
 			this.groupBox1 = new System.Windows.Forms.GroupBox();
@@ -57,9 +57,6 @@
 			this.groupBox2.SuspendLayout();
 			this.groupBox3.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox1.Controls.Add(this.gridlockmode);
@@ -76,9 +73,6 @@
 			this.groupBox1.TabIndex = 9;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = " Number of slices: ";
-			// 
-			// gridlockmode
-			// 
 			this.gridlockmode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.gridlockmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -93,18 +87,12 @@
 			this.gridlockmode.Size = new System.Drawing.Size(76, 21);
 			this.gridlockmode.TabIndex = 16;
 			this.gridlockmode.SelectedIndexChanged += new System.EventHandler(this.gridlockmode_SelectedIndexChanged);
-			// 
-			// label5
-			// 
 			this.label5.AutoSize = true;
 			this.label5.Location = new System.Drawing.Point(17, 80);
 			this.label5.Name = "label5";
 			this.label5.Size = new System.Drawing.Size(95, 13);
 			this.label5.TabIndex = 15;
 			this.label5.Text = "Lock slices to grid:";
-			// 
-			// triangulate
-			// 
 			this.triangulate.AutoSize = true;
 			this.triangulate.Location = new System.Drawing.Point(20, 103);
 			this.triangulate.Name = "triangulate";
@@ -113,9 +101,6 @@
 			this.triangulate.Text = "Triangulate";
 			this.triangulate.UseVisualStyleBackColor = true;
 			this.triangulate.CheckedChanged += new System.EventHandler(this.ValueChanged);
-			// 
-			// reset
-			// 
 			this.reset.Image = global::CodeImp.DoomBuilder.BuilderModes.Properties.Resources.Reset;
 			this.reset.Location = new System.Drawing.Point(140, 22);
 			this.reset.Name = "reset";
@@ -123,43 +108,28 @@
 			this.reset.TabIndex = 10;
 			this.reset.UseVisualStyleBackColor = true;
 			this.reset.Click += new System.EventHandler(this.reset_Click);
-			// 
-			// slicesV
-			// 
 			this.slicesV.Location = new System.Drawing.Point(77, 47);
 			this.slicesV.Name = "slicesV";
 			this.slicesV.Size = new System.Drawing.Size(57, 20);
 			this.slicesV.TabIndex = 12;
 			this.slicesV.ValueChanged += new System.EventHandler(this.ValueChanged);
-			// 
-			// slicesH
-			// 
 			this.slicesH.Location = new System.Drawing.Point(77, 22);
 			this.slicesH.Name = "slicesH";
 			this.slicesH.Size = new System.Drawing.Size(57, 20);
 			this.slicesH.TabIndex = 10;
 			this.slicesH.ValueChanged += new System.EventHandler(this.ValueChanged);
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(29, 49);
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(42, 13);
 			this.label2.TabIndex = 11;
 			this.label2.Text = "Vertical";
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(17, 24);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(54, 13);
 			this.label1.TabIndex = 10;
 			this.label1.Text = "Horizontal";
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox2.Controls.Add(this.interpvmode);
@@ -172,9 +142,6 @@
 			this.groupBox2.TabIndex = 10;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Slices spacing interpolation: ";
-			// 
-			// interpvmode
-			// 
 			this.interpvmode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.interpvmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -185,9 +152,6 @@
 			this.interpvmode.TabIndex = 17;
 			this.interpvmode.SelectedIndexChanged += new System.EventHandler(this.ValueChanged);
 			this.interpvmode.DropDownClosed += new System.EventHandler(this.interpmode_DropDownClosed);
-			// 
-			// interphmode
-			// 
 			this.interphmode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.interphmode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -198,27 +162,18 @@
 			this.interphmode.TabIndex = 11;
 			this.interphmode.SelectedIndexChanged += new System.EventHandler(this.ValueChanged);
 			this.interphmode.DropDownClosed += new System.EventHandler(this.interpmode_DropDownClosed);
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.Location = new System.Drawing.Point(29, 49);
 			this.label3.Name = "label3";
 			this.label3.Size = new System.Drawing.Size(42, 13);
 			this.label3.TabIndex = 16;
 			this.label3.Text = "Vertical";
-			// 
-			// label4
-			// 
 			this.label4.AutoSize = true;
 			this.label4.Location = new System.Drawing.Point(17, 24);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(54, 13);
 			this.label4.TabIndex = 15;
 			this.label4.Text = "Horizontal";
-			// 
-			// groupBox3
-			// 
 			this.groupBox3.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox3.Controls.Add(this.relativeinterpolation);
@@ -230,9 +185,6 @@
 			this.groupBox3.TabIndex = 11;
 			this.groupBox3.TabStop = false;
 			this.groupBox3.Text = "Additional options";
-			// 
-			// relativeinterpolation
-			// 
 			this.relativeinterpolation.AutoSize = true;
 			this.relativeinterpolation.Location = new System.Drawing.Point(20, 70);
 			this.relativeinterpolation.Name = "relativeinterpolation";
@@ -241,9 +193,6 @@
 			this.relativeinterpolation.Text = "Relative interpolation";
 			this.relativeinterpolation.UseVisualStyleBackColor = true;
 			this.relativeinterpolation.CheckedChanged += new System.EventHandler(this.relativeinterpolation_CheckedChanged);
-			// 
-			// showguidelines
-			// 
 			this.showguidelines.AutoSize = true;
 			this.showguidelines.Location = new System.Drawing.Point(20, 47);
 			this.showguidelines.Name = "showguidelines";
@@ -252,9 +201,6 @@
 			this.showguidelines.Text = "Guidelines";
 			this.showguidelines.UseVisualStyleBackColor = true;
 			this.showguidelines.CheckedChanged += new System.EventHandler(this.showguidelines_CheckedChanged);
-			// 
-			// continuousdrawing
-			// 
 			this.continuousdrawing.AutoSize = true;
 			this.continuousdrawing.Location = new System.Drawing.Point(20, 24);
 			this.continuousdrawing.Name = "continuousdrawing";
@@ -263,9 +209,6 @@
 			this.continuousdrawing.Text = "Continuous drawing";
 			this.continuousdrawing.UseVisualStyleBackColor = true;
 			this.continuousdrawing.CheckedChanged += new System.EventHandler(this.continuousdrawing_CheckedChanged);
-			// 
-			// DrawGridOptionsPanel
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.Controls.Add(this.groupBox3);

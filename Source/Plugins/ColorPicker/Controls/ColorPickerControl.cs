@@ -36,7 +36,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 		private bool isInUpdate;
 		private Color startColor;
 
-		//events
 		public event EventHandler<ColorChangedEventArgs> OnColorChanged;
 		public event EventHandler OnOkPressed;
 		public event EventHandler OnCancelPressed;
@@ -58,9 +57,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 
 		private void NudValueChanged(object sender, EventArgs e) 
 		{
-			// If the R, G, or B values change, use this code to update the HSV values and invalidate
-			// the color wheel (so it updates the pointers).
-			// Check the isInUpdate flag to avoid recursive events when you update the NumericUpdownControls.
 			if(!isInUpdate) 
 			{
 				changeType = ChangeStyle.RGB;
@@ -72,8 +68,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 
 		private void SetRGB(ColorHandler.RGB RGB) 
 		{
-			// Update the RGB values on the form, but don't trigger the ValueChanged event of the form. The isInUpdate
-			// variable ensures that the event procedures exit without doing anything.
 			isInUpdate = true;
 			UpdateColorInfo(RGB);
 			isInUpdate = false;
@@ -85,7 +79,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 			btnOK.BackColor = ColorHandler.RGBtoColor(RGB);
 			btnOK.ForeColor = (RGB.Red < 180 && RGB.Green < 180) ? Color.White : Color.Black;
 
-			//update color info
 			switch(cbColorInfo.SelectedItem.ToString()) 
 			{
 				case COLOR_INFO_RGB:
@@ -115,7 +108,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 					break;
 			}
 
-			//dispatch event further
 			EventHandler<ColorChangedEventArgs> handler = OnColorChanged;
 			if(handler != null)
 				handler(this, new ColorChangedEventArgs(RGB, ColorHandler.RGBtoHSV(RGB)));
@@ -129,8 +121,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 
 		private static void RefreshNudValue(NumericUpDown nud, int value) 
 		{
-			// Update the value of the NumericUpDown control, if the value is different than the current value.
-			// Refresh the control, causing an immediate repaint.
 			if(nud.Value != value) 
 			{
 				nud.Value = value;
@@ -154,10 +144,8 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 			UpdateCancelButton(new ColorHandler.RGB(c.R, c.G, c.B));
 		}
 
-		//events
 		private void ColorPickerControl_Load(object sender, EventArgs e) 
 		{
-			// Turn on double-buffering, so the form looks better. 
 			this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
 			this.SetStyle(ControlStyles.UserPaint, true);
 			this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -165,12 +153,9 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 			Rectangle BrightnessRectangle = new Rectangle(pnlBrightness.Location, pnlBrightness.Size);
 			Rectangle ColorRectangle = new Rectangle(pnlColor.Location, pnlColor.Size);
 
-			// Create the new ColorWheel class, indicating the locations of the color wheel itself, the
-			// brightness area, and the position of the selected color.
 			colorWheel = new ColorWheel(ColorRectangle, BrightnessRectangle);
 			colorWheel.ColorChanged += ColorChanged;
 
-			//set initial colors
 			SetCurrentColor(startColor);
 			UpdateCancelButton(RGB);
 		}
@@ -182,7 +167,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 
 		private void OnPaint(object sender, PaintEventArgs e) 
 		{
-			// Depending on the circumstances, force a repaint of the color wheel passing different information.
 			switch(changeType) 
 			{
 				case ChangeStyle.MouseMove:
@@ -230,14 +214,12 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 
 		private void btnOK_Click(object sender, EventArgs e) 
 		{
-			//dispatch event further
 			EventHandler handler = OnOkPressed;
 			if(handler != null) handler(this, e);
 		}
 
 		private void btnCancel_Click(object sender, EventArgs e) 
 		{
-			//dispatch event further
 			EventHandler handler = OnCancelPressed;
 			if(handler != null) handler(this, e);
 		}

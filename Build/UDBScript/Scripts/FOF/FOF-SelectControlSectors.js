@@ -1,4 +1,3 @@
-/// <reference path="../../udbscript.d.ts" />
 
 `#version 5`;
 
@@ -36,18 +35,7 @@ if (elements.length === 0)
 
 UDB.Map.clearAllSelected();
 
-// elements.forEach(element => {
-//     if (element instanceof UDB.Sector) {
-//         element.getTags().forEach(tag => {
-//             const controlLines = UDB.Map.getLinedefs().filter(line =>
-//                 line.args[0] === tag && SRB2ControlSector.isFofLine(line));
 
-//             controlLines.forEach(selectLineSector);
-//         })
-//     } else {
-//         selectLineSector(element);
-//     }
-// });
 
 elements.forEach(element => {
     if (['floor', 'ceiling'].includes(element.type)) {
@@ -62,46 +50,14 @@ elements.forEach(element => {
     }
 });
 
-// /// <reference path="../udbscript.d.ts" />
 
-// `#version 5`;
 
-// `#name Select FOF control sectors`;
 
-// `#description Select the control sectors of the selected sectors or FOF sides`;
 
-// const selectLineSector = (line) => {
-//     if (!SRB2ControlSector.isFofLine(line))
-//         return;
 
-//     const sector = line.front?.sector;
-//     if (!sector)
-//         return;
 
-//     sector.floorSelected = true;
-//     sector.selected = true;
-//     sector.ceilingSelected = true;
-// };
 
-// const elements = [
-//     ...UDB.Map.getSelectedOrHighlightedSectors(),
-//     ...UDB.Map.getSelectedOrHighlightedLinedefs(),
-// ];
 
-// if (elements.length === 0)
-//     UDB.die('No linedefs or sectors selected.');
 
-// UDB.Map.clearAllSelected();
 
-// elements.forEach(element => {
-//     if (element instanceof UDB.Sector) {
-//         element.getTags().forEach(tag => {
-//             const controlLines = UDB.Map.getLinedefs().filter(line =>
-//                 line.args[0] === tag && SRB2ControlSector.isFofLine(line));
 
-//             controlLines.forEach(selectLineSector);
-//         })
-//     } else {
-//         selectLineSector(element);
-//     }
-// });

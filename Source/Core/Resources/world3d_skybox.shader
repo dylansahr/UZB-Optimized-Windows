@@ -4,7 +4,7 @@ uniforms
 	mat4 view;
 	mat4 projection;
 
-	vec4 campos;  //w is set to fade factor (distance, at wich fog color completely overrides pixel color)
+	vec4 campos;
 
 	vec4 highlightcolor;
 

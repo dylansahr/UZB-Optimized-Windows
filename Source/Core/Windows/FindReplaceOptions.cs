@@ -20,7 +20,7 @@
 
 namespace CodeImp.DoomBuilder.Windows
 {
-	public enum FindReplaceSearchMode //mxd
+	public enum FindReplaceSearchMode
 	{
 		CURRENT_FILE,
 		OPENED_TABS_ALL_SCRIPT_TYPES
@@ -32,10 +32,9 @@ namespace CodeImp.DoomBuilder.Windows
 		public bool CaseSensitive;
 		public bool WholeWord;
 		public string ReplaceWith;
-		public FindReplaceSearchMode SearchMode; //mxd
+		public FindReplaceSearchMode SearchMode;
 		public bool WrapAroundDisabled;
 
-		//mxd. Copy constructor
 		public FindReplaceOptions(FindReplaceOptions other)
 		{
 			FindText = other.FindText;

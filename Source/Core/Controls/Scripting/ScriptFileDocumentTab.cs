@@ -49,29 +49,24 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
 		public ScriptFileDocumentTab(ScriptEditorPanel panel, ScriptConfiguration config) : base(panel, config)
 		{
 			string ext = "";
 			
-			// Initialize
 			this.filepathname = "";
-			tabtype = ScriptDocumentTabType.FILE; //mxd
+			tabtype = ScriptDocumentTabType.FILE;
 			if(config.Extensions.Length > 0) ext = "." + config.Extensions[0];
 			SetTitle("Untitled" + ext);
 			editor.ClearUndoRedo();
 		}
 
-		//mxd. Replace constructor
 		internal ScriptFileDocumentTab(ScriptResourceDocumentTab sourcetab)
 			: base(sourcetab.Panel, sourcetab.Config)
 		{
-			// Set text and view settings
 			tabtype = ScriptDocumentTabType.FILE;
 			editor.Scintilla.Text = sourcetab.Editor.Scintilla.Text;
 			SetViewSettings(sourcetab.GetViewSettings());
 
-			// Set title
 			SetTitle(sourcetab.Filename);
 		}
 		
@@ -79,56 +74,43 @@ namespace CodeImp.DoomBuilder.Controls
 		
 		#region ================== Methods
 		
-		// This compiles the script file
 		public override void Compile()
 		{
-			//mxd. Compile
 			List<CompilerError> errors = new List<CompilerError>();
 			if(DirectoryReader.CompileScriptLump(filepathname, config, errors))
 			{
-				//mxd. Update script navigator
 				errors.AddRange(UpdateNavigator());
 			}
 
-			// Feed errors to panel
 			panel.ShowErrors(errors, false);
 		}
 
-		// This checks if a script error applies to this script
 		public override bool VerifyErrorForScript(CompilerError e)
 		{
 			return (string.Compare(e.filename, filepathname, true) == 0);
 		}
 		
-		// This saves the document (used for both explicit and implicit)
-		// Return true when successfully saved
 		public override bool Save()
 		{
-            // [ZZ] remove trailing whitespace
             RemoveTrailingWhitespace();
 
             try
 			{
-				// Write the file
 				File.WriteAllBytes(filepathname, editor.GetText());
 			}
 			catch(Exception e)
 			{
-				// Failed
 				General.ErrorLogger.Add(ErrorType.Error, "Cannot open file \"" + filepathname + "\" for writing. Make sure the path exists and that the file is not in use by another application.");
 				General.WriteLogLine(e.GetType().Name + ": " + e.Message);
 				General.ShowErrorMessage("Unable to open file \"" + filepathname + "\" for writing. Make sure the path exists and that the file is not in use by another application.", MessageBoxButtons.OK);
 				return false;
 			}
 			
-			// Done
-			editor.SetSavePoint(); //mxd
-			UpdateTitle(); //mxd
+			editor.SetSavePoint();
+			UpdateTitle();
 			return true;
 		}
 		
-		// This saves the document to a new file
-		// Return true when successfully saved
 		public override bool SaveAs(string filename)
 		{
 			string oldfilename = filepathname;
@@ -145,34 +127,29 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 		
-		// This opens a file and returns true when successful
 		public bool Open(string filepathname)
 		{
 			try
 			{
-				// Read the file
-				editor.Text = File.ReadAllText(filepathname); //mxd
+				editor.Text = File.ReadAllText(filepathname);
 			}
 			catch(Exception e)
 			{
-				// Failed
 				General.ErrorLogger.Add(ErrorType.Error, "Cannot open file \"" + filepathname + "\" for reading. Make sure the path exists and that the file is not in use by another application.");
 				General.WriteLogLine(e.GetType().Name + ": " + e.Message);
 				General.ShowErrorMessage("Unable to open file \"" + filepathname + "\" for reading. Make sure the path exists and that the file is not in use by another application.", MessageBoxButtons.OK);
 				return false;
 			}
 			
-			// Setup
 			this.filepathname = filepathname;
 			editor.ClearUndoRedo();
 			SetTitle(Path.GetFileName(filepathname));
-			this.ToolTipText = filepathname; //mxd
-			panel.ShowErrors(UpdateNavigator(), true); //mxd
+			this.ToolTipText = filepathname;
+			panel.ShowErrors(UpdateNavigator(), true);
 
 			return true;
 		}
 
-		// This changes the script configurations
 		public override void ChangeScriptConfig(ScriptConfiguration newconfig)
 		{
 			if(filepathname.Length == 0)
@@ -182,10 +159,9 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 			else
 			{
-				UpdateTitle(); //mxd
+				UpdateTitle();
 			}
 
-			//mxd
 			base.ChangeScriptConfig(newconfig);
 		}
 		

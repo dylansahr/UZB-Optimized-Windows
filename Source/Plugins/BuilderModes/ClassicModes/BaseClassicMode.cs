@@ -34,8 +34,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 	{
 		#region ================== Variables
 
-		protected bool paintselectpressed; //mxd
-		protected bool marqueSelectionIncludesThings; //mxd
+		protected bool paintselectpressed;
+		protected bool marqueSelectionIncludesThings;
 		
 		#endregion
 
@@ -45,24 +45,17 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		protected BaseClassicMode()
 		{
-			// Initialize
 
-			// We have no destructor
 			GC.SuppressFinalize(this);
 		}
 
-		// Disposer
 		public override void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
 
-				// Done
 				base.Dispose();
 			}
 		}
@@ -79,33 +72,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.RefreshInfo();
 		}
 
-		// This occurs when the user presses Copy. All selected geometry must be marked for copying!
 		public override bool OnCopyBegin()
 		{
 			General.Map.Map.MarkAllSelectedGeometry(true, false, true, true, false);
 
-			// Return true when anything is selected so that the copy continues
-			// We only have to check vertices for the geometry, because without selected
-			// vertices, no complete structure can exist.
 			return (General.Map.Map.GetMarkedVertices(true).Count > 0) ||
 				   (General.Map.Map.GetMarkedThings(true).Count > 0);
 		}
 		
-		// This is called when pasting begins
 		public override bool OnPasteBegin(PasteOptions options)
 		{
-			// These modes support pasting
 			return true;
 		}
 		
-		// This is called when something was pasted.
 		public override void OnPasteEnd(PasteOptions options)
 		{
 			General.Map.Map.ClearAllSelected();
 			General.Map.Map.SelectMarkedGeometry(true, true);
-			General.Map.Renderer2D.UpdateExtraFloorFlag(); //mxd
+			General.Map.Renderer2D.UpdateExtraFloorFlag();
 			
-			// Switch to EditSelectionMode
 			EditSelectionMode editmode = new EditSelectionMode();
 			editmode.Pasting = true;
 			editmode.UpdateSlopes = false;
@@ -113,7 +98,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Editing.ChangeMode(editmode);
 		}
 
-		// Double-clicking
 		public override void OnMouseDoubleClick(MouseEventArgs e)
 		{
 			base.OnMouseDoubleClick(e);
@@ -125,7 +109,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(e.Button == MouseButtons.XButton1) k = (int)Keys.XButton1;
 			if(e.Button == MouseButtons.XButton2) k = (int)Keys.XButton2;
 			
-			// Double select-click? Make that the same as single edit-click
 			if(General.Actions.GetActionByName("builder_classicselect").KeyMatches(k))
 			{
 				Actions.Action a = General.Actions.GetActionByName("builder_classicedit");
@@ -133,14 +116,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		protected override void OnUpdateMultiSelection() 
 		{
 			base.OnUpdateMultiSelection();
 			marqueSelectionIncludesThings = General.Interface.AltState;
 		}
 
-		//mxd
 		protected override MarqueSelectionMode GetMultiSelectionMode()
 		{
 			if(General.Interface.CtrlState && General.Interface.ShiftState)
@@ -155,14 +136,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return MarqueSelectionMode.SELECT;
 		}
 
-		//mxd
 		public override void OnMapTestEnd(bool testFromCurrentPosition) 
 		{
 			base.OnMapTestEnd(testFromCurrentPosition);
-			General.Interface.RedrawDisplay(); // Redraw display to hide changes :)
+			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		protected void PlaceThingsAtPositions(List<Vector2D> positions) 
 		{
 			if(positions.Count < 1) 
@@ -174,7 +153,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Map.UndoRedo.CreateUndo("Place " + (positions.Count > 1 ? "things" : "thing"));
 			List<Thing> things = new List<Thing>();
 
-			// Create things
 			foreach(Vector2D pos in positions) 
 			{
 				Thing t = General.Map.Map.CreateThing();
@@ -184,12 +162,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					t.Move(pos);
 					t.UpdateConfiguration();
 					t.Selected = true;
-					t.SnapToAccuracy(); // Snap to map format accuracy
+					t.SnapToAccuracy();
 					things.Add(t);
 				}
 			}
 
-			//Operation failed?..
 			if(things.Count < 1) 
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "This action requires selection of some description!");
@@ -197,7 +174,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				return;
 			}
 
-			//Show realtime thing edit dialog
 			General.Interface.OnEditFormValuesChanged += thingEditForm_OnValuesChanged;
 			if(General.Interface.ShowEditThings(things) == DialogResult.Cancel) 
 			{
@@ -210,22 +186,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			General.Interface.OnEditFormValuesChanged -= thingEditForm_OnValuesChanged;
 		}
 
-		//mxd
 		protected static void DeleteThings(ICollection<Thing> things)
 		{
 			if(things.Count == 0) return;
 
-			General.Map.Map.BeginAddRemove(); //mxd
+			General.Map.Map.BeginAddRemove();
 
-			// Dispose selected things
 			foreach(Thing t in things)
 			{
-				//mxd. Do some path reconnecting shenanigans...
 				ThingTypeInfo info = General.Map.Data.GetThingInfo(t.Type);
 				string targetclass = string.Empty;
 				int targetarg = -1;
 
-				// Thing type can be changed in MAPINFO DoomEdNums block...
 				switch(info.ClassName.ToLowerInvariant())
 				{
 					case "interpolationpoint":
@@ -245,10 +217,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						break;
 				}
 
-				// Try to reconnect path...
 				if(!string.IsNullOrEmpty(targetclass) && targetarg > -1)
 				{
-					General.Map.Map.EndAddRemove(); // We'll need to unlock the things array...
+					General.Map.Map.EndAddRemove();
 
 					foreach(Thing other in General.Map.Map.Things)
 					{
@@ -257,36 +228,32 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						info = General.Map.Data.GetThingInfo(other.Type);
 						if(info.ClassName.ToLowerInvariant() == targetclass && other.Args[targetarg] == t.Tag)
 						{
-							other.Move(other.Position); //hacky way to call BeforePropsChange()...
+							other.Move(other.Position);
 							other.Args[targetarg] = t.Args[targetarg];
 							break;
 						}
 					}
 
-					General.Map.Map.BeginAddRemove(); // We'll need to lock it again...
+					General.Map.Map.BeginAddRemove();
 				}
 
-				// Get rid of the thing
 				t.Dispose();
 			}
 
-			General.Map.Map.EndAddRemove(); //mxd
+			General.Map.Map.EndAddRemove();
 		}
 
-		public virtual void OnViewSelectionNumbersChanged(bool enabled) { } //mxd
-		public virtual void OnViewSelectionEffectsChanged(bool enabled) { } //mxd
+		public virtual void OnViewSelectionNumbersChanged(bool enabled) { }
+		public virtual void OnViewSelectionEffectsChanged(bool enabled) { }
 		
 		#endregion
 
 		#region ================== Events (mxd)
 
-		//mxd
 		private void thingEditForm_OnValuesChanged(object sender, EventArgs e) 
 		{
-			// Update things filter
 			General.Map.ThingsFilter.Update();
 
-			// Update entire display
 			General.Interface.RedrawDisplay();
 		}
 
@@ -299,15 +266,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			Thing thingfound = null;
 			
-			// Not during volatile mode
 			if(this.Attributes.Volatile) return;
 			
-			// Mouse must be inside window
 			if(!mouseinside) return;
 			
 			General.Interface.DisplayStatus(StatusType.Action, "Placed Visual Mode camera start thing.");
 			
-			// Go for all things
 			List<Thing> things = new List<Thing>(General.Map.Map.Things);
 			foreach(Thing t in things)
 			{
@@ -315,22 +279,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					if(thingfound == null)
 					{
-						// Move this thing
 						t.Move(mousemappos);
 						thingfound = t;
 					}
 					else
 					{
-						// One was already found and moved, delete this one
 						t.Dispose();
 					}
 				}
 			}
 			
-			// No thing found?
 			if(thingfound == null)
 			{
-				// Make a new one
 				Thing t = General.Map.Map.CreateThing();
 				if(t != null)
 				{
@@ -344,7 +304,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(thingfound != null)
 			{
-				// Make sure that the found thing is between ceiling and floor
 				thingfound.DetermineSector();
 				if(thingfound.Position.z < 0.0f) thingfound.Move(thingfound.Position.x, thingfound.Position.y, 0.0f);
 				if(thingfound.Sector != null)
@@ -355,28 +314,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Update Visual Mode camera
 			General.Map.VisualCamera.PositionAtThing();
 			
-			// Redraw display to show changes
 			General.Interface.RedrawDisplay();
 		}
 
-		//mxd
 		[BeginAction("classicpaintselect")]
 		protected virtual void OnPaintSelectBegin() 
 		{
 			paintselectpressed = true;
 		}
 
-		//mxd
 		[EndAction("classicpaintselect")]
 		protected virtual void OnPaintSelectEnd() 
 		{
 			paintselectpressed = false;
 		}
 
-		//mxd
 		[BeginAction("syncedthingedit")]
 		public void ToggleSyncronizedThingsEdit()
 		{
@@ -385,7 +339,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				"Things editing is SYNCRONIZED" :
 				"Things editing is not syncronized"));
 
-			// Update interface
 			BuilderPlug.Me.MenusForm.SyncronizeThingEditButton.Checked = BuilderPlug.Me.SyncronizeThingEdit;
 			BuilderPlug.Me.MenusForm.SyncronizeThingEditLinedefsItem.Checked = BuilderPlug.Me.SyncronizeThingEdit;
 			BuilderPlug.Me.MenusForm.SyncronizeThingEditSectorsItem.Checked = BuilderPlug.Me.SyncronizeThingEdit;

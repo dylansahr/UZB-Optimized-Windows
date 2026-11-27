@@ -33,7 +33,6 @@ namespace CodeImp.DoomBuilder.Windows
 {
 	internal partial class OpenMapOptionsForm : DelayedForm
 	{
-		// Variables
 		private Configuration mapsettings;
 		private MapOptions options;
 		private MapFile mapsource;
@@ -46,24 +45,28 @@ namespace CodeImp.DoomBuilder.Windows
 		private static readonly Regex episodemapregex = new Regex("^E[1-9]M[1-9]$");
 		private static readonly Regex noepisodemapregex = new Regex("^MAP[0-9][0-9]$");
 		private readonly int initialformheight;
+		private bool settingsloaded;
 
-		// Properties
-		//public string FilePathName { get { return filepathname; } }
 		public MapOptions Options { get { return options; } }
 
-		// Choosing a map only needs the lump directory and settings, without open WAD handles.
 		private sealed class MapFile
 		{
 			internal readonly List<string> LumpNames = new List<string>();
 			internal readonly bool IsIWAD;
 			internal readonly Configuration Settings;
+			internal readonly string SingleMapName;
 
-			internal MapFile(string path, string settingsfile = null)
+			internal MapFile(string path, string settingsfile = null, bool findSingleMap = false)
 			{
 				using(var wad = new WAD(path, true))
 				{
 					IsIWAD = wad.IsIWAD;
 					foreach(Lump lump in wad.Lumps) LumpNames.Add(lump.Name);
+					if(findSingleMap)
+					{
+						var maps = BatchNodebuildEngine.DiscoverMapRanges(wad, requireSafeNames: false);
+						if(maps.Count == 1) SingleMapName = maps[0].Name;
+					}
 				}
 				string dbsfile = settingsfile ?? Path.ChangeExtension(path, ".dbs");
 				if(File.Exists(dbsfile))
@@ -73,21 +76,19 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Constructor
 		public OpenMapOptionsForm(string filepathname) : this(filepathname, null) { }
 
-		// Constructor
 		public OpenMapOptionsForm(string filepathname, MapOptions options)
 		{
-			// Initialize
 			InitializeComponent();
 			this.initialformheight = Height;
 			General.ApplyMonoListViewFix(mapslist);
+			mapslist.MouseClick += mapslist_MouseClick;
 			this.Text = "Open Map from " + Path.GetFileName(filepathname);
 			this.filepathname = filepathname;
 			this.options = options;
 			this.initialoptions = options;
-			datalocations.StartPath = filepathname; //mxd
+			datalocations.StartPath = filepathname;
 			datalocations.IsMapControl = true;
 		}
 
@@ -98,16 +99,30 @@ namespace CodeImp.DoomBuilder.Windows
 			return new GameConfiguration((config.SelectedItem as ConfigurationInfo).Configuration);
 		}
 
-		// This loads the settings and attempt to find a suitable config
+		internal bool TryChooseMap(IWin32Window owner)
+		{
+			return TryAcceptSingleMap() || (!IsDisposed && DialogResult != DialogResult.Cancel
+				&& ShowDialog(owner) == DialogResult.OK);
+		}
+
+		private bool TryAcceptSingleMap()
+		{
+			if(!General.Settings.OpenMapsDirectly || initialoptions != null) return false;
+
+			_ = mapslist.Handle;
+			PrepareSettings();
+			if(IsDisposed || DialogResult == DialogResult.Cancel || mapslist.Items.Count != 1) return false;
+
+			bool singlemap = packagemaps != null ? packagemaps.Count == 1
+				: string.Equals(mapslist.Items[0].Text, mapsource.SingleMapName, StringComparison.OrdinalIgnoreCase);
+			return singlemap && TrySetOptions(false);
+		}
+
 		private void LoadSettings()
 		{
 			string gameconfig;
 			int index;
-			
-			// Busy
-			Cursor.Current = Cursors.WaitCursor;
 
-			// Check if the file exists
 			if(!File.Exists(filepathname))
 			{
 				MessageBox.Show(this, "Could not open the map file: The file does not exist.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -120,8 +135,6 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				if(MapPackageSession.IsPackage(filepathname))
 				{
-					// Inspect each WAD while it is already extracted for discovery, then cache
-					// its directory so changing configurations never decompresses it again.
 					packagemaps = BatchNodebuildPackage.ReadMaps(filepathname, (entry, path) =>
 						packagesources.Add(entry, new MapFile(path, MapPackageSession.GetSettingsPath(filepathname, entry))));
 					if(packagemaps.Count == 0)
@@ -143,7 +156,8 @@ namespace CodeImp.DoomBuilder.Windows
 					mapslist.Columns[0].Width = 85 * DeviceDpi / 96;
 					mapslist.Columns.Add("WAD inside PK3", mapslist.ClientSize.Width - mapslist.Columns[0].Width - 22 * DeviceDpi / 96);
 				}
-				else mapsource = new MapFile(filepathname);
+				else mapsource = new MapFile(filepathname,
+					findSingleMap: General.Settings.OpenMapsDirectly && initialoptions == null);
 				mapsettings = mapsource.Settings;
 			}
 			catch(Exception ex)
@@ -154,7 +168,6 @@ namespace CodeImp.DoomBuilder.Windows
 				return;
 			}
 
-			// Check strict patches box, check what game configuration is preferred
 			if(options != null) 
 			{
 				strictpatches.Checked = options.StrictPatches;
@@ -166,117 +179,82 @@ namespace CodeImp.DoomBuilder.Windows
 				gameconfig = mapsettings.ReadSetting("gameconfig", "");
 			}
 
-			//mxd. Fill script compilers list
 			foreach(KeyValuePair<string, ScriptConfiguration> group in General.CompiledScriptConfigs) 
 			{
 				scriptcompiler.Items.Add(group.Value);
 			}
 
-			// Go for all configurations
 			foreach(ConfigurationInfo info in General.Configs)
 			{
-				// Add config name to list
 				index = config.Items.Add(info);
 
-				// Select this item
 				if(info.Filename == gameconfig) config.SelectedIndex = index;
 			}
 
-			// Still no configuration selected?
 			if(config.SelectedIndex == -1) 
 			{
-				//mxd. Then go for all ENABLED configurations with resources to find a suitable one
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					// Check if a resource location is set for this configuration, if so, match the wad against this configuration
 					if(info.Enabled && info.Resources.Count > 0 && MatchConfiguration(info.Configuration))
 					{
-						//mxd. Already added?
 						index = config.Items.IndexOf(info);
 
-						// Select or add and select this item
 						config.SelectedIndex = (index != -1 ? index : config.Items.Add(info)); 
 						break;
 					}
 				}
 			}
 
-			//mxd. Still no configuration selected?
 			if(config.SelectedIndex == -1)
 			{
-				// Then go for all DISABLED configurations with resources to find a suitable one
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					// Check if a resource location is set for this configuration, if so, match the wad against this configuration
 					if(!info.Enabled && info.Resources.Count > 0 && MatchConfiguration(info.Configuration))
 					{
-						//mxd. Already added?
 						index = config.Items.IndexOf(info);
 
-						// Select or add and select this item
 						config.SelectedIndex = (index != -1 ? index : config.Items.Add(info));
 						break;
 					}
 				}
 			}
 
-			//mxd. Still no configuration selected?
 			if(config.SelectedIndex == -1)
 			{
-				//mxd. Then go for all ENABLED configurations without resources to find a suitable one
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					// Check if a resource location is not set for this configuration, if so, match the wad against this configuration
 					if(info.Enabled && info.Resources.Count == 0 && MatchConfiguration(info.Configuration))
 					{
-						//mxd. Already added?
 						index = config.Items.IndexOf(info);
 
-						// Select or add and select this item
 						config.SelectedIndex = (index != -1 ? index : config.Items.Add(info));
 						break;
 					}
 				}
 			}
 
-			//mxd. Still no configuration selected?
 			if(config.SelectedIndex == -1)
 			{
-				// Then go for all DISABLED configurations without resources to find a suitable one
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					// Check if a resource location is not set for this configuration, if so, match the wad against this configuration
 					if(!info.Enabled && info.Resources.Count == 0 && MatchConfiguration(info.Configuration))
 					{
-						//mxd. Already added?
 						index = config.Items.IndexOf(info);
 
-						// Select or add and select this item
 						config.SelectedIndex = (index != -1 ? index : config.Items.Add(info));
 						break;
 					}
 				}
 			}
 
-            //mxd. Bail out if still no dice...
             if (config.SelectedIndex == -1 || mapslist.Items.Count == 0)
 			{
 				General.ShowWarningMessage("Unable to find maps using any game configuration.\nDoes this file contain any editable maps?", MessageBoxButtons.OK);
 				cancel_Click(this, EventArgs.Empty);
 			}
-			else
-			{
-				// Show the window
-				this.Opacity = 1;
-				datalocations.GameConfiguration = GetGameConfiguration();
-			}
-
-			// Done
-			Cursor.Current = Cursors.Default;
+			else datalocations.GameConfiguration = GetGameConfiguration();
 		}
 		
-		// mxd. This matches a WAD file with the specified game configuration
-		// by checking if the specific lumps are detected
 		private bool MatchConfiguration(Configuration cfg)
 		{
 			if(packagemaps == null) return MatchConfiguration(cfg, mapsource.LumpNames);
@@ -290,54 +268,42 @@ namespace CodeImp.DoomBuilder.Windows
 			string mapnameformat = cfg.ReadSetting("mapnameformat", "");
 			int lumpsrequired = 0;
 
-			// Get the map lump names
 			IDictionary maplumpnames = cfg.ReadSetting("maplumpnames", new Hashtable());
 
-			// Count how many required lumps we have to find
 			foreach(DictionaryEntry ml in maplumpnames) 
 			{
-				// Ignore the map header (it will not be found because the name is different)
 				if(ml.Key.ToString() != MapManager.CONFIG_MAP_HEADER) 
 				{
-					// Read lump setting and count it
 					if(cfg.ReadSetting("maplumpnames." + ml.Key + ".required", false))
 						lumpsrequired++;
 				}
 			}
 
-			// Go for all the lumps in the wad
 			for(int scanindex = 0; scanindex < (lumpnames.Count - 1); scanindex++)
 			{
 				if(MapNameFormatMismatch(mapnameformat, lumpnames[scanindex])) return false;
 
-				// Make sure this lump is not part of the map.
 				if(!maplumpnames.Contains(lumpnames[scanindex]))
 				{
-					// Reset check
 					int lumpsfound = 0;
 					int checkoffset = 1;
 
-					// Continue while still within bounds and lumps are still recognized
 					while(((scanindex + checkoffset) < lumpnames.Count) &&
 						  maplumpnames.Contains(lumpnames[scanindex + checkoffset]))
 					{
 						string lumpname = lumpnames[scanindex + checkoffset];
-						//mxd. Lump cannot present in current map format, fail this check
 						if(cfg.ReadSetting("maplumpnames." + lumpname + ".forbidden", false)) 
 						{
 							lumpsfound = -1;
 							break;
 						}
 
-						// Count the lump when it is marked as required
 						if(cfg.ReadSetting("maplumpnames." + lumpname + ".required", false))
 							lumpsfound++;
 
-						// Check the next lump
 						checkoffset++;
 					}
 
-					// Map found? Let's call it a day :)
 					if(lumpsfound >= lumpsrequired) return true;
 				}
 			}
@@ -345,7 +311,6 @@ namespace CodeImp.DoomBuilder.Windows
 			return false;
 		}
 
-		// Determine if the given map lump name is not accepted by the given game configuration setting.
 		private static bool MapNameFormatMismatch(string mapnameformat, string lumpname)
         {
 			return (
@@ -355,13 +320,10 @@ namespace CodeImp.DoomBuilder.Windows
 			);
 		}
 
-		// Configuration is selected
 		private void config_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			//
 			datalocations.GameConfiguration = GetGameConfiguration();
 
-			// Anything selected?
 			if(config.SelectedIndex < 0) return;
 
 			string selectedname = (mapslist.SelectedItems.Count > 0 ? mapslist.SelectedItems[0].Text : options != null ? options.CurrentName : "");
@@ -428,53 +390,41 @@ namespace CodeImp.DoomBuilder.Windows
 		private static List<string> FindMapNames(Configuration cfg, List<string> lumpnames)
 		{
 			var mapnames = new List<string>();
-			// Get the map lump names
 			IDictionary maplumpnames = cfg.ReadSetting("maplumpnames", new Hashtable());
 
-			// Count how many required lumps we have to find
 			int lumpsrequired = 0;
 			foreach(DictionaryEntry ml in maplumpnames) 
 			{
-				// Ignore the map header (it will not be found because the name is different)
 				if(ml.Key.ToString() != MapManager.CONFIG_MAP_HEADER) 
 				{
-					// Read lump setting and count it
 					if(cfg.ReadSetting("maplumpnames." + ml.Key + ".required", false))
 						lumpsrequired++;
 				}
 			}
 
-			// Go for all the lumps in the wad
 			for(int scanindex = 0; scanindex < (lumpnames.Count - 1); scanindex++)
 			{
-				// Make sure this lump is not part of the map.
 				if(!maplumpnames.Contains(lumpnames[scanindex]))
 				{
-					// Reset check
 					int lumpsfound = 0;
 					int checkoffset = 1;
 
-					// Continue while still within bounds and lumps are still recognized
 					while(((scanindex + checkoffset) < lumpnames.Count) &&
 						  maplumpnames.Contains(lumpnames[scanindex + checkoffset]))
 					{
 						string lumpname = lumpnames[scanindex + checkoffset];
-						//mxd. Lump cannot present in current map format, fail this check
 						if(cfg.ReadSetting("maplumpnames." + lumpname + ".forbidden", false)) 
 						{
 							lumpsfound = -1;
 							break;
 						}
 
-						// Count the lump when it is marked as required
 						if(cfg.ReadSetting("maplumpnames." + lumpname + ".required", false))
 							lumpsfound++;
 
-						// Check the next lump
 						checkoffset++;
 					}
 
-                    // Map found? Then add it to the list
                     string mapname = lumpnames[scanindex];
 					if ((lumpsfound >= lumpsrequired) && !mapnames.Contains(mapname))
 						mapnames.Add(mapname);
@@ -484,76 +434,48 @@ namespace CodeImp.DoomBuilder.Windows
 			return mapnames;
 		}
 		
-		// OK clicked
 		private void apply_Click(object sender, EventArgs e)
 		{
-			// Configuration selected?
-			if(config.SelectedIndex == -1)
-			{
-				// Select a configuration!
-				MessageBox.Show(this, "Please select a game configuration to use for editing your map.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				config.Focus();
-				return;
-			}
+			if(!TrySetOptions(true)) return;
+			this.DialogResult = DialogResult.OK;
+			this.Close();
+		}
 
-			//mxd. Script configuration selected?
+		private bool TrySetOptions(bool interactive)
+		{
+			if(config.SelectedIndex == -1)
+				return RejectMapOptions("Please select a game configuration to use for editing your map.", config, interactive);
+
 			if(scriptcompiler.Enabled && scriptcompiler.SelectedIndex == -1)
-			{
-				// Select a configuration!
-				MessageBox.Show(this, "Please select a script type to use for editing your map.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				scriptcompiler.Focus();
-				return;
-			}
+				return RejectMapOptions("Please select a script type to use for editing your map.", scriptcompiler, interactive);
 			
-			// Collect information
-			ConfigurationInfo configinfo = (config.SelectedItem as ConfigurationInfo); //mxd
+			ConfigurationInfo configinfo = (config.SelectedItem as ConfigurationInfo);
 			DataLocationList locations = datalocations.GetResources();
 
-			// Resources are valid? (mxd)
 			if(!datalocations.ResourcesAreValid())
-			{
-				MessageBox.Show(this, "Cannot open map: at least one resource doesn't exist!", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				datalocations.Focus();
-				return;
-			}
+				return RejectMapOptions("Cannot open map: at least one resource doesn't exist!", datalocations, interactive);
 			
-			// No map selected?
 			if(mapslist.SelectedItems.Count == 0)
-			{
-				// Choose a map!
-				MessageBox.Show(this, "Please select a map to load for editing.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				mapslist.Focus();
-				return;
-			}
+				return RejectMapOptions("Please select a map to load for editing.", mapslist, interactive);
 
-			//mxd. We cant't deal with this... We just can't... 
-			if(!configinfo.ValidateMapName(mapslist.SelectedItems[0].Text.ToUpperInvariant()))
-			{
-				// Choose a different map!
-				MessageBox.Show(this, "Selected map name conflicts with a lump name defined for current map format.\nPlease rename the map and try again.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				mapslist.Focus();
-				return;
-			}
+			string mapname = mapslist.SelectedItems[0].Text;
+			if(!configinfo.ValidateMapName(mapname.ToUpperInvariant()))
+				return RejectMapOptions("Selected map name conflicts with a lump name defined for current map format.\nPlease rename the map and try again.", mapslist, interactive);
 			
-			// Check if we should warn the user for missing resources
 			if((!mapsource.IsIWAD) && (locations.Count == 0) && (configinfo.Resources.Count == 0))
 			{
-				if(MessageBox.Show(this, "You are about to load a map without selecting any resources. Textures, flats and " +
+				if(!interactive || MessageBox.Show(this, "You are about to load a map without selecting any resources. Textures, flats and " +
 										 "sprites may not be shown correctly or may not show up at all. Do you want to continue?", Application.ProductName,
 										 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.No)
-				{
-					return;
-				}
+					return false;
 			}
 			
-			// Apply changes
 			options.ClearResources();
 			options.ConfigFile = configinfo.Filename;
-			options.CurrentName = mapslist.SelectedItems[0].Text;
+			options.CurrentName = mapname;
 			options.StrictPatches = strictpatches.Checked;
 			options.CopyResources(locations);
 
-			//mxd. Store script compiler
 			if(scriptcompiler.Enabled) 
 			{
 				ScriptConfiguration scriptcfg = scriptcompiler.SelectedItem as ScriptConfiguration;
@@ -567,82 +489,92 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//mxd. Use long texture names?
 			if(longtexturenames.Enabled) options.UseLongTextureNames = longtexturenames.Checked;
 
-			// Hide window
-			this.DialogResult = DialogResult.OK;
-			this.Close();
+			return true;
+		}
+
+		private bool RejectMapOptions(string message, Control control, bool interactive)
+		{
+			if(interactive)
+			{
+				MessageBox.Show(this, message, Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				control.Focus();
+			}
+			return false;
 		}
 		
-		// Cancel clicked
 		private void cancel_Click(object sender, EventArgs e)
 		{
-			// Just hide window
 			this.DialogResult = DialogResult.Cancel;
 			this.Close();
 		}
 
-		// Window is shown
 		private void OpenMapOptionsForm_Shown(object sender, EventArgs e)
 		{
-			// Update window
 			this.Update();
-			
-			// Load settings
-			LoadSettings();
+			PrepareSettings();
+			if(!IsDisposed && DialogResult != DialogResult.Cancel) this.Opacity = 1;
+		}
 
-			// Show
-			if (options != null)
+		private void PrepareSettings()
+		{
+			if(settingsloaded) return;
+			settingsloaded = true;
+
+			Cursor previouscursor = Cursor.Current;
+			Cursor.Current = Cursors.WaitCursor;
+			try
 			{
+				LoadSettings();
+				if(IsDisposed || DialogResult == DialogResult.Cancel || options == null) return;
+
 				if(initialoptions != null && packagemaps != null)
 					foreach(DataLocation location in initialoptions.Resources)
 						if(!options.Resources.Contains(location)) options.Resources.Add(location);
 				datalocations.EditResourceLocationList(options.Resources);
 			}
+			finally { Cursor.Current = previouscursor; }
 		}
 
-		// Map name doubleclicked
+		private void mapslist_MouseClick(object sender, MouseEventArgs e)
+		{
+			if(packagemaps == null || !General.Settings.OpenMapsDirectly || e.Button != MouseButtons.Left) return;
+
+			ListViewItem item = mapslist.GetItemAt(e.X, e.Y);
+			if(item != null && item.Selected) apply.PerformClick();
+		}
+
 		private void mapslist_DoubleClick(object sender, EventArgs e)
 		{
-			// Click OK
 			if(mapslist.SelectedItems.Count > 0) apply.PerformClick();
 		}
 
-		// Map name selected
 		private void mapslist_ItemSelectionChanged(object sender, ListViewItemSelectionChangedEventArgs e)
 		{
-			//
 			datalocations.GameConfiguration = GetGameConfiguration();
 
-			if (!e.IsSelected) return; //mxd. Don't want to trigger this twice
+			if (!e.IsSelected) return;
 			
 			DataLocationList locations;
 			DataLocationList listedlocations;
-			string scriptconfig = string.Empty; //mxd
+			string scriptconfig = string.Empty;
 			
-			// Map previously selected?
 			if(!string.IsNullOrEmpty(selectedmapname))
 			{
-				// Get locations from previous selected map settings
 				locations = new DataLocationList(mapsettings, "maps." + selectedmapname + ".resources");
 				listedlocations = datalocations.GetResources();
 				
-				// Remove data locations that this map has in its config
 				foreach(DataLocation dl in locations)
 					listedlocations.Remove(dl);
 
-				// Set new data locations
 				datalocations.EditResourceLocationList(listedlocations);
 
-				// Done
 				selectedmapname = null;
 			}
 			
-			// Anything selected?
 			if(mapslist.SelectedItems.Count > 0)
 			{
-				// Get the map name
 				selectedmapname = mapslist.SelectedItems[0].Text;
 				var packagedmap = mapslist.SelectedItems[0].Tag as BatchNodebuildMap;
 				if(packagedmap != null)
@@ -654,11 +586,9 @@ namespace CodeImp.DoomBuilder.Windows
 				options = new MapOptions(mapsettings, selectedmapname, longtexturenames.Enabled);
 				options.PackageEntry = packagedmap == null ? null : packagedmap.ArchiveEntry;
 				
-				// Get locations from previous selected map settings
 				locations = new DataLocationList(mapsettings, "maps." + selectedmapname + ".resources");
 				listedlocations = datalocations.GetResources();
 
-				// Add data locations that this map has in its config
 				foreach(DataLocation dl in locations)
 					if(!listedlocations.Contains(dl)) listedlocations.Add(dl);
 				if(packagedmap != null)
@@ -670,10 +600,8 @@ namespace CodeImp.DoomBuilder.Windows
 					options.CopyResources(listedlocations);
 				}
 
-				// Set new data locations
 				datalocations.EditResourceLocationList(listedlocations);
 
-				//mxd. Select script compiler
 				ConfigurationInfo info = config.SelectedItem as ConfigurationInfo;
 				if(info != null)
 				{
@@ -688,7 +616,6 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 			}
 
-			//mxd. Select proper script compiler
 			if(!string.IsNullOrEmpty(scriptconfig))
 			{
 				scriptcompiler.Enabled = true;
@@ -703,7 +630,6 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		// Help
 		private void OpenMapOptionsForm_HelpRequested(object sender, HelpEventArgs hlpevent)
 		{
 			General.ShowHelp("w_openmapoptions.html");

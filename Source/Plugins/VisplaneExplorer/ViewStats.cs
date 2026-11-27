@@ -10,7 +10,7 @@ namespace CodeImp.DoomBuilder.Plugins.VisplaneExplorer
 		Drawsegs,
 		Solidsegs,
 		Openings,
-		Heatmap, //mxd
+		Heatmap,
 		NumStats
 	}
 }

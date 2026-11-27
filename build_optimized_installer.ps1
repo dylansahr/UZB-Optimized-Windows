@@ -1,6 +1,6 @@
 param(
     [ValidateRange(1, 9999)]
-    [int]$PreviewNumber = 140,
+    [int]$PreviewNumber = 176,
 
     [string]$PackageDirectory,
 
@@ -48,7 +48,9 @@ $requiredPackageFiles = @(
     'BuilderNative.dll',
     'LICENSE.txt',
     'UZB.ico',
-    'UZBuilder.default.cfg'
+    'UZBuilder.default.cfg',
+    'Help\index.html',
+    'Help\introduction.html'
 )
 
 if (-not (Test-Path -LiteralPath $PackageDirectory -PathType Container)) {

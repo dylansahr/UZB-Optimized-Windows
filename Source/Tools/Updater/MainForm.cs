@@ -59,7 +59,6 @@ namespace mxd.GZDBUpdater
 
 		public MainForm()
         {
-			// Check if we should use the installer or just unpack the update
 			string installLocation = (string)Registry.GetValue(@"HKEY_CURRENT_USER\SOFTWARE\Ultimate Doom Builder", "Location", null);
 
 			if (installLocation != null)
@@ -113,15 +112,12 @@ namespace mxd.GZDBUpdater
 				return;
             }
 
-			// Check if the editor is running...
 			if(!EditorClosed())
 			{
-				// Error or user canceled
 				e.Cancel = true;
 				return;
 			}
 
-			// Rename the updater so that a new version can be written
 			UpdateLabel(label1, "4/6: Renaming updater...");
 			Thread.Sleep(500);
 			if(!RenameUpdater())
@@ -130,7 +126,6 @@ namespace mxd.GZDBUpdater
 				return;
 			}
 
-			// Install the update
 			if (useInstaller)
 			{
 				UpdateLabel(label1, "5/6: Running installer...");
@@ -152,13 +147,6 @@ namespace mxd.GZDBUpdater
 				}
 			}
 
-			// This currently doesn't do anything, since the directory it tries to move the files
-			// from is empty (bar the update file)
-			/*
-			UpdateLabel(label1, "5/6: Moving files...");
-            Thread.Sleep(500);
-            MoveFiles();
-			*/
             
 			UpdateLabel(label1, "6/6: Wrapping up...");
             Thread.Sleep(500);
@@ -171,7 +159,6 @@ namespace mxd.GZDBUpdater
 
 			try
 			{
-				// Run the installer in silent mode. This will skip any user interaction (if possible)
 				process = Process.Start(updateFolder + downloadFile, "/silent");
 			}
 			catch (Exception ex)
@@ -182,7 +169,6 @@ namespace mxd.GZDBUpdater
 
 			process.WaitForExit();
 
-			// Check if the installer ran successfully. See https://jrsoftware.org/ishelp/index.php?topic=setupexitcodes
 			if (process.ExitCode == 2)
 			{
 				ErrorDescription = "Installer aborted by the user.";
@@ -221,10 +207,8 @@ namespace mxd.GZDBUpdater
 		{
 			try
 			{
-				// Gather processes...
 				List<Process> toclose = GetProcesses(processToEnd);
 
-				// Ask the user how to proceed...
 				if(toclose.Count > 0)
 				{
 					TaskbarProgress.SetState(this.Handle, TaskbarProgress.TaskbarStates.Paused);
@@ -235,7 +219,7 @@ namespace mxd.GZDBUpdater
 						case DialogResult.OK:
 							UpdateLabel(label1, "3/6: Stopping " + processToEnd);
 							Thread.Sleep(50);
-							toclose = GetProcesses(processToEnd); // Re-gather processes
+							toclose = GetProcesses(processToEnd);
 							foreach(Process p in toclose) if(p != null) p.Kill();
 							return true;
 					}
@@ -255,7 +239,6 @@ namespace mxd.GZDBUpdater
 			Process[] processes = Process.GetProcesses();
 			List<Process> toclose = new List<Process>();
 
-			// Gather all running editor processes...
 			foreach(Process process in processes)
 			{
 				if(process.ProcessName == processToEnd 
@@ -332,7 +315,6 @@ namespace mxd.GZDBUpdater
 		
 		private bool UpdateRequired()
 		{
-			// Get local revision number
 			int localrev = -1;
 			if(File.Exists(appFileName))
 			{
@@ -340,7 +322,6 @@ namespace mxd.GZDBUpdater
 				localrev = info.ProductPrivatePart;
 			}
 			
-			// Get remote revision number
 			int remoterev;
 			using(MemoryStream stream = Webdata.DownloadWebFile(Path.Combine(URL, "Versions.txt")))
 			{
@@ -353,7 +334,7 @@ namespace mxd.GZDBUpdater
 				string s;
 				using(StreamReader reader = new StreamReader(stream))
 				{
-					s = reader.ReadLine(); // First line should be editor revision
+					s = reader.ReadLine();
 				}
 
 				if(!int.TryParse(s, out remoterev))
@@ -363,7 +344,6 @@ namespace mxd.GZDBUpdater
 				}
 			}
 
-			// Replace wildcard with remoterev
 			downloadFile = downloadFile.Replace(revisionwildcard, remoterev.ToString());
             downloadFile = downloadFile.Replace(platformwildcard, platform.ToString());
 
@@ -404,7 +384,6 @@ namespace mxd.GZDBUpdater
                 }
 			}
 
-			// Sanity cheks
 			if(string.IsNullOrEmpty(URL))
 			{
 				ErrorDescription = "URL is not specified in " + filename + "!";
@@ -440,18 +419,15 @@ namespace mxd.GZDBUpdater
 
 					IReader reader = arc.ExtractAllEntries();
 
-					// Get number of files...
 					int curentry = 0;
 					int totalentries = arc.NumEntries;
 
 					string ourname = Path.GetFileName(Process.GetCurrentProcess().MainModule.FileName);
 
-					// Unpack all
 					ExtractionOptions options = new ExtractionOptions {ExtractFullPath = true, Overwrite = true};
 					while(reader.MoveToNextEntry())
 					{
 						if(appclosing) break;
-						// if(reader.Entry.IsDirectory || Path.GetFileName(reader.Entry.Key) == ourname) continue; // Don't try to overrite ourselves...
 						reader.WriteEntryToDirectory(unZipTo, options);
 						UpdateProgressBar(new ByteArgs { Downloaded = curentry++, Total = totalentries }, 1, 2);
 					}

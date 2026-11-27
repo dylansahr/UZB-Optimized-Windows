@@ -155,7 +155,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 		{
 			base.OnMapNewEnd();
 
-			// Methods called by LoadScripts might sleep for some time, so call LoadScripts asynchronously
 			new Task(LoadScripts).Start();
 
 			if (watcher != null)
@@ -166,7 +165,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 		{
 			base.OnMapOpenEnd();
 
-			// Methods called by LoadScripts might sleep for some time, so call LoadScripts asynchronously
 			new Task(LoadScripts).Start();
 
 			if (watcher != null)
@@ -200,8 +198,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		private void OnWatcherEvent(object sender, FileSystemEventArgs e)
 		{
-			// We can't use the filter on the watcher, since for whatever reason that filter also applies to
-			// directory names. So we have to do some filtering ourselves.
 			bool load = false;
 			if (e.ChangeType == WatcherChangeTypes.Deleted || (Directory.Exists(e.FullPath) && e.ChangeType != WatcherChangeTypes.Changed) || Path.GetExtension(e.FullPath).ToLowerInvariant() == ".js")
 				load = true;
@@ -210,22 +206,18 @@ namespace CodeImp.DoomBuilder.UDBScript
 				LoadScripts();
 		}
 
-		// This is called when the plugin is terminated
 		public override void Dispose()
 		{
 			base.Dispose();
 
-			// This must be called to remove bound methods for actions.
 			General.Actions.UnbindMethods(this);
 		}
 
 		internal void SaveScriptSlotsAndOptions()
 		{
-			// Save the script option values
 			foreach (ScriptInfo si in scriptinfo)
 				si.SaveOptionValues();
 
-			// Save the script slots
 			foreach (KeyValuePair<int, ScriptInfo> kvp in scriptslots)
 			{
 				if (kvp.Value == null || string.IsNullOrWhiteSpace(kvp.Value.ScriptFile))
@@ -266,10 +258,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			editorexepath = editor;
 		}
 
-		/// <summary>
-		/// Sets the new external editor exe path.
-		/// </summary>
-		/// <param name="exepath">Path and file name of the external editor</param>
+		
+
+
+
 		internal void SetEditor(string exepath)
 		{
 			if (!string.IsNullOrWhiteSpace(exepath))
@@ -279,10 +271,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Opens a script in the external editor.
-		/// </summary>
-		/// <param name="file"></param>
+		
+
+
+
 		internal void EditScript(string file)
 		{
 			if(string.IsNullOrWhiteSpace(editorexepath))
@@ -293,15 +285,15 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 			Process p = new Process();
 			p.StartInfo.FileName = editorexepath;
-			p.StartInfo.Arguments = "\"" + file + "\""; // File name might contain spaces, so put it in quotes
+			p.StartInfo.Arguments = "\"" + file + "\"";
 			p.Start();
 		}
 
-		/// <summary>
-		/// Sets a ScriptInfo to a specific slot.
-		/// </summary>
-		/// <param name="slot">The slot</param>
-		/// <param name="si">The ScriptInfo to assign to the slot. Pass null to clear the slot</param>
+		
+
+
+
+
 		public void SetScriptSlot(int slot, ScriptInfo si)
 		{
 			if (si == null)
@@ -310,8 +302,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 			else
 			{
-				// Check if the ScriptInfo is already assigned to a slot, and remove it if so
-				// Have to use ToList because otherwise the collection would be changed while iterating over it
 				foreach (int s in scriptslots.Keys.ToList())
 					if (scriptslots[s] == si)
 						scriptslots[s] = null;
@@ -322,11 +312,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 			SaveScriptSlotsAndOptions();
 		}
 
-		/// <summary>
-		/// Gets a ScriptInfo for a specific script slot.
-		/// </summary>
-		/// <param name="slot">The slot to get the ScriptInfo for</param>
-		/// <returns>The ScriptInfo for the slot, or null if the ScriptInfo is at no slot</returns>
+		
+
+
+
+
 		public ScriptInfo GetScriptSlot(int slot)
 		{
 			if (scriptslots.ContainsKey(slot))
@@ -335,11 +325,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 				return null;
 		}
 
-		/// <summary>
-		/// Gets the script slot by a ScriptInfo.
-		/// </summary>
-		/// <param name="si">The ScriptInfo to get the slot of</param>
-		/// <returns>The slot the ScriptInfo is in, or 0 if the ScriptInfo is not assigned to a slot</returns>
+		
+
+
+
+
 		public int GetScriptSlotByScriptInfo(ScriptInfo si)
 		{
 			if (!scriptslots.Values.Contains(si))
@@ -348,16 +338,13 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return scriptslots.FirstOrDefault(i => i.Value == si).Key;
 		}
 
-		/// <summary>
-		/// Loads all scripts and fills the docker panel.
-		/// </summary>
+		
+
+
 		public void LoadScripts()
 		{
 			lock (lockobj)
 			{
-				// The file-system watcher can call this from a worker thread. Dynamic
-				// actions are shared with the UI's command palette, so remove them on
-				// the UI thread before replacing the script list.
 				if(panel.InvokeRequired)
 					panel.Invoke((System.Action)DeleteScriptActions);
 				else
@@ -382,8 +369,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 					}
 				}
 
-				// This might not be called from the main thread when called by the file system watcher, so use a delegate
-				// to run it cleanly
 				if (panel.InvokeRequired)
 				{
 					panel.Invoke((System.Action)(() =>
@@ -400,11 +385,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		/// <summary>
-		/// Recursively load information about the script files in a directory and its subdirectories.
-		/// </summary>
-		/// <param name="path">Path to process</param>
-		/// <returns>ScriptDirectoryStructure for the given path</returns>
+		
+
+
+
+
 		private ScriptDirectoryStructure LoadScriptDirectoryStructure(string path)
 		{
 			string hash = SHA256Hash.Get(path);
@@ -412,7 +397,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			string name = path.TrimEnd(Path.DirectorySeparatorChar).Split(Path.DirectorySeparatorChar).Last();
 			ScriptDirectoryStructure sds = new ScriptDirectoryStructure(path, name, expanded, hash);
 
-			// Go through all subdirectories, skipping hidden ones (that start with a dot)
 			foreach (string directory in Directory.EnumerateDirectories(path).Where(d => !Path.GetFileName(d).StartsWith(".")))
 			{
 				sds.Directories.Add(LoadScriptDirectoryStructure(directory));
@@ -434,8 +418,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 					}
 					catch (IOException)
 					{
-						// The FileSystemWatcher can fire the event while the file is still being written, in that case we'll get
-						// an IOException (file is locked by another process). So just try to load the file a couple times
 						Thread.Sleep(100);
 						retrycounter--;
 						if (retrycounter == 0)
@@ -458,11 +440,11 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return sds;
 		}
 
-		/// <summary>
-		/// Gets the name of the script file. This is either read from the .cfg file of the script or taken from the file name
-		/// </summary>
-		/// <param name="filename">Full path with file name of the script</param>
-		/// <returns></returns>
+		
+
+
+
+
 		public static string GetScriptName(string filename)
 		{
 			string configfile = Path.Combine(Path.GetDirectoryName(filename), Path.GetFileNameWithoutExtension(filename)) + ".cfg";
@@ -499,7 +481,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 				object[] rawvals = (object[])data;
 				List<double> vals = new List<double>(rawvals.Length);
 
-				// Make sure all values in the array are doubles or BigIntegers
 				foreach (object rv in rawvals)
 				{
 					if (!(rv is double || rv is BigInteger))
@@ -575,7 +556,7 @@ namespace CodeImp.DoomBuilder.UDBScript
 				case UniversalType.Float:
 					return Convert.ToDouble(uv.Value);
 				case UniversalType.AngleDegrees:
-				case UniversalType.AngleByte: //mxd
+				case UniversalType.AngleByte:
 				case UniversalType.Color:
 				case UniversalType.EnumBits:
 				case UniversalType.EnumOption:
@@ -609,7 +590,7 @@ namespace CodeImp.DoomBuilder.UDBScript
 				case UniversalType.Float:
 					return typeof(double);
 				case UniversalType.AngleDegrees:
-				case UniversalType.AngleByte: //mxd
+				case UniversalType.AngleByte:
 				case UniversalType.Color:
 				case UniversalType.EnumBits:
 				case UniversalType.EnumOption:
@@ -634,7 +615,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			return null;
 		}
 
-		// Create command-palette actions for every discovered script.
 		private void CreateScriptActions()
 		{
 			if(scriptinfo == null) return;
@@ -649,7 +629,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			}
 		}
 
-		// Remove actions for the old script list before a reload.
 		private void DeleteScriptActions()
 		{
 			if(scriptinfo == null) return;
@@ -673,13 +652,10 @@ namespace CodeImp.DoomBuilder.UDBScript
 
 		private void EnsureScriptRunnerForm()
 		{
-			// The runner window is only needed when a script is executed. Creating the
-			// full form during plugin discovery added avoidable work to every cold start.
 			if(scriptrunnerform == null || scriptrunnerform.IsDisposed)
 				scriptrunnerform = new ScriptRunnerForm();
 		}
 
-		// Execute the script represented by the dynamic command-palette action.
 		public void ScriptExecuteSpecific()
 		{
 			if(General.Actions.Current == null || scriptinfo == null) return;
@@ -728,8 +704,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 		[BeginAction("udbscriptexecuteslot30")]
 		public void ScriptExecuteSlot()
 		{
-			// Extract the slot number from the action name. The action name is something like udbscript__udbscriptexecuteslot1.
-			// Not super nice, but better than having 30 identical methods for each slot.
 			Regex re = new Regex(@"(\d+)$");
 			Match m = re.Match(General.Actions.Current.Name);
 
@@ -737,7 +711,6 @@ namespace CodeImp.DoomBuilder.UDBScript
 			{
 				int slot = int.Parse(m.Value);
 
-				// Check if there's a ScriptInfo in the slot and run it if so
 				if (scriptslots.ContainsKey(slot) && scriptslots[slot] != null)
 				{
 					EnsureScriptRunnerForm();

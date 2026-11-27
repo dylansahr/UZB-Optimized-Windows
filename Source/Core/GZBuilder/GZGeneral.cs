@@ -10,12 +10,10 @@ using System.Reflection;
 
 namespace CodeImp.DoomBuilder.GZBuilder
 {
-	//mxd. should get rid of this class one day...
 	public static class GZGeneral
     {
         #region ================== Properties
 
-        //gzdoom light types
 
         public class LightDefNum : Attribute
         {
@@ -138,8 +136,6 @@ namespace CodeImp.DoomBuilder.GZBuilder
             UNKNOWN
         }
 
-        // divide these by 100 to get light color alpha
-        // this, sadly, has to duplicate the enum in GZGeneral because it's shader-specific
         public enum LightRenderStyle
         {
             SUBTRACTIVE = 100,
@@ -147,7 +143,7 @@ namespace CodeImp.DoomBuilder.GZBuilder
             ATTENUATED = 98,
             VAVOOM = 50,
             ADDITIVE = 25,
-            LIGHTMAP = 98, // Same as attenuated
+            LIGHTMAP = 98,
             NONE = 0,
         }
 
@@ -302,7 +298,7 @@ namespace CodeImp.DoomBuilder.GZBuilder
                 LightAnimated = (LightModifier == LightModifier.PULSE || LightModifier == LightModifier.FLICKER || LightModifier == LightModifier.FLICKERRANDOM);
                 LightInternal = false;
                 LightVavoom = false;
-                LightType = LightType.POINT; // always point in GLDEFS
+                LightType = LightType.POINT;
             }
 
             public void SetRenderStyle(LightRenderStyle rs)
@@ -320,11 +316,9 @@ namespace CodeImp.DoomBuilder.GZBuilder
                 _gldbn_ldefs = Enum.GetValues(typeof(LightDef)).Cast<LightDef>();
             foreach (LightDef ldef in _gldbn_ldefs)
             {
-                // 
                 FieldInfo fi = typeof(LightDef).GetField(ldef.ToString());
                 LightDefNum[] attrs = (LightDefNum[])fi.GetCustomAttributes(typeof(LightDefNum), false);
                 if (attrs.Length == 0) continue;
-                // 
                 LightDefNum attr = attrs[0];
                 if (Array.IndexOf(attr.DoomEdNums, doomednum) != -1)
                     return new LightData(ldef, doomednum);
@@ -340,11 +334,9 @@ namespace CodeImp.DoomBuilder.GZBuilder
                 _gldbn_ldefs = Enum.GetValues(typeof(LightDef)).Cast<LightDef>();
             foreach (LightDef ldef in _gldbn_ldefs)
             {
-                // 
                 FieldInfo fi = typeof(LightDef).GetField(ldef.ToString());
                 LightDefClass[] attrs = (LightDefClass[])fi.GetCustomAttributes(typeof(LightDefClass), false);
                 if (attrs.Length == 0) continue;
-                // 
                 LightDefClass attr = attrs[0];
                 if (Array.IndexOf(attr.Classes, cls) != -1)
                     return new LightData(ldef, cls);
@@ -353,26 +345,19 @@ namespace CodeImp.DoomBuilder.GZBuilder
             return null;
         }
 
-		//asc script action specials
 		private static readonly int[] acsSpecials = { 80, 81, 82, 83, 84, 85, 226 };
 		public static int[] ACS_SPECIALS { get { return acsSpecials; } }
 
-        // [ZZ] this is for proper inheritance of lights.
-        //      technically this can be found by parsing gzdoom.pk3/mapinfo/common.txt, but I wouldn't do that without a good reason for now.
 
         public static LightData GetGZLightTypeByClass(ActorStructure actor)
         {
             ActorStructure p = actor;
             while (p != null)
             {
-                // found dynamic light type. alter it by actor flags.
-                // +MISSILEMORE makes it additive.
-                // +MISSILEEVENMORE makes it subtractive.
-                // +INCOMBAT makes it attenuated.
                 LightData ld = GetLightDataByClass(p.ClassName);
                 if (ld != null)
                 {
-                    if (ld.LightDef != LightDef.VAVOOM_GENERIC && ld.LightDef != LightDef.VAVOOM_COLORED) // not vavoom
+                    if (ld.LightDef != LightDef.VAVOOM_GENERIC && ld.LightDef != LightDef.VAVOOM_COLORED)
                     {
                         int baseType = ld.LightNum % 10;
                         int dispType = ld.LightNum - baseType;
@@ -397,7 +382,6 @@ namespace CodeImp.DoomBuilder.GZBuilder
             return null;
         }
 
-        // this is here so that I can see all dirty patches by listing references to this method.
         public static void AssertNotNull(object o, string whatisit)
         {
             if (o == null)

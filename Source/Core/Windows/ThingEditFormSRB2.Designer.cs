@@ -96,9 +96,6 @@
 			this.tabcustom.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.hint)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// groupBox1
-			// 
 			this.groupBox1.Controls.Add(this.thingtype);
 			this.groupBox1.Location = new System.Drawing.Point(6, 6);
 			this.groupBox1.Name = "groupBox1";
@@ -106,9 +103,6 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = " Thing ";
-			// 
-			// thingtype
-			// 
 			this.thingtype.Location = new System.Drawing.Point(9, 17);
 			this.thingtype.Margin = new System.Windows.Forms.Padding(6);
 			this.thingtype.Name = "thingtype";
@@ -117,9 +111,6 @@
 			this.thingtype.UseMultiSelection = true;
 			this.thingtype.OnTypeChanged += new CodeImp.DoomBuilder.Controls.ThingBrowserControl.TypeChangedDeletegate(this.thingtype_OnTypeChanged);
 			this.thingtype.OnTypeDoubleClicked += new CodeImp.DoomBuilder.Controls.ThingBrowserControl.TypeDoubleClickDeletegate(this.thingtype_OnTypeDoubleClicked);
-			// 
-			// groupBox2
-			// 
 			this.groupBox2.Controls.Add(this.cbrandomroll);
 			this.groupBox2.Controls.Add(this.cbrandompitch);
 			this.groupBox2.Controls.Add(this.cbrandomangle);
@@ -135,9 +126,6 @@
 			this.groupBox2.TabIndex = 0;
 			this.groupBox2.TabStop = false;
 			this.groupBox2.Text = " Rotation ";
-			// 
-			// cbrandomroll
-			// 
 			this.cbrandomroll.Location = new System.Drawing.Point(120, 71);
 			this.cbrandomroll.Name = "cbrandomroll";
 			this.cbrandomroll.Size = new System.Drawing.Size(66, 17);
@@ -146,9 +134,6 @@
 			this.cbrandomroll.Text = "Random";
 			this.cbrandomroll.UseVisualStyleBackColor = true;
 			this.cbrandomroll.CheckedChanged += new System.EventHandler(this.cbrandomroll_CheckedChanged);
-			// 
-			// cbrandompitch
-			// 
 			this.cbrandompitch.Location = new System.Drawing.Point(120, 46);
 			this.cbrandompitch.Name = "cbrandompitch";
 			this.cbrandompitch.Size = new System.Drawing.Size(66, 17);
@@ -157,9 +142,6 @@
 			this.cbrandompitch.Text = "Random";
 			this.cbrandompitch.UseVisualStyleBackColor = true;
 			this.cbrandompitch.CheckedChanged += new System.EventHandler(this.cbrandompitch_CheckedChanged);
-			// 
-			// cbrandomangle
-			// 
 			this.cbrandomangle.Location = new System.Drawing.Point(120, 21);
 			this.cbrandomangle.Name = "cbrandomangle";
 			this.cbrandomangle.Size = new System.Drawing.Size(66, 17);
@@ -167,9 +149,6 @@
 			this.cbrandomangle.Text = "Random";
 			this.cbrandomangle.UseVisualStyleBackColor = true;
 			this.cbrandomangle.CheckedChanged += new System.EventHandler(this.cbrandomangle_CheckedChanged);
-			// 
-			// roll
-			// 
 			this.roll.AllowDecimal = false;
 			this.roll.AllowExpressions = true;
 			this.roll.AllowNegative = true;
@@ -187,18 +166,12 @@
 			this.roll.TabIndex = 5;
 			this.roll.Tag = "roll";
 			this.roll.WhenTextChanged += new System.EventHandler(this.roll_WhenTextChanged);
-			// 
-			// labelroll
-			// 
 			this.labelroll.Location = new System.Drawing.Point(5, 70);
 			this.labelroll.Name = "labelroll";
 			this.labelroll.Size = new System.Drawing.Size(44, 16);
 			this.labelroll.TabIndex = 4;
 			this.labelroll.Text = "&Roll:";
 			this.labelroll.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// pitch
-			// 
 			this.pitch.AllowDecimal = false;
 			this.pitch.AllowExpressions = true;
 			this.pitch.AllowNegative = true;
@@ -216,18 +189,12 @@
 			this.pitch.TabIndex = 3;
 			this.pitch.Tag = "pitch";
 			this.pitch.WhenTextChanged += new System.EventHandler(this.pitch_WhenTextChanged);
-			// 
-			// labelpitch
-			// 
 			this.labelpitch.Location = new System.Drawing.Point(5, 45);
 			this.labelpitch.Name = "labelpitch";
 			this.labelpitch.Size = new System.Drawing.Size(44, 16);
 			this.labelpitch.TabIndex = 2;
 			this.labelpitch.Text = "&Pitch:";
 			this.labelpitch.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// angle
-			// 
 			this.angle.AllowDecimal = false;
 			this.angle.AllowExpressions = true;
 			this.angle.AllowNegative = true;
@@ -244,18 +211,12 @@
 			this.angle.StepValues = null;
 			this.angle.TabIndex = 1;
 			this.angle.WhenTextChanged += new System.EventHandler(this.angle_WhenTextChanged);
-			// 
-			// labelAngle
-			// 
 			this.labelAngle.Location = new System.Drawing.Point(5, 20);
 			this.labelAngle.Name = "labelAngle";
 			this.labelAngle.Size = new System.Drawing.Size(44, 16);
 			this.labelAngle.TabIndex = 0;
 			this.labelAngle.Text = "&Angle:";
 			this.labelAngle.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// anglecontrol
-			// 
 			this.anglecontrol.Angle = 0;
 			this.anglecontrol.AngleOffset = 0;
 			this.anglecontrol.DoomAngleClamping = false;
@@ -264,9 +225,6 @@
 			this.anglecontrol.Size = new System.Drawing.Size(64, 64);
 			this.anglecontrol.TabIndex = 20;
 			this.anglecontrol.AngleChanged += new System.EventHandler(this.anglecontrol_AngleChanged);
-			// 
-			// tabs
-			// 
 			this.tabs.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -282,9 +240,6 @@
 			this.tabs.SelectedIndex = 0;
 			this.tabs.Size = new System.Drawing.Size(635, 425);
 			this.tabs.TabIndex = 0;
-			// 
-			// tabproperties
-			// 
 			this.tabproperties.Controls.Add(this.settingsgroup);
 			this.tabproperties.Controls.Add(this.grouproll);
 			this.tabproperties.Controls.Add(this.grouppitch);
@@ -300,9 +255,6 @@
 			this.tabproperties.TabIndex = 0;
 			this.tabproperties.Text = "Properties";
 			this.tabproperties.UseVisualStyleBackColor = true;
-			// 
-			// settingsgroup
-			// 
 			this.settingsgroup.Controls.Add(this.missingflags);
 			this.settingsgroup.Controls.Add(this.flags);
 			this.settingsgroup.Location = new System.Drawing.Point(242, 6);
@@ -311,9 +263,6 @@
 			this.settingsgroup.TabIndex = 1;
 			this.settingsgroup.TabStop = false;
 			this.settingsgroup.Text = " &Flags ";
-			// 
-			// missingflags
-			// 
 			this.missingflags.BackColor = System.Drawing.SystemColors.Window;
 			this.missingflags.Image = global::CodeImp.DoomBuilder.Properties.Resources.Warning;
 			this.missingflags.Location = new System.Drawing.Point(42, -2);
@@ -322,9 +271,6 @@
 			this.missingflags.TabIndex = 5;
 			this.missingflags.TabStop = false;
 			this.missingflags.Visible = false;
-			// 
-			// flags
-			// 
 			this.flags.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -336,9 +282,6 @@
 			this.flags.TabIndex = 0;
 			this.flags.VerticalSpacing = 1;
 			this.flags.OnValueChanged += new System.EventHandler(this.flags_OnValueChanged);
-			// 
-			// grouproll
-			// 
 			this.grouproll.Controls.Add(this.rollControl);
 			this.grouproll.Location = new System.Drawing.Point(543, 16);
 			this.grouproll.Name = "grouproll";
@@ -346,9 +289,6 @@
 			this.grouproll.TabIndex = 2;
 			this.grouproll.TabStop = false;
 			this.grouproll.Text = " Roll ";
-			// 
-			// rollControl
-			// 
 			this.rollControl.Angle = -90;
 			this.rollControl.AngleOffset = 0;
 			this.rollControl.DoomAngleClamping = false;
@@ -358,9 +298,6 @@
 			this.rollControl.TabIndex = 20;
 			this.rollControl.Tag = "roll";
 			this.rollControl.AngleChanged += new System.EventHandler(this.rollControl_AngleChanged);
-			// 
-			// grouppitch
-			// 
 			this.grouppitch.Controls.Add(this.pitchControl);
 			this.grouppitch.Location = new System.Drawing.Point(543, 110);
 			this.grouppitch.Name = "grouppitch";
@@ -368,9 +305,6 @@
 			this.grouppitch.TabIndex = 3;
 			this.grouppitch.TabStop = false;
 			this.grouppitch.Text = " Pitch ";
-			// 
-			// pitchControl
-			// 
 			this.pitchControl.Angle = -90;
 			this.pitchControl.AngleOffset = 0;
 			this.pitchControl.DoomAngleClamping = false;
@@ -380,9 +314,6 @@
 			this.pitchControl.TabIndex = 20;
 			this.pitchControl.Tag = "pitch";
 			this.pitchControl.AngleChanged += new System.EventHandler(this.pitchControl_AngleChanged);
-			// 
-			// groupangle
-			// 
 			this.groupangle.Controls.Add(this.anglecontrol);
 			this.groupangle.Location = new System.Drawing.Point(543, 204);
 			this.groupangle.Name = "groupangle";
@@ -390,9 +321,6 @@
 			this.groupangle.TabIndex = 4;
 			this.groupangle.TabStop = false;
 			this.groupangle.Text = " Angle";
-			// 
-			// groupBox4
-			// 
 			this.groupBox4.Controls.Add(this.cbAbsoluteHeight);
 			this.groupBox4.Controls.Add(this.label4);
 			this.groupBox4.Controls.Add(this.label5);
@@ -406,9 +334,6 @@
 			this.groupBox4.TabIndex = 1;
 			this.groupBox4.TabStop = false;
 			this.groupBox4.Text = " Position";
-			// 
-			// cbAbsoluteHeight
-			// 
 			this.cbAbsoluteHeight.Location = new System.Drawing.Point(109, 71);
 			this.cbAbsoluteHeight.Name = "cbAbsoluteHeight";
 			this.cbAbsoluteHeight.Size = new System.Drawing.Size(67, 17);
@@ -416,27 +341,18 @@
 			this.cbAbsoluteHeight.Text = "&Absolute";
 			this.cbAbsoluteHeight.UseVisualStyleBackColor = true;
 			this.cbAbsoluteHeight.CheckedChanged += new System.EventHandler(this.cbAbsoluteHeight_CheckedChanged);
-			// 
-			// label4
-			// 
 			this.label4.Location = new System.Drawing.Point(4, 20);
 			this.label4.Name = "label4";
 			this.label4.Size = new System.Drawing.Size(22, 16);
 			this.label4.TabIndex = 0;
 			this.label4.Text = "&X:";
 			this.label4.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// label5
-			// 
 			this.label5.Location = new System.Drawing.Point(4, 45);
 			this.label5.Name = "label5";
 			this.label5.Size = new System.Drawing.Size(22, 16);
 			this.label5.TabIndex = 2;
 			this.label5.Text = "&Y:";
 			this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// posX
-			// 
 			this.posX.AllowDecimal = false;
 			this.posX.AllowExpressions = true;
 			this.posX.AllowNegative = true;
@@ -453,9 +369,6 @@
 			this.posX.StepValues = null;
 			this.posX.TabIndex = 1;
 			this.posX.WhenTextChanged += new System.EventHandler(this.posX_WhenTextChanged);
-			// 
-			// posY
-			// 
 			this.posY.AllowDecimal = false;
 			this.posY.AllowExpressions = true;
 			this.posY.AllowNegative = true;
@@ -472,9 +385,6 @@
 			this.posY.StepValues = null;
 			this.posY.TabIndex = 3;
 			this.posY.WhenTextChanged += new System.EventHandler(this.posY_WhenTextChanged);
-			// 
-			// posZ
-			// 
 			this.posZ.AllowDecimal = true;
 			this.posZ.AllowExpressions = true;
 			this.posZ.AllowNegative = true;
@@ -491,18 +401,12 @@
 			this.posZ.StepValues = null;
 			this.posZ.TabIndex = 5;
 			this.posZ.WhenTextChanged += new System.EventHandler(this.posZ_WhenTextChanged);
-			// 
-			// zlabel
-			// 
 			this.zlabel.Location = new System.Drawing.Point(4, 70);
 			this.zlabel.Name = "zlabel";
 			this.zlabel.Size = new System.Drawing.Size(22, 16);
 			this.zlabel.TabIndex = 4;
 			this.zlabel.Text = "&Z:";
 			this.zlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// tabeffects
-			// 
 			this.tabeffects.Controls.Add(this.grouprendering);
 			this.tabeffects.Controls.Add(this.actiongroup);
 			this.tabeffects.Controls.Add(this.grouptag);
@@ -514,9 +418,6 @@
 			this.tabeffects.TabIndex = 1;
 			this.tabeffects.Text = "Args / Tag / Misc.";
 			this.tabeffects.UseVisualStyleBackColor = true;
-			// 
-			// grouprendering
-			// 
 			this.grouprendering.Controls.Add(this.labelScale);
 			this.grouprendering.Controls.Add(this.scale);
 			this.grouprendering.Location = new System.Drawing.Point(3, 6);
@@ -525,9 +426,6 @@
 			this.grouprendering.TabIndex = 22;
 			this.grouprendering.TabStop = false;
 			this.grouprendering.Text = " Rendering ";
-			// 
-			// labelScale
-			// 
 			this.labelScale.Location = new System.Drawing.Point(5, 26);
 			this.labelScale.Name = "labelScale";
 			this.labelScale.Size = new System.Drawing.Size(80, 16);
@@ -535,9 +433,6 @@
 			this.labelScale.Tag = "scalex";
 			this.labelScale.Text = "&Scale:";
 			this.labelScale.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// scale
-			// 
 			this.scale.AllowDecimal = true;
 			this.scale.AllowExpressions = false;
 			this.scale.AllowNegative = false;
@@ -556,9 +451,6 @@
 			this.scale.TabIndex = 0;
 			this.scale.Tag = "scalex";
 			this.scale.WhenTextChanged += new System.EventHandler(this.scale_WhenTextChanged);
-			// 
-			// actiongroup
-			// 
 			this.actiongroup.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -569,16 +461,10 @@
 			this.actiongroup.TabIndex = 22;
 			this.actiongroup.TabStop = false;
 			this.actiongroup.Text = "Arguments";
-			// 
-			// argscontrol
-			// 
 			this.argscontrol.Location = new System.Drawing.Point(6, 21);
 			this.argscontrol.Name = "argscontrol";
 			this.argscontrol.Size = new System.Drawing.Size(603, 215);
 			this.argscontrol.TabIndex = 15;
-			// 
-			// grouptag
-			// 
 			this.grouptag.Controls.Add(this.tagSelector);
 			this.grouptag.Location = new System.Drawing.Point(3, 330);
 			this.grouptag.Name = "grouptag";
@@ -586,16 +472,10 @@
 			this.grouptag.TabIndex = 0;
 			this.grouptag.TabStop = false;
 			this.grouptag.Text = " Identification ";
-			// 
-			// tagSelector
-			// 
 			this.tagSelector.Location = new System.Drawing.Point(6, 21);
 			this.tagSelector.Name = "tagSelector";
 			this.tagSelector.Size = new System.Drawing.Size(603, 35);
 			this.tagSelector.TabIndex = 8;
-			// 
-			// tabcomment
-			// 
 			this.tabcomment.Controls.Add(this.commenteditor);
 			this.tabcomment.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.tabcomment.Location = new System.Drawing.Point(4, 22);
@@ -604,16 +484,10 @@
 			this.tabcomment.TabIndex = 3;
 			this.tabcomment.Text = "Comment";
 			this.tabcomment.UseVisualStyleBackColor = true;
-			// 
-			// commenteditor
-			// 
 			this.commenteditor.Location = new System.Drawing.Point(3, 3);
 			this.commenteditor.Name = "commenteditor";
 			this.commenteditor.Size = new System.Drawing.Size(621, 396);
 			this.commenteditor.TabIndex = 0;
-			// 
-			// tabcustom
-			// 
 			this.tabcustom.Controls.Add(this.hidefixedfields);
 			this.tabcustom.Controls.Add(this.fieldslist);
 			this.tabcustom.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -624,9 +498,6 @@
 			this.tabcustom.Text = "Custom";
 			this.tabcustom.UseVisualStyleBackColor = true;
 			this.tabcustom.MouseEnter += new System.EventHandler(this.tabcustom_MouseEnter);
-			// 
-			// hidefixedfields
-			// 
 			this.hidefixedfields.Location = new System.Drawing.Point(10, 381);
 			this.hidefixedfields.Name = "hidefixedfields";
 			this.hidefixedfields.Size = new System.Drawing.Size(195, 17);
@@ -634,9 +505,6 @@
 			this.hidefixedfields.Text = "Show user-added custom fields only";
 			this.hidefixedfields.UseVisualStyleBackColor = true;
 			this.hidefixedfields.CheckedChanged += new System.EventHandler(this.hidefixedfields_CheckedChanged);
-			// 
-			// fieldslist
-			// 
 			this.fieldslist.AllowInsert = true;
 			this.fieldslist.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -654,9 +522,6 @@
 			this.fieldslist.TypeColumnVisible = true;
 			this.fieldslist.TypeColumnWidth = 100;
 			this.fieldslist.ValueColumnVisible = true;
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(533, 442);
@@ -666,9 +531,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(415, 442);
 			this.apply.Name = "apply";
@@ -677,9 +539,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// hint
-			// 
 			this.hint.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.hint.Image = global::CodeImp.DoomBuilder.Properties.Resources.Lightbulb;
 			this.hint.Location = new System.Drawing.Point(10, 446);
@@ -687,25 +546,16 @@
 			this.hint.Size = new System.Drawing.Size(16, 16);
 			this.hint.TabIndex = 3;
 			this.hint.TabStop = false;
-			// 
-			// hintlabel
-			// 
 			this.hintlabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.hintlabel.Location = new System.Drawing.Point(24, 445);
 			this.hintlabel.Name = "hintlabel";
 			this.hintlabel.Size = new System.Drawing.Size(365, 17);
 			this.hintlabel.TabIndex = 4;
 			this.hintlabel.Text = "Select categories or several thing types to randomly assign them to selection";
-			// 
-			// tooltip
-			// 
 			this.tooltip.AutomaticDelay = 10;
 			this.tooltip.AutoPopDelay = 10000;
 			this.tooltip.InitialDelay = 10;
 			this.tooltip.ReshowDelay = 100;
-			// 
-			// ThingEditFormSRB2
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

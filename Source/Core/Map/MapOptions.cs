@@ -42,30 +42,22 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Variables
 
-		// Map configuration
 		private readonly Configuration mapconfig;
 		
-		// Game configuration
 		private string configfile;
 		
-		// Map header name
 		private string currentname;
 		private string fullcurrentname;
-		private string previousname;		// When zero length string, map has not renamed
+		private string previousname;
 		
-		// Strict pathes loading?
 		private bool strictpatches;
 		
-		// Additional resources
 		private DataLocationList resources;
 
-		//mxd. View settings for opened script files, resources and lumps
 		private Dictionary<string, ScriptDocumentSettings> scriptsettings;
 
-		// mxd. Script compiler
 		private string scriptcompiler;
 
-		//mxd. Sector drawing options
 		private string defaultfloortexture;
 		private string defaultceiltexture;
 		private string defaulttoptexture;
@@ -75,7 +67,6 @@ namespace CodeImp.DoomBuilder.Map
 		private int customfloorheight;
 		private int customceilheight;
 
-		//mxd. Sector drawing overrides
 		private bool overridefloortexture;
 		private bool overrideceiltexture;
 		private bool overridetoptexture;
@@ -85,10 +76,8 @@ namespace CodeImp.DoomBuilder.Map
 		private bool overrideceilheight;
 		private bool overridebrightness;
 
-		//mxd.
 		private bool uselongtexturenames;
 
-		//mxd. Position and scale
 		private readonly Vector2D viewposition;
 		private readonly float viewscale;
 
@@ -105,8 +94,8 @@ namespace CodeImp.DoomBuilder.Map
 		internal string PackageEntry { get; set; }
 		internal DataLocationList Resources { get { return resources; } }
 		internal bool StrictPatches { get { return strictpatches; } set { strictpatches = value; } }
-		internal Dictionary<string, ScriptDocumentSettings> ScriptDocumentSettings { get { return scriptsettings; } } //mxd
-		internal string ScriptCompiler { get { return scriptcompiler; } set { scriptcompiler = value; } } //mxd
+		internal Dictionary<string, ScriptDocumentSettings> ScriptDocumentSettings { get { return scriptsettings; } }
+		internal string ScriptCompiler { get { return scriptcompiler; } set { scriptcompiler = value; } }
 		internal string PreviousName { get { return previousname; } set { previousname = value; } }
 		internal string CurrentName
 		{
@@ -114,7 +103,6 @@ namespace CodeImp.DoomBuilder.Map
 
 			set
 			{
-				// Change the name, but keep previous name
 				if(currentname != value)
 				{
 					if(string.IsNullOrEmpty(previousname)) previousname = currentname;
@@ -123,13 +111,12 @@ namespace CodeImp.DoomBuilder.Map
 			}
 		}
 		internal string FullCurrentName { get { return fullcurrentname; } set { fullcurrentname = value; } }
-		internal bool LevelNameChanged { get { return (!string.IsNullOrEmpty(previousname) && previousname != currentname); } } //mxd
+		internal bool LevelNameChanged { get { return (!string.IsNullOrEmpty(previousname) && previousname != currentname); } }
 
 		public string LevelName { get { return currentname; } }
-		public Dictionary<int, string> TagLabels { get { return tagLabels; } internal set { tagLabels = value; } } //mxd 
+		public Dictionary<int, string> TagLabels { get { return tagLabels; } internal set { tagLabels = value; } }
 		private Dictionary<int, string> tagLabels;
 
-		//mxd. Sector drawing options
 		public string DefaultTopTexture { get { return defaulttoptexture; } set { defaulttoptexture = value; } }
 		public string DefaultWallTexture { get { return defaultwalltexture; } set { defaultwalltexture = value; } }
 		public string DefaultBottomTexture { get { return defaultbottomtexture; } set { defaultbottomtexture = value; } }
@@ -139,7 +126,6 @@ namespace CodeImp.DoomBuilder.Map
 		public int CustomFloorHeight { get { return customfloorheight; } set { customfloorheight = value; } }
 		public int CustomCeilingHeight { get { return customceilheight; } set { customceilheight = value; } }
 
-		//mxd. Sector drawing overrides
 		public bool OverrideFloorTexture { get { return overridefloortexture; } set { overridefloortexture = value; } }
 		public bool OverrideCeilingTexture { get { return overrideceiltexture; } set { overrideceiltexture = value; } }
 		public bool OverrideTopTexture { get { return overridetoptexture; } set { overridetoptexture = value; } }
@@ -149,10 +135,8 @@ namespace CodeImp.DoomBuilder.Map
 		public bool OverrideCeilingHeight { get { return overrideceilheight; } set { overrideceilheight = value; } }
 		public bool OverrideBrightness { get { return overridebrightness; } set { overridebrightness = value; } }
 
-		//mxd
 		public bool UseLongTextureNames { get { return uselongtexturenames; } set { uselongtexturenames = value; } }
 
-		//mxd. Position and scale
 		public Vector2D ViewPosition { get { return viewposition; } }
 		public float ViewScale { get { return viewscale; } }
 
@@ -165,51 +149,43 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Constructor / Disposer
 
-		// Constructor
 		internal MapOptions()
 		{
-			// Initialize
 			this.previousname = "";
 			this.currentname = "";
 			this.configfile = "";
 			this.strictpatches = false;
 			this.resources = new DataLocationList();
 			this.mapconfig = new Configuration(true);
-			this.scriptsettings = new Dictionary<string, ScriptDocumentSettings>(StringComparer.OrdinalIgnoreCase); //mxd
-			this.scriptcompiler = ""; //mxd
-			this.tagLabels = new Dictionary<int, string>(); //mxd
-			this.viewposition = new Vector2D(float.NaN, float.NaN); //mxd
-			this.viewscale = float.NaN; //mxd
+			this.scriptsettings = new Dictionary<string, ScriptDocumentSettings>(StringComparer.OrdinalIgnoreCase);
+			this.scriptcompiler = "";
+			this.tagLabels = new Dictionary<int, string>();
+			this.viewposition = new Vector2D(float.NaN, float.NaN);
+			this.viewscale = float.NaN;
 
 			reloadresourceprecommand = new ExternalCommandSettings();
 			reloadresourcepostcommand = new ExternalCommandSettings();
 			testprecommand = new ExternalCommandSettings();
 			testpostcommand = new ExternalCommandSettings();
 
-			//mxd. Sector drawing options
 			this.custombrightness = 196;
 			this.customceilheight = 128;
 		}
 
-		// Constructor to load from Doom Builder Map Settings Configuration
 		internal MapOptions(Configuration cfg, string mapname, bool longtexturenamessupported)
 		{
-			// Initialize
 			this.previousname = "";
 			this.currentname = mapname;
 			this.strictpatches = General.Int2Bool(cfg.ReadSetting("strictpatches", 0));
 			this.configfile = cfg.ReadSetting("gameconfig", "");
 			this.resources = new DataLocationList();
 			this.mapconfig = new Configuration(true);
-			this.scriptsettings = new Dictionary<string, ScriptDocumentSettings>(StringComparer.OrdinalIgnoreCase); //mxd
+			this.scriptsettings = new Dictionary<string, ScriptDocumentSettings>(StringComparer.OrdinalIgnoreCase);
 			
-			// Read map configuration
 			this.mapconfig.Root = cfg.ReadSetting("maps." + mapname, new Hashtable());
 
-			// Read full map name
 			fullcurrentname = this.mapconfig.ReadSetting("fullname", string.Empty);
 
-			//mxd. Read Tag Labels
 			this.tagLabels = new Dictionary<int, string>();
 			ListDictionary tagLabelsData = (ListDictionary)this.mapconfig.ReadSetting("taglabels", new ListDictionary());
 
@@ -231,10 +207,8 @@ namespace CodeImp.DoomBuilder.Map
 					tagLabels.Add(tag, label);
 			}
 
-			//mxd. Script compiler
 			scriptcompiler = this.mapconfig.ReadSetting("scriptcompiler", string.Empty);
 
-			//mxd. Read Sector drawing options
 			defaultfloortexture = this.mapconfig.ReadSetting("defaultfloortexture", string.Empty);
 			defaultceiltexture = this.mapconfig.ReadSetting("defaultceiltexture", string.Empty);
 			defaulttoptexture = this.mapconfig.ReadSetting("defaulttoptexture", string.Empty);
@@ -244,7 +218,6 @@ namespace CodeImp.DoomBuilder.Map
 			customfloorheight = this.mapconfig.ReadSetting("customfloorheight", 0);
 			customceilheight = this.mapconfig.ReadSetting("customceilheight", 128);
 
-			//mxd. Read Sector drawing overrides
 			overridefloortexture = this.mapconfig.ReadSetting("overridefloortexture", false);
 			overrideceiltexture = this.mapconfig.ReadSetting("overrideceiltexture", false);
 			overridetoptexture = this.mapconfig.ReadSetting("overridetoptexture", false);
@@ -254,49 +227,39 @@ namespace CodeImp.DoomBuilder.Map
 			overrideceilheight = this.mapconfig.ReadSetting("overrideceilheight", false);
 			overridebrightness = this.mapconfig.ReadSetting("overridebrightness", false);
 
-			//mxd
 			uselongtexturenames = longtexturenamessupported && this.mapconfig.ReadSetting("uselongtexturenames", false);
 
-			// Load the pre and post commands
 			reloadresourceprecommand = new ExternalCommandSettings(mapconfig, "reloadresourceprecommand");
 			reloadresourcepostcommand= new ExternalCommandSettings(mapconfig, "reloadresourcepostcommand");
 			testprecommand = new ExternalCommandSettings(mapconfig, "testprecommand");
 			testpostcommand = new ExternalCommandSettings(mapconfig, "testpostcommand");
 
-			//mxd. Position and scale
 			float vpx = this.mapconfig.ReadSetting("viewpositionx", float.NaN);
 			float vpy = this.mapconfig.ReadSetting("viewpositiony", float.NaN);
 			if(!float.IsNaN(vpx) && !float.IsNaN(vpy)) viewposition = new Vector2D(vpx, vpy);
 			viewscale = this.mapconfig.ReadSetting("viewscale", float.NaN);
 
-			// Resources
 			IDictionary reslist = this.mapconfig.ReadSetting("resources", new Hashtable());
 			foreach(DictionaryEntry mp in reslist)
 			{
-				// Item is a structure?
 				IDictionary resinfo = mp.Value as IDictionary;
 				if(resinfo != null)
 				{
-					// Create resource
 					DataLocation res = new DataLocation();
 
-					// Copy information from Configuration to ResourceLocation
 					if (resinfo.Contains("type") && (resinfo["type"] is int)) res.type = (int)resinfo["type"];
 					if (resinfo.Contains("location") && (resinfo["location"] is string)) res.location = (string)resinfo["location"];
 					if (resinfo.Contains("textures") && (resinfo["textures"] is bool)) res.option1 = (bool)resinfo["textures"];
 					if (resinfo.Contains("flats") && (resinfo["flats"] is bool)) res.option2 = (bool)resinfo["flats"];
 					if (resinfo.Contains("notfortesting") && (resinfo["notfortesting"] is int)) res.notfortesting = Convert.ToBoolean(resinfo["notfortesting"]);
 
-					// Add resource
 					AddResource(res);
 				}
 			}
 
-			//mxd. Read script documents settings
 			IDictionary sflist = this.mapconfig.ReadSetting("scriptdocuments", new Hashtable());
 			foreach(DictionaryEntry mp in sflist)
 			{
-				// Item is a structure?
 				IDictionary scfinfo = mp.Value as IDictionary;
 				if(scfinfo != null)
 				{
@@ -310,14 +273,12 @@ namespace CodeImp.DoomBuilder.Map
 
 		#region ================== Methods
 
-		// This makes the path prefix for the given assembly
 		private static string GetPluginPathPrefix(Assembly asm)
 		{
 			Plugin p = General.Plugins.FindPluginByAssembly(asm);
 			return "plugins." + p.Name.ToLowerInvariant() + ".";
 		}
 
-		// ReadPluginSetting
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public string ReadPluginSetting(string setting, string defaultsetting) { return mapconfig.ReadSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting, defaultsetting); }
 		[MethodImpl(MethodImplOptions.NoInlining)]
@@ -337,7 +298,6 @@ namespace CodeImp.DoomBuilder.Map
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public IDictionary ReadPluginSetting(string setting, IDictionary defaultsetting) { return mapconfig.ReadSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting, defaultsetting); }
 
-		// ReadPluginSetting with specific plugin
 		public string ReadPluginSetting(string pluginname, string setting, string defaultsetting) { return mapconfig.ReadSetting(pluginname.ToLowerInvariant() + "." + setting, defaultsetting); }
 		public int ReadPluginSetting(string pluginname, string setting, int defaultsetting) { return mapconfig.ReadSetting(pluginname.ToLowerInvariant() + "." + setting, defaultsetting); }
 		public float ReadPluginSetting(string pluginname, string setting, float defaultsetting) { return mapconfig.ReadSetting(pluginname.ToLowerInvariant() + "." + setting, defaultsetting); }
@@ -348,29 +308,23 @@ namespace CodeImp.DoomBuilder.Map
 		public byte ReadPluginSetting(string pluginname, string setting, byte defaultsetting) { return mapconfig.ReadSetting(pluginname.ToLowerInvariant() + "." + setting, defaultsetting); }
 		public IDictionary ReadPluginSetting(string pluginname, string setting, IDictionary defaultsetting) { return mapconfig.ReadSetting(pluginname.ToLowerInvariant() + "." + setting, defaultsetting); }
 
-		// WritePluginSetting
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public bool WritePluginSetting(string setting, object settingvalue) { return mapconfig.WriteSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting, settingvalue); }
 
-		// DeletePluginSetting
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public bool DeletePluginSetting(string setting) { return mapconfig.DeleteSetting(GetPluginPathPrefix(Assembly.GetCallingAssembly()) + setting); }
 		
-		// This stores the map options in a configuration
 		internal void WriteConfiguration(string settingsfile)
 		{
 			Configuration wadcfg;
 
 			mapconfig.WriteSetting("fullname", fullcurrentname);
 			
-			// Write resources to config
 			resources.WriteToConfig(mapconfig, "resources");
 
-			//mxd. Save selection groups
 			General.Map.Map.WriteSelectionGroups(mapconfig);
 			General.Map.Map.WriteGroups3D(mapconfig);
 
-			//mxd. Save Tag Labels
 			if(tagLabels.Count > 0) 
 			{
 				ListDictionary tagLabelsData = new ListDictionary();
@@ -388,7 +342,6 @@ namespace CodeImp.DoomBuilder.Map
 				mapconfig.WriteSetting("taglabels", tagLabelsData);
 			}
 
-			//mxd. Write Sector drawing options
 			mapconfig.WriteSetting("defaultfloortexture", defaultfloortexture);
 			mapconfig.WriteSetting("defaultceiltexture", defaultceiltexture);
 			mapconfig.WriteSetting("defaulttoptexture", defaulttoptexture);
@@ -398,7 +351,6 @@ namespace CodeImp.DoomBuilder.Map
 			mapconfig.WriteSetting("customfloorheight", customfloorheight);
 			mapconfig.WriteSetting("customceilheight", customceilheight);
 
-			//mxd. Write Sector drawing overrides
 			mapconfig.WriteSetting("overridefloortexture", overridefloortexture);
 			mapconfig.WriteSetting("overrideceiltexture", overrideceiltexture);
 			mapconfig.WriteSetting("overridetoptexture", overridetoptexture);
@@ -408,61 +360,48 @@ namespace CodeImp.DoomBuilder.Map
 			mapconfig.WriteSetting("overrideceilheight", overrideceilheight);
 			mapconfig.WriteSetting("overridebrightness", overridebrightness);
 
-			//mxd
 			mapconfig.WriteSetting("uselongtexturenames", uselongtexturenames);
 
-			//mxd. Position and scale
 			mapconfig.WriteSetting("viewpositionx", General.Map.Renderer2D.OffsetX);
 			mapconfig.WriteSetting("viewpositiony", General.Map.Renderer2D.OffsetY);
 			mapconfig.WriteSetting("viewscale", General.Map.Renderer2D.Scale);
 
-			//mxd. Write script compiler
 			if(!string.IsNullOrEmpty(scriptcompiler))
 				mapconfig.WriteSetting("scriptcompiler", scriptcompiler);
 
-			// Write grid settings
 			General.Map.Grid.WriteToConfig(mapconfig, "grid");
 
-			//mxd. Write script document settings to config
 			int sdcounter = 0;
 			mapconfig.DeleteSetting("scriptdocuments");
 			foreach(ScriptDocumentSettings settings in scriptsettings.Values)
 				WriteScriptDocumentSettings(mapconfig, "scriptdocuments.document" + (sdcounter++), settings);
 
-			// Write pre and post commands
 			reloadresourceprecommand.WriteSettings(mapconfig, "reloadresourceprecommand");
 			reloadresourcepostcommand.WriteSettings(mapconfig, "reloadresourcepostcommand");
 			testprecommand.WriteSettings(mapconfig, "testprecommand");
 			testpostcommand.WriteSettings(mapconfig, "testpostcommand");
 
-			// Load the file or make a new file
 			if (File.Exists(settingsfile))
 				wadcfg = new Configuration(settingsfile, true);
 			else
 				wadcfg = new Configuration(true);
 			
-			// Write configuration type information
 			wadcfg.WriteSetting("type", "Doom Builder Map Settings Configuration");
 			wadcfg.WriteSetting("gameconfig", configfile);
 			wadcfg.WriteSetting("strictpatches", General.Bool2Int(strictpatches));
 			
-			// Update the settings file with this map configuration
 			wadcfg.WriteSetting("maps." + currentname, mapconfig.Root);
 
-			// Save file
 			wadcfg.SaveConfiguration(settingsfile);
 		}
 
-		//mxd
 		private static ScriptDocumentSettings ReadScriptDocumentSettings(IDictionary scfinfo)
 		{
 			ScriptDocumentSettings settings = new ScriptDocumentSettings { FoldLevels = new Dictionary<int, HashSet<int>>() };
 
-			// Copy information from Configuration to ScriptDocumentSaveSettings
 			if(scfinfo.Contains("filename") && (scfinfo["filename"] is string)) settings.Filename = (string)scfinfo["filename"];
 			if(scfinfo.Contains("hash"))
 			{
-				// Configuration will parse the value as int if it's inside int type bounds.
 				if(scfinfo["hash"] is int) settings.Hash = (int)scfinfo["hash"];
 				else if(scfinfo["hash"] is long) settings.Hash = (long)scfinfo["hash"];
 			}
@@ -474,17 +413,13 @@ namespace CodeImp.DoomBuilder.Map
 			if(scfinfo.Contains("activetab") && (scfinfo["activetab"] is bool)) settings.IsActiveTab = (bool)scfinfo["activetab"];
 			if(scfinfo.Contains("foldlevels") && (scfinfo["foldlevels"] is string))
 			{
-				// 1:12,13,14;2:21,43,36
 				string foldstr = (string)scfinfo["foldlevels"];
 
-				// Convert string to dictionary
 				if(!string.IsNullOrEmpty(foldstr))
 				{
-					//TODO: add all kinds of warnings?
 					string[] foldlevels = foldstr.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 					foreach(string foldlevel in foldlevels)
 					{
-						// 1:12,13,14
 						string[] parts = foldlevel.Split(new[] { ':' }, StringSplitOptions.RemoveEmptyEntries);
 						if(parts.Length != 2) continue;
 
@@ -505,7 +440,6 @@ namespace CodeImp.DoomBuilder.Map
 
 						if(linenumbers.Count != linenumbersstr.Length) continue;
 
-						// Add to collection
 						settings.FoldLevels.Add(fold, new HashSet<int>(linenumbers));
 					}
 				}
@@ -514,10 +448,8 @@ namespace CodeImp.DoomBuilder.Map
 			return settings;
 		}
 
-		//mxd
 		private static void WriteScriptDocumentSettings(Configuration mapconfig, string prefix, ScriptDocumentSettings settings)
 		{
-			// Store data
 			ListDictionary data = new ListDictionary();
 			data.Add("filename", settings.Filename);
 			data.Add("hash", settings.Hash);
@@ -528,7 +460,6 @@ namespace CodeImp.DoomBuilder.Map
 			if(settings.FirstVisibleLine > 0) data.Add("firstvisibleline", settings.FirstVisibleLine);
 			if(settings.IsActiveTab) data.Add("activetab", true);
 
-			// Convert dictionary to string
 			List<string> foldlevels = new List<string>();
 			foreach(KeyValuePair<int, HashSet<int>> group in settings.FoldLevels)
 			{
@@ -537,32 +468,24 @@ namespace CodeImp.DoomBuilder.Map
 				foldlevels.Add(group.Key + ":" + string.Join(",", linenums.ToArray()));
 			}
 
-			// Add to collection
 			if(foldlevels.Count > 0) data.Add("foldlevels", string.Join(";", foldlevels.ToArray()));
 
-			// Write to config
 			mapconfig.WriteSetting(prefix, data);
 		}
 		
-		// This adds a resource location and returns the index where the item was added
 		internal int AddResource(DataLocation res)
 		{
-			// Get a fully qualified path
 			res.location = Path.GetFullPath(res.location);
 			
-			// Go for all items in the list
 			for(int i = 0; i < resources.Count; i++)
 			{
-				// Check if location is already added
 				if(Path.GetFullPath(resources[i].location) == res.location)
 				{
-					// Update the item in the list
 					resources[i] = res;
 					return i;
 				}
 			}
 
-			// Add to list
 			resources.Add(res);
 			return resources.Count - 1;
 		}
@@ -575,35 +498,27 @@ namespace CodeImp.DoomBuilder.Map
 			return new DataLocationList(resources);
 		}
 
-		// This clears all reasource
 		internal void ClearResources()
 		{
-			// Clear list
 			resources.Clear();
 		}
 		
-		// This removes a resource by index
 		internal void RemoveResource(int index)
 		{
-			// Remove the item
 			resources.RemoveAt(index);
 		}
 		
-		// This copies resources from a list
 		internal void CopyResources(DataLocationList fromlist)
 		{
-			// Clear this list
 			resources.Clear();
 			resources.AddRange(fromlist);
 		}
 
-		// This loads the grid settings
 		internal void ApplyGridSettings()
 		{
 			General.Map.Grid.ReadFromConfig(mapconfig, "grid");
 		}
 
-		//mxd. This reads stored selection groups from the map configuration
 		internal void ReadSelectionGroups() 
 		{
 			General.Map.Map.ReadSelectionGroups(mapconfig);
@@ -614,38 +529,30 @@ namespace CodeImp.DoomBuilder.Map
 			General.Map.Map.ReadGroups3D(mapconfig);
 		}
 
-		// This displays the current map name
 		public override string ToString()
 		{
 			return currentname;
 		}
 		
-		// This returns the UDMF field type
 		internal int GetUniversalFieldType(string elementname, string fieldname, int defaulttype)
 		{
-			// Check if the field type is set in the game configuration
 			int type = General.Map.Config.ReadSetting("universalfields." + elementname + "." + fieldname + ".type", -1);
 			if(type == -1)
 			{
-				// Read from map configuration
 				type = mapconfig.ReadSetting("fieldtypes." + elementname + "." + fieldname, defaulttype);
 			}
 
 			return type;
 		}
 
-		// This stores the UDMF field type
 		internal void SetUniversalFieldType(string elementname, string fieldname, int type)
 		{
-			// Check if the type of this field is not set in the game configuration
 			if(General.Map.Config.ReadSetting("universalfields." + elementname + "." + fieldname + ".type", -1) == -1)
 			{
-				// Write type to map configuration
 				mapconfig.WriteSetting("fieldtypes." + elementname + "." + fieldname, type);
 			}
 		}
 		
-		// This removes all UDMF field types
 		internal void ForgetUniversalFieldTypes()
 		{
 			mapconfig.DeleteSetting("fieldtypes");

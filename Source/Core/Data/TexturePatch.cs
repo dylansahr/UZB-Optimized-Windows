@@ -33,11 +33,11 @@ namespace CodeImp.DoomBuilder.Data
 		REVERSE_SUBTRACT,
 		MODULATE,
 		COPY_ALPHA,
-		COPY_NEW_ALPHA, //mxd
-		OVERLAY, //mxd
+		COPY_NEW_ALPHA,
+		OVERLAY,
 	}
 
-	public enum TexturePathBlendStyle //mxd
+	public enum TexturePathBlendStyle
 	{
 		NONE,
 		BLEND,
@@ -51,18 +51,16 @@ namespace CodeImp.DoomBuilder.Data
 		public readonly int Y;
 		public readonly bool FlipX;
 		public readonly bool FlipY;
-		public readonly bool HasLongName; //mxd
+		public readonly bool HasLongName;
 		public readonly int Rotate;
 		public PixelColor BlendColor;
 		public readonly float Alpha;
 		public readonly TexturePathRenderStyle RenderStyle;
-		public readonly TexturePathBlendStyle BlendStyle; //mxd
-		public readonly bool Skip; //mxd
+		public readonly TexturePathBlendStyle BlendStyle;
+		public readonly bool Skip;
 		
-		// Constructor for simple patches
 		public TexturePatch(string lumpname, int x, int y)
 		{
-			// Initialize
 			this.LumpName = lumpname;
 			this.X = x;
 			this.Y = y;
@@ -72,15 +70,13 @@ namespace CodeImp.DoomBuilder.Data
 			this.BlendColor = new PixelColor(0, 0, 0, 0);
 			this.Alpha = 1.0f;
 			this.RenderStyle = TexturePathRenderStyle.COPY;
-			this.BlendStyle = TexturePathBlendStyle.NONE;//mxd
-			this.HasLongName = false; //mxd
-			this.Skip = false; //mxd
+			this.BlendStyle = TexturePathBlendStyle.NONE;
+			this.HasLongName = false;
+			this.Skip = false;
 		}
 
-		//mxd. Constructor for hires patches
 		public TexturePatch(PatchStructure patch) 
 		{
-			// Initialize
 			this.LumpName = patch.Name.ToUpperInvariant();
 			this.X = patch.OffsetX;
 			this.Y = patch.OffsetY;
@@ -94,7 +90,6 @@ namespace CodeImp.DoomBuilder.Data
 			this.HasLongName = (Path.GetFileNameWithoutExtension(this.LumpName) != this.LumpName);
 			this.Skip = patch.Skip;
 
-			//mxd. Check data so we don't perform unneeded operations later on
 			if(this.Alpha == 1.0f) 
 			{
 				switch(this.RenderStyle)
@@ -108,7 +103,6 @@ namespace CodeImp.DoomBuilder.Data
 				}
 			}
 
-			//mxd. and get rid of render styles we don't support
 			if(this.RenderStyle == TexturePathRenderStyle.OVERLAY) this.RenderStyle = TexturePathRenderStyle.COPY;
 		}
 	}

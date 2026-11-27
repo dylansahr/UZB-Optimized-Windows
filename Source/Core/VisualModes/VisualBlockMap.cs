@@ -28,7 +28,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 {
     public sealed class VisualBlockMap
     {
-		// This returns all blocks along the given line
 		public List<VisualBlockEntry> GetLineBlocks(Vector2D v1, Vector2D v2)
         {
 			var result = new List<VisualBlockEntry>();
@@ -36,18 +35,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return result;
 		}
 
-		// This fills a caller-owned collection with all blocks along the given line.
-		// Visual mode calls this several times per second, so reusing the collection
-		// avoids a steady stream of short-lived allocations on large maps.
 		public void GetLineBlocks(Vector2D v1, Vector2D v2, List<VisualBlockEntry> result)
 		{
 			if (result == null) throw new ArgumentNullException(nameof(result));
 			result.Clear();
 
-			// A rectangular query becomes extremely broad for diagonal picking rays and
-			// can cover most of a large map. Traverse only nodes touched by the actual
-			// segment instead. Entries stored at parent nodes are still included, so
-			// long lines and large things remain pickable.
 			root.GetBlocks(new Line2D(v1, v2), ref result);
 		}
 
@@ -72,7 +64,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			root.GetBlocks(new Point((int)Math.Floor(pos.x), (int)Math.Floor(pos.y)), ref result);
 		}
 
-        // This returns a range of blocks in a frustum
         public List<VisualBlockEntry> GetFrustumRange(ProjectedFrustum2D frustum2D)
         {
             var result = new List<VisualBlockEntry>();
@@ -85,9 +76,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			GetFrustumRange(frustum2D, new Vector2D(), result);
 		}
 
-		// Fill a caller-owned collection in near-to-far order. Visual mode creates
-		// sector resources lazily, so visiting the camera quadrant first makes the
-		// surface in front of the user available before distant map geometry.
 		public void GetFrustumRange(ProjectedFrustum2D frustum2D, Vector2D origin, List<VisualBlockEntry> result)
 		{
 			if (result == null) throw new ArgumentNullException(nameof(result));
@@ -104,16 +92,11 @@ namespace CodeImp.DoomBuilder.VisualModes
 			return GetSectorAt(pos, new List<VisualBlockEntry>(), new List<Sector>(1));
 		}
 
-		// Scratch collections are supplied by VisualMode so this per-frame query
-		// does not allocate. They are cleared before use and never retained.
 		public Sector GetSectorAt(Vector2D pos, List<VisualBlockEntry> blocks, List<Sector> sectors)
 		{
 			return GetSectorAt(pos, blocks, sectors, null);
 		}
 
-		// Reuse the caller's linedef set when self-referencing sectors overlap at the
-		// camera point. This case is common in advanced maps and used to allocate a
-		// new set on every movement update.
 		public Sector GetSectorAt(Vector2D pos, List<VisualBlockEntry> blocks, List<Sector> sectors,
 			HashSet<Linedef> linedefs)
 		{
@@ -137,8 +120,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 			else
 			{
-				// Having multiple intersections indicates that there are self-referencing sectors in this spot.
-				// In this case we have to check which side of the nearest linedef pos is on, and then use that sector
 				if(linedefs == null)
 					linedefs = new HashSet<Linedef>(sectors[0].Sidedefs.Count * sectors.Count);
 				else
@@ -393,8 +374,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 				if (topLeft != null)
 				{
-					// Child rectangles do not overlap. Select the matching quadrant once
-					// instead of performing four rectangle tests at every tree level.
 					Node child;
 					if(pos.Y < center.y)
 						child = (pos.X < center.x ? topLeft : topRight);
@@ -435,8 +414,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 				}
 			}
 
-			// Liang-Barsky segment clipping. This avoids allocating RectangleF or
-			// Line2D helpers in the continuously-running visual-mode picker.
 			private static bool LineIntersectsRectangle(Line2D line, Rectangle box)
 			{
 				double dx = line.v2.x - line.v1.x;

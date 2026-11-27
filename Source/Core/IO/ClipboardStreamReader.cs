@@ -38,12 +38,10 @@ namespace CodeImp.DoomBuilder.IO
 
 		#region ================== Reading
 
-		// This reads from a stream
 		public bool Read(MapSet map, Stream stream) 
 		{
 			BinaryReader reader = new BinaryReader(stream);
 
-			//mxd. Sanity checks
 			int numverts = reader.ReadInt32();
 			if(map.Vertices.Count + numverts >= General.Map.FormatInterface.MaxVertices)
 			{
@@ -72,7 +70,6 @@ namespace CodeImp.DoomBuilder.IO
 				return false;
 			}
 
-			// Read the map
 			Dictionary<int, Vertex> vertexlink = ReadVertices(map, reader);
 			Dictionary<int, Sector> sectorlink = ReadSectors(map, reader);
 			Dictionary<int, SidedefData> sidedeflink = ReadSidedefs(reader);
@@ -86,10 +83,8 @@ namespace CodeImp.DoomBuilder.IO
 		{
 			int count = reader.ReadInt32();
 
-			// Create lookup table
 			Dictionary<int, Vertex> link = new Dictionary<int, Vertex>(count);
 
-			// Go for all collections
 			map.SetCapacity(map.Vertices.Count + count, 0, 0, 0, 0);
 			for(int i = 0; i < count; i++) 
 			{
@@ -98,28 +93,23 @@ namespace CodeImp.DoomBuilder.IO
 				double zc = reader.ReadDouble();
 				double zf = reader.ReadDouble();
 
-				// Create new item
 				Dictionary<string, UniValue> fields = ReadCustomFields(reader);
 				Vertex v = map.CreateVertex(new Vector2D(x, y));
 				if(v != null) 
 				{
-					//zoffsets
 					v.ZCeiling = zc;
 					v.ZFloor = zf;
 
-					// Add custom fields
 					v.Fields.BeforeFieldsChange();
 					foreach(KeyValuePair<string, UniValue> group in fields) 
 					{
 						v.Fields.Add(group.Key, group.Value);
 					}
 
-					// Add it to the lookup table
 					link.Add(i, v);
 				}
 			}
 
-			// Return lookup table
 			return link;
 		}
 
@@ -127,10 +117,8 @@ namespace CodeImp.DoomBuilder.IO
 		{
 			int count = reader.ReadInt32();
 
-			// Create lookup table
 			Dictionary<int, Sector> link = new Dictionary<int, Sector>(count);
 
-			// Go for all collections
 			map.SetCapacity(0, 0, 0, map.Sectors.Count + count, 0);
 
 			for(int i = 0; i < count; i++) 
@@ -140,26 +128,22 @@ namespace CodeImp.DoomBuilder.IO
 				int hceil = reader.ReadInt32();
 				int bright = reader.ReadInt32();
 
-				//mxd. Tags
-				int numtags = reader.ReadInt32(); //mxd
-				List<int> tags = new List<int>(numtags); //mxd
-				for(int a = 0; a < numtags; a++) tags.Add(reader.ReadInt32()); //mxd
+				int numtags = reader.ReadInt32();
+				List<int> tags = new List<int>(numtags);
+				for(int a = 0; a < numtags; a++) tags.Add(reader.ReadInt32());
 
 				string tfloor = ReadString(reader);
 				string tceil = ReadString(reader);
 
-				//mxd. Slopes
 				double foffset = reader.ReadDouble();
 				Vector3D fslope = new Vector3D(reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble());
 				double coffset = reader.ReadDouble();
 				Vector3D cslope = new Vector3D(reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble());
 
-				//flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				int numFlags = reader.ReadInt32();
 				for(int f = 0; f < numFlags; f++) stringflags.Add(ReadString(reader), reader.ReadBoolean());
 
-				//add missing flags
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.SectorFlags) 
 				{
 					if(stringflags.ContainsKey(flag.Key)) continue;
@@ -176,35 +160,29 @@ namespace CodeImp.DoomBuilder.IO
 					stringflags.Add(flag.Key, false);
 				}
 
-				// Create new item
 				Dictionary<string, UniValue> fields = ReadCustomFields(reader);
 				Sector s = map.CreateSector();
 				if(s != null) 
 				{
 					s.Update(hfloor, hceil, tfloor, tceil, effect, stringflags, tags, bright, foffset, fslope, coffset, cslope);
 
-					// Add custom fields
 					s.Fields.BeforeFieldsChange();
 					foreach(KeyValuePair<string, UniValue> group in fields) 
 					{
 						s.Fields.Add(group.Key, group.Value);
 					}
 
-					// Add it to the lookup table
 					link.Add(i, s);
 				}
 			}
 
-			// Return lookup table
 			return link;
 		}
 
-		// This reads the linedefs and sidedefs
 		private static void ReadLinedefs(MapSet map, BinaryReader reader, Dictionary<int, Vertex> vertexlink, Dictionary<int, Sector> sectorlink, Dictionary<int, SidedefData> sidedeflink) 
 		{
 			int count = reader.ReadInt32();
 
-			// Go for all lines
 			map.SetCapacity(0, map.Linedefs.Count + count, map.Sidedefs.Count + sidedeflink.Count, 0, 0);
 			for(int i = 0; i < count; i++) 
 			{
@@ -215,50 +193,42 @@ namespace CodeImp.DoomBuilder.IO
 				int s2 = reader.ReadInt32();
 				int special = reader.ReadInt32();
 				for(int a = 0; a < args.Length; a++) args[a] = reader.ReadInt32();
-				int numtags = reader.ReadInt32(); //mxd
-				List<int> tags = new List<int>(numtags); //mxd
-				for(int a = 0; a < numtags; a++) tags.Add(reader.ReadInt32()); //mxd
+				int numtags = reader.ReadInt32();
+				List<int> tags = new List<int>(numtags);
+				for(int a = 0; a < numtags; a++) tags.Add(reader.ReadInt32());
 
-				//flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				int numFlags = reader.ReadInt32();
 				for(int f = 0; f < numFlags; f++) stringflags.Add(ReadString(reader), reader.ReadBoolean());
 
-				//add missing flags
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.LinedefFlags) 
 				{
 					if(stringflags.ContainsKey(flag.Key)) continue;
 					stringflags.Add(flag.Key, false);
 				}
 
-				//add missing activations
 				foreach(LinedefActivateInfo activate in General.Map.Config.LinedefActivates) 
 				{
 					if(stringflags.ContainsKey(activate.Key)) continue;
 					stringflags.Add(activate.Key, false);
 				}
 
-				// Read custom fields
 				Dictionary<string, UniValue> fields = ReadCustomFields(reader);
 
-				// Check if not zero-length
 				if(Vector2D.ManhattanDistance(vertexlink[v1].Position, vertexlink[v2].Position) > 0.0001f) 
 				{
-					// Create new linedef
 					Linedef l = map.CreateLinedef(vertexlink[v1], vertexlink[v2]);
 					if(l != null) 
 					{
 						l.Update(stringflags, 0, 0, tags, special, args);
 						l.UpdateCache();
 
-						// Add custom fields
 						l.Fields.BeforeFieldsChange();
 						foreach(KeyValuePair<string, UniValue> group in fields) 
 						{
 							l.Fields.Add(group.Key, group.Value);
 						}
 
-						// Connect sidedefs to the line
 						if(s1 > -1) 
 						{
 							if(s1 < sidedeflink.Count)
@@ -285,7 +255,6 @@ namespace CodeImp.DoomBuilder.IO
 
 		private static void AddSidedef(MapSet map, SidedefData data, Linedef ld, bool front, Dictionary<int, Sector> sectorlink) 
 		{
-			// Create sidedef
 			if(sectorlink.ContainsKey(data.SectorID))
 			{
 				Sidedef s = map.CreateSidedef(ld, front, sectorlink[data.SectorID]);
@@ -293,7 +262,6 @@ namespace CodeImp.DoomBuilder.IO
 				{
 					s.Update(data.OffsetX, data.OffsetY, data.HighTexture, data.MiddleTexture, data.LowTexture, data.Flags);
 
-					// Add custom fields
 					foreach(KeyValuePair<string, UniValue> group in data.Fields) 
 					{
 						s.Fields.Add(group.Key, group.Value);
@@ -322,19 +290,16 @@ namespace CodeImp.DoomBuilder.IO
 				data.MiddleTexture = ReadString(reader);
 				data.LowTexture = ReadString(reader);
 
-				//flags
 				data.Flags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				int numFlags = reader.ReadInt32();
 				for(int f = 0; f < numFlags; f++) data.Flags.Add(ReadString(reader), reader.ReadBoolean());
 
-				//add missing flags
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.SidedefFlags) 
 				{
 					if(data.Flags.ContainsKey(flag.Key)) continue;
 					data.Flags.Add(flag.Key, false);
 				}
 
-				//custom fields
 				data.Fields = ReadCustomFields(reader);
 				sidedeflink.Add(i, data);
 			}
@@ -346,7 +311,6 @@ namespace CodeImp.DoomBuilder.IO
 		{
 			int count = reader.ReadInt32();
 
-			// Go for all collections
 			map.SetCapacity(0, 0, 0, 0, map.Things.Count + count);
 			for(int i = 0; i < count; i++) 
 			{
@@ -356,34 +320,30 @@ namespace CodeImp.DoomBuilder.IO
 				double y = reader.ReadDouble();
 				double height = reader.ReadDouble();
 				int angledeg = reader.ReadInt32();
-				int pitch = reader.ReadInt32(); //mxd
-				int roll = reader.ReadInt32(); //mxd
-				double scaleX = reader.ReadDouble(); //mxd
-				double scaleY = reader.ReadDouble(); //mxd
+				int pitch = reader.ReadInt32();
+				int roll = reader.ReadInt32();
+				double scaleX = reader.ReadDouble();
+				double scaleY = reader.ReadDouble();
 				int type = reader.ReadInt32();
 				int special = reader.ReadInt32();
 				for(int a = 0; a < args.Length; a++) args[a] = reader.ReadInt32();
 
-				//flags
 				Dictionary<string, bool> stringflags = new Dictionary<string, bool>(StringComparer.Ordinal);
 				int numFlags = reader.ReadInt32();
 				for(int f = 0; f < numFlags; f++) stringflags.Add(ReadString(reader), reader.ReadBoolean());
 
-				//add missing flags
 				foreach(KeyValuePair<string, string> flag in General.Map.Config.ThingFlags) 
 				{
 					if(stringflags.ContainsKey(flag.Key)) continue;
 					stringflags.Add(flag.Key, false);
 				}
 
-				// Create new item
 				Dictionary<string, UniValue> fields = ReadCustomFields(reader);
 				Thing t = map.CreateThing();
 				if(t != null) 
 				{
 					t.Update(type, x, y, height, angledeg, pitch, roll, scaleX, scaleY, stringflags, 0, tag, special, args);
 
-					// Add custom fields
 					t.Fields.BeforeFieldsChange();
 					foreach(KeyValuePair<string, UniValue> group in fields) 
 					{
@@ -422,7 +382,7 @@ namespace CodeImp.DoomBuilder.IO
 						fields.Add(name, new UniValue(type, ReadString(reader)));
 						break;
 
-					default: //WOLOLO! ERRORS!
+					default:
 						throw new Exception("Got unknown value type while reading custom fields from clipboard data! Field \"" + name + "\", type \"" + type + "\", primitive type \"" + valueType + "\"");
 				}
 			}

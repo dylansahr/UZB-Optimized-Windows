@@ -31,11 +31,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public ResultUnknownThingScript(Thing t, bool isnamedscript) 
 		{
-			// Initialize
 			thing = t;
 			namedscript = isnamedscript;
 			viewobjects.Add(t);
-			hidden = t.IgnoredErrorChecks.Contains(this.GetType()); //mxd
+			hidden = t.IgnoredErrorChecks.Contains(this.GetType());
 			description = "This thing references unknown ACS script " + (namedscript ? "name" : "number") + ".";
 		}
 
@@ -43,7 +42,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -52,7 +50,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(thing.IgnoredErrorChecks.Contains(t)) thing.IgnoredErrorChecks.Remove(t);
 		}
 
-		// This must return the string that is displayed in the listbox
 		public override string ToString() 
 		{
 			if(namedscript)
@@ -61,13 +58,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return "Thing references unknown ACS script number \"" + thing.Args[0] + "\".";
 		}
 
-		// Rendering
 		public override void RenderOverlaySelection(IRenderer2D renderer) 
 		{
 			renderer.RenderThing(thing, General.Colors.Selection, General.Settings.ActiveThingsAlpha);
 		}
 
-		// This edits the thing
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Edit thing");
@@ -82,7 +77,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return false;
 		}
 		
-		// This removes the thing
 		public override bool Button2Click(bool batchMode) 
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Delete thing");

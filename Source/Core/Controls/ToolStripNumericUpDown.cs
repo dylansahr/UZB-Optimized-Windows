@@ -37,8 +37,6 @@ namespace CodeImp.DoomBuilder.Controls
         }
 
 #if MONO_WINFORMS
-		// Mono fix. Ensure the control minimum size is updated when the bounds change.
-		// Otherwise the NumericUpDown appears very small.
 		protected override void OnBoundsChanged()
 		{
 			base.OnBoundsChanged();

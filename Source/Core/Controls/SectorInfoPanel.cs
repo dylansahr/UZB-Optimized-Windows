@@ -39,22 +39,16 @@ namespace CodeImp.DoomBuilder.Controls
 		private Image ownedfloorpreview;
 		private Image ownedceilingpreview;
 		
-		// Constructor
 		public SectorInfoPanel()
 		{
-			// Initialize
 			InitializeComponent();
 			CodeImp.DoomBuilder.General.ApplyMonoListViewFix(flags);
 
 			
-			// We have to set the parernt (and subsequently the new location relative to the parent) here since
-			// we can't set the parent in the designer. And if the parent is not set to the ConfigurablePictureBox
-			// the Label's background alpha will not work correctly
 			labelFloorTextureSize.Parent = floortex;
 			labelFloorTextureSize.Location = new Point(1, 1);
 			labelCeilTextureSize.Parent = ceilingtex;
 			labelCeilTextureSize.Location = new Point(1, 1);
-			//mxd
 			labelFloorTextureSize.BackColor = Color.FromArgb(128, labelFloorTextureSize.BackColor);
 			labelCeilTextureSize.BackColor = Color.FromArgb(128, labelCeilTextureSize.BackColor);
 
@@ -64,18 +58,14 @@ namespace CodeImp.DoomBuilder.Controls
 			ceillabels = new List<Label> { ceilingAngleLabel, ceilingLightLabel, ceilingOffsetLabel, ceilingScaleLabel };
 		}
 
-		// This shows the info
 		public void ShowInfo(Sector s, bool highlightceiling, bool highlightfloor)
 		{
 			displayedsector = s;
 			int sheight = s.CeilHeight - s.FloorHeight;
 
-			// Lookup effect description in config
-			//string effectinfo = s.Effect + " - " + General.Map.Config.GetSectorEffectInfo(s.Effect).Title; //mxd
 
-			// Sector info
-			sectorinfo.Text = " Sector " + s.Index + " (" + (s.Sidedefs == null ? "no" : s.Sidedefs.Count.ToString()) + " sidedefs)"; //mxd
-			effect.Text = s.Fields.GetValue("damagetype", "None"); // SRB2 hack
+			sectorinfo.Text = " Sector " + s.Index + " (" + (s.Sidedefs == null ? "no" : s.Sidedefs.Count.ToString()) + " sidedefs)";
+			effect.Text = s.Fields.GetValue("damagetype", "None");
 			ceiling.Text = s.CeilHeight.ToString();
 			floor.Text = s.FloorHeight.ToString();
 			height.Text = sheight.ToString();
@@ -83,7 +73,6 @@ namespace CodeImp.DoomBuilder.Controls
 			floorname.Text = (s.FloorTexture.Length > DataManager.CLASIC_IMAGE_NAME_LENGTH ? s.FloorTexture : s.FloorTexture.ToUpperInvariant());
 			ceilingname.Text = (s.CeilTexture.Length > DataManager.CLASIC_IMAGE_NAME_LENGTH ? s.CeilTexture : s.CeilTexture.ToUpperInvariant());
 
-			//mxd. Set tags
 			if(s.Tags.Count > 1)
 			{
 				string[] tags = new string[s.Tags.Count];
@@ -101,11 +90,9 @@ namespace CodeImp.DoomBuilder.Controls
 				taglabel.Text = "Tag:";
 			}
 
-			//mxd
 			effect.Enabled = s.Fields.GetValue("damagetype", "None") != "None";
 			effectlabel.Enabled = s.Fields.GetValue("damagetype", "None") != "None";
 
-			//mxd. Texture size
 			if(s.LongFloorTexture == MapSet.EmptyLongName)
 			{
 				labelFloorTextureSize.Visible = false;
@@ -128,18 +115,16 @@ namespace CodeImp.DoomBuilder.Controls
 			{
 				ImageData image = General.Map.Data.GetFlatImage(s.CeilTexture);
 				image.RequestPriorityLoad();
-				DisplayTextureSize(labelCeilTextureSize, image); //mxd
+				DisplayTextureSize(labelCeilTextureSize, image);
 				SetPreviewImage(ceilingtex, image.GetPreview(), image.PreviewState == ImageLoadState.Ready, ref ownedceilingpreview);
 			}
 
-			//mxd
 			bool showExtededFloorInfo = false;
 			bool showExtededCeilingInfo = false;
 			if(General.Map.UDMF) 
 			{
 				if(s.Fields != null) 
 				{
-					//sector colors
 					labelLight.Visible = true;
 					labelFade.Visible = true;
 					panelLightColor.Visible = true;
@@ -173,7 +158,6 @@ namespace CodeImp.DoomBuilder.Controls
 					lightalpha.Enabled = s.Fields.ContainsKey("lightalpha");
 					fadealpha.Enabled = s.Fields.ContainsKey("fadealpha");
 
-					//light
 					if (s.Fields.ContainsKey("lightceiling") || s.Fields.ContainsKey("lightceilingabsolute")) 
 					{
 						showExtededCeilingInfo = true;
@@ -216,7 +200,6 @@ namespace CodeImp.DoomBuilder.Controls
 						floorLightLabel.Enabled = false;
 					}
 
-					//ceiling offsets
 					double panX = s.Fields.GetValue("xpanningceiling", 0.0);
 					double panY = s.Fields.GetValue("ypanningceiling", 0.0);
 
@@ -234,7 +217,6 @@ namespace CodeImp.DoomBuilder.Controls
 						ceilingOffsetLabel.Enabled = false;
 					}
 
-					//floor offsets
 					panX = s.Fields.GetValue("xpanningfloor", 0.0);
 					panY = s.Fields.GetValue("ypanningfloor", 0.0);
 
@@ -252,7 +234,6 @@ namespace CodeImp.DoomBuilder.Controls
 						floorOffsetLabel.Enabled = false;
 					}
 
-					//ceiling scale
 					double scaleX = s.Fields.GetValue("xscaleceiling", 1.0);
 					double scaleY = s.Fields.GetValue("yscaleceiling", 1.0);
 
@@ -270,7 +251,6 @@ namespace CodeImp.DoomBuilder.Controls
 						ceilingScaleLabel.Enabled = false;
 					}
 
-					//floor scale
 					scaleX = s.Fields.GetValue("xscalefloor", 1.0);
 					scaleY = s.Fields.GetValue("yscalefloor", 1.0);
 
@@ -288,7 +268,6 @@ namespace CodeImp.DoomBuilder.Controls
 						floorScaleLabel.Enabled = false;
 					}
 
-					//rotation
 					double ceilangle = s.Fields.GetValue("rotationceiling", 0.0);
 					if(ceilangle != 0.0) 
 					{
@@ -320,7 +299,6 @@ namespace CodeImp.DoomBuilder.Controls
 					}
 				}
 
-				//Flags
 				flags.Items.Clear();
 				foreach(KeyValuePair<string, string> group in General.Map.Config.SectorFlags) 
 				{
@@ -338,14 +316,12 @@ namespace CodeImp.DoomBuilder.Controls
 						flags.Items.Add(new ListViewItem(group.Value + " (floor portal)") { Checked = true });
 				}
 
-				//mxd. Flags panel visibility and size
 				flagsPanel.Visible = (flags.Items.Count > 0);
 				if(flags.Items.Count > 0) 
 				{
 					Rectangle rect = flags.GetItemRect(0);
 					int itemspercolumn = 1;
 
-					// Check how many items per column we have...
 					for(int i = 1; i < flags.Items.Count; i++)
 					{
 						if(flags.GetItemRect(i).X != rect.X) break;
@@ -360,7 +336,6 @@ namespace CodeImp.DoomBuilder.Controls
 				triggerer.Text = s.Fields.GetValue("triggerer", "Player");
 				triggerPanel.Visible = triggertag.Text != "0";
 
-				//mxd. Toggle visibility
 				foreach (Label label in floorinfolabels) label.Visible = showExtededFloorInfo;
 				foreach(Label label in floorlabels) label.Visible = showExtededFloorInfo;
 				foreach(Label label in ceilinfolabels) label.Visible = showExtededCeilingInfo;
@@ -375,11 +350,9 @@ namespace CodeImp.DoomBuilder.Controls
 				flagsPanel.Visible = false;
 			}
 
-			//mxd. Resize panels
 			UpdateTexturePanel(ceilingpanel, ceilingname, ceilinfolabels, ceilingtex, ceilingOffsetLabel.Location.X - 1, showExtededCeilingInfo);
 			UpdateTexturePanel(floorpanel, floorname, floorinfolabels, floortex, floorOffsetLabel.Location.X - 1, showExtededFloorInfo);
 
-			//mxd. Highlight ceiling or floor?
 			Color floorhighlightcolor = (highlightfloor ? SystemColors.HotTrack : SystemColors.WindowText);
 			Color ceilinghighlightcolor = (highlightceiling ? SystemColors.HotTrack : SystemColors.WindowText);
 			
@@ -391,28 +364,22 @@ namespace CodeImp.DoomBuilder.Controls
 			ceiling.ForeColor = ceilinghighlightcolor;
 			labelceiling.ForeColor = ceilinghighlightcolor;
 
-			// Show the whole thing
 			this.Show();
-            //this.Update(); // ano - don't think this is needed, and is slow
         }
 
-        //mxd
         private static void UpdateTexturePanel(GroupBox panel, Label texturename, List<Label> proplabels, ConfigurablePictureBox image, int sizeref, bool extendedinfoshown)
 		{
-			//Reposition texture name label?
 			if(texturename.Width < image.Width + 2) 
 				texturename.Location = new Point(image.Location.X + (image.Width - texturename.Width) / 2, texturename.Location.Y);
 			else 
 				texturename.Location = new Point(image.Location.X - 1, texturename.Location.Y);
 			
-			// Resize panel
 			if(!extendedinfoshown)
 				panel.Width = Math.Max(texturename.Right + image.Location.X - 1, sizeref);
 			else
 				panel.Width = Math.Max(texturename.Right, GetMaxRight(proplabels)) + image.Location.X;
 		}
 
-		//mxd
 		private static int GetMaxRight(IEnumerable<Label> labels)
 		{
 			int max = 0;
@@ -420,7 +387,6 @@ namespace CodeImp.DoomBuilder.Controls
 			return max;
 		}
 
-		//mxd
 		private static void DisplayTextureSize(Label label, ImageData texture) 
 		{
 			if(General.Settings.ShowTextureSizes && texture.ImageState == ImageLoadState.Ready 
@@ -435,8 +401,6 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		// A decoded flat can finish after the pointer has moved onto the sector. Update
-		// just the matching preview instead of rebuilding and laying out the full panel.
 		internal void ImageLoaded(ImageData image)
 		{
 			if(!Visible || image == null || displayedsector == null || displayedsector.IsDisposed) return;
@@ -463,10 +427,8 @@ namespace CodeImp.DoomBuilder.Controls
 			if(owned && image != null) ownedimage = image;
 		}
 
-		// When visible changed
 		protected override void OnVisibleChanged(EventArgs e)
 		{
-			// Hiding panels
 			if(!this.Visible)
 			{
 				displayedsector = null;
@@ -474,7 +436,6 @@ namespace CodeImp.DoomBuilder.Controls
 				SetPreviewImage(ceilingtex, null, false, ref ownedceilingpreview);
 			}
 
-			// Call base
 			base.OnVisibleChanged(e);
 		}
 	}

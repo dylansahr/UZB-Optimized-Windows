@@ -4,11 +4,8 @@
    #error you must #import this file
 #endif
 
-// ==========================================================================
 strict namespace {
-// ==========================================================================
 
-// Instruction opcodes.
 enum {
    PCD_NOP,
    PCD_TERMINATE,
@@ -395,7 +392,6 @@ enum {
    PCD_LSPEC5EXRESULT
 };
 
-// Extension functions.
 enum {
    ACSF_GETLINEUDMFINT = 1,
    ACSF_GETLINEUDMFFIXED,

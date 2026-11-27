@@ -47,24 +47,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		// This is called to test if the item should be displayed
 		public override bool DetermineVisiblity()
 		{
 			return General.Map.FormatInterface.HasActionArgs;
 		}
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Interpret the replacement
 			int replacetag = 0;
 			if(replace)
 			{
-				// If it cannot be interpreted, set replacewith to null (not replacing at all)
 				if(!int.TryParse(replacewith, out replacetag)) replacewith = null;
 				if(replacetag < 0) replacewith = null;
 				if(replacetag > 255) replacewith = null;
@@ -75,14 +69,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			// Interpret the number given
 			int tag;
 			if(int.TryParse(value, out tag))
 			{
-				// Where to search?
 				ICollection<Linedef> list = withinselection ? General.Map.Map.GetSelectedLinedefs(true) : General.Map.Map.Linedefs;
 				
-				// Go for all linedefs
 				foreach(Linedef l in list)
 				{
 					bool addline = false;
@@ -90,15 +81,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					LinedefActionInfo info = General.Map.Config.GetLinedefActionInfo(l.Action);
 					if(info.IsKnown && !info.IsNull)
 					{
-						// Go for all args
 						for(int i = 0; i < info.Args.Length; i++)
 						{
-							// Argument type matches?
 							if(info.Args[i].Used && (info.Args[i].Type == (int)UniversalType.SectorTag))
 							{
 								if(l.Args[i] == tag)
 								{
-									// Replace
 									if(replace) l.Args[i] = replacetag;
 									addline = true;
 								}
@@ -108,7 +96,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					
 					if(addline)
 					{
-						// Add to list
 						if(!info.IsNull)
 							objs.Add(new FindReplaceObject(l, "Linedef " + l.Index + " (" + info.Title + ")"));
 						else

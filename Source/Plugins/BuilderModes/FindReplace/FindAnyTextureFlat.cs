@@ -55,99 +55,81 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Methods
 
-		//mxd. 
 		public override bool CanReplace()
 		{
 			return General.Map.Config.MixTexturesFlats;
 		}
 
-		// This is called when the browse button is pressed
 		public override string Browse(string initialvalue)
 		{
 			return General.Interface.BrowseTexture(BuilderPlug.Me.FindReplaceForm, initialvalue);
 		}
 
 
-		// This is called to perform a search (and replace)
-		// Returns a list of items to show in the results list
-		// replacewith is null when not replacing
 		public override FindReplaceObject[] Find(string value, bool withinselection, bool replace, string replacewith, bool keepselection)
 		{
 			List<FindReplaceObject> objs = new List<FindReplaceObject>();
 
-			// Interpret the replacement
 			if(replace && (string.IsNullOrEmpty(replacewith) || replacewith.Length > General.Map.Config.MaxTextureNameLength))
 			{
 				MessageBox.Show("Invalid replace value for this search type!", "Find and Replace", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				return objs.ToArray();
 			}
 
-			// Interpret the find
-			bool isregex = (value.IndexOf('*') != -1 || value.IndexOf('?') != -1); //mxd
-			MatchingTextureSet set = new MatchingTextureSet(new Collection<string> { value.Trim() }); //mxd
+			bool isregex = (value.IndexOf('*') != -1 || value.IndexOf('?') != -1);
+			MatchingTextureSet set = new MatchingTextureSet(new Collection<string> { value.Trim() });
 			
-			// Where to search?
 			ICollection<Sector> seclist = withinselection ? General.Map.Map.GetSelectedSectors(true) : General.Map.Map.Sectors;
 			ICollection<Sidedef> sidelist = withinselection ? General.Map.Map.GetSidedefsFromSelectedLinedefs(true) : General.Map.Map.Sidedefs;
 			
-			// Go for all sectors
 			foreach(Sector s in seclist)
 			{
-				// Flat matches?
 				if(set.IsMatch(s.CeilTexture))
 				{
-					// Replace and add to list
 					if(replace) s.SetCeilTexture(replacewith);
 					objs.Add(new FindReplaceObject(s, "Sector " + s.Index + " (ceiling)" + (isregex ? " - " + s.CeilTexture : null)));
 				}
 
 				if(set.IsMatch(s.FloorTexture))
 				{
-					// Replace and add to list
 					if(replace) s.SetFloorTexture(replacewith);
 					objs.Add(new FindReplaceObject(s, "Sector " + s.Index + " (floor)" + (isregex ? " - " + s.FloorTexture : null)));
 				}
 			}
 			
-			// Go for all sidedefs
 			foreach(Sidedef sd in sidelist)
 			{
 				string side = sd.IsFront ? "front" : "back";
 				
 				if(set.IsMatch(sd.HighTexture) && (value != "-" || sd.HighRequired()))
 				{
-					// Replace and add to list
 					if(replace) sd.SetTextureHigh(replacewith);
 					objs.Add(new FindReplaceObject(sd, "Sidedef " + sd.Index + " (" + side + ", high)" + (isregex ? " - " + sd.HighTexture : null)));
 				}
 				
 				if(set.IsMatch(sd.MiddleTexture) && (value != "-" || sd.MiddleRequired()))
 				{
-					// Replace and add to list
 					if(replace) sd.SetTextureMid(replacewith);
 					objs.Add(new FindReplaceObject(sd, "Sidedef " + sd.Index + " (" + side + ", middle)" + (isregex ? " - " + sd.MiddleTexture : null)));
 				}
 				
 				if(set.IsMatch(sd.LowTexture) && (value != "-" || sd.LowRequired()))
 				{
-					// Replace and add to list
 					if(replace) sd.SetTextureLow(replacewith);
 					objs.Add(new FindReplaceObject(sd, "Sidedef " + sd.Index + " (" + side + ", low)" + (isregex ? " - " + sd.LowTexture : null)));
 				}
 			}
 			
-			// When replacing, make sure we keep track of used textures
 			if(replace)
 			{
 				General.Map.Data.UpdateUsedTextures();
-				General.Map.Map.Update(); //mxd. And don't forget to update the view itself
+				General.Map.Map.Update();
 				General.Map.IsChanged = true;
 			}
 
 			return objs.ToArray();
 		}
 
-		// This is called when a specific object is selected from the list
 		public override void ObjectSelected(FindReplaceObject[] selection)
 		{
 			if(selection.Length == 1)
@@ -171,7 +153,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Render selection
 		public override void PlotSelection(IRenderer2D renderer, FindReplaceObject[] selection)
 		{
 			foreach(FindReplaceObject o in selection)
@@ -190,7 +171,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		public override void RenderOverlaySelection(IRenderer2D renderer, FindReplaceObject[] selection) 
 		{
 			if(!General.Settings.UseHighlight) return;
@@ -202,7 +182,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Edit objects
 		public override void EditObjects(FindReplaceObject[] selection)
 		{
 			List<Sector> sectors = new List<Sector>(selection.Length);

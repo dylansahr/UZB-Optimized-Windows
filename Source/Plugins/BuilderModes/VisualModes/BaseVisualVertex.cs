@@ -20,10 +20,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private Vector3D boxp1;
 		private Vector3D boxp2;
 
-		// Undo/redo
 		private int undoticket;
 
-		//updating
 		private static Dictionary<BaseVisualSector, bool> updateList;
 
 		#endregion
@@ -34,7 +32,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#endregion
 
-		// Constructor
 		public BaseVisualVertex(BaseVisualMode mode, Vertex v, bool ceilingVertex)
 			: base(v, ceilingVertex) 
 		{
@@ -43,7 +40,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			cageradius2 = DEFAULT_SIZE * General.Settings.GZVertexScale3D * Angle2D.SQRT2;
 			cageradius2 = cageradius2 * cageradius2;
 
-			// Synchronize selection?
 			if(mode.UseSelectionFromClassicMode && v.Selected
 				&& (General.Map.ViewMode == ViewMode.Normal ||
 				 (!ceilingVertex && General.Map.ViewMode == ViewMode.FloorTextures) 
@@ -57,7 +53,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Update();
 		}
 
-		//this updates the handle itself
 		public override void Update() 
 		{
 			if(!changed) return;
@@ -96,7 +91,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//get the most appropriate height from sectors
 		private int GetSectorHeight() 
 		{
 			int height;
@@ -127,7 +121,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return height;
 		}
 
-		//mxd
 		public bool IsSelected() 
 		{
 			return selected;
@@ -135,29 +128,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Object picking
 
-		// This performs a fast test in object picking
 		public override bool PickFastReject(Vector3D from, Vector3D to, Vector3D dir) 
 		{
 			double distance2 = Line2D.GetDistanceToLineSq(from, to, vertex.Position, false);
 			return (distance2 <= cageradius2);
 		}
 
-		// This performs an accurate test for object picking
 		public override bool PickAccurate(Vector3D from, Vector3D to, Vector3D dir, ref double u_ray) 
 		{
 			Vector3D delta = to - from;
 			double tfar = float.MaxValue;
 			double tnear = float.MinValue;
 
-			// Ray-Box intersection code
-			// See http://www.masm32.com/board/index.php?topic=9941.0
 
-			// Check X slab
 			if(delta.x == 0.0f) 
 			{
 				if(from.x > boxp2.x || from.x < boxp1.x) 
 				{
-					// Ray is parallel to the planes & outside slab
 					return false;
 				}
 			}
@@ -174,17 +161,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					tfar = t2;
 				if(tnear > tfar || tfar < 0.0f) 
 				{
-					// Ray missed box or box is behind ray
 					return false;
 				}
 			}
 
-			// Check Y slab
 			if(delta.y == 0.0f) 
 			{
 				if(from.y > boxp2.y || from.y < boxp1.y) 
 				{
-					// Ray is parallel to the planes & outside slab
 					return false;
 				}
 			} 
@@ -201,17 +185,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					tfar = t2;
 				if(tnear > tfar || tfar < 0.0f) 
 				{
-					// Ray missed box or box is behind ray
 					return false;
 				}
 			}
 
-			// Check Z slab
 			if(delta.z == 0.0f) 
 			{
 				if(from.z > boxp2.z || from.z < boxp1.z) 
 				{
-					// Ray is parallel to the planes & outside slab
 					return false;
 				}
 			} 
@@ -228,12 +209,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					tfar = t2;
 				if(tnear > tfar || tfar < 0.0f) 
 				{
-					// Ray missed box or box is behind ray
 					return false;
 				}
 			}
 
-			// Set interpolation point
 			u_ray = (tnear > 0.0f) ? tnear : tfar;
 			return true;
 		}
@@ -242,7 +221,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Unused events
 
-		// Unused
 		public void OnSelectBegin() { }
 		public void OnEditBegin() { }
 		public void OnMouseMove(MouseEventArgs e) { }
@@ -255,13 +233,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public void OnCopyTextureOffsets() { }
 		public void OnPasteTextureOffsets() { }
 		public void OnTextureAlign(bool alignx, bool aligny) { }
-		public void OnTextureFit(FitTextureOptions options) { } //mxd
+		public void OnTextureFit(FitTextureOptions options) { }
 		public void OnToggleUpperUnpegged() { }
 		public void OnToggleLowerUnpegged() { }
 		public void OnTogglePegMidtexture() { }
 		public void OnToggleSlopeSkew() { }
 		public void OnResetTextureOffset() { }
-		public void OnResetLocalTextureOffset() { } //mxd
+		public void OnResetLocalTextureOffset() { }
 		public void OnProcess(long deltatime) { }
 		public void OnTextureFloodfill() { }
 		public void OnInsert() { }
@@ -270,15 +248,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public void ApplyLowerUnpegged(bool set) { }
 		public void ApplyLineFlag(string flag, string name) { }
 		public string GetTextureName() { return ""; }
-		public void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { } //mxd
-		public virtual void OnPaintSelectBegin() { } // biwa
-		public virtual void OnPaintSelectEnd() { } // biwa
+		public void SelectNeighbours(bool select, bool withSameTexture, bool withSameHeight, bool stopatselected) { }
+		public virtual void OnPaintSelectBegin() { }
+		public virtual void OnPaintSelectEnd() { }
 
 		#endregion
 
 		#region ================== Events
 
-		// Select or deselect
 		public void OnSelectEnd() 
 		{
 			if(this.selected) 
@@ -293,14 +270,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		// Copy properties
 		public void OnCopyProperties() 
 		{
 			BuilderPlug.Me.CopiedVertexProps = new VertexProperties(vertex);
 			mode.SetActionResult("Copied vertex properties.");
 		}
 
-		// Paste properties
 		public void OnPasteProperties(bool usecopysettings)
 		{
 			if(BuilderPlug.Me.CopiedVertexProps != null) 
@@ -309,14 +284,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				mode.SetActionResult("Pasted vertex properties.");
 				BuilderPlug.Me.CopiedVertexProps.Apply(new List<Vertex> { vertex }, usecopysettings);
 				
-				//update affected sectors
 				UpdateGeometry(vertex);
 				changed = true;
 				mode.ShowTargetInfo();
 			}
 		}
 
-		//Delete key pressed - remove zoffset field
 		public void OnDelete() 
 		{
 			mode.CreateUndo("Clear vertex height offset");
@@ -327,7 +300,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(double.IsNaN(vertex.ZCeiling)) return;
 				vertex.ZCeiling = double.NaN;
 
-				//update affected sectors
 				UpdateGeometry(vertex);
 				changed = true;
 				mode.ShowTargetInfo();
@@ -337,14 +309,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(double.IsNaN(vertex.ZFloor)) return;
 				vertex.ZFloor = double.NaN;
 
-				//update affected sectors
 				UpdateGeometry(vertex);
 				changed = true;
 				mode.ShowTargetInfo();
 			}
 		}
 
-		// Edit button released
 		public void OnEditEnd() 
 		{
 			if(General.Interface.IsActiveWindow) 
@@ -381,7 +351,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 		}
 
-		//mxd
 		private void Interface_OnEditFormValuesChanged(object sender, System.EventArgs e)
 		{
 			if (updateList == null) return;
@@ -392,7 +361,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Update();
 		}
 
-		// Raise/lower thing
 		public void OnChangeTargetHeight(int amount) 
 		{
 			if((General.Map.UndoRedo.NextUndo == null) || (General.Map.UndoRedo.NextUndo.TicketID != undoticket))
@@ -409,7 +377,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				mode.SetActionResult("Changed vertex height to " + vertex.ZFloor + ".");
 			}
 
-			// Update what must be updated
 			UpdateGeometry(vertex);
 			changed = true;
 		}

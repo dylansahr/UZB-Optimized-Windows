@@ -1,4 +1,4 @@
-﻿#region ================== Namespaces
+#region ================== Namespaces
 
 using System;
 using System.Drawing;
@@ -18,7 +18,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		#region ================== Variables
 
-		// Settings
 		private string testprogramname;
 		private string testprogram;
 		private Bitmap icon;
@@ -30,7 +29,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		public bool TestShortPaths;
 		public bool TestLinuxPaths;
 
-		// Disposing
 		private bool isdisposed;
 
 		#endregion
@@ -67,13 +65,10 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		public void Dispose()
 		{
-			// Not already disposed?
 			if(!isdisposed)
 			{
-				// Clean up
-				icon.Dispose();
+				icon?.Dispose();
 
-				// Done
 				isdisposed = true;
 			}
 		}
@@ -86,7 +81,6 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		{
 			if(testprogramname == DEFAULT_ENGINE_NAME && !String.IsNullOrEmpty(testprogram)) 
 			{
-				// Get engine name from path
 				testprogramname = Path.GetFileNameWithoutExtension(testprogram);
 			}
 		}

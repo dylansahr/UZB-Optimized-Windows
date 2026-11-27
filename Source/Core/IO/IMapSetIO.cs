@@ -63,8 +63,8 @@ namespace CodeImp.DoomBuilder.IO
 		float MinCoordinate { get; }
 		int MaxThingAngle { get; }
 		int MinThingAngle { get; }
-		Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get; } //mxd. Element type (like "sector"), list of uifields.
-		string GetElementName(MapElementType elementtype); //mxd
-		MapElementType GetElementType(string elementname); //mxd
+		Dictionary<MapElementType, Dictionary<string, UniversalType>> UIFields { get; }
+		string GetElementName(MapElementType elementtype);
+		MapElementType GetElementType(string elementname);
 	}
 }

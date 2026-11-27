@@ -33,13 +33,11 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 		{
 			InitializeComponent();
 
-			// Fill the list
 			foreach(KeyValuePair<string, KeyValuePair<int, int>> reverb in General.Map.Data.Reverbs)
 			{
 				list.Items.Add(new ReverbListItem(reverb.Key, reverb.Value.Key, reverb.Value.Value));
 			}
 
-			// Select suitable item
 			foreach(var item in list.Items) 
 			{
 				ReverbListItem rli = (ReverbListItem)item;
@@ -50,7 +48,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 			}
 
-			// Select previously selected item?
 			if(!string.IsNullOrEmpty(previousenvironmentname) && list.SelectedItem == null)
 			{
 				foreach(ReverbListItem item in list.Items)
@@ -63,7 +60,6 @@ namespace CodeImp.DoomBuilder.SoundPropagationMode
 				}
 			}
 
-			// Dormant?
 			cbactiveenv.Checked = !BuilderPlug.ThingDormant(t);
 			list.Focus();
 		}

@@ -303,106 +303,55 @@ namespace CodeImp.DoomBuilder.Windows
 			this.panelinfo.SuspendLayout();
 			this.flowLayoutPanel.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// toolStripSeparator1
-			// 
 			toolStripSeparator1.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
 			toolStripSeparator1.Name = "toolStripSeparator1";
 			toolStripSeparator1.Size = new System.Drawing.Size(6, 23);
-			// 
-			// toolStripSeparator9
-			// 
 			toolStripSeparator9.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
 			toolStripSeparator9.Name = "toolStripSeparator9";
 			toolStripSeparator9.Size = new System.Drawing.Size(6, 23);
-			// 
-			// toolStripSeparator12
-			// 
 			toolStripSeparator12.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
 			toolStripSeparator12.Name = "toolStripSeparator12";
 			toolStripSeparator12.Size = new System.Drawing.Size(6, 23);
-			// 
-			// toolStripMenuItem4
-			// 
 			toolStripMenuItem4.Name = "toolStripMenuItem4";
 			toolStripMenuItem4.Size = new System.Drawing.Size(150, 6);
-			// 
-			// toolStripSeparator2
-			// 
 			toolStripSeparator2.Name = "toolStripSeparator2";
 			toolStripSeparator2.Size = new System.Drawing.Size(153, 6);
-			// 
-			// toolStripSeparator3
-			// 
 			toolStripSeparator3.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
 			toolStripSeparator3.Name = "toolStripSeparator3";
 			toolStripSeparator3.Size = new System.Drawing.Size(6, 23);
-			// 
-			// seperatorfileopen
-			// 
 			this.seperatorfileopen.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorfileopen.Name = "seperatorfileopen";
 			this.seperatorfileopen.Size = new System.Drawing.Size(222, 6);
-			// 
-			// seperatorfilerecent
-			// 
 			this.seperatorfilerecent.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorfilerecent.Name = "seperatorfilerecent";
 			this.seperatorfilerecent.Size = new System.Drawing.Size(222, 6);
-			// 
-			// seperatoreditgrid
-			// 
 			this.seperatoreditgrid.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatoreditgrid.Name = "seperatoreditgrid";
 			this.seperatoreditgrid.Size = new System.Drawing.Size(216, 6);
-			// 
-			// seperatoreditcopypaste
-			// 
 			this.seperatoreditcopypaste.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatoreditcopypaste.Name = "seperatoreditcopypaste";
 			this.seperatoreditcopypaste.Size = new System.Drawing.Size(216, 6);
-			// 
-			// seperatorfile
-			// 
 			this.seperatorfile.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorfile.Name = "seperatorfile";
 			this.seperatorfile.Size = new System.Drawing.Size(6, 25);
-			// 
-			// seperatorscript
-			// 
 			this.seperatorscript.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorscript.Name = "seperatorscript";
 			this.seperatorscript.Size = new System.Drawing.Size(6, 25);
-			// 
-			// seperatorprefabs
-			// 
 			this.seperatorprefabs.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorprefabs.Name = "seperatorprefabs";
 			this.seperatorprefabs.Size = new System.Drawing.Size(6, 25);
-			// 
-			// seperatorundo
-			// 
 			this.seperatorundo.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorundo.Name = "seperatorundo";
 			this.seperatorundo.Size = new System.Drawing.Size(6, 25);
-			// 
-			// seperatorcopypaste
-			// 
 			this.seperatorcopypaste.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorcopypaste.Name = "seperatorcopypaste";
 			this.seperatorcopypaste.Size = new System.Drawing.Size(6, 25);
-			// 
-			// poscommalabel
-			// 
 			this.poscommalabel.Name = "poscommalabel";
 			this.poscommalabel.Size = new System.Drawing.Size(11, 18);
 			this.poscommalabel.Tag = "builder_centeroncoordinates";
 			this.poscommalabel.Text = ",";
 			this.poscommalabel.ToolTipText = "Current X, Y coordinates on map.\r\nClick to set specific coordinates.";
 			this.poscommalabel.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// menumain
-			// 
 			this.menumain.Dock = System.Windows.Forms.DockStyle.None;
 			this.menumain.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.menufile,
@@ -417,9 +366,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menumain.Size = new System.Drawing.Size(328, 24);
 			this.menumain.ImageScalingSize = MainForm.ScaledIconSize;
 			this.menumain.TabIndex = 0;
-			// 
-			// menufile
-			// 
 			this.menufile.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemnewmap,
 			this.itemopenmap,
@@ -440,9 +386,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menufile.Size = new System.Drawing.Size(37, 20);
 			this.menufile.Text = "&File";
 			this.menufile.DropDownOpening += menufile_DropDownOpening;
-			// 
-			// itemnewmap
-			// 
 			this.itemnewmap.Image = global::CodeImp.DoomBuilder.Properties.Resources.File;
 			this.itemnewmap.Name = "itemnewmap";
 			this.itemnewmap.ShortcutKeyDisplayString = "";
@@ -450,96 +393,57 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemnewmap.Tag = "builder_newmap";
 			this.itemnewmap.Text = "&New Map";
 			this.itemnewmap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemopenmap
-			// 
 			this.itemopenmap.Image = global::CodeImp.DoomBuilder.Properties.Resources.OpenMap;
 			this.itemopenmap.Name = "itemopenmap";
 			this.itemopenmap.Size = new System.Drawing.Size(225, 22);
 			this.itemopenmap.Tag = "builder_openmap";
 			this.itemopenmap.Text = "&Open Map...";
 			this.itemopenmap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemopenmapincurwad
-			// 
 			this.itemopenmapincurwad.Name = "itemopenmapincurwad";
 			this.itemopenmapincurwad.Size = new System.Drawing.Size(225, 22);
 			this.itemopenmapincurwad.Tag = "builder_openmapincurrentwad";
 			this.itemopenmapincurwad.Text = "Open Map in Current &WAD...";
 			this.itemopenmapincurwad.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemclosemap
-			// 
 			this.itemclosemap.Name = "itemclosemap";
 			this.itemclosemap.Size = new System.Drawing.Size(225, 22);
 			this.itemclosemap.Tag = "builder_closemap";
 			this.itemclosemap.Text = "&Close Map";
 			this.itemclosemap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsavemap
-			// 
 			this.itemsavemap.Image = global::CodeImp.DoomBuilder.Properties.Resources.SaveMap;
 			this.itemsavemap.Name = "itemsavemap";
 			this.itemsavemap.Size = new System.Drawing.Size(225, 22);
 			this.itemsavemap.Tag = "builder_savemap";
 			this.itemsavemap.Text = "&Save Map";
 			this.itemsavemap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsavemapas
-			// 
 			this.itemsavemapas.Name = "itemsavemapas";
 			this.itemsavemapas.Size = new System.Drawing.Size(225, 22);
 			this.itemsavemapas.Tag = "builder_savemapas";
 			this.itemsavemapas.Text = "Save Map &As...";
 			this.itemsavemapas.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsavemapinto
-			// 
 			this.itemsavemapinto.Name = "itemsavemapinto";
 			this.itemsavemapinto.Size = new System.Drawing.Size(225, 22);
 			this.itemsavemapinto.Tag = "builder_savemapinto";
 			this.itemsavemapinto.Text = "Save Map &Into...";
 			this.itemsavemapinto.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorfilesave
-			// 
 			this.seperatorfilesave.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorfilesave.Name = "seperatorfilesave";
 			this.seperatorfilesave.Size = new System.Drawing.Size(222, 6);
-			// 
-			// itemimport
-			// 
 			this.itemimport.Name = "itemimport";
 			this.itemimport.Size = new System.Drawing.Size(225, 22);
 			this.itemimport.Text = "Import";
-			// 
-			// itemexport
-			// 
 			this.itemexport.Name = "itemexport";
 			this.itemexport.Size = new System.Drawing.Size(225, 22);
 			this.itemexport.Text = "Export";
-			// 
-			// separatorio
-			// 
 			this.separatorio.Name = "separatorio";
 			this.separatorio.Size = new System.Drawing.Size(222, 6);
-			// 
-			// itemnorecent
-			// 
 			this.itemnorecent.Enabled = false;
 			this.itemnorecent.Name = "itemnorecent";
 			this.itemnorecent.Size = new System.Drawing.Size(225, 22);
 			this.itemnorecent.Text = "No recently opened files";
-			// 
-			// itemexit
-			// 
 			this.itemexit.Name = "itemexit";
 			this.itemexit.Size = new System.Drawing.Size(225, 22);
 			this.itemexit.Text = "E&xit";
 			this.itemexit.Click += new System.EventHandler(this.itemexit_Click);
-			// 
-			// menuedit
-			// 
 			this.menuedit.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemundo,
 			this.itemredo,
@@ -578,69 +482,45 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menuedit.Size = new System.Drawing.Size(39, 20);
 			this.menuedit.Text = "&Edit";
 			this.menuedit.DropDownOpening += new System.EventHandler(this.menuedit_DropDownOpening);
-			// 
-			// itemundo
-			// 
 			this.itemundo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Undo;
 			this.itemundo.Name = "itemundo";
 			this.itemundo.Size = new System.Drawing.Size(219, 22);
 			this.itemundo.Tag = "builder_undo";
 			this.itemundo.Text = "&Undo";
 			this.itemundo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemredo
-			// 
 			this.itemredo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Redo;
 			this.itemredo.Name = "itemredo";
 			this.itemredo.Size = new System.Drawing.Size(219, 22);
 			this.itemredo.Tag = "builder_redo";
 			this.itemredo.Text = "&Redo";
 			this.itemredo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatoreditundo
-			// 
 			this.seperatoreditundo.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatoreditundo.Name = "seperatoreditundo";
 			this.seperatoreditundo.Size = new System.Drawing.Size(216, 6);
-			// 
-			// itemcut
-			// 
 			this.itemcut.Image = global::CodeImp.DoomBuilder.Properties.Resources.Cut;
 			this.itemcut.Name = "itemcut";
 			this.itemcut.Size = new System.Drawing.Size(219, 22);
 			this.itemcut.Tag = "builder_cutselection";
 			this.itemcut.Text = "Cu&t";
 			this.itemcut.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemcopy
-			// 
 			this.itemcopy.Image = global::CodeImp.DoomBuilder.Properties.Resources.Copy;
 			this.itemcopy.Name = "itemcopy";
 			this.itemcopy.Size = new System.Drawing.Size(219, 22);
 			this.itemcopy.Tag = "builder_copyselection";
 			this.itemcopy.Text = "&Copy";
 			this.itemcopy.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itempaste
-			// 
 			this.itempaste.Image = global::CodeImp.DoomBuilder.Properties.Resources.Paste;
 			this.itempaste.Name = "itempaste";
 			this.itempaste.Size = new System.Drawing.Size(219, 22);
 			this.itempaste.Tag = "builder_pasteselection";
 			this.itempaste.Text = "&Paste";
 			this.itempaste.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itempastespecial
-			// 
 			this.itempastespecial.Image = global::CodeImp.DoomBuilder.Properties.Resources.PasteSpecial;
 			this.itempastespecial.Name = "itempastespecial";
 			this.itempastespecial.Size = new System.Drawing.Size(219, 22);
 			this.itempastespecial.Tag = "builder_pasteselectionspecial";
 			this.itempastespecial.Text = "Paste Special...";
 			this.itempastespecial.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsnaptogrid
-			// 
 			this.itemsnaptogrid.Checked = true;
 			this.itemsnaptogrid.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.itemsnaptogrid.Image = global::CodeImp.DoomBuilder.Properties.Resources.Grid4;
@@ -649,9 +529,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemsnaptogrid.Tag = "builder_togglesnap";
 			this.itemsnaptogrid.Text = "&Snap to Grid";
 			this.itemsnaptogrid.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemautomerge
-			// 
 			this.itemautomerge.Checked = true;
 			this.itemautomerge.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.itemautomerge.Image = global::CodeImp.DoomBuilder.Properties.Resources.mergegeometry2;
@@ -660,9 +537,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemautomerge.Tag = "builder_toggleautomerge";
 			this.itemautomerge.Text = "Snap to &Geometry";
 			this.itemautomerge.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsplitjoinedsectors
-			// 
 			this.itemsplitjoinedsectors.Checked = true;
 			this.itemsplitjoinedsectors.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.itemsplitjoinedsectors.Image = global::CodeImp.DoomBuilder.Properties.Resources.SplitSectors;
@@ -671,9 +545,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemsplitjoinedsectors.Tag = "builder_togglejoinedsectorssplitting";
 			this.itemsplitjoinedsectors.Text = "Split &Joined Sectors when Drawing Lines";
 			this.itemsplitjoinedsectors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemautoclearsidetextures
-			// 
 			this.itemautoclearsidetextures.Checked = true;
 			this.itemautoclearsidetextures.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.itemautoclearsidetextures.Image = global::CodeImp.DoomBuilder.Properties.Resources.ClearTextures;
@@ -682,104 +553,65 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemautoclearsidetextures.Tag = "builder_toggleautoclearsidetextures";
 			this.itemautoclearsidetextures.Text = "&Auto Clear Sidedef Textures";
 			this.itemautoclearsidetextures.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatoreditgeometry
-			// 
 			this.seperatoreditgeometry.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatoreditgeometry.Name = "seperatoreditgeometry";
 			this.seperatoreditgeometry.Size = new System.Drawing.Size(216, 6);
-			// 
-			// itemgridinc
-			// 
 			this.itemgridinc.Image = global::CodeImp.DoomBuilder.Properties.Resources.GridIncrease;
 			this.itemgridinc.Name = "itemgridinc";
 			this.itemgridinc.Size = new System.Drawing.Size(219, 22);
 			this.itemgridinc.Tag = "builder_griddec";
 			this.itemgridinc.Text = "&Increase Grid Size";
 			this.itemgridinc.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemgriddec
-			// 
 			this.itemgriddec.Image = global::CodeImp.DoomBuilder.Properties.Resources.GridDecrease;
 			this.itemgriddec.Name = "itemgriddec";
 			this.itemgriddec.Size = new System.Drawing.Size(219, 22);
 			this.itemgriddec.Tag = "builder_gridinc";
 			this.itemgriddec.Text = "&Decrease Grid Size";
 			this.itemgriddec.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemdosnaptogrid
-			// 
 			this.itemdosnaptogrid.Image = global::CodeImp.DoomBuilder.Properties.Resources.SnapVerts;
 			this.itemdosnaptogrid.Name = "itemdosnaptogrid";
 			this.itemdosnaptogrid.Size = new System.Drawing.Size(219, 22);
 			this.itemdosnaptogrid.Tag = "builder_snapvertstogrid";
 			this.itemdosnaptogrid.Text = "Snap Selection to Grid";
 			this.itemdosnaptogrid.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemgridsetup
-			// 
 			this.itemgridsetup.Image = global::CodeImp.DoomBuilder.Properties.Resources.Grid2;
 			this.itemgridsetup.Name = "itemgridsetup";
 			this.itemgridsetup.Size = new System.Drawing.Size(219, 22);
 			this.itemgridsetup.Tag = "builder_gridsetup";
 			this.itemgridsetup.Text = "&Grid and Backdrop Setup...";
 			this.itemgridsetup.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// toolStripSeparator5
-			// 
 			this.toolStripSeparator5.Name = "toolStripSeparator5";
 			this.toolStripSeparator5.Size = new System.Drawing.Size(216, 6);
-			// 
-			// addToGroup
-			// 
 			this.addToGroup.Image = global::CodeImp.DoomBuilder.Properties.Resources.GroupAdd;
 			this.addToGroup.Name = "addToGroup";
 			this.addToGroup.Size = new System.Drawing.Size(219, 22);
 			this.addToGroup.Text = "Add Selection to Group";
-			// 
-			// selectGroup
-			// 
 			this.selectGroup.Image = global::CodeImp.DoomBuilder.Properties.Resources.Group;
 			this.selectGroup.Name = "selectGroup";
 			this.selectGroup.Size = new System.Drawing.Size(219, 22);
 			this.selectGroup.Text = "Select Group";
-			// 
-			// clearGroup
-			// 
 			this.clearGroup.Image = global::CodeImp.DoomBuilder.Properties.Resources.GroupRemove;
 			this.clearGroup.Name = "clearGroup";
 			this.clearGroup.Size = new System.Drawing.Size(219, 22);
 			this.clearGroup.Text = "Clear Group";
-			// 
-			// itemmapoptions
-			// 
 			this.itemmapoptions.Image = global::CodeImp.DoomBuilder.Properties.Resources.Properties;
 			this.itemmapoptions.Name = "itemmapoptions";
 			this.itemmapoptions.Size = new System.Drawing.Size(219, 22);
 			this.itemmapoptions.Tag = "builder_mapoptions";
 			this.itemmapoptions.Text = "Map &Options...";
 			this.itemmapoptions.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemviewusedtags
-			// 
 			this.itemviewusedtags.Image = global::CodeImp.DoomBuilder.Properties.Resources.TagStatistics;
 			this.itemviewusedtags.Name = "itemviewusedtags";
 			this.itemviewusedtags.Size = new System.Drawing.Size(219, 22);
 			this.itemviewusedtags.Tag = "builder_viewusedtags";
 			this.itemviewusedtags.Text = "View Used Tags...";
 			this.itemviewusedtags.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemviewthingtypes
-			// 
 			this.itemviewthingtypes.Image = global::CodeImp.DoomBuilder.Properties.Resources.ThingStatistics;
 			this.itemviewthingtypes.Name = "itemviewthingtypes";
 			this.itemviewthingtypes.Size = new System.Drawing.Size(219, 22);
 			this.itemviewthingtypes.Tag = "builder_viewthingtypes";
 			this.itemviewthingtypes.Text = "View Thing Types...";
 			this.itemviewthingtypes.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// menuview
-			// 
 			this.menuview.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemthingsfilter,
 			this.itemlinedefcolors,
@@ -816,106 +648,67 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menuview.Name = "menuview";
 			this.menuview.Size = new System.Drawing.Size(44, 20);
 			this.menuview.Text = "&View";
-			// 
-			// itemthingsfilter
-			// 
 			this.itemthingsfilter.Image = global::CodeImp.DoomBuilder.Properties.Resources.Filter;
 			this.itemthingsfilter.Name = "itemthingsfilter";
 			this.itemthingsfilter.Size = new System.Drawing.Size(215, 22);
 			this.itemthingsfilter.Tag = "builder_thingsfilterssetup";
 			this.itemthingsfilter.Text = "Configure &Things Filters...";
 			this.itemthingsfilter.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemlinedefcolors
-			// 
 			this.itemlinedefcolors.Image = global::CodeImp.DoomBuilder.Properties.Resources.LinedefColorPresets;
 			this.itemlinedefcolors.Name = "itemlinedefcolors";
 			this.itemlinedefcolors.Size = new System.Drawing.Size(215, 22);
 			this.itemlinedefcolors.Tag = "builder_linedefcolorssetup";
 			this.itemlinedefcolors.Text = "Configure &Linedef Colors...";
 			this.itemlinedefcolors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorviewthings
-			// 
 			this.seperatorviewthings.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorviewthings.Name = "seperatorviewthings";
 			this.seperatorviewthings.Size = new System.Drawing.Size(212, 6);
-			// 
-			// itemviewnormal
-			// 
 			this.itemviewnormal.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewNormal;
 			this.itemviewnormal.Name = "itemviewnormal";
 			this.itemviewnormal.Size = new System.Drawing.Size(215, 22);
 			this.itemviewnormal.Tag = "builder_viewmodenormal";
 			this.itemviewnormal.Text = "&Wireframe";
 			this.itemviewnormal.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemviewbrightness
-			// 
 			this.itemviewbrightness.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewBrightness;
 			this.itemviewbrightness.Name = "itemviewbrightness";
 			this.itemviewbrightness.Size = new System.Drawing.Size(215, 22);
 			this.itemviewbrightness.Tag = "builder_viewmodebrightness";
 			this.itemviewbrightness.Text = "&Brightness Levels";
 			this.itemviewbrightness.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemviewfloors
-			// 
 			this.itemviewfloors.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewTextureFloor;
 			this.itemviewfloors.Name = "itemviewfloors";
 			this.itemviewfloors.Size = new System.Drawing.Size(215, 22);
 			this.itemviewfloors.Tag = "builder_viewmodefloors";
 			this.itemviewfloors.Text = "&Floor Textures";
 			this.itemviewfloors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemviewceilings
-			// 
 			this.itemviewceilings.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewTextureCeiling;
 			this.itemviewceilings.Name = "itemviewceilings";
 			this.itemviewceilings.Size = new System.Drawing.Size(215, 22);
 			this.itemviewceilings.Tag = "builder_viewmodeceilings";
 			this.itemviewceilings.Text = "&Ceiling Textures";
 			this.itemviewceilings.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorviewviews
-			// 
 			this.seperatorviewviews.Name = "seperatorviewviews";
 			this.seperatorviewviews.Size = new System.Drawing.Size(212, 6);
-			// 
-			// itemmergegeoclassic
-			// 
 			this.itemmergegeoclassic.Image = global::CodeImp.DoomBuilder.Properties.Resources.MergeGeoClassic;
 			this.itemmergegeoclassic.Name = "itemmergegeoclassic";
 			this.itemmergegeoclassic.Size = new System.Drawing.Size(215, 22);
 			this.itemmergegeoclassic.Tag = "builder_geomergeclassic";
 			this.itemmergegeoclassic.Text = "Merge Dragged Vertices Only";
 			this.itemmergegeoclassic.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemmergegeo
-			// 
 			this.itemmergegeo.Image = global::CodeImp.DoomBuilder.Properties.Resources.MergeGeo;
 			this.itemmergegeo.Name = "itemmergegeo";
 			this.itemmergegeo.Size = new System.Drawing.Size(215, 22);
 			this.itemmergegeo.Tag = "builder_geomerge";
 			this.itemmergegeo.Text = "Merge Dragged Geometry";
 			this.itemmergegeo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemreplacegeo
-			// 
 			this.itemreplacegeo.Image = global::CodeImp.DoomBuilder.Properties.Resources.MergeGeoRemoveLines;
 			this.itemreplacegeo.Name = "itemreplacegeo";
 			this.itemreplacegeo.Size = new System.Drawing.Size(215, 22);
 			this.itemreplacegeo.Tag = "builder_georeplace";
 			this.itemreplacegeo.Text = "Replace with Dragged Geometry";
 			this.itemreplacegeo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// separatorgeomerge
-			// 
 			this.separatorgeomerge.Name = "separatorgeomerge";
 			this.separatorgeomerge.Size = new System.Drawing.Size(212, 6);
-			// 
-			// itemfullbrightness
-			// 
 			this.itemfullbrightness.Checked = true;
 			this.itemfullbrightness.CheckOnClick = true;
 			this.itemfullbrightness.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -925,9 +718,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemfullbrightness.Tag = "builder_togglebrightness";
 			this.itemfullbrightness.Text = "Full Brightness";
 			this.itemfullbrightness.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtogglegrid
-			// 
 			this.itemtogglegrid.Checked = true;
 			this.itemtogglegrid.CheckOnClick = true;
 			this.itemtogglegrid.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -938,41 +728,26 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglegrid.Text = "&Render Grid";
 			this.itemtogglegrid.Click += new System.EventHandler(this.InvokeTaggedAction);
 
-			// 
-			// itemaligngridtolinedef
-			//
 			this.itemaligngridtolinedef.Name = "itemaligngridtolinedef";
 			this.itemaligngridtolinedef.Size = new System.Drawing.Size(215, 22);
 			this.itemaligngridtolinedef.Tag = "builder_aligngridtolinedef";
 			this.itemaligngridtolinedef.Text = "Align Grid To Selected Linedef";
 			this.itemaligngridtolinedef.Click += new System.EventHandler(this.InvokeTaggedAction);
 
-			// 
-			// itemsetgridorigintovertex
-			//
 			this.itemsetgridorigintovertex.Name = "itemsetgridorigintovertex";
 			this.itemsetgridorigintovertex.Size = new System.Drawing.Size(215, 22);
 			this.itemsetgridorigintovertex.Tag = "builder_setgridorigintovertex";
 			this.itemsetgridorigintovertex.Text = "Set Grid Origin To Selected Vertex";
 			this.itemsetgridorigintovertex.Click += new System.EventHandler(this.InvokeTaggedAction);
 
-			// 
-			// itemresetgrid
-			//
 			this.itemresetgrid.Name = "itemresetgrid";
 			this.itemresetgrid.Size = new System.Drawing.Size(215, 22);
 			this.itemresetgrid.Tag = "builder_resetgrid";
 			this.itemresetgrid.Text = "Reset Grid Transform";
 			this.itemresetgrid.Click += new System.EventHandler(this.InvokeTaggedAction);
 
-			// 
-			// toolStripSeparator4
-			// 
 			this.separatorhelpers.Name = "separatorhelpers";
 			this.separatorhelpers.Size = new System.Drawing.Size(212, 6);
-			// 
-			// menuzoom
-			// 
 			this.menuzoom.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.item2zoom800,
 			this.item2zoom400,
@@ -986,131 +761,80 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menuzoom.Name = "menuzoom";
 			this.menuzoom.Size = new System.Drawing.Size(215, 22);
 			this.menuzoom.Text = "&Zoom";
-			// 
-			// item2zoom800
-			// 
 			this.item2zoom800.Name = "item2zoom800";
 			this.item2zoom800.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom800.Tag = "800";
 			this.item2zoom800.Text = "800%";
 			this.item2zoom800.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom400
-			// 
 			this.item2zoom400.Name = "item2zoom400";
 			this.item2zoom400.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom400.Tag = "400";
 			this.item2zoom400.Text = "400%";
 			this.item2zoom400.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom200
-			// 
 			this.item2zoom200.Name = "item2zoom200";
 			this.item2zoom200.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom200.Tag = "200";
 			this.item2zoom200.Text = "200%";
 			this.item2zoom200.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom100
-			// 
 			this.item2zoom100.Name = "item2zoom100";
 			this.item2zoom100.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom100.Tag = "100";
 			this.item2zoom100.Text = "100%";
 			this.item2zoom100.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom50
-			// 
 			this.item2zoom50.Name = "item2zoom50";
 			this.item2zoom50.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom50.Tag = "50";
 			this.item2zoom50.Text = "50%";
 			this.item2zoom50.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom25
-			// 
 			this.item2zoom25.Name = "item2zoom25";
 			this.item2zoom25.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom25.Tag = "25";
 			this.item2zoom25.Text = "25%";
 			this.item2zoom25.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom10
-			// 
 			this.item2zoom10.Name = "item2zoom10";
 			this.item2zoom10.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom10.Tag = "10";
 			this.item2zoom10.Text = "10%";
 			this.item2zoom10.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// item2zoom5
-			// 
 			this.item2zoom5.Name = "item2zoom5";
 			this.item2zoom5.Size = new System.Drawing.Size(102, 22);
 			this.item2zoom5.Tag = "5";
 			this.item2zoom5.Text = "5%";
 			this.item2zoom5.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemgotocoords
-			// 
 			this.itemgotocoords.Name = "itemgotocoords";
 			this.itemgotocoords.Size = new System.Drawing.Size(215, 22);
 			this.itemgotocoords.Tag = "builder_centeroncoordinates";
 			this.itemgotocoords.Text = "Go To Coordinates...";
 			this.itemgotocoords.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemfittoscreen
-			// 
 			this.itemfittoscreen.Name = "itemfittoscreen";
 			this.itemfittoscreen.Size = new System.Drawing.Size(215, 22);
 			this.itemfittoscreen.Tag = "builder_centerinscreen";
 			this.itemfittoscreen.Text = "Fit to Screen";
 			this.itemfittoscreen.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtoggleinfo
-			// 
 			this.itemtoggleinfo.Name = "itemtoggleinfo";
 			this.itemtoggleinfo.Size = new System.Drawing.Size(215, 22);
 			this.itemtoggleinfo.Tag = "builder_toggleinfopanel";
 			this.itemtoggleinfo.Text = "&Expanded Info Panel";
 			this.itemtoggleinfo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorviewzoom
-			// 
 			this.seperatorviewzoom.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorviewzoom.Name = "seperatorviewzoom";
 			this.seperatorviewzoom.Size = new System.Drawing.Size(212, 6);
-			// 
-			// itemscripteditor
-			// 
 			this.itemscripteditor.Image = global::CodeImp.DoomBuilder.Properties.Resources.Script2;
 			this.itemscripteditor.Name = "itemscripteditor";
 			this.itemscripteditor.Size = new System.Drawing.Size(215, 22);
 			this.itemscripteditor.Tag = "builder_openscripteditor";
 			this.itemscripteditor.Text = "&Script Editor...";
 			this.itemscripteditor.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// menumode
-			// 
 			this.menumode.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.separatorDrawModes,
 			this.separatorTransformModes});
 			this.menumode.Name = "menumode";
 			this.menumode.Size = new System.Drawing.Size(50, 20);
 			this.menumode.Text = "&Mode";
-			// 
-			// separatorDrawModes
-			// 
 			this.separatorDrawModes.Name = "separatorDrawModes";
 			this.separatorDrawModes.Size = new System.Drawing.Size(57, 6);
-			// 
-			// separatorTransformModes
-			// 
 			this.separatorTransformModes.Name = "separatorTransformModes";
 			this.separatorTransformModes.Size = new System.Drawing.Size(57, 6);
-			// 
-			// menuprefabs
-			// 
 			this.menuprefabs.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.iteminsertprefabfile,
 			this.iteminsertpreviousprefab,
@@ -1119,41 +843,26 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menuprefabs.Name = "menuprefabs";
 			this.menuprefabs.Size = new System.Drawing.Size(58, 20);
 			this.menuprefabs.Text = "&Prefabs";
-			// 
-			// iteminsertprefabfile
-			// 
 			this.iteminsertprefabfile.Image = global::CodeImp.DoomBuilder.Properties.Resources.Prefab;
 			this.iteminsertprefabfile.Name = "iteminsertprefabfile";
 			this.iteminsertprefabfile.Size = new System.Drawing.Size(199, 22);
 			this.iteminsertprefabfile.Tag = "builder_insertprefabfile";
 			this.iteminsertprefabfile.Text = "&Insert Prefab from File...";
 			this.iteminsertprefabfile.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// iteminsertpreviousprefab
-			// 
 			this.iteminsertpreviousprefab.Image = global::CodeImp.DoomBuilder.Properties.Resources.Prefab2;
 			this.iteminsertpreviousprefab.Name = "iteminsertpreviousprefab";
 			this.iteminsertpreviousprefab.Size = new System.Drawing.Size(199, 22);
 			this.iteminsertpreviousprefab.Tag = "builder_insertpreviousprefab";
 			this.iteminsertpreviousprefab.Text = "Insert &Previous Prefab";
 			this.iteminsertpreviousprefab.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorprefabsinsert
-			// 
 			this.seperatorprefabsinsert.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorprefabsinsert.Name = "seperatorprefabsinsert";
 			this.seperatorprefabsinsert.Size = new System.Drawing.Size(196, 6);
-			// 
-			// itemcreateprefab
-			// 
 			this.itemcreateprefab.Name = "itemcreateprefab";
 			this.itemcreateprefab.Size = new System.Drawing.Size(199, 22);
 			this.itemcreateprefab.Tag = "builder_createprefab";
 			this.itemcreateprefab.Text = "&Create From Selection...";
 			this.itemcreateprefab.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// menutools
-			// 
 			this.menutools.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemreloadresources,
 			this.itemReloadModedef,
@@ -1170,107 +879,68 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menutools.Name = "menutools";
 			this.menutools.Size = new System.Drawing.Size(48, 20);
 			this.menutools.Text = "&Tools";
-			// 
-			// itemreloadresources
-			// 
 			this.itemreloadresources.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reload;
 			this.itemreloadresources.Name = "itemreloadresources";
 			this.itemreloadresources.Size = new System.Drawing.Size(246, 22);
 			this.itemreloadresources.Tag = "builder_reloadresources";
 			this.itemreloadresources.Text = "&Reload Resources";
 			this.itemreloadresources.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemReloadModedef
-			// 
 			this.itemReloadModedef.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reload;
 			this.itemReloadModedef.Name = "itemReloadModedef";
 			this.itemReloadModedef.Size = new System.Drawing.Size(246, 22);
 			this.itemReloadModedef.Tag = "builder_gzreloadmodeldef";
 			this.itemReloadModedef.Text = "Reload MODELDEF/VOXELDEF";
 			this.itemReloadModedef.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemReloadGldefs
-			// 
 			this.itemReloadGldefs.Image = global::CodeImp.DoomBuilder.Properties.Resources.Reload;
 			this.itemReloadGldefs.Name = "itemReloadGldefs";
 			this.itemReloadGldefs.Size = new System.Drawing.Size(246, 22);
 			this.itemReloadGldefs.Tag = "builder_gzreloadgldefs";
 			this.itemReloadGldefs.Text = "Reload GLDEFS";
 			this.itemReloadGldefs.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemshowerrors
-			// 
 			this.itemshowerrors.Image = global::CodeImp.DoomBuilder.Properties.Resources.Warning;
 			this.itemshowerrors.Name = "itemshowerrors";
 			this.itemshowerrors.Size = new System.Drawing.Size(246, 22);
 			this.itemshowerrors.Tag = "builder_showerrors";
 			this.itemshowerrors.Text = "&Errors and Warnings...";
 			this.itemshowerrors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatortoolsresources
-			// 
 			this.seperatortoolsresources.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatortoolsresources.Name = "seperatortoolsresources";
 			this.seperatortoolsresources.Size = new System.Drawing.Size(243, 6);
-			// 
-			// configurationToolStripMenuItem
-			// 
 			this.configurationToolStripMenuItem.Image = global::CodeImp.DoomBuilder.Properties.Resources.Configuration;
 			this.configurationToolStripMenuItem.Name = "configurationToolStripMenuItem";
 			this.configurationToolStripMenuItem.Size = new System.Drawing.Size(246, 22);
 			this.configurationToolStripMenuItem.Tag = "builder_configuration";
 			this.configurationToolStripMenuItem.Text = "&Game Configurations...";
 			this.configurationToolStripMenuItem.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// preferencesToolStripMenuItem
-			// 
 			this.preferencesToolStripMenuItem.Image = global::CodeImp.DoomBuilder.Properties.Resources.Preferences;
 			this.preferencesToolStripMenuItem.Name = "preferencesToolStripMenuItem";
 			this.preferencesToolStripMenuItem.Size = new System.Drawing.Size(246, 22);
 			this.preferencesToolStripMenuItem.Tag = "builder_preferences";
 			this.preferencesToolStripMenuItem.Text = "Preferences...";
 			this.preferencesToolStripMenuItem.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatortoolsconfig
-			// 
 			this.seperatortoolsconfig.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatortoolsconfig.Name = "seperatortoolsconfig";
 			this.seperatortoolsconfig.Size = new System.Drawing.Size(243, 6);
-			// 
-			// itemsavescreenshot
-			// 
 			this.itemsavescreenshot.Image = global::CodeImp.DoomBuilder.Properties.Resources.Screenshot;
 			this.itemsavescreenshot.Name = "itemsavescreenshot";
 			this.itemsavescreenshot.Size = new System.Drawing.Size(246, 22);
 			this.itemsavescreenshot.Tag = "builder_savescreenshot";
 			this.itemsavescreenshot.Text = "Save Screenshot";
 			this.itemsavescreenshot.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsaveeditareascreenshot
-			// 
 			this.itemsaveeditareascreenshot.Image = global::CodeImp.DoomBuilder.Properties.Resources.ScreenshotActiveWindow;
 			this.itemsaveeditareascreenshot.Name = "itemsaveeditareascreenshot";
 			this.itemsaveeditareascreenshot.Size = new System.Drawing.Size(246, 22);
 			this.itemsaveeditareascreenshot.Tag = "builder_saveeditareascreenshot";
 			this.itemsaveeditareascreenshot.Text = "Save Screenshot (active window)";
 			this.itemsaveeditareascreenshot.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// separatortoolsscreenshots
-			// 
 			this.separatortoolsscreenshots.Name = "separatortoolsscreenshots";
 			this.separatortoolsscreenshots.Size = new System.Drawing.Size(243, 6);
-			// 
-			// itemtestmap
-			// 
 			this.itemtestmap.Image = global::CodeImp.DoomBuilder.Properties.Resources.Test;
 			this.itemtestmap.Name = "itemtestmap";
 			this.itemtestmap.Size = new System.Drawing.Size(246, 22);
 			this.itemtestmap.Tag = "builder_testmap";
 			this.itemtestmap.Text = "&Test Map";
 			this.itemtestmap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// menuhelp
-			// 
 			this.menuhelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemhelprefmanual,
 			this.itemShortcutReference,
@@ -1283,59 +953,36 @@ namespace CodeImp.DoomBuilder.Windows
 			this.menuhelp.Name = "menuhelp";
 			this.menuhelp.Size = new System.Drawing.Size(44, 20);
 			this.menuhelp.Text = "&Help";
-			// 
-			// itemhelprefmanual
-			// 
 			this.itemhelprefmanual.Image = global::CodeImp.DoomBuilder.Properties.Resources.Help;
 			this.itemhelprefmanual.Name = "itemhelprefmanual";
 			this.itemhelprefmanual.Size = new System.Drawing.Size(232, 22);
 			this.itemhelprefmanual.Text = "Reference &Manual";
 			this.itemhelprefmanual.Click += new System.EventHandler(this.itemhelprefmanual_Click);
-			// 
-			// itemShortcutReference
-			// 
 			this.itemShortcutReference.Image = global::CodeImp.DoomBuilder.Properties.Resources.Keyboard;
 			this.itemShortcutReference.Name = "itemShortcutReference";
 			this.itemShortcutReference.Size = new System.Drawing.Size(232, 22);
 			this.itemShortcutReference.Tag = "";
 			this.itemShortcutReference.Text = "Keyboard Shortcuts Reference";
 			this.itemShortcutReference.Click += new System.EventHandler(this.itemShortcutReference_Click);
-			// 
-			// itemopenconfigfolder
-			//
 			this.itemopenconfigfolder.Image = global::CodeImp.DoomBuilder.Properties.Resources.FolderExplore;
 			this.itemopenconfigfolder.Name = "itemopenconfigfolder";
 			this.itemopenconfigfolder.Size = new System.Drawing.Size(232, 22);
 			this.itemopenconfigfolder.Tag = "";
 			this.itemopenconfigfolder.Text = "Program Configuration Folder";
 			this.itemopenconfigfolder.Click += new System.EventHandler(this.itemopenconfigfolder_Click);
-			// 
-			// itemhelpeditmode
-			// 
 			this.itemhelpeditmode.Image = global::CodeImp.DoomBuilder.Properties.Resources.Question;
 			this.itemhelpeditmode.Name = "itemhelpeditmode";
 			this.itemhelpeditmode.Size = new System.Drawing.Size(232, 22);
 			this.itemhelpeditmode.Text = "About this &Editing Mode";
 			this.itemhelpeditmode.Click += new System.EventHandler(this.itemhelpeditmode_Click);
-			// 
-			// itemhelpcheckupdates
-			// 
-			this.itemhelpcheckupdates.Enabled = false;
-			this.itemhelpcheckupdates.Visible = false;
-			this.itemhelpcheckupdates.Image = global::CodeImp.DoomBuilder.Properties.Resources.Update;
+			this.itemhelpcheckupdates.Image = global::CodeImp.DoomBuilder.Properties.Resources.UZB16;
 			this.itemhelpcheckupdates.Name = "itemhelpcheckupdates";
 			this.itemhelpcheckupdates.Size = new System.Drawing.Size(232, 22);
 			this.itemhelpcheckupdates.Text = "&Check for updates...";
 			this.itemhelpcheckupdates.Click += new System.EventHandler(this.itemhelpcheckupdates_Click);
-			// 
-			// seperatorhelpmanual
-			// 
 			this.seperatorhelpmanual.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorhelpmanual.Name = "seperatorhelpmanual";
 			this.seperatorhelpmanual.Size = new System.Drawing.Size(229, 6);
-			// 
-			// itemhelpissues
-			// 
 			this.itemhelpissues.Image = global::CodeImp.DoomBuilder.Properties.Resources.Github;
 			this.itemhelpissues.Enabled = false;
 			this.itemhelpissues.Name = "itemhelpissues";
@@ -1343,17 +990,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemhelpissues.Text = "&Issue tracker";
 			this.itemhelpissues.Visible = false;
 			this.itemhelpissues.Click += new System.EventHandler(this.itemhelpissues_Click);
-			// 
-			// itemhelpabout
-			// 
 			this.itemhelpabout.Image = global::CodeImp.DoomBuilder.Properties.Resources.UZB16;
 			this.itemhelpabout.Name = "itemhelpabout";
 			this.itemhelpabout.Size = new System.Drawing.Size(232, 22);
 			this.itemhelpabout.Text = "&About Ultimate Zone Builder...";
 			this.itemhelpabout.Click += new System.EventHandler(this.itemhelpabout_Click);
-			// 
-			// toolbar
-			// 
 			this.toolbar.AutoSize = false;
 			this.toolbar.ImageScalingSize = MainForm.ScaledIconSize;
 			this.toolbar.ContextMenuStrip = this.toolbarContextMenu;
@@ -1419,9 +1060,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbar.Name = "toolbar";
 			this.toolbar.Size = new System.Drawing.Size(1012, 25);
 			this.toolbar.TabIndex = 1;
-			// 
-			// toolbarContextMenu
-			// 
 			this.toolbarContextMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.toggleFile,
 			this.toggleScript,
@@ -1438,79 +1076,46 @@ namespace CodeImp.DoomBuilder.Windows
 			this.toolbarContextMenu.ImageScalingSize = MainForm.ScaledIconSize;
 			this.toolbarContextMenu.Opening += new System.ComponentModel.CancelEventHandler(this.toolbarContextMenu_Opening);
 			this.toolbarContextMenu.Closing += new System.Windows.Forms.ToolStripDropDownClosingEventHandler(this.toolbarContextMenu_Closing);
-			// 
-			// toggleFile
-			// 
 			this.toggleFile.Name = "toggleFile";
 			this.toggleFile.Size = new System.Drawing.Size(226, 22);
 			this.toggleFile.Text = "New / Open / Save";
 			this.toggleFile.Click += new System.EventHandler(this.toggleFile_Click);
-			// 
-			// toggleScript
-			// 
 			this.toggleScript.Name = "toggleScript";
 			this.toggleScript.Size = new System.Drawing.Size(226, 22);
 			this.toggleScript.Text = "Script Editor";
 			this.toggleScript.Click += new System.EventHandler(this.toggleScript_Click);
-			// 
-			// toggleUndo
-			// 
 			this.toggleUndo.Name = "toggleUndo";
 			this.toggleUndo.Size = new System.Drawing.Size(226, 22);
 			this.toggleUndo.Text = "Undo / Redo";
 			this.toggleUndo.Click += new System.EventHandler(this.toggleUndo_Click);
-			// 
-			// toggleCopy
-			// 
 			this.toggleCopy.Name = "toggleCopy";
 			this.toggleCopy.Size = new System.Drawing.Size(226, 22);
 			this.toggleCopy.Text = "Cut / Copy / Paste";
 			this.toggleCopy.Click += new System.EventHandler(this.toggleCopy_Click);
-			// 
-			// togglePrefabs
-			// 
 			this.togglePrefabs.Name = "togglePrefabs";
 			this.togglePrefabs.Size = new System.Drawing.Size(226, 22);
 			this.togglePrefabs.Text = "Prefabs";
 			this.togglePrefabs.Click += new System.EventHandler(this.togglePrefabs_Click);
-			// 
-			// toggleFilter
-			// 
 			this.toggleFilter.Name = "toggleFilter";
 			this.toggleFilter.Size = new System.Drawing.Size(226, 22);
 			this.toggleFilter.Text = "Things Filter / Linedef Colors";
 			this.toggleFilter.Click += new System.EventHandler(this.toggleFilter_Click);
-			// 
-			// toggleViewModes
-			// 
 			this.toggleViewModes.Name = "toggleViewModes";
 			this.toggleViewModes.Size = new System.Drawing.Size(226, 22);
 			this.toggleViewModes.Text = "View Modes";
 			this.toggleViewModes.Click += new System.EventHandler(this.toggleViewModes_Click);
-			// 
-			// toggleGeometry
-			// 
 			this.toggleGeometry.Name = "toggleGeometry";
 			this.toggleGeometry.Size = new System.Drawing.Size(226, 22);
 			this.toggleGeometry.Text = "Snap / Merge";
 			this.toggleGeometry.Click += new System.EventHandler(this.toggleGeometry_Click);
-			// 
-			// toggleTesting
-			// 
 			this.toggleTesting.Name = "toggleTesting";
 			this.toggleTesting.Size = new System.Drawing.Size(226, 22);
 			this.toggleTesting.Text = "Testing";
 			this.toggleTesting.Click += new System.EventHandler(this.toggleTesting_Click);
-			// 
-			// toggleRendering
-			// 
 			this.toggleRendering.Name = "toggleRendering";
 			this.toggleRendering.Size = new System.Drawing.Size(226, 22);
 			this.toggleRendering.Text = "Rendering";
 			this.toggleRendering.Click += new System.EventHandler(this.toggleRendering_Click);
-			// 
-			// buttonnewmap
-			// 
 			this.buttonnewmap.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonnewmap.Image = global::CodeImp.DoomBuilder.Properties.Resources.NewMap;
 			this.buttonnewmap.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1520,9 +1125,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonnewmap.Tag = "builder_newmap";
 			this.buttonnewmap.Text = "New Map";
 			this.buttonnewmap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonopenmap
-			// 
 			this.buttonopenmap.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonopenmap.Image = global::CodeImp.DoomBuilder.Properties.Resources.OpenMap;
 			this.buttonopenmap.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1531,9 +1133,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonopenmap.Tag = "builder_openmap";
 			this.buttonopenmap.Text = "Open Map";
 			this.buttonopenmap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonsavemap
-			// 
 			this.buttonsavemap.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonsavemap.Image = global::CodeImp.DoomBuilder.Properties.Resources.SaveMap;
 			this.buttonsavemap.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1542,9 +1141,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonsavemap.Tag = "builder_savemap";
 			this.buttonsavemap.Text = "Save Map";
 			this.buttonsavemap.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonscripteditor
-			// 
 			this.buttonscripteditor.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonscripteditor.Image = global::CodeImp.DoomBuilder.Properties.Resources.Script2;
 			this.buttonscripteditor.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1553,9 +1149,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonscripteditor.Tag = "builder_openscripteditor";
 			this.buttonscripteditor.Text = "Open Script Editor";
 			this.buttonscripteditor.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonundo
-			// 
 			this.buttonundo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonundo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Undo;
 			this.buttonundo.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1564,9 +1157,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonundo.Tag = "builder_undo";
 			this.buttonundo.Text = "Undo";
 			this.buttonundo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonredo
-			// 
 			this.buttonredo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonredo.Image = global::CodeImp.DoomBuilder.Properties.Resources.Redo;
 			this.buttonredo.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1575,9 +1165,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonredo.Tag = "builder_redo";
 			this.buttonredo.Text = "Redo";
 			this.buttonredo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttoncut
-			// 
 			this.buttoncut.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoncut.Image = global::CodeImp.DoomBuilder.Properties.Resources.Cut;
 			this.buttoncut.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1586,9 +1173,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttoncut.Tag = "builder_cutselection";
 			this.buttoncut.Text = "Cut Selection";
 			this.buttoncut.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttoncopy
-			// 
 			this.buttoncopy.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoncopy.Image = global::CodeImp.DoomBuilder.Properties.Resources.Copy;
 			this.buttoncopy.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1597,9 +1181,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttoncopy.Tag = "builder_copyselection";
 			this.buttoncopy.Text = "Copy Selection";
 			this.buttoncopy.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonpaste
-			// 
 			this.buttonpaste.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonpaste.Image = global::CodeImp.DoomBuilder.Properties.Resources.Paste;
 			this.buttonpaste.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1608,9 +1189,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonpaste.Tag = "builder_pasteselection";
 			this.buttonpaste.Text = "Paste Selection";
 			this.buttonpaste.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttoninsertprefabfile
-			// 
 			this.buttoninsertprefabfile.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoninsertprefabfile.Image = global::CodeImp.DoomBuilder.Properties.Resources.Prefab;
 			this.buttoninsertprefabfile.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1619,9 +1197,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttoninsertprefabfile.Tag = "builder_insertprefabfile";
 			this.buttoninsertprefabfile.Text = "Insert Prefab from File";
 			this.buttoninsertprefabfile.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttoninsertpreviousprefab
-			// 
 			this.buttoninsertpreviousprefab.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttoninsertpreviousprefab.Image = global::CodeImp.DoomBuilder.Properties.Resources.Prefab2;
 			this.buttoninsertpreviousprefab.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1630,9 +1205,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttoninsertpreviousprefab.Tag = "builder_insertpreviousprefab";
 			this.buttoninsertpreviousprefab.Text = "Insert Previous Prefab";
 			this.buttoninsertpreviousprefab.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonthingsfilter
-			// 
 			this.buttonthingsfilter.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonthingsfilter.Image = global::CodeImp.DoomBuilder.Properties.Resources.Filter;
 			this.buttonthingsfilter.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1641,9 +1213,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonthingsfilter.Tag = "builder_thingsfilterssetup";
 			this.buttonthingsfilter.Text = "Configure Things Filters";
 			this.buttonthingsfilter.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// thingfilters
-			// 
 			this.thingfilters.AutoSize = false;
 			this.thingfilters.AutoToolTip = false;
 			this.thingfilters.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
@@ -1655,15 +1224,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.thingfilters.Text = "(show all)";
 			this.thingfilters.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.thingfilters.DropDownClosed += new System.EventHandler(this.LoseFocus);
-			// 
-			// separatorlinecolors
-			// 
 			this.separatorlinecolors.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.separatorlinecolors.Name = "separatorlinecolors";
 			this.separatorlinecolors.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonlinededfcolors
-			// 
 			this.buttonlinededfcolors.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonlinededfcolors.Image = global::CodeImp.DoomBuilder.Properties.Resources.LinedefColorPresets;
 			this.buttonlinededfcolors.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -1672,9 +1235,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonlinededfcolors.Tag = "builder_linedefcolorssetup";
 			this.buttonlinededfcolors.Text = "Configure Linedef Colors";
 			this.buttonlinededfcolors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// linedefcolorpresets
-			// 
 			this.linedefcolorpresets.AutoSize = false;
 			this.linedefcolorpresets.AutoToolTip = false;
 			this.linedefcolorpresets.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
@@ -1687,20 +1247,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.linedefcolorpresets.DropDownItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.linedefcolorpresets_DropDownItemClicked);
 			this.linedefcolorpresets.DropDownClosed += new System.EventHandler(this.LoseFocus);
 			this.linedefcolorpresets.Click += new System.EventHandler(this.linedefcolorpresets_MouseLeave);
-			// 
-			// separatorfilters
-			// 
 			this.separatorfilters.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.separatorfilters.Name = "separatorfilters";
 			this.separatorfilters.Size = new System.Drawing.Size(6, 25);
-			// 
-			// separatorrendering
-			// 
 			this.separatorrendering.Name = "separatorrendering";
 			this.separatorrendering.Size = new System.Drawing.Size(270, 6);
-			// 
-			// itemdynlightmodes
-			// 
 			this.itemdynlightmodes.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemnodynlights,
 			this.itemdynlights,
@@ -1709,9 +1260,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemdynlightmodes.Name = "itemdynlightmodes";
 			this.itemdynlightmodes.Size = new System.Drawing.Size(273, 22);
 			this.itemdynlightmodes.Text = "Dynamic light rendering mode";
-			// 
-			// itemnodynlights
-			// 
 			this.itemnodynlights.CheckOnClick = true;
 			this.itemnodynlights.Image = global::CodeImp.DoomBuilder.Properties.Resources.LightDisabled;
 			this.itemnodynlights.Name = "itemnodynlights";
@@ -1719,9 +1267,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemnodynlights.Tag = 0;
 			this.itemnodynlights.Text = "Don\'t show dynamic lights";
 			this.itemnodynlights.Click += new System.EventHandler(this.ChangeLightRenderingMode);
-			// 
-			// itemdynlights
-			// 
 			this.itemdynlights.CheckOnClick = true;
 			this.itemdynlights.Image = global::CodeImp.DoomBuilder.Properties.Resources.Light;
 			this.itemdynlights.Name = "itemdynlights";
@@ -1729,9 +1274,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemdynlights.Tag = 1;
 			this.itemdynlights.Text = "Show dynamic lights";
 			this.itemdynlights.Click += new System.EventHandler(this.ChangeLightRenderingMode);
-			// 
-			// itemdynlightsanim
-			// 
 			this.itemdynlightsanim.CheckOnClick = true;
 			this.itemdynlightsanim.Image = global::CodeImp.DoomBuilder.Properties.Resources.Light_animate;
 			this.itemdynlightsanim.Name = "itemdynlightsanim";
@@ -1739,9 +1281,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemdynlightsanim.Tag = 2;
 			this.itemdynlightsanim.Text = "Show animated dynamic lights";
 			this.itemdynlightsanim.Click += new System.EventHandler(this.ChangeLightRenderingMode);
-			// 
-			// itemmodelmodes
-			// 
 			this.itemmodelmodes.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.itemnomdl,
 			this.itemselmdl,
@@ -1751,9 +1290,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemmodelmodes.Name = "itemmodelmodes";
 			this.itemmodelmodes.Size = new System.Drawing.Size(273, 22);
 			this.itemmodelmodes.Text = "Model rendering mode";
-			// 
-			// itemnomdl
-			// 
 			this.itemnomdl.CheckOnClick = true;
 			this.itemnomdl.Image = global::CodeImp.DoomBuilder.Properties.Resources.ModelDisabled;
 			this.itemnomdl.Name = "itemnomdl";
@@ -1761,9 +1297,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemnomdl.Tag = 0;
 			this.itemnomdl.Text = "Don\'t show models";
 			this.itemnomdl.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// itemselmdl
-			// 
 			this.itemselmdl.CheckOnClick = true;
 			this.itemselmdl.Image = global::CodeImp.DoomBuilder.Properties.Resources.Model_selected;
 			this.itemselmdl.Name = "itemselmdl";
@@ -1771,9 +1304,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemselmdl.Tag = 1;
 			this.itemselmdl.Text = "Show models for selected Things only";
 			this.itemselmdl.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// itemfiltermdl
-			// 
 			this.itemfiltermdl.CheckOnClick = true;
 			this.itemfiltermdl.Image = global::CodeImp.DoomBuilder.Properties.Resources.ModelFiltered;
 			this.itemfiltermdl.Name = "itemfiltermdl";
@@ -1781,9 +1311,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemfiltermdl.Tag = 2;
 			this.itemfiltermdl.Text = "Show models for current Things Filter only";
 			this.itemfiltermdl.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// itemallmdl
-			// 
 			this.itemallmdl.CheckOnClick = true;
 			this.itemallmdl.Image = global::CodeImp.DoomBuilder.Properties.Resources.Model;
 			this.itemallmdl.Name = "itemallmdl";
@@ -1791,9 +1318,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemallmdl.Tag = 3;
 			this.itemallmdl.Text = "Always show models";
 			this.itemallmdl.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// itemfog
-			// 
 			this.itemtogglefog.CheckOnClick = true;
 			this.itemtogglefog.Image = global::CodeImp.DoomBuilder.Properties.Resources.fog;
 			this.itemtogglefog.Name = "itemtogglefog";
@@ -1801,9 +1325,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglefog.Tag = "builder_gztogglefog";
 			this.itemtogglefog.Text = "Render fog (Visual mode)";
 			this.itemtogglefog.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemsky
-			// 
 			this.itemtogglesky.CheckOnClick = true;
 			this.itemtogglesky.Image = global::CodeImp.DoomBuilder.Properties.Resources.Sky;
 			this.itemtogglesky.Name = "itemtogglesky";
@@ -1811,9 +1332,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglesky.Tag = "builder_gztogglesky";
 			this.itemtogglesky.Text = "Render sky (Visual mode)";
 			this.itemtogglesky.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemclassicrendering
-			// 
 			this.itemtoggleclassicrendering.CheckOnClick = true;
 			this.itemtoggleclassicrendering.Image = global::CodeImp.DoomBuilder.Properties.Resources.ClassicRendering;
 			this.itemtoggleclassicrendering.Name = "itemtoggleclassicrendering";
@@ -1821,9 +1339,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtoggleclassicrendering.Tag = "builder_toggleclassicrendering";
 			this.itemtoggleclassicrendering.Text = "Classic rendering (Visual mode)";
 			this.itemtoggleclassicrendering.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemeventlines
-			// 
 			this.itemtoggleeventlines.CheckOnClick = true;
 			this.itemtoggleeventlines.Image = global::CodeImp.DoomBuilder.Properties.Resources.InfoLine;
 			this.itemtoggleeventlines.Name = "itemtoggleeventlines";
@@ -1831,9 +1346,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtoggleeventlines.Tag = "builder_gztoggleeventlines";
 			this.itemtoggleeventlines.Text = "Show Event Lines";
 			this.itemtoggleeventlines.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemvisualverts
-			// 
 			this.itemtogglevisualverts.CheckOnClick = true;
 			this.itemtogglevisualverts.Image = global::CodeImp.DoomBuilder.Properties.Resources.VisualVertices;
 			this.itemtogglevisualverts.Name = "itemtogglevisualverts";
@@ -1841,9 +1353,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglevisualverts.Tag = "builder_gztogglevisualvertices";
 			this.itemtogglevisualverts.Text = "Show Editable Vertices (Visual mode)";
 			this.itemtogglevisualverts.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonfullbrightness
-			// 
 			this.buttonfullbrightness.Checked = true;
 			this.buttonfullbrightness.CheckOnClick = true;
 			this.buttonfullbrightness.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -1855,9 +1364,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonfullbrightness.Tag = "builder_togglebrightness";
 			this.buttonfullbrightness.Text = "Full Brightness";
 			this.buttonfullbrightness.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglegrid
-			// 
 			this.buttontogglegrid.Checked = true;
 			this.buttontogglegrid.CheckOnClick = true;
 			this.buttontogglegrid.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -1869,9 +1375,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglegrid.Tag = "builder_togglegrid";
 			this.buttontogglegrid.Text = "Render Grid";
 			this.buttontogglegrid.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontoggledynamicgrid
-			// 
 			this.buttontoggledynamicgrid.Checked = true;
 			this.buttontoggledynamicgrid.CheckOnClick = true;
 			this.buttontoggledynamicgrid.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -1883,15 +1386,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontoggledynamicgrid.Tag = "builder_toggledynamicgrid";
 			this.buttontoggledynamicgrid.Text = "Dynamic Grid Size";
 			this.buttontoggledynamicgrid.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// separatorfullbrightness
-			// 
 			this.separatorfullbrightness.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.separatorfullbrightness.Name = "separatorfullbrightness";
 			this.separatorfullbrightness.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonviewnormal
-			// 
 			this.buttonviewnormal.CheckOnClick = true;
 			this.buttonviewnormal.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonviewnormal.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewNormal;
@@ -1901,9 +1398,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonviewnormal.Tag = "builder_viewmodenormal";
 			this.buttonviewnormal.Text = "View Wireframe";
 			this.buttonviewnormal.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonviewbrightness
-			// 
 			this.buttonviewbrightness.CheckOnClick = true;
 			this.buttonviewbrightness.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonviewbrightness.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewBrightness;
@@ -1913,9 +1407,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonviewbrightness.Tag = "builder_viewmodebrightness";
 			this.buttonviewbrightness.Text = "View Brightness Levels";
 			this.buttonviewbrightness.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonviewfloors
-			// 
 			this.buttonviewfloors.CheckOnClick = true;
 			this.buttonviewfloors.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonviewfloors.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewTextureFloor;
@@ -1925,9 +1416,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonviewfloors.Tag = "builder_viewmodefloors";
 			this.buttonviewfloors.Text = "View Floor Textures";
 			this.buttonviewfloors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonviewceilings
-			// 
 			this.buttonviewceilings.CheckOnClick = true;
 			this.buttonviewceilings.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonviewceilings.Image = global::CodeImp.DoomBuilder.Properties.Resources.ViewTextureCeiling;
@@ -1937,15 +1425,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonviewceilings.Tag = "builder_viewmodeceilings";
 			this.buttonviewceilings.Text = "View Ceiling Textures";
 			this.buttonviewceilings.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// separatorgeomergemodes
-			// 
 			this.separatorgeomergemodes.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.separatorgeomergemodes.Name = "separatorgeomergemodes";
 			this.separatorgeomergemodes.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttonmergegeoclassic
-			// 
 			this.buttonmergegeoclassic.CheckOnClick = true;
 			this.buttonmergegeoclassic.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonmergegeoclassic.Image = global::CodeImp.DoomBuilder.Properties.Resources.MergeGeoClassic;
@@ -1955,9 +1437,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonmergegeoclassic.Tag = "builder_geomergeclassic";
 			this.buttonmergegeoclassic.Text = "Merge Dragged Vertices Only";
 			this.buttonmergegeoclassic.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonmergegeoclassic
-			// 
 			this.buttonmergegeo.CheckOnClick = true;
 			this.buttonmergegeo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonmergegeo.Image = global::CodeImp.DoomBuilder.Properties.Resources.MergeGeo;
@@ -1967,9 +1446,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonmergegeo.Tag = "builder_geomerge";
 			this.buttonmergegeo.Text = "Merge Dragged Geometry";
 			this.buttonmergegeo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonmergegeoclassic
-			// 
 			this.buttonplacegeo.CheckOnClick = true;
 			this.buttonplacegeo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonplacegeo.Image = global::CodeImp.DoomBuilder.Properties.Resources.MergeGeoRemoveLines;
@@ -1979,15 +1455,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonplacegeo.Tag = "builder_georeplace";
 			this.buttonplacegeo.Text = "Replace with Dragged Geometry";
 			this.buttonplacegeo.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorviews
-			// 
 			this.seperatorviews.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorviews.Name = "seperatorviews";
 			this.seperatorviews.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttontogglecomments
-			// 
 			this.buttontogglecomments.Checked = true;
 			this.buttontogglecomments.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.buttontogglecomments.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -1998,9 +1468,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglecomments.Tag = "builder_togglecomments";
 			this.buttontogglecomments.Text = "Show Comments";
 			this.buttontogglecomments.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglefixedthingsscale
-			// 
 			this.buttontogglefixedthingsscale.Checked = true;
 			this.buttontogglefixedthingsscale.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.buttontogglefixedthingsscale.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -2011,9 +1478,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglefixedthingsscale.Tag = "builder_togglefixedthingsscale";
 			this.buttontogglefixedthingsscale.Text = "Fixed Things Scale";
 			this.buttontogglefixedthingsscale.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonsnaptogrid
-			// 
 			this.buttonsnaptogrid.Checked = true;
 			this.buttonsnaptogrid.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.buttonsnaptogrid.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -2024,9 +1488,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonsnaptogrid.Tag = "builder_togglesnap";
 			this.buttonsnaptogrid.Text = "Snap to Grid";
 			this.buttonsnaptogrid.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonautomerge
-			// 
 			this.buttonautomerge.Checked = true;
 			this.buttonautomerge.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.buttonautomerge.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -2037,9 +1498,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonautomerge.Tag = "builder_toggleautomerge";
 			this.buttonautomerge.Text = "Snap to Geometry";
 			this.buttonautomerge.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonsplitjoinedsectors
-			// 
 			this.buttonsplitjoinedsectors.Checked = true;
 			this.buttonsplitjoinedsectors.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.buttonsplitjoinedsectors.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -2050,9 +1508,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonsplitjoinedsectors.Tag = "builder_togglejoinedsectorssplitting";
 			this.buttonsplitjoinedsectors.Text = "Split Joined Sectors when Drawing Lines";
 			this.buttonsplitjoinedsectors.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttonautoclearsidetextures
-			// 
 			this.buttonautoclearsidetextures.Checked = true;
 			this.buttonautoclearsidetextures.CheckState = System.Windows.Forms.CheckState.Checked;
 			this.buttonautoclearsidetextures.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -2063,15 +1518,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonautoclearsidetextures.Tag = "builder_toggleautoclearsidetextures";
 			this.buttonautoclearsidetextures.Text = "Auto Clear Sidedef Textures";
 			this.buttonautoclearsidetextures.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorgeometry
-			// 
 			this.seperatorgeometry.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatorgeometry.Name = "seperatorgeometry";
 			this.seperatorgeometry.Size = new System.Drawing.Size(6, 25);
-			// 
-			// dynamiclightmode
-			// 
 			this.dynamiclightmode.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.dynamiclightmode.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.sightsdontshow,
@@ -2084,9 +1533,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.dynamiclightmode.Tag = "builder_gztogglelights";
 			this.dynamiclightmode.Text = "Dynamic light mode";
 			this.dynamiclightmode.ButtonClick += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// sightsdontshow
-			// 
 			this.sightsdontshow.CheckOnClick = true;
 			this.sightsdontshow.Image = global::CodeImp.DoomBuilder.Properties.Resources.LightDisabled;
 			this.sightsdontshow.Name = "sightsdontshow";
@@ -2094,9 +1540,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.sightsdontshow.Tag = 0;
 			this.sightsdontshow.Text = "Don\'t show dynamic lights";
 			this.sightsdontshow.Click += new System.EventHandler(this.ChangeLightRenderingMode);
-			// 
-			// lightsshow
-			// 
 			this.lightsshow.CheckOnClick = true;
 			this.lightsshow.Image = global::CodeImp.DoomBuilder.Properties.Resources.Light;
 			this.lightsshow.Name = "lightsshow";
@@ -2104,9 +1547,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.lightsshow.Tag = 1;
 			this.lightsshow.Text = "Show dynamic lights";
 			this.lightsshow.Click += new System.EventHandler(this.ChangeLightRenderingMode);
-			// 
-			// lightsshowanimated
-			// 
 			this.lightsshowanimated.CheckOnClick = true;
 			this.lightsshowanimated.Image = global::CodeImp.DoomBuilder.Properties.Resources.Light_animate;
 			this.lightsshowanimated.Name = "lightsshowanimated";
@@ -2114,9 +1554,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.lightsshowanimated.Tag = 2;
 			this.lightsshowanimated.Text = "Show animated dynamic lights";
 			this.lightsshowanimated.Click += new System.EventHandler(this.ChangeLightRenderingMode);
-			// 
-			// modelrendermode
-			// 
 			this.modelrendermode.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.modelrendermode.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.modelsdontshow,
@@ -2130,9 +1567,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modelrendermode.Tag = "builder_gztogglemodels";
 			this.modelrendermode.Text = "Model rendering mode";
 			this.modelrendermode.ButtonClick += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// modelsdontshow
-			// 
 			this.modelsdontshow.CheckOnClick = true;
 			this.modelsdontshow.Image = global::CodeImp.DoomBuilder.Properties.Resources.ModelDisabled;
 			this.modelsdontshow.Name = "modelsdontshow";
@@ -2140,9 +1574,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modelsdontshow.Tag = 0;
 			this.modelsdontshow.Text = "Don\'t show models";
 			this.modelsdontshow.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// modelsshowselection
-			// 
 			this.modelsshowselection.CheckOnClick = true;
 			this.modelsshowselection.Image = global::CodeImp.DoomBuilder.Properties.Resources.Model_selected;
 			this.modelsshowselection.Name = "modelsshowselection";
@@ -2150,9 +1581,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modelsshowselection.Tag = 1;
 			this.modelsshowselection.Text = "Show models for selected things only";
 			this.modelsshowselection.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// modelsshowfiltered
-			// 
 			this.modelsshowfiltered.CheckOnClick = true;
 			this.modelsshowfiltered.Image = global::CodeImp.DoomBuilder.Properties.Resources.ModelFiltered;
 			this.modelsshowfiltered.Name = "modelsshowfiltered";
@@ -2160,9 +1588,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modelsshowfiltered.Tag = 2;
 			this.modelsshowfiltered.Text = "Show models for current things filter only";
 			this.modelsshowfiltered.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// modelsshowall
-			// 
 			this.modelsshowall.CheckOnClick = true;
 			this.modelsshowall.Image = global::CodeImp.DoomBuilder.Properties.Resources.Model;
 			this.modelsshowall.Name = "modelsshowall";
@@ -2170,9 +1595,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modelsshowall.Tag = 3;
 			this.modelsshowall.Text = "Always show models";
 			this.modelsshowall.Click += new System.EventHandler(this.ChangeModelRenderingMode);
-			// 
-			// buttontogglefog
-			// 
 			this.buttontogglefog.CheckOnClick = true;
 			this.buttontogglefog.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontogglefog.Image = global::CodeImp.DoomBuilder.Properties.Resources.fog;
@@ -2182,9 +1604,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglefog.Tag = "builder_gztogglefog";
 			this.buttontogglefog.Text = "Render Fog (Visual mode)";
 			this.buttontogglefog.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglesky
-			// 
 			this.buttontogglesky.CheckOnClick = true;
 			this.buttontogglesky.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontogglesky.Image = global::CodeImp.DoomBuilder.Properties.Resources.Sky;
@@ -2194,9 +1613,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglesky.Tag = "builder_gztogglesky";
 			this.buttontogglesky.Text = "Render Sky (Visual mode)";
 			this.buttontogglesky.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontoggleclassicrendering
-			// 
 			this.buttontoggleclassicrendering.CheckOnClick = true;
 			this.buttontoggleclassicrendering.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontoggleclassicrendering.Image = global::CodeImp.DoomBuilder.Properties.Resources.ClassicRendering;
@@ -2206,9 +1622,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontoggleclassicrendering.Tag = "builder_toggleclassicrendering";
 			this.buttontoggleclassicrendering.Text = "Classic Rendering (Visual mode)";
 			this.buttontoggleclassicrendering.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontoggleeventlines
-			// 
 			this.buttontoggleeventlines.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontoggleeventlines.Image = global::CodeImp.DoomBuilder.Properties.Resources.InfoLine;
 			this.buttontoggleeventlines.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -2217,9 +1630,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontoggleeventlines.Tag = "builder_gztoggleeventlines";
 			this.buttontoggleeventlines.Text = "Show Event Lines";
 			this.buttontoggleeventlines.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglevisualvertices
-			// 
 			this.buttontogglevisualvertices.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontogglevisualvertices.Image = global::CodeImp.DoomBuilder.Properties.Resources.VisualVertices;
 			this.buttontogglevisualvertices.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -2228,15 +1638,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglevisualvertices.Tag = "builder_gztogglevisualvertices";
 			this.buttontogglevisualvertices.Text = "Show Editable Vertices (Visual mode)";
 			this.buttontogglevisualvertices.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// separatorgzmodes
-			// 
 			this.separatorgzmodes.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.separatorgzmodes.Name = "separatorgzmodes";
 			this.separatorgzmodes.Size = new System.Drawing.Size(6, 25);
-			// 
-			// buttontest
-			// 
 			this.buttontest.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontest.Image = global::CodeImp.DoomBuilder.Properties.Resources.Test;
 			this.buttontest.ImageTransparentColor = System.Drawing.Color.Magenta;
@@ -2245,15 +1649,9 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontest.Tag = "builder_testmap";
 			this.buttontest.Text = "Test Map";
 			this.buttontest.ButtonClick += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatortesting
-			// 
 			this.seperatortesting.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.seperatortesting.Name = "seperatortesting";
 			this.seperatortesting.Size = new System.Drawing.Size(6, 25);
-			// 
-			// statusbar
-			// 
 			this.statusbar.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.statusbar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.statuslabel,
@@ -2276,9 +1674,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.statusbar.Size = new System.Drawing.Size(1012, 23);
 			this.statusbar.ImageScalingSize = MainForm.ScaledIconSize;
 			this.statusbar.TabIndex = 2;
-			// 
-			// statuslabel
-			// 
 			this.statuslabel.Image = global::CodeImp.DoomBuilder.Properties.Resources.Status2;
 			this.statuslabel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.statuslabel.Margin = new System.Windows.Forms.Padding(2, 3, 0, 2);
@@ -2287,9 +1682,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.statuslabel.Spring = true;
 			this.statuslabel.Text = "Initializing user interface...";
 			this.statuslabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-			// 
-			// configlabel
-			// 
 			this.configlabel.AutoSize = false;
 			this.configlabel.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.configlabel.Name = "configlabel";
@@ -2297,9 +1689,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.configlabel.Text = "ZDoom (Doom in Hexen Format)";
 			this.configlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.configlabel.ToolTipText = "Current Game Configuration";
-			// 
-			// gridlabel
-			// 
 			this.gridlabel.AutoSize = false;
 			this.gridlabel.AutoToolTip = true;
 			this.gridlabel.Name = "gridlabel";
@@ -2308,9 +1697,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.gridlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.gridlabel.TextImageRelation = System.Windows.Forms.TextImageRelation.Overlay;
 			this.gridlabel.ToolTipText = "Grid size";
-			// 
-			// buttongrid
-			// 
 			this.buttongrid.AutoToolTip = false;
 			this.buttongrid.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttongrid.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -2323,16 +1709,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttongrid.ShowDropDownArrow = false;
 			this.buttongrid.Size = new System.Drawing.Size(29, 21);
 			this.buttongrid.Text = "Grid";
-			// 
-			// itemgridcustom
-			// 
 			this.itemgridcustom.Name = "itemgridcustom";
 			this.itemgridcustom.Size = new System.Drawing.Size(153, 22);
 			this.itemgridcustom.Text = "Customize...";
 			this.itemgridcustom.Click += new System.EventHandler(this.itemgridcustom_Click);
-			// 
-			// zoomlabel
-			// 
 			this.zoomlabel.AutoSize = false;
 			this.zoomlabel.AutoToolTip = true;
 			this.zoomlabel.Name = "zoomlabel";
@@ -2341,9 +1721,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.zoomlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.zoomlabel.TextImageRelation = System.Windows.Forms.TextImageRelation.Overlay;
 			this.zoomlabel.ToolTipText = "Zoom level (mouse-wheel range: 0.5% to 12000%)";
-			// 
-			// buttonzoom
-			// 
 			this.buttonzoom.AutoToolTip = false;
 			this.buttonzoom.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttonzoom.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -2364,80 +1741,50 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttonzoom.ShowDropDownArrow = false;
 			this.buttonzoom.Size = new System.Drawing.Size(29, 21);
 			this.buttonzoom.Text = "Zoom";
-			// 
-			// itemzoom800
-			// 
 			this.itemzoom800.Name = "itemzoom800";
 			this.itemzoom800.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom800.Tag = "800";
 			this.itemzoom800.Text = "800%";
 			this.itemzoom800.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom400
-			// 
 			this.itemzoom400.Name = "itemzoom400";
 			this.itemzoom400.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom400.Tag = "400";
 			this.itemzoom400.Text = "400%";
 			this.itemzoom400.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom200
-			// 
 			this.itemzoom200.Name = "itemzoom200";
 			this.itemzoom200.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom200.Tag = "200";
 			this.itemzoom200.Text = "200%";
 			this.itemzoom200.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom100
-			// 
 			this.itemzoom100.Name = "itemzoom100";
 			this.itemzoom100.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom100.Tag = "100";
 			this.itemzoom100.Text = "100%";
 			this.itemzoom100.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom50
-			// 
 			this.itemzoom50.Name = "itemzoom50";
 			this.itemzoom50.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom50.Tag = "50";
 			this.itemzoom50.Text = "50%";
 			this.itemzoom50.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom25
-			// 
 			this.itemzoom25.Name = "itemzoom25";
 			this.itemzoom25.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom25.Tag = "25";
 			this.itemzoom25.Text = "25%";
 			this.itemzoom25.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom10
-			// 
 			this.itemzoom10.Name = "itemzoom10";
 			this.itemzoom10.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom10.Tag = "10";
 			this.itemzoom10.Text = "10%";
 			this.itemzoom10.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoom5
-			// 
 			this.itemzoom5.Name = "itemzoom5";
 			this.itemzoom5.Size = new System.Drawing.Size(156, 22);
 			this.itemzoom5.Tag = "5";
 			this.itemzoom5.Text = "5%";
 			this.itemzoom5.Click += new System.EventHandler(this.itemzoomto_Click);
-			// 
-			// itemzoomfittoscreen
-			// 
 			this.itemzoomfittoscreen.Name = "itemzoomfittoscreen";
 			this.itemzoomfittoscreen.Size = new System.Drawing.Size(156, 22);
 			this.itemzoomfittoscreen.Text = "Fit to screen";
 			this.itemzoomfittoscreen.Click += new System.EventHandler(this.itemzoomfittoscreen_Click);
-			// 
-			// xposlabel
-			// 
 			this.xposlabel.AutoSize = false;
 			this.xposlabel.Name = "xposlabel";
 			this.xposlabel.Size = new System.Drawing.Size(50, 18);
@@ -2446,9 +1793,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.xposlabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.xposlabel.ToolTipText = "Current X, Y coordinates on map.\r\nClick to set specific coordinates.";
 			this.xposlabel.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// yposlabel
-			// 
 			this.yposlabel.AutoSize = false;
 			this.yposlabel.Name = "yposlabel";
 			this.yposlabel.Size = new System.Drawing.Size(50, 18);
@@ -2457,9 +1801,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.yposlabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.yposlabel.ToolTipText = "Current X, Y coordinates on map.\r\nClick to set specific coordinates.";
 			this.yposlabel.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// warnsLabel
-			// 
 			this.warnsLabel.AutoSize = false;
 			this.warnsLabel.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.warnsLabel.Image = global::CodeImp.DoomBuilder.Properties.Resources.WarningOff;
@@ -2470,9 +1811,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.warnsLabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.warnsLabel.TextImageRelation = System.Windows.Forms.TextImageRelation.TextBeforeImage;
 			this.warnsLabel.Click += new System.EventHandler(this.warnsLabel_Click);
-			// 
-			// panelinfo
-			// 
 			this.panelinfo.Controls.Add(this.statistics);
 			this.panelinfo.Controls.Add(this.heightpanel1);
 			this.panelinfo.Controls.Add(this.labelcollapsedinfo);
@@ -2488,9 +1826,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.panelinfo.Name = "panelinfo";
 			this.panelinfo.Size = new System.Drawing.Size(1012, 106);
 			this.panelinfo.TabIndex = 4;
-			// 
-			// statistics
-			// 
 			this.statistics.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.statistics.ForeColor = System.Drawing.SystemColors.GrayText;
 			this.statistics.Location = new System.Drawing.Point(849, 2);
@@ -2498,9 +1833,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.statistics.Size = new System.Drawing.Size(138, 102);
 			this.statistics.TabIndex = 9;
 			this.statistics.Visible = false;
-			// 
-			// heightpanel1
-			// 
 			this.heightpanel1.BackColor = System.Drawing.Color.Navy;
 			this.heightpanel1.ForeColor = System.Drawing.SystemColors.ControlText;
 			this.heightpanel1.Location = new System.Drawing.Point(0, 0);
@@ -2508,9 +1840,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.heightpanel1.Size = new System.Drawing.Size(29, 106);
 			this.heightpanel1.TabIndex = 7;
 			this.heightpanel1.Visible = false;
-			// 
-			// labelcollapsedinfo
-			// 
 			this.labelcollapsedinfo.AutoSize = true;
 			this.labelcollapsedinfo.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.labelcollapsedinfo.Location = new System.Drawing.Point(2, 2);
@@ -2519,9 +1848,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.labelcollapsedinfo.TabIndex = 6;
 			this.labelcollapsedinfo.Text = "Collapsed Descriptions";
 			this.labelcollapsedinfo.Visible = false;
-			// 
-			// modename
-			// 
 			this.modename.AutoSize = true;
 			this.modename.Font = new System.Drawing.Font("Verdana", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.modename.ForeColor = System.Drawing.SystemColors.GrayText;
@@ -2533,9 +1859,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modename.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.modename.UseMnemonic = false;
 			this.modename.Visible = false;
-			// 
-			// buttontoggleinfo
-			// 
 			this.buttontoggleinfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.buttontoggleinfo.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
 			this.buttontoggleinfo.Image = global::CodeImp.DoomBuilder.Properties.Resources.InfoPanelCollapse;
@@ -2548,9 +1871,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontoggleinfo.UseVisualStyleBackColor = true;
 			this.buttontoggleinfo.Click += new System.EventHandler(this.InvokeTaggedAction);
 			this.buttontoggleinfo.MouseUp += new System.Windows.Forms.MouseEventHandler(this.buttontoggleinfo_MouseUp);
-			// 
-			// console
-			// 
 			this.console.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -2558,9 +1878,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.console.Name = "console";
 			this.console.Size = new System.Drawing.Size(851, 98);
 			this.console.TabIndex = 10;
-			// 
-			// vertexinfo
-			// 
 			this.vertexinfo.Location = new System.Drawing.Point(0, 0);
 			this.vertexinfo.MaximumSize = new System.Drawing.Size(10000, 100);
 			this.vertexinfo.MinimumSize = new System.Drawing.Size(100, 100);
@@ -2568,9 +1885,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.vertexinfo.Size = new System.Drawing.Size(310, 100);
 			this.vertexinfo.TabIndex = 1;
 			this.vertexinfo.Visible = false;
-			// 
-			// linedefinfo
-			// 
 			this.linedefinfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.linedefinfo.Location = new System.Drawing.Point(3, 3);
@@ -2580,9 +1894,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.linedefinfo.Size = new System.Drawing.Size(1006, 100);
 			this.linedefinfo.TabIndex = 0;
 			this.linedefinfo.Visible = false;
-			// 
-			// thinginfo
-			// 
 			this.thinginfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.thinginfo.Location = new System.Drawing.Point(3, 3);
@@ -2592,9 +1903,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.thinginfo.Size = new System.Drawing.Size(1006, 100);
 			this.thinginfo.TabIndex = 3;
 			this.thinginfo.Visible = false;
-			// 
-			// sectorinfo
-			// 
 			this.sectorinfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.sectorinfo.Location = new System.Drawing.Point(3, 3);
@@ -2604,14 +1912,8 @@ namespace CodeImp.DoomBuilder.Windows
 			this.sectorinfo.Size = new System.Drawing.Size(1006, 100);
 			this.sectorinfo.TabIndex = 2;
 			this.sectorinfo.Visible = false;
-			// 
-			// redrawtimer
-			// 
 			this.redrawtimer.Interval = 1;
 			this.redrawtimer.Tick += new System.EventHandler(this.redrawtimer_Tick);
-			// 
-			// display
-			// 
 			this.display.BackColor = System.Drawing.SystemColors.ControlDarkDark;
 			this.display.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
 			this.display.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
@@ -2630,30 +1932,15 @@ namespace CodeImp.DoomBuilder.Windows
 			this.display.MouseDown += new System.Windows.Forms.MouseEventHandler(this.display_MouseDown);
 			this.display.Resize += new System.EventHandler(this.display_Resize);
 			this.display.MouseEnter += new System.EventHandler(this.display_MouseEnter);
-			// 
-			// processor
-			//
 			this.processor.Interval = 1;
 			this.processor.Tick += new System.EventHandler(this.processor_Tick);
-			// 
-			// statusflasher
-			// 
 			this.statusflasher.Tick += new System.EventHandler(this.statusflasher_Tick);
-			// 
-			// statusresetter
-			// 
 			this.statusresetter.Tick += new System.EventHandler(this.statusresetter_Tick);
-			// 
-			// dockersspace
-			// 
 			this.dockersspace.Dock = System.Windows.Forms.DockStyle.Left;
 			this.dockersspace.Location = new System.Drawing.Point(0, 49);
 			this.dockersspace.Name = "dockersspace";
 			this.dockersspace.Size = new System.Drawing.Size(26, 515);
 			this.dockersspace.TabIndex = 6;
-			// 
-			// modestoolbar
-			// 
 			this.modestoolbar.AutoSize = false;
 			this.modestoolbar.ImageScalingSize = MainForm.ScaledIconSize;
 			this.modestoolbar.Dock = System.Windows.Forms.DockStyle.Left;
@@ -2663,9 +1950,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modestoolbar.Size = new System.Drawing.Size(30, 515);
 			this.modestoolbar.TabIndex = 8;
 			this.modestoolbar.Text = "Editing Modes";
-			// 
-			// dockerspanel
-			// 
 			this.dockerspanel.Location = new System.Drawing.Point(62, 67);
 			this.dockerspanel.Name = "dockerspanel";
 			this.dockerspanel.Size = new System.Drawing.Size(236, 467);
@@ -2674,14 +1958,8 @@ namespace CodeImp.DoomBuilder.Windows
 			this.dockerspanel.UserResize += new System.EventHandler(this.dockerspanel_UserResize);
 			this.dockerspanel.Collapsed += new System.EventHandler(this.LoseFocus);
 			this.dockerspanel.MouseContainerEnter += new System.EventHandler(this.dockerspanel_MouseContainerEnter);
-			// 
-			// dockerscollapser
-			// 
 			this.dockerscollapser.Interval = 200;
 			this.dockerscollapser.Tick += new System.EventHandler(this.dockerscollapser_Tick);
-			// 
-			// flowLayoutPanel
-			// 
 			this.flowLayoutPanel.Controls.Add(this.menumain);
 			this.flowLayoutPanel.Controls.Add(this.modecontrolsloolbar);
 			this.flowLayoutPanel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -2689,9 +1967,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.flowLayoutPanel.Name = "flowLayoutPanel";
 			this.flowLayoutPanel.Size = new System.Drawing.Size(1012, 24);
 			this.flowLayoutPanel.TabIndex = 9;
-			// 
-			// modecontrolsloolbar
-			// 
 			this.modecontrolsloolbar.Dock = System.Windows.Forms.DockStyle.None;
 			this.modecontrolsloolbar.Location = new System.Drawing.Point(328, 0);
 			this.modecontrolsloolbar.Name = "modecontrolsloolbar";
@@ -2700,9 +1975,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modecontrolsloolbar.TabIndex = 1;
 			this.modecontrolsloolbar.Text = "toolStrip1";
 			this.modecontrolsloolbar.Visible = false;
-			// 
-			// itemtogglecomments
-			// 
 			this.itemtogglecomments.Checked = true;
 			this.itemtogglecomments.CheckOnClick = true;
 			this.itemtogglecomments.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -2712,9 +1984,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglecomments.Tag = "builder_togglecomments";
 			this.itemtogglecomments.Text = "Show Comments";
 			this.itemtogglecomments.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtogglefixedthingsscale
-			// 
 			this.itemtogglefixedthingsscale.Checked = true;
 			this.itemtogglefixedthingsscale.CheckOnClick = true;
 			this.itemtogglefixedthingsscale.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -2724,9 +1993,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglefixedthingsscale.Tag = "builder_togglefixedthingsscale";
 			this.itemtogglefixedthingsscale.Text = "Fixed Things Scale";
 			this.itemtogglefixedthingsscale.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtogglealwaysshowvertices
-			// 
 			this.itemtogglealwaysshowvertices.Checked = true;
 			this.itemtogglealwaysshowvertices.CheckOnClick = true;
 			this.itemtogglealwaysshowvertices.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -2735,9 +2001,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglealwaysshowvertices.Tag = "builder_togglealwaysshowvertices";
 			this.itemtogglealwaysshowvertices.Text = "Always Show Vertices";
 			this.itemtogglealwaysshowvertices.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemdynamicgridsize
-			// 
 			this.itemdynamicgridsize.Checked = true;
 			this.itemdynamicgridsize.CheckOnClick = true;
 			this.itemdynamicgridsize.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -2747,9 +2010,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemdynamicgridsize.Tag = "builder_toggledynamicgrid";
 			this.itemdynamicgridsize.Text = "Dynamic Grid Size";
 			this.itemdynamicgridsize.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglerendernights
-			// 
 			this.buttontogglerendernights.CheckOnClick = true;
 			this.buttontogglerendernights.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontogglerendernights.Image = global::CodeImp.DoomBuilder.Properties.Resources.NiGHTSAxis;
@@ -2759,9 +2019,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglerendernights.Tag = "builder_srb2togglenights";
 			this.buttontogglerendernights.Text = "Render NiGHTS track";
 			this.buttontogglerendernights.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglerenderzoomtubes
-			// 
 			this.buttontogglerenderzoomtubes.CheckOnClick = true;
 			this.buttontogglerenderzoomtubes.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontogglerenderzoomtubes.Image = global::CodeImp.DoomBuilder.Properties.Resources.ZoomTube;
@@ -2771,9 +2028,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglerenderzoomtubes.Tag = "builder_srb2togglezoomtubes";
 			this.buttontogglerenderzoomtubes.Text = "Render zoom tube waypoints";
 			this.buttontogglerenderzoomtubes.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// buttontogglerenderpolyobjects
-			// 
 			this.buttontogglerenderpolyobjects.CheckOnClick = true;
 			this.buttontogglerenderpolyobjects.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
 			this.buttontogglerenderpolyobjects.Image = global::CodeImp.DoomBuilder.Properties.Resources.Polyobject;
@@ -2783,9 +2037,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.buttontogglerenderpolyobjects.Tag = "builder_srb2togglepolyobjects";
 			this.buttontogglerenderpolyobjects.Text = "Render polyobjects";
 			this.buttontogglerenderpolyobjects.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtogglerendernights
-			// 
 			this.itemtogglerendernights.CheckOnClick = true;
 			this.itemtogglerendernights.Image = global::CodeImp.DoomBuilder.Properties.Resources.NiGHTSAxis;
 			this.itemtogglerendernights.Name = "itemtogglerendernights";
@@ -2793,9 +2044,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglerendernights.Tag = "builder_srb2togglenights";
 			this.itemtogglerendernights.Text = "Render NiGHTS track";
 			this.itemtogglerendernights.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtogglerenderzoomtubes
-			// 
 			this.itemtogglerenderzoomtubes.CheckOnClick = true;
 			this.itemtogglerenderzoomtubes.Image = global::CodeImp.DoomBuilder.Properties.Resources.ZoomTube;
 			this.itemtogglerenderzoomtubes.Name = "itemtogglerenderzoomtubes";
@@ -2803,9 +2051,6 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglerenderzoomtubes.Tag = "builder_srb2togglezoomtubes";
 			this.itemtogglerenderzoomtubes.Text = "Render zoom tube waypoints";
 			this.itemtogglerenderzoomtubes.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// itemtogglerenderpolyobjects
-			// 
 			this.itemtogglerenderpolyobjects.CheckOnClick = true;
 			this.itemtogglerenderpolyobjects.Image = global::CodeImp.DoomBuilder.Properties.Resources.Polyobject;
 			this.itemtogglerenderpolyobjects.Name = "itemtogglerenderpolyobjects";
@@ -2813,20 +2058,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemtogglerenderpolyobjects.Tag = "builder_srb2togglepolyobjects";
 			this.itemtogglerenderpolyobjects.Text = "Render polyobjects";
 			this.itemtogglerenderpolyobjects.Click += new System.EventHandler(this.InvokeTaggedAction);
-			// 
-			// seperatorviewsrb2
-			// 
 			this.seperatorviewsrb2.Name = "seperatorviewsrb2";
 			this.seperatorviewsrb2.Size = new System.Drawing.Size(212, 6);
-			// 
-			// separatorsrb2
-			// 
 			this.separatorsrb2.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
 			this.separatorsrb2.Name = "separatorsrb2";
 			this.separatorsrb2.Size = new System.Drawing.Size(6, 25);
-			// 
-			// MainForm
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(1012, 693);

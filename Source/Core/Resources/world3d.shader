@@ -19,27 +19,23 @@ uniforms
 	sampler2D texture2;
 	sampler2D texture3;
 
-	// classic lighting related
 	int drawPaletted;
 	ivec2 colormapSize;
 	int doomlightlevels;
 	int sectorLightLevel;
 
-	// dynamic light related
 	vec4 lightPosAndRadius[64];
-	vec4 lightOrientation[64]; // this is a vector that points in light's direction
-	vec2 light2Radius[64]; // this is used with spotlights
-	vec2 lightStrengthAndLinearity[64]; // this is used with vkdoom lights
+	vec4 lightOrientation[64];
+	vec2 light2Radius[64];
+	vec2 lightStrengthAndLinearity[64];
 	float useLightStrength;
 	vec4 lightColor[64];
 	float ignoreNormals;
 	float lightsEnabled;
 
-	// Slope handle length
 	float slopeHandleLength;
 
-	// Skewing
-	vec2 skew; // the x component is used to negate the texture offset for the skew computation. There must be a better way
+	vec2 skew;
 
 }
 
@@ -63,7 +59,6 @@ functions
     {
         float result = max(max(color.r, color.g), color.b) * 255;
         if (result < 192 && doomlightlevels > 0) {
-            // correct for darkening in Doom light mode
             result = -0.666667 * (-96 - result);
         }
         return int(result);
@@ -99,14 +94,12 @@ functions
         {
             int startmap = int(((LIGHTLEVELS-1-scaledLightLevel)*2)*NUMCOLORMAPS/LIGHTLEVELS);
             
-            // same calculation as Eternity Engine
             int index = int(2560.0 / dist);
             if (index >= MAXLIGHTSCALE) index = MAXLIGHTSCALE - 1;
             level = startmap - index / DISTMAP;
         }
         else
         {
-            // same calculation as Eternity Engine
             float startmap = 2.0 * (30.0 - lightLevel / 8.0f);
             level = int(startmap - (1280.0f / dist)) + 1;
         }
@@ -117,7 +110,6 @@ functions
         return level;
     }
 
-	// This adds fog color to current pixel color
 	vec4 getFogColor(vec3 PosW, vec4 color)
 	{
 		float fogdist = max(16.0, distance(PosW, campos.xyz));
@@ -136,15 +128,12 @@ functions
 	vec3 getOneDynLightContribution(vec3 PosW, vec3 Normal, vec3 light, vec4 lColor, vec4 lPosAndRadius, vec4 lOrientation, vec2 l2Radius, vec2 lStrengthAndLinearity)
 	{
 
-		//is face facing away from light source?
-		//      update 01.02.2017: offset the equation by 3px back to try to emulate GZDoom's broken visibility check.
 		float diffuseContribution = dot(Normal, normalize(lPosAndRadius.xyz - PosW + Normal * 3.0));
-		if (diffuseContribution < 0.0 && (ignoreNormals == 0 || (lColor.a > 0.979 && lColor.a < 0.981))) // attenuated light and facing away
+		if (diffuseContribution < 0.0 && (ignoreNormals == 0 || (lColor.a > 0.979 && lColor.a < 0.981)))
 			return light;
 		
-		diffuseContribution = max(diffuseContribution, 0.0); // to make sure
+		diffuseContribution = max(diffuseContribution, 0.0);
 
-		//is pixel in light range?
 		float dist = distance(PosW, lPosAndRadius.xyz);
 
 		if (dist > lPosAndRadius.w)
@@ -169,10 +158,9 @@ functions
 			power *= df;
 		}
 
-		if (lColor.a > 0.979 && lColor.a < 0.981) // attenuated light 98%
+		if (lColor.a > 0.979 && lColor.a < 0.981)
 			power *= diffuseContribution;
 
-		// for w/e reason GZDoom also does this
 		power *= lColor.a;
 
 		if (lColor.a >= 1)
@@ -193,7 +181,7 @@ functions
 			{
 				if (lightColor[i].a == 0)
 					break;
-				if (lightColor[i].a < 0.4) // additive
+				if (lightColor[i].a < 0.4)
 					addlight = getOneDynLightContribution(PosW, Normal, addlight, lightColor[i], lightPosAndRadius[i], lightOrientation[i], light2Radius[i], lightStrengthAndLinearity[i]);
 				else light = getOneDynLightContribution(PosW, Normal, light, lightColor[i], lightPosAndRadius[i], lightOrientation[i], light2Radius[i], lightStrengthAndLinearity[i]);
 			}
@@ -286,7 +274,6 @@ shader world3d_main_highlight extends world3d_main
 		}
 		else
 		{
-			// Blend texture color and vertex color
 			vec4 ncolor = desaturate(tcolor);
 
 			out.FragColor = vec4(highlightcolor.rgb * highlightcolor.a + (ncolor.rgb - 0.4 * highlightcolor.a), max(v2f.Color.a + 0.25, 0.5));
@@ -312,7 +299,6 @@ shader world3d_fullbright_highlight extends world3d_fullbright
 		}
 		else
 		{
-			// Blend texture color and vertex color
 			vec4 ncolor = tcolor * v2f.Color;
 
 			out.FragColor = vec4(highlightcolor.rgb * highlightcolor.a + (tcolor.rgb - 0.4 * highlightcolor.a), max(v2f.Color.a + 0.25, 0.5));
@@ -365,8 +351,6 @@ shader world3d_constant_color extends world3d_main_vertexcolor
 	}
 }
 
-// world3d_main_highlight with vertex program from world3d_vertexcolor
-// to-do: rewrite into a function
 shader world3d_highlight_vertexcolor extends world3d_main_highlight
 {
 	vertex
@@ -415,7 +399,6 @@ shader world3d_main_highlight_fog extends world3d_main_fog
 		}
 		else
 		{
-			// Blend texture color and vertex color
 			vec4 ncolor = desaturate(getFogColor(v2f.PosW, tcolor));
 
 			out.FragColor = vec4(highlightcolor.rgb * highlightcolor.a + (ncolor.rgb - 0.4 * highlightcolor.a), max(ncolor.a + 0.25, 0.5));
@@ -429,8 +412,6 @@ shader world3d_main_highlight_fog extends world3d_main_fog
 	}
 }
 
-// world3d_fog, but with vertex shader from customvertexcolor_fog
-// to-do: rewrite into a function
 shader world3d_main_fog_vertexcolor extends world3d_main_fog
 {
 	vertex
@@ -457,7 +438,6 @@ shader world3d_main_highlight_fog_vertexcolor extends world3d_main_highlight_fog
 	}
 }
 
-// Slope handle shader
 shader world3d_slope_handle extends world3d_vertex_color
 {
 	vertex

@@ -44,7 +44,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 		
 		#region ================== Constructor / Disposer
 		
-		// Constructor
         internal StateGoto()
         {
 

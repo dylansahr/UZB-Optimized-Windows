@@ -11,7 +11,6 @@ namespace CodeImp.DoomBuilder.Plugins.NodesViewer
 		public Vector2D pos;
 		public Vector2D delta;
 
-		// Constructor
 		public Split(Vector2D pos, Vector2D delta)
 		{
 			this.pos = pos;

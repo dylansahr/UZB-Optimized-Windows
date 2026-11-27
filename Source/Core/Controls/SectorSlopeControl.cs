@@ -11,9 +11,9 @@ namespace CodeImp.DoomBuilder.Controls
 
 	internal enum SlopePivotMode
 	{
-		ORIGIN, // pivot around 0, 0
-		GLOBAL, // pivot around selection center
-		LOCAL,  // pivot around sector center
+		ORIGIN,
+		GLOBAL,
+		LOCAL,
 	}
 
 	#endregion
@@ -34,7 +34,6 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private bool preventchanges;
 		
-		// Slope values
 		private double anglexy;
 		private double anglez;
 		private double offset;
@@ -96,14 +95,12 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			if(first) 
 			{
-				// Set values
 				this.anglexy = anglexy;
 				this.anglez = anglez;
 				this.offset = offset;
 			} 
 			else 
 			{
-				// Or update values
 				if(!double.IsNaN(this.anglexy) && this.anglexy != anglexy) this.anglexy = double.NaN;
 				if(!double.IsNaN(this.anglez) && this.anglez != anglez) this.anglez = double.NaN;
 				if(!double.IsNaN(this.offset) && this.offset != offset) this.offset = double.NaN;
@@ -144,7 +141,6 @@ namespace CodeImp.DoomBuilder.Controls
 			} 
 			else 
 			{
-				//clamp value to [-85 .. 85]
 				anglez = General.Clamp(anglez, angletrackbar.Minimum, angletrackbar.Maximum);
 
 				slopeangle.Text = anglez.ToString();

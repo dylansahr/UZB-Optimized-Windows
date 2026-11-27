@@ -13,7 +13,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         public class ZScriptClassStructure
         {
-            // these are used for the class itself
             public string ClassName { get; internal set; }
             public string ReplacementName { get; internal set; }
             public string ParentName { get; internal set; }
@@ -25,7 +24,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			public bool IsFinal { get; internal set; }
 			public List<string> PermittedInheritedClassNames { get; internal set; }
 
-			// these are used for parsing and error reporting
 			public ZScriptParser Parser { get; internal set; }
             public Stream Stream { get; internal set; }
             public long Position { get; internal set; }
@@ -33,7 +31,6 @@ namespace CodeImp.DoomBuilder.ZDoom
             public string SourceName { get; internal set; }
             public DataLocation DataLocation { get; internal set; }
 
-            // textresourcepath
             public string TextResourcePath { get; internal set; }
 
             internal ZScriptClassStructure(ZScriptParser parser, string classname, DecorateCategoryInfo region, string replacesname=null, string parentname=null, bool ismixin=false, bool isextension=false, bool isfinal=false, List<string> permittedinheritedclassnames=null)
@@ -57,7 +54,7 @@ namespace CodeImp.DoomBuilder.ZDoom
 				IsExtension = isextension;
 				Extensions = new List<ZScriptClassStructure>();
 				IsFinal = isfinal;
-				PermittedInheritedClassNames = permittedinheritedclassnames == null ? new List<string>() : new List<string>(permittedinheritedclassnames); // for the "sealed" class modifier
+				PermittedInheritedClassNames = permittedinheritedclassnames == null ? new List<string>() : new List<string>(permittedinheritedclassnames);
             }
 
             internal void RestoreStreamData()
@@ -103,14 +100,12 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return false;
                         }
 
-						// Make sure that the parent class isn't "final"
 						if(_pstruct.IsFinal)
 						{
 							Parser.ReportError($"Fatal: Class \"{_cname}\" is trying to inherit from \"{_pname}\" which is final");
 							return false;
 						}
 
-						// Make sure we're allowed to inherit from parent class
 						if(_pstruct.PermittedInheritedClassNames.Count > 0 && !_pstruct.PermittedInheritedClassNames.Contains(_cname.ToLowerInvariant()))
 						{
 							Parser.ReportError($"Fatal: Class \"{_cname}\" is not allowed to inherit from \"{_pname}\"");
@@ -135,13 +130,11 @@ namespace CodeImp.DoomBuilder.ZDoom
 
 					if (!IsExtension)
 					{
-						// check actor replacement.
 						Parser.archivedactors[Actor.ClassName.ToLowerInvariant()] = Actor;
 						Parser.realarchivedactors[Actor.ClassName.ToLowerInvariant()] = Actor;
 						if (Actor.CheckActorSupported())
 							Parser.actors[Actor.ClassName.ToLowerInvariant()] = Actor;
 
-						// Replace an actor?
 						if (Actor.ReplacesClass != null)
 						{
 							if (Parser.GetArchivedActorByName(Actor.ReplacesClass, false) != null)
@@ -153,12 +146,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 								Parser.actors[Actor.ReplacesClass.ToLowerInvariant()] = Actor;
 						}
 
-						//mxd. Add to current text resource
 						if (!Parser.scriptresources[TextResourcePath].Entries.Contains(Actor.ClassName)) Parser.scriptresources[TextResourcePath].Entries.Add(Actor.ClassName);
 					}
                 }
 
-                //Parser.LogWarning(string.Format("Parsed {0}class {1}{2}", isactor?"actor ":"", ClassName, log_inherits));
 
                 return true;
             }
@@ -180,36 +171,26 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         #region ================== Variables
 
-        //mxd. Script type
         internal override ScriptType ScriptType { get { return ScriptType.ZSCRIPT; } }
 
-        // These are actors we want to keep
         private Dictionary<string, ActorStructure> actors;
 
-        // These are all parsed actors, also those from other games
         private Dictionary<string, ActorStructure> archivedactors;
 
-        // These are archivedactors, but also without replacements, for inheritance purposes
         private Dictionary<string, ActorStructure> realarchivedactors;
 
-        // In ZScript, you can inherit an actor before defining it. So we need to postpone all processing after the classes have been gathered.
         private Dictionary<string, ZScriptClassStructure> allclasses;
         private List<ZScriptClassStructure> allclasseslist;
 
-		// Mixin classes
 		private Dictionary<string, ZScriptClassStructure> mixinclasses;
 		private List<ZScriptClassStructure> mixinclasseslist;
 
-        //mxd. Includes tracking
         private HashSet<string> parsedlumps;
 
-        //mxd. Disposing. Is that really needed?..
         private bool isdisposed;
 
-        // [ZZ] custom tokenizer class
         internal ZScriptTokenizer tokenizer;
 
-        //
         public bool NoWarnings = false;
 
         #endregion
@@ -246,16 +227,13 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         #region ================== Constructor / Disposer
 
-        // Constructor
         public ZScriptParser()
         {
             ClearActors();
         }
 
-        // Disposer
         public void Dispose()
         {
-            //mxd. Not already disposed?
             if (!isdisposed)
             {
                 foreach (KeyValuePair<string, ActorStructure> a in archivedactors)
@@ -277,46 +255,37 @@ namespace CodeImp.DoomBuilder.ZDoom
             Stream localstream = datastream;
             string localsourcename = sourcename;
             BinaryReader localreader = datareader;
-            DataLocation locallocation = datalocation; //mxd
-            string localtextresourcepath = textresourcepath; //mxd
-            ZScriptTokenizer localtokenizer = tokenizer; // [ZZ]
+            DataLocation locallocation = datalocation;
+            string localtextresourcepath = textresourcepath;
+            ZScriptTokenizer localtokenizer = tokenizer;
 
-            //INFO: ZDoom DECORATE include paths can't be relative ("../actor.txt")
-            //or absolute ("d:/project/actor.txt")
-            //or have backward slashes ("info\actor.txt")
-            //include paths are relative to the first parsed entry, not the current one
-            //also include paths may or may not be quoted
-            //mxd. Sanity checks
             if (string.IsNullOrEmpty(filename))
             {
                 ReportError("Expected file name to include");
                 return false;
             }
 
-            //mxd. Check invalid path chars
             if (!CheckInvalidPathChars(filename)) return false;
 
-            //mxd. Absolute paths are not supported...
             if (Path.IsPathRooted(filename))
             {
                 ReportError("Absolute include paths are not supported by ZDoom");
                 return false;
             }
 
-			// [JD] Relative paths are supported by GZDoom since 4.8.0
 			if (filename.StartsWith(RELATIVE_PATH_MARKER) || filename.StartsWith(CURRENT_FOLDER_PATH_MARKER) ||
 				filename.StartsWith(ALT_RELATIVE_PATH_MARKER) || filename.StartsWith(ALT_CURRENT_FOLDER_PATH_MARKER))
 			{
-				List<string> pathTokens = localsourcename.Split('\\', '/').ToList();	// take full path of current source file, split to individual folders
-				pathTokens.RemoveAt(pathTokens.Count - 1);			// remove filename itself
-				pathTokens.AddRange(filename.Split('\\', '/'));			// add relative path
-				pathTokens.RemoveAll(token => token.Equals(".", StringComparison.InvariantCulture));	// remove all "." folders from the path
+				List<string> pathTokens = localsourcename.Split('\\', '/').ToList();
+				pathTokens.RemoveAt(pathTokens.Count - 1);
+				pathTokens.AddRange(filename.Split('\\', '/'));
+				pathTokens.RemoveAll(token => token.Equals(".", StringComparison.InvariantCulture));
 
 				for (int i = 0; i < pathTokens.Count; i++)
 				{
-					if (pathTokens[i].Equals("..", StringComparison.InvariantCulture))	// for each "..": remove them and previous folder from the path
+					if (pathTokens[i].Equals("..", StringComparison.InvariantCulture))
 					{
-						if (i == 0)	// cannot have ".." at start of full path
+						if (i == 0)
 						{
 							ReportError("Relative path escaping archive");
 							return false;
@@ -328,38 +297,32 @@ namespace CodeImp.DoomBuilder.ZDoom
 					}
 				}
 
-				filename = string.Join("/", pathTokens);	// combine the included file path
+				filename = string.Join("/", pathTokens);
 			}
 
-            //mxd. Backward slashes are not supported
             if (filename.Contains("\\"))
             {
                 ReportError("Only forward slashes are supported by ZDoom");
                 return false;
             }
 
-            //mxd. Already parsed?
             if (parsedlumps.Contains(filename))
             {
                 ReportError("Already parsed \"" + filename + "\". Check your include directives");
                 return false;
             }
 
-            //mxd. Add to collection
             parsedlumps.Add(filename);
 
-            // Callback to parse this file now
             if (OnInclude != null) OnInclude(this, filename);
 
-            //mxd. Bail out on error
             if (this.HasError) return false;
 
-            // Set our buffers back to continue parsing
             datastream = localstream;
             datareader = localreader;
             sourcename = localsourcename;
-            datalocation = locallocation; //mxd
-            textresourcepath = localtextresourcepath; //mxd
+            datalocation = locallocation;
+            textresourcepath = localtextresourcepath;
             tokenizer = localtokenizer;
 
             return true;
@@ -372,13 +335,10 @@ namespace CodeImp.DoomBuilder.ZDoom
             base.LogWarning(message, linenumber);
         }
 
-        // read in an expression as a token list.
         internal List<ZScriptToken> ParseExpression(bool betweenparen = false)
         {
             List<ZScriptToken> ol = new List<ZScriptToken>();
-            //
             int nestingLevel = 0;
-            //
             while (true)
             {
                 long cpos = datastream.Position;
@@ -389,7 +349,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     return null;
                 }
 
-				// biwa. Report a recoverable parsing problem
 				if (!string.IsNullOrEmpty(token.WarningMessage))
 					LogWarning(token.WarningMessage);
 
@@ -407,7 +366,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                 else if (token.Type == ZScriptTokenType.CloseParen)
                 {
                     nestingLevel--;
-                    if (nestingLevel < 0) // for example, function call
+                    if (nestingLevel < 0)
                     {
                         datastream.Position = cpos;
                         return ol;
@@ -429,13 +388,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return false;
             }
 
-            // parse everything between { and }
             nestingLevel = 1;
             while (nestingLevel > 0)
             {
                 cpos = datastream.Position;
                 token = tokenizer.ReadToken(true);
-                //LogWarning(token.ToString());
                 if (token == null)
                 {
                     ReportError("Expected a token");
@@ -460,7 +417,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // there is POTENTIALLY a semicolon after the class definition. it's not supposed to be there, but it's acceptable (GZDoom.pk3 has this)
             cpos = datastream.Position;
             ZScriptToken tailtoken = tokenizer.ReadToken();
             if (tailtoken == null || !eatSemicolon || tailtoken.Type != ZScriptTokenType.Semicolon)
@@ -481,13 +437,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return false;
             }
 
-            // parse everything between { and } or ; and eof
             nestingLevel = 1;
             while (nestingLevel > 0)
             {
                 cpos = datastream.Position;
                 token = tokenizer.ReadToken(true);
-                //LogWarning(token.ToString());
                 if (token == null)
                 {
                     if (semico)
@@ -520,7 +474,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // there is POTENTIALLY a semicolon after the class definition. it's not supposed to be there, but it's acceptable (GZDoom.pk3 has this)
             cpos = datastream.Position;
             ZScriptToken tailtoken = tokenizer.ReadToken();
             if (tailtoken == null || tailtoken.Type != ZScriptTokenType.Semicolon)
@@ -532,9 +485,7 @@ namespace CodeImp.DoomBuilder.ZDoom
         internal List<ZScriptToken> ParseBlock(bool allowsingle, ZScriptToken skipRead = null)
         {
             List<ZScriptToken> ol = new List<ZScriptToken>();
-            //
             int nestingLevel = 0;
-            //
             long cpos = datastream.Position;
             ZScriptToken token = skipRead ?? tokenizer.ReadToken();
             if (token == null)
@@ -551,7 +502,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     return null;
                 }
 
-                // otherwise this is an expression
                 datastream.Position = cpos;
                 List<ZScriptToken> ol_expression = ParseExpression();
                 token = tokenizer.ReadToken();
@@ -565,7 +515,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return ol_expression;
             }
 
-            // parse everything between { and }
             nestingLevel = 1;
             while (nestingLevel > 0)
             {
@@ -594,7 +543,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 ol.Add(token);
             }
 
-            // there is POTENTIALLY a semicolon after the class definition. it's not supposed to be there, but it's acceptable (GZDoom.pk3 has this)
             ZScriptToken tailtoken = tokenizer.ReadToken();
             cpos = datastream.Position;
             if (tailtoken == null || tailtoken.Type != ZScriptTokenType.Semicolon)
@@ -606,7 +554,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         internal bool ParseConst()
         {
-            // const blablabla = <expression>;
             tokenizer.SkipWhitespace();
             ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
             if (token == null || !token.IsValid)
@@ -623,7 +570,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return false;
             }
             tokenizer.SkipWhitespace();
-            if (ParseExpression() == null) return false; // anything until a semicolon or a comma, + anything between parentheses
+            if (ParseExpression() == null) return false;
             tokenizer.SkipWhitespace();
             token = tokenizer.ExpectToken(ZScriptTokenType.Semicolon);
             if (token == null || !token.IsValid)
@@ -631,13 +578,11 @@ namespace CodeImp.DoomBuilder.ZDoom
                 ReportError("Expected ;, got " + ((Object)token ?? "<null>").ToString());
                 return false;
             }
-            //LogWarning(string.Format("Parsed const {0}", constname));
             return true;
         }
 
         internal bool ParseEnum()
         {
-            // enum blablabla {}
             tokenizer.SkipWhitespace();
             ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
             if (token == null || !token.IsValid)
@@ -665,8 +610,7 @@ namespace CodeImp.DoomBuilder.ZDoom
                 tokenizer.SkipWhitespace();
                 token = tokenizer.ReadToken();
             }
-            if (ParseBlock(false, token) == null) return false; // anything between { and }
-            //LogWarning(string.Format("Parsed enum {0}", token.Value));
+            if (ParseBlock(false, token) == null) return false;
             return true;
         }
 
@@ -731,7 +675,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         internal bool ParseClassOrStruct(bool isstruct, bool extend, bool mixin, DecorateCategoryInfo region)
         {
-            // 'class' keyword is already parsed
             tokenizer.SkipWhitespace();
             ZScriptToken tok_classname = tokenizer.ExpectToken(ZScriptTokenType.Identifier);
             if (tok_classname == null || !tok_classname.IsValid)
@@ -740,7 +683,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 return false;
             }
 
-            // name [replaces name] [: name] [native]
             ZScriptToken tok_replacename = null;
             ZScriptToken tok_parentname = null;
             ZScriptToken tok_native = null;
@@ -821,7 +763,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                     }
                     else if (!isstruct && Array.IndexOf(other_modifiers, token.Value.ToLowerInvariant()) >= 0)
                     {
-                        // don't save these. whatever.
                     }
                     else if (token.Value.ToLowerInvariant() == "version")
                     {
@@ -831,7 +772,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                             return false;
                         }
 
-                        // read in the version.
                         tokenizer.SkipWhitespace();
                         token = tokenizer.ExpectToken(ZScriptTokenType.OpenParen);
                         if (token == null || !token.IsValid)
@@ -885,7 +825,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					}
 					else if (token.Value.ToLowerInvariant() == "deprecated")
 					{
-						// Format: deprecated("version-string", "what should be used instead")
 
 						tokenizer.SkipWhitespace();
 						token = tokenizer.ExpectToken(ZScriptTokenType.OpenParen);
@@ -961,11 +900,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // do nothing else atm, except remember the position to put it into the class parsing code
             tokenizer.SkipWhitespace();
             long cpos = datastream.Position;
-            //List<ZScriptToken> classblocktokens = ParseBlock(false);
-            //if (classblocktokens == null) return false;
             if (!SkipClassBlock()) return false;
 
             string log_inherits = ((tok_parentname != null) ? "inherits " + tok_parentname.Value : "");
@@ -973,7 +909,6 @@ namespace CodeImp.DoomBuilder.ZDoom
             if (extend) log_inherits += ((log_inherits.Length > 0) ? ", " : "") + "extends";
             if (log_inherits.Length > 0) log_inherits = " (" + log_inherits + ")";
 
-			// now if we are a class, and we inherit actor, parse this entry as an actor. don't process extensions.
 			if (!isstruct && !extend && !mixin)
 			{
 				ZScriptClassStructure cls = new ZScriptClassStructure(this, tok_classname.Value, region, (tok_replacename != null) ? tok_replacename.Value : null, (tok_parentname != null) ? tok_parentname.Value : null, false, false, tok_final != null, permitted_inherited_class_names);
@@ -999,7 +934,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 					return false;
 				}
 
-				// GZDoom doesn't allow extending classes that are from another archive
 				if(!allclasses[clskey].DataLocation.Equals(datalocation))
 				{
 					ReportError("Trying to extend class " + tok_classname.Value + " that's not part of data location \"" + datalocation + "\", but \"" + allclasses[clskey].DataLocation + "\"");
@@ -1012,9 +946,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 			}
 			else if (mixin)
 			{
-				// This is a bit ugly. We're treating mixin classes as actors, even though they aren't. But otherwise the parser
-				// doesn't parse all the actor info we need
-				// ZScriptClassStructure cls = new ZScriptClassStructure(this, tok_classname.Value, null, null, true, false, false, null, region);
 				ZScriptClassStructure cls = new ZScriptClassStructure(this, tok_classname.Value, region, ismixin: true);
 				cls.Position = cpos;
 				string clskey = cls.ClassName.ToLowerInvariant();
@@ -1028,47 +959,38 @@ namespace CodeImp.DoomBuilder.ZDoom
 				mixinclasseslist.Add(cls);
 			}
 
-            //LogWarning(string.Format("Parsed {0} {1}{2}", (isstruct ? "struct" : "class"), tok_classname.Value, log_inherits));
 
             return true;
         }
 
-		// This parses the given decorate stream
-		// Returns false on errors
 		public override bool Parse(TextResourceData data, bool clearerrors)
         {
             if (clearerrors) LastClasses = new HashSet<string>();
 
-            //mxd. Already parsed?
             if (!base.AddTextResource(data))
             {
                 if (clearerrors) ClearError();
                 return true;
             }
 
-            // Cannot process?
             if (!base.Parse(data, clearerrors)) return false;
 
 			List<string> includes = new List<string>();
 
-            // [ZZ] For whatever reason, the parser is closely tied to the tokenizer, and to the general scripting lumps framework (see scripttype).
-            //      For this reason I have to still inherit the old tokenizer while only using the new one.
-            //ReportError("found zscript? :)");
             prevstreamposition = -1;
             tokenizer = new ZScriptTokenizer(datareader);
 
-            // region-as-category, ZScript ver
             List<DecorateCategoryInfo> regions = new List<DecorateCategoryInfo>();
 
             while (true)
             {
-                ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier, // const, enum, class, etc
+                ZScriptToken token = tokenizer.ExpectToken(ZScriptTokenType.Identifier,
                                                            ZScriptTokenType.Whitespace,
                                                            ZScriptTokenType.Newline,
                                                            ZScriptTokenType.BlockComment, ZScriptTokenType.LineComment,
                                                            ZScriptTokenType.Preprocessor);
 
-				if (token == null) // EOF reached
+				if (token == null)
 					break;
 
                 if (!token.IsValid)
@@ -1077,11 +999,9 @@ namespace CodeImp.DoomBuilder.ZDoom
                     return false;
                 }
 
-                // If $GZDB_SKIP is encountered we stop parsing. Not that we can't "return" here yet, because the includes still have to be parsed
                 if (token.Type == ZScriptTokenType.LineComment && token.Value.Trim().ToLowerInvariant() == "$gzdb_skip")
                     break;
 
-                // toplevel tokens allowed are only Preprocessor and Identifier.
                 switch (token.Type)
                 {
                     case ZScriptTokenType.Whitespace:
@@ -1094,7 +1014,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                             string cmtval = token.Value.TrimStart();
                             if (cmtval.Length <= 0 || cmtval[0] != '$')
                                 break;
-                            // if we are in a region, read property using function from ZScriptActorStructure
                             if (regions.Count > 0)
                                 ZScriptActorStructure.ParseGZDBComment(regions.Last().Properties, cmtval);
                         }
@@ -1121,12 +1040,10 @@ namespace CodeImp.DoomBuilder.ZDoom
                                     return false;
                                 }
 
-								// GZDoom parses includes *after* the rest of the file is parsed, so just store the files to include and parse them later
 								includes.Add(include_name.Value);
                             }
                             else if (d_value == "region")
                             {
-                                // just read everything until newline.
                                 string region_name = "";
                                 while (true)
                                 {
@@ -1147,10 +1064,8 @@ namespace CodeImp.DoomBuilder.ZDoom
                             }
                             else if (d_value == "endregion")
                             {
-                                // read everything until newline too?
-                                // - only if it causes problems
                                 if (regions.Count > 0)
-                                    regions.RemoveAt(regions.Count - 1); // remove last region from the list
+                                    regions.RemoveAt(regions.Count - 1);
                                 else
                                 {
                                     LogWarning("Superfluous #endregion found without corresponding #region");
@@ -1166,8 +1081,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 
                     case ZScriptTokenType.Identifier:
                         {
-                            // identifier can be one of: class, enum, const, struct
-                            // the only type that we really care about is class, as it's the one that has all actors.
                             switch (token.Value.ToLowerInvariant())
                             {
                                 case "extend":
@@ -1193,12 +1106,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 										return false;
 									break;
 								case "class":
-                                    // todo parse class
                                     if (!ParseClassOrStruct(false, false, false, (regions.Count > 0 ? regions.Last() : null)))
                                         return false;
                                     break;
                                 case "struct":
-                                    // todo parse struct
                                     if (!ParseClassOrStruct(true, false, false, null))
                                         return false;
                                     break;
@@ -1211,7 +1122,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                                         return false;
                                     break;
                                 case "version":
-                                    // expect a string. do nothing about it.
                                     tokenizer.SkipWhitespace();
                                     token = tokenizer.ExpectToken(ZScriptTokenType.String);
                                     if (token == null || !token.IsValid)
@@ -1229,7 +1139,6 @@ namespace CodeImp.DoomBuilder.ZDoom
                 }
             }
 
-            // Now parse all included files
             foreach (string include in includes)
             {
                 if (!ParseInclude(include))
@@ -1287,46 +1196,38 @@ namespace CodeImp.DoomBuilder.ZDoom
         {
             ClearError();
 
-            // parse class data
             foreach (ZScriptClassStructure cls in allclasseslist)
             {
                 if (!cls.Process())
                     return false;
 
-				// Process extensions
 				foreach (ZScriptClassStructure extension in cls.Extensions)
 					if (!extension.Process())
 						return false;
             }
 
-			// Parse mixin class data
 			foreach(ZScriptClassStructure cls in mixinclasseslist)
 			{
 				if (!cls.Process())
 					return false;
 			}
 
-            // set datastream to null so that log messages aren't output using incorrect line numbers
             Stream odatastream = datastream;
             datastream = null;
 
-            // inject superclasses, and mixins, since everything is parsed by now
             Dictionary<int, ThingTypeInfo> things = General.Map.Config.GetThingTypes();
             foreach (ZScriptClassStructure cls in allclasseslist)
             {
                 ActorStructure actor = cls.Actor;
 				if (actor != null)
 				{
-					// Inheritance
-					if (cls.ParentName != null && cls.ParentName.ToLowerInvariant() != "thinker") // don't try to inherit this one)
+					if (cls.ParentName != null && cls.ParentName.ToLowerInvariant() != "thinker")
 					{
 						actor.baseclass = GetArchivedActorByName(cls.ParentName, true);
 						string inheritclass = cls.ParentName;
 
-						//check if this class inherits from a class defined in game configuration
 						string inheritclasscheck = inheritclass.ToLowerInvariant();
 
-						// inherit args from base class
 						if (actor.baseclass != null)
 						{
 							for (int i = 0; i < 5; i++)
@@ -1341,21 +1242,17 @@ namespace CodeImp.DoomBuilder.ZDoom
 						{
 							if (!string.IsNullOrEmpty(ti.Value.ClassName) && ti.Value.ClassName.ToLowerInvariant() == inheritclasscheck)
 							{
-								//states
-								// [ZZ] allow internal prefix here. it can inherit MapSpot, light, or other internal stuff.
 								if (actor.states.Count == 0 && !string.IsNullOrEmpty(ti.Value.Sprite))
 									actor.states.Add("spawn", new StateStructure(ti.Value.Sprite.StartsWith(DataManager.INTERNAL_PREFIX) ? ti.Value.Sprite : ti.Value.Sprite.Substring(0, 5)));
 
 								if (actor.baseclass == null)
 								{
-									//flags
 									if (ti.Value.Hangs && !actor.flags.ContainsKey("spawnceiling"))
 										actor.flags["spawnceiling"] = true;
 
 									if (ti.Value.Blocking > 0 && !actor.flags.ContainsKey("solid"))
 										actor.flags["solid"] = true;
 
-									//properties
 									if (!actor.props.ContainsKey("height"))
 										actor.props["height"] = new List<string> { ti.Value.Height.ToString() };
 
@@ -1363,14 +1260,12 @@ namespace CodeImp.DoomBuilder.ZDoom
 										actor.props["radius"] = new List<string> { ti.Value.Radius.ToString() };
 								}
 
-								// [ZZ] inherit arguments from game configuration
-								//
 								if (!actor.props.ContainsKey("$clearargs"))
 								{
 									for (int i = 0; i < 5; i++)
 									{
 										if (actor.args[i] != null)
-											continue; // don't touch it if we already have overrides
+											continue;
 
 										ArgumentInfo arg = ti.Value.Args[i];
 										if (arg != null && arg.Used)
@@ -1387,11 +1282,9 @@ namespace CodeImp.DoomBuilder.ZDoom
 						}
 					}
 
-					// Mixins. https://zdoom.org/wiki/ZScript_mixins
 					foreach(string mixinclassname in ((ZScriptActorStructure)actor).Mixins)
                         ApplyMixin(actor, mixinclassname);
 
-					// Extensions. https://zdoom.org/wiki/ZScript_classes#Extending_Classes
 					if (cls.Extensions.Count > 0)
 					{
 						foreach(ZScriptClassStructure extension in cls.Extensions)
@@ -1401,29 +1294,24 @@ namespace CodeImp.DoomBuilder.ZDoom
 							if (extenseionactor == null)
 								continue;
 
-                            // Apply mixins to the extension class
                             foreach (string mixinclassname in ((ZScriptActorStructure)extenseionactor).Mixins)
                                 ApplyMixin(extenseionactor, mixinclassname);
 
-                            // States
                             if (extenseionactor.states.ContainsKey("spawn"))
 							    actor.states["spawn"] = extenseionactor.GetState("spawn");
 
-							// Properties
 							if (extenseionactor.props.ContainsKey("height"))
 								actor.props["height"] = new List<string>(extenseionactor.props["height"]);
 
 							if (extenseionactor.props.ContainsKey("radius"))
 								actor.props["radius"] = new List<string>(extenseionactor.props["radius"]);
 
-							// Flags
 							if (extenseionactor.flags.ContainsKey("spawnceiling"))
 								actor.flags["spawnceiling"] = true;
 
 							if (extenseionactor.flags.ContainsKey("solid"))
 								actor.flags["solid"] = true;
 
-							// user_ variables
 							foreach (string uservarname in extenseionactor.uservars.Keys)
 							{
 								actor.uservars[uservarname] = extenseionactor.uservars[uservarname];
@@ -1436,7 +1324,6 @@ namespace CodeImp.DoomBuilder.ZDoom
 				}
             }
 
-            // validate user variables (no variables should shadow parent variables)
             foreach (ZScriptClassStructure cls in allclasseslist)
             {
                 ActorStructure actor = cls.Actor;
@@ -1473,29 +1360,24 @@ namespace CodeImp.DoomBuilder.ZDoom
 
             ZScriptClassStructure mixincls = mixinclasses[mixinclassname];
 
-            // States
             if (actor.states.Count == 0 && mixincls.Actor.states.Count != 0)
             {
-                // Can't use HasState and GetState here, because it does some magic that will not work for mixins
                 if (!actor.states.ContainsKey("spawn") && mixincls.Actor.states.ContainsKey("spawn"))
                     actor.states.Add("spawn", mixincls.Actor.GetState("spawn"));
             }
 
-            // Properties
             if (!actor.props.ContainsKey("height") && mixincls.Actor.props.ContainsKey("height"))
                 actor.props["height"] = new List<string>(mixincls.Actor.props["height"]);
 
             if (!actor.props.ContainsKey("radius") && mixincls.Actor.props.ContainsKey("radius"))
                 actor.props["radius"] = new List<string>(mixincls.Actor.props["radius"]);
 
-            // Flags
             if (!actor.flags.ContainsKey("spawnceiling") && mixincls.Actor.flags.ContainsKey("spawnceiling"))
                 actor.flags["spawnceiling"] = true;
 
             if (!actor.flags.ContainsKey("solid") && mixincls.Actor.flags.ContainsKey("solid"))
                 actor.flags["solid"] = true;
 
-            // user_ variables
             foreach (string uservarname in mixincls.Actor.uservars.Keys)
                 actor.uservars[uservarname] = mixincls.Actor.uservars[uservarname];
         }
@@ -1529,8 +1411,6 @@ namespace CodeImp.DoomBuilder.ZDoom
             return null;
         }
 
-        // This returns an actor by name
-        // Returns null when actor cannot be found
         internal ActorStructure GetArchivedActorByName(string name, bool unique)
         {
             Dictionary<string, ActorStructure> dict = (unique) ? realarchivedactors : archivedactors;
@@ -1540,11 +1420,10 @@ namespace CodeImp.DoomBuilder.ZDoom
 
         internal void ClearActors()
         {
-            // Initialize
             actors = new Dictionary<string, ActorStructure>(StringComparer.OrdinalIgnoreCase);
             archivedactors = new Dictionary<string, ActorStructure>(StringComparer.OrdinalIgnoreCase);
             realarchivedactors = new Dictionary<string, ActorStructure>(StringComparer.OrdinalIgnoreCase);
-            parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase); //mxd
+            parsedlumps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             allclasses = new Dictionary<string, ZScriptClassStructure>();
             allclasseslist = new List<ZScriptClassStructure>();
 			mixinclasses = new Dictionary<string, ZScriptClassStructure>();

@@ -2,15 +2,15 @@
 {
 	partial class ThreeDFloorHelperTooltipElementControl
 	{
-		/// <summary> 
-		/// Erforderliche Designervariable.
-		/// </summary>
+		
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary> 
-		/// Verwendete Ressourcen bereinigen.
-		/// </summary>
-		/// <param name="disposing">True, wenn verwaltete Ressourcen gelöscht werden sollen; andernfalls False.</param>
+		
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -22,10 +22,10 @@
 
 		#region Vom Komponenten-Designer generierter Code
 
-		/// <summary> 
-		/// Erforderliche Methode für die Designerunterstützung. 
-		/// Der Inhalt der Methode darf nicht mit dem Code-Editor geändert werden.
-		/// </summary>
+		
+
+
+
 		private void InitializeComponent()
 		{
 			this.label3 = new System.Windows.Forms.Label();
@@ -47,9 +47,6 @@
 			((System.ComponentModel.ISupportInitialize)(this.sectorBorderTexture)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.sectorBottomFlat)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// label3
-			// 
 			this.label3.AutoSize = true;
 			this.label3.BackColor = System.Drawing.Color.Transparent;
 			this.label3.Location = new System.Drawing.Point(80, 0);
@@ -57,9 +54,6 @@
 			this.label3.Size = new System.Drawing.Size(38, 13);
 			this.label3.TabIndex = 19;
 			this.label3.Text = "Border";
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.BackColor = System.Drawing.Color.Transparent;
 			this.label2.Location = new System.Drawing.Point(151, 0);
@@ -67,9 +61,6 @@
 			this.label2.Size = new System.Drawing.Size(40, 13);
 			this.label2.TabIndex = 18;
 			this.label2.Text = "Bottom";
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.BackColor = System.Drawing.Color.Transparent;
 			this.label1.Location = new System.Drawing.Point(9, 0);
@@ -77,9 +68,6 @@
 			this.label1.Size = new System.Drawing.Size(26, 13);
 			this.label1.TabIndex = 17;
 			this.label1.Text = "Top";
-			// 
-			// bottomHeight
-			// 
 			this.bottomHeight.BackColor = System.Drawing.Color.Transparent;
 			this.bottomHeight.Location = new System.Drawing.Point(189, 0);
 			this.bottomHeight.Name = "bottomHeight";
@@ -87,9 +75,6 @@
 			this.bottomHeight.TabIndex = 23;
 			this.bottomHeight.Text = "X";
 			this.bottomHeight.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// topHeight
-			// 
 			this.topHeight.BackColor = System.Drawing.Color.Transparent;
 			this.topHeight.Location = new System.Drawing.Point(47, 0);
 			this.topHeight.Name = "topHeight";
@@ -97,9 +82,6 @@
 			this.topHeight.TabIndex = 24;
 			this.topHeight.Text = "X";
 			this.topHeight.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// borderHeight
-			// 
 			this.borderHeight.BackColor = System.Drawing.Color.Transparent;
 			this.borderHeight.Location = new System.Drawing.Point(114, 0);
 			this.borderHeight.Name = "borderHeight";
@@ -107,9 +89,6 @@
 			this.borderHeight.TabIndex = 25;
 			this.borderHeight.Text = "X";
 			this.borderHeight.TextAlign = System.Drawing.ContentAlignment.TopRight;
-			// 
-			// sectorTopFlat
-			// 
 			this.sectorTopFlat.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.sectorTopFlat.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.sectorTopFlat.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -124,9 +103,6 @@
 			this.sectorTopFlat.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.sectorTopFlat.TabIndex = 31;
 			this.sectorTopFlat.TabStop = false;
-			// 
-			// sectorBorderTexture
-			// 
 			this.sectorBorderTexture.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.sectorBorderTexture.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.sectorBorderTexture.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -141,9 +117,6 @@
 			this.sectorBorderTexture.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.sectorBorderTexture.TabIndex = 32;
 			this.sectorBorderTexture.TabStop = false;
-			// 
-			// sectorBottomFlat
-			// 
 			this.sectorBottomFlat.BackColor = System.Drawing.SystemColors.AppWorkspace;
 			this.sectorBottomFlat.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
 			this.sectorBottomFlat.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.Default;
@@ -158,9 +131,6 @@
 			this.sectorBottomFlat.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 			this.sectorBottomFlat.TabIndex = 33;
 			this.sectorBottomFlat.TabStop = false;
-			// 
-			// ThreeDFloorHelperTooltipElementControl
-			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.Controls.Add(this.sectorBottomFlat);

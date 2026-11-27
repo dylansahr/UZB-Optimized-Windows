@@ -29,7 +29,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		{
 			InitializeComponent();
 
-			// Apply window size and location
 			if(!size.IsEmpty && !location.IsEmpty)
 			{
 				this.StartPosition = FormStartPosition.Manual;
@@ -41,11 +40,9 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		public bool Setup(MapElementType targetmapelementtype) { return Setup(new List<MapElementType> { targetmapelementtype }); }
 		public bool Setup(IEnumerable<MapElementType> targetmapelementtypes)
 		{
-			// Create collections
 			typecontrols = new Dictionary<object, CheckboxArrayControl>();
 			var tabcontrols = new Dictionary<TabPage, CheckboxArrayControl>();
 			
-			// Add appropriate controls
 			foreach(MapElementType t in targetmapelementtypes)
 			{
 				switch(t)
@@ -90,17 +87,14 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 				}
 			}
 
-			// Got anything to show?
 			if(typecontrols.Count == 0)
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "No copied properties to apply!");
 				return false;
 			}
 
-			// Fill flags
 			FillFlags();
 
-			// Select proper tab
 			if(!ShowTabs(tabcontrols))
 			{
 				General.Interface.DisplayStatus(StatusType.Warning, "Current map format doesn't support any properties for selected map elements!");
@@ -133,7 +127,6 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 
 		private void FillFlags()
 		{
-			// Fill flags
 			foreach(KeyValuePair<object, CheckboxArrayControl> group in typecontrols)
 			{
 				FieldInfo[] props = group.Key.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
@@ -184,7 +177,7 @@ namespace CodeImp.DoomBuilder.BuilderModes.Interface
 		private void enableall_Click(object sender, EventArgs e)
 		{
 			var cc = tabcontrol.SelectedTab.Controls[0] as CheckboxArrayControl;
-			if(cc == null) return; //just a piece of boilerplate...
+			if(cc == null) return;
 			bool enable = !cc.Checkboxes[0].Checked;
 			foreach(var cb in cc.Checkboxes) cb.Checked = enable;
 		}

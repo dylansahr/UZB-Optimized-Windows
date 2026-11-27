@@ -60,9 +60,9 @@ namespace CodeImp.DoomBuilder.UDBScript
 		{
 		}
 
-		/// <summary>
-		/// Checks how long the script has been running and asks the user if it should abort or keep running
-		/// </summary>
+		
+
+
 		public override void Check()
 		{
 			if(stopwatch.ElapsedMilliseconds > CHECK_MILLISECONDS)

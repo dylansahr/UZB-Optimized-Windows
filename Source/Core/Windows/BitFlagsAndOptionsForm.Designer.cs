@@ -37,9 +37,6 @@
 			this.groupoptions.SuspendLayout();
 			this.groupflags.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// cancel
-			// 
 			this.cancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(105, 425);
@@ -49,9 +46,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// apply
-			// 
 			this.apply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.apply.Location = new System.Drawing.Point(11, 425);
 			this.apply.Name = "apply";
@@ -60,9 +54,6 @@
 			this.apply.Text = "OK";
 			this.apply.UseVisualStyleBackColor = true;
 			this.apply.Click += new System.EventHandler(this.apply_Click);
-			// 
-			// groupoptions
-			// 
 			this.groupoptions.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.groupoptions.Controls.Add(this.options);
@@ -72,9 +63,6 @@
 			this.groupoptions.TabIndex = 5;
 			this.groupoptions.TabStop = false;
 			this.groupoptions.Text = " Options ";
-			// 
-			// options
-			// 
 			this.options.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -85,9 +73,6 @@
 			this.options.Size = new System.Drawing.Size(172, 175);
 			this.options.TabIndex = 1;
 			this.options.VerticalSpacing = 1;
-			// 
-			// groupflags
-			// 
 			this.groupflags.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.groupflags.Controls.Add(this.flags);
@@ -97,9 +82,6 @@
 			this.groupflags.TabIndex = 6;
 			this.groupflags.TabStop = false;
 			this.groupflags.Text = " Flags ";
-			// 
-			// flags
-			// 
 			this.flags.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
@@ -110,9 +92,6 @@
 			this.flags.Size = new System.Drawing.Size(172, 175);
 			this.flags.TabIndex = 1;
 			this.flags.VerticalSpacing = 1;
-			// 
-			// BitFlagsAndOptionsForm
-			// 
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

@@ -37,27 +37,18 @@
 			this.gotoy = new CodeImp.DoomBuilder.Controls.ButtonsNumericTextbox();
 			this.gotox = new CodeImp.DoomBuilder.Controls.ButtonsNumericTextbox();
 			this.SuspendLayout();
-			// 
-			// label1
-			// 
 			this.label1.AutoSize = true;
 			this.label1.Location = new System.Drawing.Point(12, 17);
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(17, 13);
 			this.label1.TabIndex = 0;
 			this.label1.Text = "X:";
-			// 
-			// label2
-			// 
 			this.label2.AutoSize = true;
 			this.label2.Location = new System.Drawing.Point(12, 47);
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(17, 13);
 			this.label2.TabIndex = 1;
 			this.label2.Text = "Y:";
-			// 
-			// accept
-			// 
 			this.accept.Location = new System.Drawing.Point(109, 12);
 			this.accept.Name = "accept";
 			this.accept.Size = new System.Drawing.Size(65, 24);
@@ -65,9 +56,6 @@
 			this.accept.Text = "OK";
 			this.accept.UseVisualStyleBackColor = true;
 			this.accept.Click += new System.EventHandler(this.accept_Click);
-			// 
-			// cancel
-			// 
 			this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.cancel.Location = new System.Drawing.Point(109, 42);
 			this.cancel.Name = "cancel";
@@ -76,9 +64,6 @@
 			this.cancel.Text = "Cancel";
 			this.cancel.UseVisualStyleBackColor = true;
 			this.cancel.Click += new System.EventHandler(this.cancel_Click);
-			// 
-			// gotoy
-			// 
 			this.gotoy.AllowDecimal = false;
 			this.gotoy.AllowNegative = true;
 			this.gotoy.AllowRelative = false;
@@ -93,9 +78,6 @@
 			this.gotoy.Size = new System.Drawing.Size(71, 24);
 			this.gotoy.StepValues = null;
 			this.gotoy.TabIndex = 1;
-			// 
-			// gotox
-			// 
 			this.gotox.AllowDecimal = false;
 			this.gotox.AllowNegative = true;
 			this.gotox.AllowRelative = false;
@@ -110,9 +92,6 @@
 			this.gotox.Size = new System.Drawing.Size(71, 24);
 			this.gotox.StepValues = null;
 			this.gotox.TabIndex = 0;
-			// 
-			// CenterOnCoordinatesForm
-			// 
 			this.AcceptButton = this.accept;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

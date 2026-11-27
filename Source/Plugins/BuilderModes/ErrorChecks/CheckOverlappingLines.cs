@@ -18,7 +18,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Geometry;
 
@@ -37,10 +36,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		#region ================== Constructor / Destructor
 
-		// Constructor
 		public CheckOverlappingLines()
 		{
-			// Total progress is done when all lines are checked
 			SetTotalProgress(General.Map.Map.Linedefs.Count / PROGRESS_STEP);
 		}
 		
@@ -48,62 +45,53 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 		
-		// This runs the check
 		public override void Run()
 		{
 			HashSet<Linedef> donelines = new HashSet<Linedef>();
-			BlockMap<BlockEntry> blockmap = BuilderPlug.Me.ErrorCheckForm.BlockMap;
+			HashSet<Linedef> blocklines = new HashSet<Linedef>();
+			BlockMap<BlockEntry> blockmap = AnalysisBlockMap;
+			int decimals = General.Map.FormatInterface.VertexDecimals;
 			int progress = 0;
 			int stepprogress = 0;
 
-			// Go for all the liendefs
 			foreach(Linedef l in General.Map.Map.Linedefs)
 			{
-				// Check if not already done
 				if(!donelines.Contains(l))
 				{
-					// And go for all the linedefs that could overlap
 					List<BlockEntry> blocks = blockmap.GetLineBlocks(l.Start.Position, l.End.Position);
-					HashSet<Linedef> doneblocklines = new HashSet<Linedef>();
+					blocklines.Clear();
+					Line2D source = l.Line;
 					foreach(BlockEntry b in blocks)
 					{
 						foreach(Linedef d in b.Lines)
 						{
-							// Not the same line and not already checked
-							if(!object.ReferenceEquals(l, d) && !doneblocklines.Contains(d))
+							if(!object.ReferenceEquals(l, d) && blocklines.Add(d))
 							{
 								double lu, du;
 
-								// Temporary lines
-								Line2D tl = l.Line;
+								Line2D tl = source;
 								Line2D td = d.Line;
 
-								// If vertices are off-grid and far from the map's origin the calculation of the intersection can go wrong because of rounding errors.
-								// So if any vertex is off-grid we'll to the calculations with lines that are closer to the origin. This is pretty ugly :(
-								// See https://github.com/jewalky/UltimateDoomBuilder/issues/713
-								if (General.Map.FormatInterface.VertexDecimals > 0 &&
-									l.Line.v1.x % 1 != 0.0 && l.Line.v1.y % 1 != 0.0 && l.Line.v2.x % 1 != 0.0 && l.Line.v2.y % 1 != 0.0 &&
-									d.Line.v1.x % 1 != 0.0 && d.Line.v1.y % 1 != 0.0 && d.Line.v2.x % 1 != 0.0 && d.Line.v2.y % 1 != 0.0)
+								if (decimals > 0 &&
+										tl.v1.x % 1 != 0.0 && tl.v1.y % 1 != 0.0 && tl.v2.x % 1 != 0.0 && tl.v2.y % 1 != 0.0 &&
+										td.v1.x % 1 != 0.0 && td.v1.y % 1 != 0.0 && td.v2.x % 1 != 0.0 && td.v2.y % 1 != 0.0)
 								{
-									// Create the offset we want to move the lines by. It is getting the most extreme values of the vertices
 									Vector2D offset = new Vector2D(
-										(int)ClosestToZero(l.Line.v1.x, l.Line.v2.x, d.Line.v1.x, d.Line.v2.x),
-										(int)ClosestToZero(l.Line.v1.y, l.Line.v2.y, d.Line.v1.y, d.Line.v2.y)
+										(int)ClosestToZero(tl.v1.x, tl.v2.x, td.v1.x, td.v2.x),
+										(int)ClosestToZero(tl.v1.y, tl.v2.y, td.v1.y, td.v2.y)
 									);
 
-									// Create the two lines to check. this takes the original values, applies the offset, then rounds them to the map format's precision
 									tl = new Line2D(
-										new Vector2D(Math.Round(l.Line.v1.x - offset.x, General.Map.FormatInterface.VertexDecimals), Math.Round(l.Line.v1.y - offset.y, General.Map.FormatInterface.VertexDecimals)),
-										new Vector2D(Math.Round(l.Line.v2.x - offset.x, General.Map.FormatInterface.VertexDecimals), Math.Round(l.Line.v2.y - offset.y, General.Map.FormatInterface.VertexDecimals))
+										new Vector2D(Math.Round(tl.v1.x - offset.x, decimals), Math.Round(tl.v1.y - offset.y, decimals)),
+										new Vector2D(Math.Round(tl.v2.x - offset.x, decimals), Math.Round(tl.v2.y - offset.y, decimals))
 									);
 
 									td = new Line2D(
-										new Vector2D(Math.Round(d.Line.v1.x - offset.x, General.Map.FormatInterface.VertexDecimals), Math.Round(d.Line.v1.y - offset.y, General.Map.FormatInterface.VertexDecimals)),
-										new Vector2D(Math.Round(d.Line.v2.x - offset.x, General.Map.FormatInterface.VertexDecimals), Math.Round(d.Line.v2.y - offset.y, General.Map.FormatInterface.VertexDecimals))
+										new Vector2D(Math.Round(td.v1.x - offset.x, decimals), Math.Round(td.v1.y - offset.y, decimals)),
+										new Vector2D(Math.Round(td.v2.x - offset.x, decimals), Math.Round(td.v2.y - offset.y, decimals))
 									);
 								}
 								
-								//mxd. This can also happen. I suppose. Some people manage to do this. I dunno how, but they do...
 								if((l.Start.Position == d.Start.Position && l.End.Position == d.End.Position)
 									|| (l.Start.Position == d.End.Position && l.End.Position == d.Start.Position)) 
 								{
@@ -112,17 +100,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 								} 
 								else if(tl.GetIntersection(td, out du, out lu)) 
 								{
-									// Check if the lines touch. Note that I don't include 0.0 and 1.0 here because
-									// the lines may be touching at the ends when sharing the same vertex.
-									if(General.Map.FormatInterface.VertexDecimals > 0) //mxd
+									if(decimals > 0)
 									{
-										lu = Math.Round(lu, General.Map.FormatInterface.VertexDecimals);
-										du = Math.Round(du, General.Map.FormatInterface.VertexDecimals);
+										lu = Math.Round(lu, decimals);
+										du = Math.Round(du, decimals);
 									}
 
 									if ((lu > 0.0) && (lu < 1.0) && (du > 0.0) && (du < 1.0))
 									{
-										// Check if not the same sector on all sides
 										Sector samesector = null;
 										if (l.Front != null) samesector = l.Front.Sector;
 										else if (l.Back != null) samesector = l.Back.Sector;
@@ -142,17 +127,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 									}
 								}
 								
-								// Checked
-								doneblocklines.Add(d);
 							}
 						}
 					}
 				}
 				
-				// Handle thread interruption
 				if((progress & 63) == 0 && YieldForCancellation()) return;
 
-				// We are making progress!
 				if((++progress / PROGRESS_STEP) > stepprogress)
 				{
 					stepprogress = (progress / PROGRESS_STEP);

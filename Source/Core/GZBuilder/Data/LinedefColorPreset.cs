@@ -16,7 +16,7 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		public PixelColor Color;
 		public bool Enabled;
 		public int Action;
-		public int Activation; //Hexen activation type
+		public int Activation;
 		public readonly List<string> Flags;
 		public readonly List<string> RestrictedFlags;
 
@@ -63,24 +63,20 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		{
 			if(!Enabled) return false;
 			
-			// Check action; -1 means Any Action
 			if(Action != 0) 
 			{
 				if((Action == -1 && l.Action == 0) || (Action != -1 && l.Action != Action))
 					return false;
 			}
 
-			// Check activation; -1 means Any Activation
 			if(Activation != 0) 
 			{
 				if(!General.Map.UDMF && (l.Activate != Activation || (Activation == -1 && l.Activate == 0)))
 					return false;
 			}
 
-			// Check flags
 			if(Flags.Count > 0) foreach(string s in Flags) if(!l.IsFlagSet(s)) return false;
 
-			// Check flags, which should be disabled
 			if(RestrictedFlags.Count > 0) foreach(string s in RestrictedFlags) if(l.IsFlagSet(s)) return false;
 
 			return true;

@@ -31,7 +31,6 @@ namespace CodeImp.DoomBuilder.Actions
 	{
 		#region ================== Variables
 
-		// The action to bind to
 		protected string action;
 		protected bool baseaction;
 		protected string library;
@@ -62,7 +61,6 @@ namespace CodeImp.DoomBuilder.Actions
 		/// <param name="action">The action name as defined in Actions.cfg resource.</param>
 		public ActionAttribute(string action)
 		{
-			// Initialize
 			this.action = action;
 			this.baseaction = false;
 			this.library = "";
@@ -72,7 +70,6 @@ namespace CodeImp.DoomBuilder.Actions
 
 		#region ================== Methods
 
-		// This makes the proper name
 		public string GetFullActionName(Assembly asm)
 		{
 			string asmname;

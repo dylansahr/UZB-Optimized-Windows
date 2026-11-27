@@ -46,27 +46,21 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Constructor / Destructor
 		
-		// Constructor
 		public ResultLineNotDoubleSided(Linedef l)
 		{
-			// Initialize
 			line = l;
 			viewobjects.Add(l);
-			hidden = l.IgnoredErrorChecks.Contains(this.GetType()); //mxd
+			hidden = l.IgnoredErrorChecks.Contains(this.GetType());
 			description = "This linedef is marked as double-sided, but is missing the back sidedef. Click 'Make Single-Sided' button to remove the double-sided flag from the line.";
 			
-			// One solution is to remove the double-sided flag
 			buttons = 1;
 			
-			// Check if the linedef can join a sector on the side where it is missing a sidedef
 			bool fixable = false;
 			List<LinedefSide> sides = Tools.FindPotentialSectorAt(l, false);
 			if(sides != null)
 			{
 				foreach(LinedefSide sd in sides)
 				{
-					// If any of the sides lies along a sidedef, then we can copy
-					// that sidedef to fix the missing sidedef on this line.
 					if(sd.Front && (sd.Line.Front != null))
 					{
 						copysidedef = sd.Line.Front;
@@ -83,7 +77,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 			
-			// Fixable?
 			if(fixable)
 			{
 				buttons++;
@@ -95,7 +88,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		#region ================== Methods
 
-		// This sets if this result is displayed in ErrorCheckForm (mxd)
 		internal override void Hide(bool hide) 
 		{
 			hidden = hide;
@@ -104,13 +96,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			else if(line.IgnoredErrorChecks.Contains(t)) line.IgnoredErrorChecks.Remove(t);
 		}
 		
-		// This must return the string that is displayed in the listbox
 		public override string ToString()
 		{
 			return "Linedef " + line.Index + " is marked double-sided but has no back side";
 		}
 		
-		// Rendering
 		public override void PlotSelection(IRenderer2D renderer)
 		{
 			renderer.PlotLinedef(line, General.Colors.Selection);
@@ -118,7 +108,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			renderer.PlotVertex(line.End, ColorCollection.VERTICES);
 		}
 		
-		// Fix by flipping linedefs
 		public override bool Button1Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Linedef flags change");
@@ -127,7 +116,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			return true;
 		}
 		
-		// Fix by creating a sidedef
 		public override bool Button2Click(bool batchMode)
 		{
 			if(!batchMode) General.Map.UndoRedo.CreateUndo("Create back sidedef");
