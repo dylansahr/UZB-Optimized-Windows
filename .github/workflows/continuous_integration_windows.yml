@@ -25,7 +25,7 @@ jobs:
           '-maxcpucount', `
           '-verbosity:minimal' `
         )
-        & $msbuild Builder.sln $options
+        & $msbuild Builder.sln -restore $options
         if (-not $?) { throw "Build failed" }
         & $msbuild Source\Tools\Updater\Updater.csproj $options
         if (-not $?) { throw "Build failed" }
@@ -60,7 +60,9 @@ jobs:
 
     - name: Prepare Package
       run: |
-        Remove-Item Build\Setup -recurse
+        if (Test-Path -LiteralPath 'Build\Setup' -PathType Container) {
+          Remove-Item -LiteralPath 'Build\Setup' -Recurse
+        }
 
     - name: Upload Package
       uses: actions/upload-artifact@v7
