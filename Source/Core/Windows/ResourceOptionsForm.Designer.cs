@@ -50,6 +50,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pkelink = new System.Windows.Forms.LinkLabel();
 			this.pk3link = new System.Windows.Forms.LinkLabel();
 			this.browsepk3 = new System.Windows.Forms.Button();
+			this.findsrb2 = new System.Windows.Forms.Button();
 			this.pk3location = new System.Windows.Forms.TextBox();
 			this.cancel = new System.Windows.Forms.Button();
 			this.apply = new System.Windows.Forms.Button();
@@ -211,6 +212,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.pk3filetab.Controls.Add(this.pkelink);
 			this.pk3filetab.Controls.Add(this.pk3link);
 			this.pk3filetab.Controls.Add(this.browsepk3);
+			this.pk3filetab.Controls.Add(this.findsrb2);
 			this.pk3filetab.Controls.Add(this.pk3location);
 			this.pk3filetab.Controls.Add(label3);
 			this.pk3filetab.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -249,6 +251,13 @@ namespace CodeImp.DoomBuilder.Windows
 			this.browsepk3.TabIndex = 1;
 			this.browsepk3.UseVisualStyleBackColor = true;
 			this.browsepk3.Click += new System.EventHandler(this.browsepk3_Click);
+			this.findsrb2.Location = new System.Drawing.Point(17, 164);
+			this.findsrb2.Name = "findsrb2";
+			this.findsrb2.Size = new System.Drawing.Size(116, 24);
+			this.findsrb2.TabIndex = 9;
+			this.findsrb2.Text = "&Find srb2.pk3...";
+			this.findsrb2.UseVisualStyleBackColor = true;
+			this.findsrb2.Click += new System.EventHandler(this.findsrb2_Click);
 			this.pk3location.Location = new System.Drawing.Point(17, 37);
 			this.pk3location.Name = "pk3location";
 			this.pk3location.ReadOnly = true;
@@ -363,6 +372,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private System.Windows.Forms.OpenFileDialog wadfiledialog;
 		private System.Windows.Forms.TabPage pk3filetab;
 		private System.Windows.Forms.Button browsepk3;
+		private System.Windows.Forms.Button findsrb2;
 		private System.Windows.Forms.TextBox pk3location;
 		private System.Windows.Forms.OpenFileDialog pk3filedialog;
 		private System.Windows.Forms.LinkLabel pk3link;

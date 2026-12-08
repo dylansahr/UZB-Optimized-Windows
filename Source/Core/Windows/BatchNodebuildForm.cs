@@ -21,6 +21,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Config;
+using CodeImp.DoomBuilder.Controls;
 using CodeImp.DoomBuilder.IO;
 using CodeImp.DoomBuilder.Properties;
 
@@ -51,7 +52,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private readonly CheckBox keepbackups;
 		private readonly Label selectionsummary;
 		private readonly Label progresslabel;
-		private readonly ProgressBar progressbar;
+		private readonly ThemedProgressBar progressbar;
 		private readonly RichTextBox log;
 		private readonly BackgroundWorker worker;
 		private readonly Dictionary<string, ListViewItem> mapitems;
@@ -149,7 +150,7 @@ namespace CodeImp.DoomBuilder.Windows
 			toolbar.Controls.Add(selectionsummary);
 			layout.Controls.Add(toolbar, 0, 1);
 
-			mapslist = new ListView();
+			mapslist = new OptimizedListView();
 			mapslist.Dock = DockStyle.Fill;
 			mapslist.View = View.Details;
 			mapslist.CheckBoxes = true;
@@ -187,9 +188,8 @@ namespace CodeImp.DoomBuilder.Windows
 			progresslabel.Dock = DockStyle.Fill;
 			progresslabel.TextAlign = ContentAlignment.MiddleLeft;
 			progresslabel.Text = "Ready";
-			progressbar = new ProgressBar();
+			progressbar = new ThemedProgressBar();
 			progressbar.Dock = DockStyle.Fill;
-			progressbar.Style = ProgressBarStyle.Continuous;
 			progresslayout.Controls.Add(progresslabel, 0, 0);
 			progresslayout.Controls.Add(progressbar, 1, 0);
 			layout.Controls.Add(progresslayout, 0, 4);
@@ -354,6 +354,11 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void mapslist_ItemCheck(object sender, ItemCheckEventArgs e)
 		{
+			if(worker?.IsBusy == true)
+			{
+				e.NewValue = e.CurrentValue;
+				return;
+			}
 			if(!discovering) BeginInvoke((MethodInvoker)UpdateSelectionSummary);
 		}
 
@@ -434,7 +439,6 @@ namespace CodeImp.DoomBuilder.Windows
 		private void SetBusy(bool busy)
 		{
 			addfiles.Enabled = !busy;
-			mapslist.Enabled = !busy;
 			keepbackups.Enabled = !busy;
 			close.Enabled = !busy;
 			cancel.Enabled = busy && !discovering;
@@ -492,9 +496,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private void AppendLog(string message)
 		{
 			if(string.IsNullOrEmpty(message)) return;
-			if(log.TextLength > 0) log.AppendText(Environment.NewLine);
-			log.AppendText(message);
-			log.SelectionStart = log.TextLength;
+			log.AppendText(log.TextLength > 0 ? Environment.NewLine + message : message);
 			log.ScrollToCaret();
 		}
 

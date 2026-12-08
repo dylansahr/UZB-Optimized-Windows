@@ -73,29 +73,35 @@ New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 
 $installerScript = Join-Path $repositoryDirectory 'Setup\UZBuilder_optimized_x64.iss'
 $setupAssetsDirectory = Join-Path $repositoryDirectory 'Setup'
-$compilerArguments = @(
-    '/Qp',
-    "/DPackageDir=$PackageDirectory",
-    "/DPreviewNumber=$PreviewNumber",
-    "/DInstallerOutputDir=$OutputDirectory",
-    "/DSetupAssetsDir=$setupAssetsDirectory",
-    $installerScript
-)
-
-Write-Host "Building Preview $PreviewNumber installer..."
-& $InnoCompiler @compilerArguments
-if ($LASTEXITCODE -ne 0) {
-    throw "Inno Setup failed with exit code $LASTEXITCODE."
-}
-
+. (Join-Path $repositoryDirectory 'build_integrity_payload.ps1')
+$archiveName = 'UZB-files-' + [guid]::NewGuid().ToString('N') + '.7z'
+$archive = Join-Path (Get-Item -LiteralPath $OutputDirectory).FullName $archiveName
 $installerPath = Join-Path $OutputDirectory 'Ultimate Zone Builder Installer.exe'
-if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
-    throw "The compiler completed without producing the expected installer: $installerPath"
+try {
+    $payload = New-UzbIntegrityPayload $PackageDirectory $archive $PreviewNumber
+    $compilerArguments = @(
+        '/Qp',
+        "/DPackageDir=$PackageDirectory",
+        "/DPreviewNumber=$PreviewNumber",
+        "/DInstallerOutputDir=$OutputDirectory",
+        "/DSetupAssetsDir=$setupAssetsDirectory",
+        "/DIntegrityArchive=$archive",
+        "/DIntegrityArchiveName=$archiveName",
+        "/DIntegrityArchiveSize=$($payload.UncompressedSize)",
+        $installerScript
+    )
+    Write-Host "Building Preview $PreviewNumber installer..."
+    & $InnoCompiler @compilerArguments
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE." }
+    if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
+        throw "The compiler completed without producing the expected installer: $installerPath"
+    }
+    Add-UzbInstallerRepairIndex $installerPath $archive (Join-Path $PackageDirectory 'Builder.exe') $payload.CatalogDigest
+} finally {
+    if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }
 }
 
 $hash = Get-FileHash -LiteralPath $installerPath -Algorithm SHA256
-$hashFile = Join-Path $OutputDirectory 'SHA256.txt'
-Set-Content -LiteralPath $hashFile -Encoding ASCII -Value ("{0}  {1}" -f $hash.Hash.ToLowerInvariant(), (Split-Path -Leaf $installerPath))
 
 Write-Host "Installer: $installerPath"
 Write-Host "SHA-256:  $($hash.Hash.ToLowerInvariant())"

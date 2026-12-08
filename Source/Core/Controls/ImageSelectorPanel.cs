@@ -625,11 +625,12 @@ namespace CodeImp.DoomBuilder.Controls
 
         private void DrawTextureHeader(Graphics g, string text, Rectangle rec, bool background)
         {
-            bool blackbrowsers = (General.Settings != null && General.Settings.BlackBrowsers);
+            bool blackbrowsers = Windows.EditorAppearance.IsDark || (General.Settings != null && General.Settings.BlackBrowsers);
 
             if (background)
             {
-                Color bgcolor = (blackbrowsers ? Color.Gray : SystemColors.Control);
+                Color bgcolor = Windows.EditorAppearance.IsDark ? Windows.EditorAppearance.Surface
+                    : (blackbrowsers ? Color.Gray : SystemColors.Control);
                 using (Brush bg = new SolidBrush(Color.FromArgb(192, bgcolor)))
                 {
                     g.FillRectangle(bg, rec.X, rec.Y, rec.Width, rec.Height);

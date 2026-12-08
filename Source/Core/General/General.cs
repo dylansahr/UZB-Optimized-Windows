@@ -158,7 +158,7 @@ namespace CodeImp.DoomBuilder
 		internal const int CB_SETITEMHEIGHT = 0x153;
 		
 		private const string LEGACY_SETTINGS_FILE = "UDBuilder.cfg";
-		private const string SETTINGS_FILE = "UZBuilder.cfg";
+		internal const string SETTINGS_FILE = "UZBuilder.cfg";
 		private const string DEFAULT_SETTINGS_FILE = "UZBuilder.default.cfg";
 		private const string SETTINGS_DIR = "Ultimate Zone Builder";
 		private const string LOG_FILE = "UZBuilder.log";
@@ -241,6 +241,7 @@ namespace CodeImp.DoomBuilder
 		public static string TempPath { get { return temppath; } }
 		public static string ConfigsPath { get { return configspath; } }
 		internal static string SettingsPath { get { return settingspath; } }
+		internal static string UserSettingsFile => Path.Combine(settingspath, SETTINGS_FILE);
 		internal static string MapRestorePath { get { return restorepath; } }
 		internal static string LogFile { get { return logfile; } }
 		public static string CompilersPath { get { return compilerspath; } }
@@ -510,15 +511,15 @@ namespace CodeImp.DoomBuilder
 		internal static void SaveSettings()
 		{
 			if (!General.NoSettings)
-				General.Settings.Save(Path.Combine(settingspath, SETTINGS_FILE));
+				General.Settings.Save(UserSettingsFile);
 		}
 
 		/// <summary>
 		/// Saves the game configuration settings, like engine, resources etc.
 		/// </summary>
-		internal static void SaveGameSettings()
+		internal static void SaveGameSettings(bool includeDefaults = false)
 		{
-			if (configs != null) foreach (ConfigurationInfo ci in configs) ci.SaveSettings();
+			if (configs != null) foreach (ConfigurationInfo ci in configs) ci.SaveSettings(includeDefaults);
 		}
 		
 		#endregion
@@ -528,6 +529,11 @@ namespace CodeImp.DoomBuilder
 		[STAThread]
 		internal static void Main(string[] args)
 		{
+			if(args.Length == 2 && args[0] == FileIntegrityForm.RepairArgument)
+			{
+				FileIntegrityForm.RunStandalone(args[1]);
+				return;
+			}
 			if(args.Length != 2 || args[0] != BatchMapCheckWorker.Argument)
 			{
 				RunApplication(args, null);
@@ -644,11 +650,14 @@ namespace CodeImp.DoomBuilder
 			General.WriteLogLine("Loading program configuration...");
 			settings = new ProgramConfiguration();
 			string defaultsettingsfile = Path.Combine(apppath, DEFAULT_SETTINGS_FILE);
-			string usersettingsfile = nosettings ? defaultsettingsfile : Path.Combine(settingspath, SETTINGS_FILE);
+			string usersettingsfile = nosettings ? defaultsettingsfile : UserSettingsFile;
 			string legacysettingsfile = nosettings ? String.Empty : Path.Combine(settingspath, LEGACY_SETTINGS_FILE);
+
+			if(!nosettings && !IsBatchMapCheck) ApplySettingsImport(usersettingsfile);
 
 			if(settings.Load(usersettingsfile, defaultsettingsfile, legacysettingsfile))
 			{
+				if(!IsBatchMapCheck) EditorAppearance.Refresh();
 				General.WriteLogLine("Startup timing: platform and program configuration " + startupwatch.ElapsedMilliseconds + " ms");
 				long startupphasestart = startupwatch.ElapsedMilliseconds;
 				errorlogger = new ErrorLogger();
@@ -788,6 +797,24 @@ namespace CodeImp.DoomBuilder
 		{
 			if(!settings.Config.SaveConfiguration(Path.Combine(directory, SETTINGS_FILE)))
 				throw new IOException("Could not copy the program settings for analysis.");
+		}
+
+		private static void ApplySettingsImport(string path)
+		{
+			try
+			{
+				if(SettingsBackup.ApplyPendingImport(path, out string previous))
+					WriteLogLine(previous == null
+						? "Imported program settings."
+						: "Imported program settings. Previous settings saved to \"" + previous + "\".");
+			}
+			catch(Exception ex) when(SettingsBackup.IsFileError(ex))
+			{
+				WriteLogLine("Could not import program settings. " + ex.Message);
+				MessageBox.Show("Could not import your settings. " + ex.Message + Environment.NewLine + Environment.NewLine
+					+ "UZB will open with its current settings.", "Import Settings",
+					MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
 		}
 
 		internal static void WithBatchAnalysisMap(string filename, MapOptions options, System.Action analyze)

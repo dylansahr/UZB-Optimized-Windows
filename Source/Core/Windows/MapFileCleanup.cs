@@ -5,6 +5,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.VisualBasic.FileIO;
+using MessageBox = CodeImp.DoomBuilder.Windows.ThemedMessageBox;
 
 namespace CodeImp.DoomBuilder.Windows
 {
@@ -141,13 +142,14 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private static DialogResult PreviewFiles(Form owner, string title, string folder, List<string> files, bool settings)
 		{
-			using(Form preview = new Form())
+			using(var preview = new ThemedForm { SuppressWindowTransitions = true })
 			{
 				preview.Text = title;
 				preview.ClientSize = new Size(640, 360);
 				preview.MinimumSize = new Size(480, 290);
 				preview.StartPosition = FormStartPosition.CenterParent;
 				preview.ShowInTaskbar = false;
+				preview.Icon = owner.Icon;
 				var heading = new Label
 				{
 					Dock = DockStyle.Top, Height = 78, Padding = new Padding(8),
@@ -163,7 +165,8 @@ namespace CodeImp.DoomBuilder.Windows
 				var delete = new Button { Text = "Delete All", AutoSize = true };
 				delete.Click += (s, e) =>
 				{
-					if(MessageBox.Show(preview, "Permanently delete all " + files.Count + " listed files? This cannot be undone.",
+					string count = files.Count + (files.Count == 1 ? " file" : " files");
+					if(MessageBox.Show(preview, "Delete " + count + "? This cannot be undone.",
 						title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
 						preview.DialogResult = DialogResult.Yes;
 				};

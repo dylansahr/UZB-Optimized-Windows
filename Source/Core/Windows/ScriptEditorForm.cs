@@ -54,6 +54,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Methods
 
+		internal override void RefreshThemeColors() => editor.RefreshScriptColors();
+
 		public bool AskSaveAll()
 		{
 			editor.ImplicitSave();

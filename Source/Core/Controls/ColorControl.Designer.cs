@@ -30,7 +30,7 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			this.label = new System.Windows.Forms.Label();
 			this.label.AutoSize = true;
-			this.panel = new System.Windows.Forms.Panel();
+			this.panel = new ColorSwatch();
 			this.dialog = new System.Windows.Forms.ColorDialog();
 			this.SuspendLayout();
 			this.label.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)

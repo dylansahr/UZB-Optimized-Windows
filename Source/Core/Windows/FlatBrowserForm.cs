@@ -35,7 +35,7 @@ using CodeImp.DoomBuilder.Controls;
 
 namespace CodeImp.DoomBuilder.Windows
 {
-	internal partial class FlatBrowserForm : Form
+	internal partial class FlatBrowserForm : ThemedForm
 	{
 		private const int COLUMN_WIDTH_COUNT = 52;
 		

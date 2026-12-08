@@ -106,6 +106,8 @@ namespace CodeImp.DoomBuilder.Windows
 			datalocations.IsMapControl = true;
 			datalocations.GameConfiguration = GetGameConfiguration();
 			datalocations.EditResourceLocationList(options.Resources);
+			datalocations.OnContentChanged += UpdateDetectedResource;
+			UpdateDetectedResource();
 
 		}
 
@@ -286,10 +288,21 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 
 			datalocations.GameConfiguration = GetGameConfiguration();
-			datalocations.FixedResourceLocationList(info.Resources);
+			datalocations.FixedResourceLocationList(info.GetPresetResources(datalocations.GetResources()));
+			UpdateDetectedResource();
 
 			longtexturenames.Enabled = info.Configuration.ReadSetting("longtexturenames", false);
 			longtexturenames.Checked = longtexturenames.Enabled && options.UseLongTextureNames;
+		}
+
+		private void UpdateDetectedResource()
+		{
+			var info = config.SelectedItem as ConfigurationInfo;
+			if(info == null) return;
+
+			DataLocationList mapResources = datalocations.GetResources();
+			datalocations.UpdateFixedResourceLocationList(info.GetPresetResources(mapResources));
+			datalocations.SetDetectedSRB2Resource(info.GetDetectedSRB2Resource(mapResources));
 		}
 
 		private void levelname_KeyPress(object sender, KeyPressEventArgs e)

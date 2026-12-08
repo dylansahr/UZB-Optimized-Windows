@@ -257,8 +257,10 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 			
 			InitializeComponent();
+			AddThemeMenu();
 			AddGridSizePresets();
 			AddBatchNodebuildMenu();
+			AddSettingsBackupMenu();
 			AddSnapMapToGridMenu();
 			this.Icon = Resources.UZB;
 
@@ -385,64 +387,52 @@ namespace CodeImp.DoomBuilder.Windows
 
 		internal void SetupInterface()
 		{
-			if(General.Settings.DockersPosition != 2 && General.Map != null)
+			dockerscollapser.Stop();
+			bool visible = General.Settings.DockersPosition != 2 && General.Map != null;
+			SuspendLayout();
+			try
 			{
-				LockUpdate();
-				dockerspanel.Visible = true;
-				dockersspace.Visible = true;
-
-				dockerspanel.Expand();
-
-				if(General.Settings.DockersWidth < dockerspanel.GetCollapsedWidth())
-					General.Settings.DockersWidth = dockerspanel.GetCollapsedWidth();
-
-				if(General.Settings.CollapseDockers)
-					dockersspace.Width = dockerspanel.GetCollapsedWidth();
-				else
-					dockersspace.Width = General.Settings.DockersWidth;
-
-				int targetindex = this.Controls.IndexOf(display) + 1;
-				if(General.Settings.DockersPosition == 0)
-				{
-					modestoolbar.Dock = DockStyle.Right;
-					dockersspace.Dock = DockStyle.Left;
-					AdjustDockersSpace(targetindex);
-					dockerspanel.Setup(false);
-					dockerspanel.Location = dockersspace.Location;
-					dockerspanel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Bottom;
-				}
-				else
+				dockerspanel.Visible = visible;
+				dockersspace.Visible = visible;
+				if(!visible)
 				{
 					modestoolbar.Dock = DockStyle.Left;
-					dockersspace.Dock = DockStyle.Right;
-					AdjustDockersSpace(targetindex);
-					dockerspanel.Setup(true);
-					dockerspanel.Location = new Point(dockersspace.Right - General.Settings.DockersWidth, dockersspace.Top);
-					dockerspanel.Anchor = AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom;
+					return;
 				}
+				dockerspanel.Expand();
 
+				bool right = General.Settings.DockersPosition != 0;
+				modestoolbar.Dock = right ? DockStyle.Left : DockStyle.Right;
+				dockersspace.Dock = right ? DockStyle.Right : DockStyle.Left;
+				int spacerIndex = Controls.IndexOf(display);
+				if(Controls.IndexOf(dockersspace) > spacerIndex) spacerIndex++;
+				Controls.SetChildIndex(dockersspace, spacerIndex);
+				dockerspanel.Setup(right);
+				dockerspanel.Anchor = (right ? AnchorStyles.Right : AnchorStyles.Left) | AnchorStyles.Top | AnchorStyles.Bottom;
+
+				General.Settings.DockersWidth = Math.Max(General.Settings.DockersWidth, dockerspanel.GetCollapsedWidth());
 				dockerspanel.Width = General.Settings.DockersWidth;
-				dockerspanel.Height = dockersspace.Height;
 				dockerspanel.BringToFront();
 
 				if(General.Settings.CollapseDockers) dockerspanel.Collapse();
-
-				UnlockUpdate();
 			}
-			else
+			finally
 			{
-				dockerspanel.Visible = false;
-				dockersspace.Visible = false;
-				modestoolbar.Dock = DockStyle.Left;
+				ResumeLayout(true);
 			}
+			RefreshDockersLayout();
 		}
 
-		private void AdjustDockersSpace(int targetindex)
+		internal void RefreshDockersLayout()
 		{
-			while(this.Controls.IndexOf(dockersspace) != targetindex)
-			{
-				this.Controls.SetChildIndex(dockersspace, targetindex);
-			}
+			if(General.Map == null || General.Settings.DockersPosition == 2) return;
+			int collapsedWidth = dockerspanel.GetCollapsedWidth();
+			dockersspace.Width = General.Settings.CollapseDockers ? collapsedWidth : General.Settings.DockersWidth;
+			PerformLayout();
+			int width = dockerspanel.IsCollpased ? collapsedWidth : General.Settings.DockersWidth;
+			int left = dockersspace.Dock == DockStyle.Right ? dockersspace.Right - width : dockersspace.Left;
+			dockerspanel.SetBounds(left, dockersspace.Top, width, dockersspace.Height);
+			DelayedRedraw();
 		}
 		
 		internal void UpdateInterface()
@@ -518,6 +508,14 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 
 			base.OnLayout(e);
+		}
+
+		protected override void OnClientSizeChanged(EventArgs e)
+		{
+			base.OnClientSizeChanged(e);
+			if(redrawtimer == null || General.Map == null) return;
+			displayresized = true;
+			DelayedRedraw();
 		}
 
 		internal void LockUpdate()
@@ -870,6 +868,47 @@ namespace CodeImp.DoomBuilder.Windows
 			PublishTaskbarIdentity();
 		}
 
+		private void AddThemeMenu()
+		{
+			var menu = new ToolStripMenuItem("T&heme") { Name = "menutheme" };
+			foreach(InterfaceTheme theme in Enum.GetValues(typeof(InterfaceTheme)))
+			{
+				var choice = new ToolStripMenuItem(theme.ToString()) { Tag = theme };
+				choice.Click += (sender, args) =>
+				{
+					var selected = (InterfaceTheme)((ToolStripMenuItem)sender).Tag;
+					if(General.Settings.Theme == selected) return;
+					General.Settings.Theme = selected;
+					QueueAppearanceRefresh(true);
+				};
+				menu.DropDownItems.Add(choice);
+			}
+			menu.DropDownOpening += (sender, args) =>
+			{
+				foreach(ToolStripMenuItem choice in menu.DropDownItems)
+					choice.Checked = (InterfaceTheme)choice.Tag == General.Settings.Theme;
+			};
+			menuview.DropDownItems.Insert(0, menu);
+			menuview.DropDownItems.Insert(1, new ToolStripSeparator());
+			var mapItems = new List<ToolStripItem>();
+			menuview.DropDownOpening += (sender, args) =>
+			{
+				if(General.Map != null) return;
+				foreach(ToolStripItem item in menuview.DropDownItems)
+				{
+					if(item == menu || !item.Available) continue;
+					item.Available = false;
+					mapItems.Add(item);
+				}
+			};
+			menuview.DropDownClosed += (sender, args) =>
+			{
+				foreach(ToolStripItem item in mapItems)
+					if(!item.IsDisposed) item.Available = true;
+				mapItems.Clear();
+			};
+		}
+
 		private static int SetTaskbarStringProperty(IPropertyStore store, uint propertyid, string value)
 		{
 			IntPtr key = Marshal.AllocHGlobal(20);
@@ -1148,7 +1187,9 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				if(displayresized)
 				{
+					PerformLayout();
 					General.Map.CRenderer3D.CreateProjection();
+					displayresized = false;
 				}
 
 				if(mouseinside)
@@ -1161,7 +1202,7 @@ namespace CodeImp.DoomBuilder.Windows
 				RedrawDisplay();
 			}
 
-			displayresized = false;
+			else displayresized = false;
 		}
 
 		private void display_Resize(object sender, EventArgs e)
@@ -1644,7 +1685,11 @@ namespace CodeImp.DoomBuilder.Windows
 				ptstb.AutoSize = false;
 				ptstb.Width = maxwidth;
 				ptstb.Text = General.Map.ConfigSettings.TestAdditionalParameters;
-				ptstb.TextChanged += (sender, e) => { General.Map.ConfigSettings.TestAdditionalParameters = ptstb.Text; };
+				ptstb.TextChanged += (sender, e) =>
+				{
+					General.Map.ConfigSettings.TestAdditionalParameters = ptstb.Text;
+					General.Map.ConfigSettings.Changed = true;
+				};
 				ptstb.KeyDown += (sender, e) => { if(e.KeyCode == Keys.Enter) General.Map.Launcher.TestAtSkill(General.Map.ConfigSettings.TestSkill); };
 				items.Add(ptstb);
 
@@ -1664,11 +1709,27 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void TestEngine_Click(object sender, EventArgs e)
 		{
-			General.Map.ConfigSettings.CurrentEngineIndex = (int)(((ToolStripMenuItem)sender).Tag);
-			General.Map.ConfigSettings.Changed = true;
+			MapManager map = General.Map;
+			ConfigurationInfo config = map.ConfigSettings;
+			int index = (int)((ToolStripMenuItem)sender).Tag;
+			if(index != config.CurrentEngineIndex)
+			{
+				DataLocationList before = config.GetMapResources(map.Options.Resources);
+				config.CurrentEngineIndex = index;
+				config.Changed = true;
+
+				if(!before.MatchesResources(config.GetMapResources(map.Options.Resources)))
+				{
+					map.ReloadResources(true, false);
+					RedrawDisplay();
+				}
+
+				config.SaveSettings();
+				General.SaveSettings();
+			}
 
 			if(General.Settings.AutoLaunchOnTest)
-				General.Map.Launcher.TestAtSkill(General.Map.ConfigSettings.TestSkill);
+				map.Launcher.TestAtSkill(config.TestSkill);
 
 			UpdateSkills();
 		}
@@ -1678,6 +1739,7 @@ namespace CodeImp.DoomBuilder.Windows
 			int skill = (int)((sender as ToolStripMenuItem).Tag);
 			General.Settings.TestMonsters = (skill > 0);
 			General.Map.ConfigSettings.TestSkill = Math.Abs(skill);
+			General.Map.ConfigSettings.Changed = true;
 
 			if(General.Settings.AutoLaunchOnTest)
 				General.Map.Launcher.TestAtSkill(Math.Abs(skill));
@@ -3072,8 +3134,6 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void UpdateViewMenu()
 		{
-			menuview.Visible = (General.Map != null);
-			
 			itemfullbrightness.Checked = Renderer.FullBrightness;
 			itemtogglegrid.Checked = General.Settings.RenderGrid;
 			itemtoggleinfo.Checked = IsInfoPanelExpanded;
@@ -3212,6 +3272,14 @@ namespace CodeImp.DoomBuilder.Windows
 			General.MainWindow.UpdateGZDoomPanel();
 		}
 
+		[BeginAction("togglesrb2invisiblefof")]
+		internal void ToggleSRB2InvisibleFOFs()
+		{
+			bool show = !General.Settings.ShowSRB2InvisibleFOFPreviews;
+			General.Settings.ShowSRB2InvisibleFOFPreviews = show;
+			DisplayStatus(StatusType.Action, show ? "Invisible FOF previews shown." : "Invisible FOF previews hidden.");
+		}
+
 		[BeginAction("srb2togglenights")]
 		internal void SRB2ToggleNiGHTS()
 		{
@@ -3274,6 +3342,11 @@ namespace CodeImp.DoomBuilder.Windows
 		private void itemhelpcheckupdates_Click(object sender, EventArgs e)
 		{
             UpdateChecker.PerformCheck(true);
+		}
+
+		private void itemhelpcheckintegrity_Click(object sender, EventArgs e)
+		{
+			using(var dialog = new FileIntegrityForm()) dialog.ShowDialog(this);
 		}
 
 		private void itemhelpissues_Click(object sender, EventArgs e)
@@ -3423,6 +3496,87 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		#region ================== Tools Menu
 
+		private const string SettingsBackupFilter = "UZB Settings Backup (*.uzbsettings)|*.uzbsettings";
+
+		private void AddSettingsBackupMenu()
+		{
+			var menu = new ToolStripMenuItem("Settings &Backup");
+			menu.DropDownItems.Add(new ToolStripMenuItem("&Export Settings...", null, (s, e) => ExportSettings()));
+			menu.DropDownItems.Add(new ToolStripMenuItem("&Import Settings...", null, (s, e) => ImportSettings())
+			{
+				Enabled = !General.NoSettings
+			});
+			menutools.DropDownItems.Insert(menutools.DropDownItems.IndexOf(preferencesToolStripMenuItem) + 1, menu);
+		}
+
+		private void ExportSettings()
+		{
+			using(var dialog = new SaveFileDialog
+			{
+				Title = "Export Settings",
+				Filter = SettingsBackupFilter,
+				DefaultExt = "uzbsettings",
+				FileName = "UZB Settings.uzbsettings",
+				RestoreDirectory = true,
+				InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+			})
+			{
+				if(dialog.ShowDialog(this) != DialogResult.OK) return;
+				try
+				{
+					ExportSettingsTo(dialog.FileName);
+					DisplayStatus(StatusType.Info, "Exported settings to " + dialog.FileName);
+				}
+				catch(Exception ex) when(SettingsBackup.IsFileError(ex))
+				{
+					ThemedMessageBox.Show(this, "Could not export your settings. " + ex.Message, "Export Settings",
+						MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				}
+			}
+		}
+
+		private void ExportSettingsTo(string path)
+		{
+			foreach(DelayedForm form in Application.OpenForms.OfType<DelayedForm>())
+				if(form.Visible) form.SaveWindowPlacement();
+			General.Settings.WriteSetting("windows." + configname + ".expandedinfopanel", IsInfoPanelExpanded);
+			General.Map?.ScriptEditor?.Editor.SaveSettings();
+			General.Colors.SaveColors(General.Settings.Config);
+			General.Actions.SaveSettings();
+			General.SaveGameSettings(includeDefaults: true);
+			General.Settings.WriteSettings();
+			SettingsBackup.Export(path, General.UserSettingsFile, General.Settings.Config);
+		}
+
+		private void ImportSettings()
+		{
+			using(var dialog = new OpenFileDialog
+			{
+				Title = "Import Settings",
+				Filter = SettingsBackupFilter + "|UZB Configuration (*.cfg)|*.cfg",
+				CheckFileExists = true,
+				RestoreDirectory = true
+			})
+			{
+				if(dialog.ShowDialog(this) != DialogResult.OK) return;
+				try
+				{
+					Configuration imported = SettingsBackup.Read(dialog.FileName);
+					if(ThemedMessageBox.Show(this, "Import these settings the next time UZB opens? UZB will save a copy of your current settings before replacing them.",
+						"Import Settings", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+
+					SettingsBackup.StageImport(General.UserSettingsFile, imported);
+					ThemedMessageBox.Show(this, "Restart UZB to apply the imported settings.", "Import Settings",
+						MessageBoxButtons.OK, MessageBoxIcon.Information);
+				}
+				catch(Exception ex) when(SettingsBackup.IsFileError(ex))
+				{
+					ThemedMessageBox.Show(this, "Could not import your settings. " + ex.Message, "Import Settings",
+						MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				}
+			}
+		}
+
 		private void AddBatchNodebuildMenu()
 		{
 			ToolStripMenuItem nodesitem = new ToolStripMenuItem("Batch &Rebuild Nodes...");
@@ -3515,8 +3669,17 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			bool oldautosavestate = General.Settings.Autosave;
 
-			PreferencesForm prefform = new PreferencesForm();
-			if(prefform.ShowDialog(this) == DialogResult.OK)
+			PreferencesForm prefform;
+			DialogResult result;
+			SuspendProcessing();
+			try
+			{
+				prefform = new PreferencesForm();
+				result = prefform.ShowDialog(this);
+			}
+			finally { ResumeProcessing(); }
+
+			if(result == DialogResult.OK)
 			{
 				SetupInterface();
 				UpdateInterface();
@@ -4097,12 +4260,17 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		public int BrowseLinedefActions(IWin32Window owner, int initialvalue)
 		{
-			return ActionBrowserForm.BrowseAction(owner, initialvalue, false);
+			return BrowseLinedefActions(owner, initialvalue, false);
 		}
-		
+
 		public int BrowseLinedefActions(IWin32Window owner, int initialvalue, bool addanyaction)
 		{
-			return ActionBrowserForm.BrowseAction(owner, initialvalue, addanyaction);
+			SuspendProcessing();
+			try
+			{
+				return ActionBrowserForm.BrowseAction(owner, initialvalue, addanyaction);
+			}
+			finally { ResumeProcessing(); }
 		}
 
 		public int BrowseSectorEffect(IWin32Window owner, int initialvalue)
@@ -4127,21 +4295,25 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public DialogResult ShowEditVertices(ICollection<Vertex> vertices, bool allowPositionChange)
 		{
-			VertexEditForm f = new VertexEditForm();
+			VertexEditForm f = null;
 			SuspendProcessing();
 			#if NO_WIN32
 			BreakExclusiveMouseInput();
 			#endif
 			try
 			{
+				f = new VertexEditForm();
 				f.Setup(vertices, allowPositionChange);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
 				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				f.OnValuesChanged -= EditForm_OnValuesChanged;
-				f.Dispose();
+				if(f != null)
+				{
+					f.OnValuesChanged -= EditForm_OnValuesChanged;
+					f.Dispose();
+				}
 				#if NO_WIN32
 				ResumeExclusiveMouseInput();
 				#endif
@@ -4162,21 +4334,25 @@ namespace CodeImp.DoomBuilder.Windows
 		public DialogResult ShowEditLinedefs(ICollection<Linedef> lines, bool selectfront, bool selectback,
 			string lowerPeggingHint, SRB2WallPegging? pegging)
 		{
-			ILinedefEditForm f = GetLinedefEditForm(selectfront, selectback, lowerPeggingHint, pegging);
+			ILinedefEditForm f = null;
 			SuspendProcessing();
 			#if NO_WIN32
 			BreakExclusiveMouseInput();
 			#endif
 			try
 			{
+				f = GetLinedefEditForm(selectfront, selectback, lowerPeggingHint, pegging);
 				f.Setup(lines, selectfront, selectback);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
 				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				f.OnValuesChanged -= EditForm_OnValuesChanged;
-				f.Dispose();
+				if(f != null)
+				{
+					f.OnValuesChanged -= EditForm_OnValuesChanged;
+					f.Dispose();
+				}
 				#if NO_WIN32
 				ResumeExclusiveMouseInput();
 				#endif
@@ -4232,21 +4408,25 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public DialogResult ShowEditSectors(ICollection<Sector> sectors)
 		{
-			ISectorEditForm f = GetSectorEditForm();
+			ISectorEditForm f = null;
 			SuspendProcessing();
 			#if NO_WIN32
 			BreakExclusiveMouseInput();
 			#endif
 			try
 			{
+				f = GetSectorEditForm();
 				f.Setup(sectors);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
 				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				f.OnValuesChanged -= EditForm_OnValuesChanged;
-				f.Dispose();
+				if(f != null)
+				{
+					f.OnValuesChanged -= EditForm_OnValuesChanged;
+					f.Dispose();
+				}
 				#if NO_WIN32
 				ResumeExclusiveMouseInput();
 				#endif
@@ -4268,21 +4448,25 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public DialogResult ShowEditThings(ICollection<Thing> things)
 		{
-			IThingEditForm f = GetThingEditForm();
+			IThingEditForm f = null;
 			SuspendProcessing();
 			#if NO_WIN32
 			BreakExclusiveMouseInput();
 			#endif
 			try
 			{
+				f = GetThingEditForm();
 				f.Setup(things);
 				f.OnValuesChanged += EditForm_OnValuesChanged;
 				return ShowPropertyDialog(() => f.ShowDialog(this));
 			}
 			finally
 			{
-				f.OnValuesChanged -= EditForm_OnValuesChanged;
-				f.Dispose();
+				if(f != null)
+				{
+					f.OnValuesChanged -= EditForm_OnValuesChanged;
+					f.Dispose();
+				}
 				#if NO_WIN32
 				ResumeExclusiveMouseInput();
 				#endif
@@ -4470,12 +4654,47 @@ namespace CodeImp.DoomBuilder.Windows
 
         #region ================== Message Pump
 
+		private const int WM_SETTINGCHANGE = 0x001a;
+		private const int WM_SYSCOLORCHANGE = 0x0015;
+		private const int WM_THEMECHANGED = 0x031a;
+		private bool appearanceRefreshPending;
+		private bool appearanceSavePending;
+
+		private void QueueAppearanceRefresh(bool saveSettings = false)
+		{
+			if(!IsHandleCreated || Disposing || General.Settings == null || General.IsBatchMapCheck) return;
+			appearanceSavePending |= saveSettings;
+			if(appearanceRefreshPending) return;
+			appearanceRefreshPending = true;
+			BeginInvoke(new MethodInvoker(() =>
+			{
+				appearanceRefreshPending = false;
+				EditorAppearance.Refresh();
+				if(!appearanceSavePending) return;
+				appearanceSavePending = false;
+				if(General.Map != null && (ContainsFocus || ActiveForm == this))
+				{
+					ReleaseAllKeys();
+					ActiveControl = display;
+					FocusDisplay();
+				}
+				General.SaveSettings();
+			}));
+		}
+
         protected override void WndProc(ref Message m)
 		{
 			switch(m.Msg)
 			{
 				case General.WM_UIACTION:
 					ProcessQueuedUIActions();
+					break;
+
+				case WM_SETTINGCHANGE:
+				case WM_SYSCOLORCHANGE:
+				case WM_THEMECHANGED:
+					base.WndProc(ref m);
+					QueueAppearanceRefresh();
 					break;
 
 				case WM_PROCESSFRAME:
@@ -4851,21 +5070,15 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		private void dockerscollapser_Tick(object sender, EventArgs e)
 		{
-			if(General.Settings.CollapseDockers)
+			if(!General.Settings.CollapseDockers || !dockerspanel.Visible)
 			{
-				if(!dockerspanel.IsFocused)
-				{
-					Point p = this.PointToClient(Cursor.Position);
-					Rectangle r = new Rectangle(dockerspanel.Location, dockerspanel.Size);
-					if(!r.IntersectsWith(new Rectangle(p, Size.Empty)))
-					{
-						dockerspanel.Collapse();
-						dockerscollapser.Stop();
-					}
-				}
+				dockerscollapser.Stop();
+				return;
 			}
-			else
+			if(!dockerspanel.IsFocused && !dockerspanel.Bounds.Contains(PointToClient(Cursor.Position)))
 			{
+				dockerspanel.Collapse();
+				RefreshDockersLayout();
 				dockerscollapser.Stop();
 			}
 		}

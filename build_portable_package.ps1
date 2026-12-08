@@ -55,4 +55,12 @@ if ($bccConfigurations.Count -ne 1) {
     throw "Portable package must contain exactly one bcc.cfg; found $($bccConfigurations.Count)."
 }
 
+. (Join-Path $repositoryDirectory 'build_integrity_payload.ps1')
+$archive = Join-Path (Split-Path -Parent (Get-Item -LiteralPath $OutputDirectory).FullName) ('.uzb-' + [guid]::NewGuid().ToString('N') + '.7z')
+try {
+    New-UzbIntegrityPayload $OutputDirectory $archive $PreviewNumber | Out-Null
+} finally {
+    if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }
+}
+
 Write-Host "Portable package: $OutputDirectory"

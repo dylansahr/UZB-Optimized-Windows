@@ -815,8 +815,14 @@ namespace CodeImp.DoomBuilder.IO
 		}
 		
 		
-		private void InputStructure(IDictionary cs, ref string file, ref string data, ref int pos, ref int line)
+		private void InputStructure(IDictionary cs, ref string file, ref string data, ref int pos, ref int line,
+			bool complete = false, int depth = 0)
 		{
+			if(complete && depth > 128)
+			{
+				RaiseError(file, line, "Configuration structures are nested too deeply.");
+				return;
+			}
 			string key = "";
 			
 			while((pos < data.Length) && !cpErrorResult)
@@ -831,7 +837,7 @@ namespace CodeImp.DoomBuilder.IO
 						{
 							IDictionary cs2;
 							if(cs is ListDictionary) cs2 = new ListDictionary(); else cs2 = new Hashtable();
-							InputStructure(cs2, ref file, ref data, ref pos, ref line);
+							InputStructure(cs2, ref file, ref data, ref pos, ref line, complete, depth + 1);
 							if(cs.Contains(key.Trim()) && (cs[key.Trim()] is IDictionary))
 								cs[key.Trim()] = Combine((IDictionary)cs[key.Trim()], cs2, (cs is ListDictionary));
 							else
@@ -841,11 +847,13 @@ namespace CodeImp.DoomBuilder.IO
 						break;
 						
 					case '}':
-						
+						if(complete && (depth == 0 || !string.IsNullOrWhiteSpace(key)))
+							RaiseError(file, line, "Unexpected closing brace.");
 						return;
 						
 					case '(':
-						ParseFunction(cs, ref file, ref data, ref pos, ref line, ref key);
+						if(complete) RaiseError(file, line, "Settings backups cannot contain configuration functions.");
+						else ParseFunction(cs, ref file, ref data, ref pos, ref line, ref key);
 						key = "";
 						break;
 						
@@ -886,7 +894,7 @@ namespace CodeImp.DoomBuilder.IO
 						
 						pos--;
 						
-						if(data.Substring(pos, 2) == "//")
+						if(pos + 1 < data.Length && data[pos] == '/' && data[pos + 1] == '/')
 						{
 							int np = data.IndexOf("\n", pos, StringComparison.Ordinal);
 							
@@ -901,7 +909,7 @@ namespace CodeImp.DoomBuilder.IO
 								pos = data.Length + 1;
 							}
 						}
-						else if(data.Substring(pos, 2) == "/*")
+						else if(pos + 1 < data.Length && data[pos] == '/' && data[pos + 1] == '*')
 						{
 							int np = data.IndexOf("*/", pos, StringComparison.Ordinal);
 							
@@ -914,11 +922,13 @@ namespace CodeImp.DoomBuilder.IO
 							}
 							else
 							{
+								if(complete) RaiseError(file, line, ERROR_UNEXPECTED_END);
 								pos = data.Length + 1;
 							}
 						}
 						else
 						{
+							if(complete) RaiseError(file, line, ERROR_VALUEINVALID);
 							pos++;
 						}
 						break;
@@ -929,6 +939,9 @@ namespace CodeImp.DoomBuilder.IO
 						break;
 				}
 			}
+
+			if(complete && (depth != 0 || !string.IsNullOrWhiteSpace(key)))
+				RaiseError(file, line, ERROR_UNEXPECTED_END);
 		}
 		
 		#endregion
@@ -1208,7 +1221,8 @@ namespace CodeImp.DoomBuilder.IO
 		
 		public bool InputConfiguration(string data) { return InputConfiguration(data, false); }
 		public bool InputConfiguration(string data, bool sorted) { return InputConfiguration("", data, sorted); }
-		private bool InputConfiguration(string file, string data, bool sorted)
+		internal bool InputCompleteConfiguration(string data) { return InputConfiguration("", data, true, true); }
+		private bool InputConfiguration(string file, string data, bool sorted, bool complete = false)
 		{
 			data = data.Replace("\r", "");
 			data = data.Replace("\t", "");
@@ -1217,7 +1231,7 @@ namespace CodeImp.DoomBuilder.IO
 			
 			if(sorted) root = new ListDictionary(); else root = new Hashtable();
 			int pos = 0, line = 1;
-			InputStructure(root, ref file, ref data, ref pos, ref line);
+			InputStructure(root, ref file, ref data, ref pos, ref line, complete);
 			
 			return !cpErrorResult;
 		}

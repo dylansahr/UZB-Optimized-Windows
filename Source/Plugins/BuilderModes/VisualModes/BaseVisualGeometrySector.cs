@@ -72,8 +72,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private int prevoffsetx;
 		private int prevoffsety;
 
-		private static HashSet<BaseVisualSector> updatelist;
-		protected bool performautoselection;
+		private List<Sector> editedsectors;
 
 		#endregion
 
@@ -112,14 +111,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		override public void PerformAutoSelection()
 		{
-			if(!performautoselection) return;
-			if(Triangles > 0)
-			{
-				this.selected = true;
-				mode.AddSelectedObject(this);
-			}
+			if(selected || Triangles <= 0 || !mode.UseSelectionFromClassicMode || Sector == null || !Sector.Sector.Selected)
+				return;
 
-			performautoselection = false;
+			ViewMode view = General.Map.ViewMode;
+			ViewMode surfaceview = geometrytype == VisualGeometryType.FLOOR ? ViewMode.FloorTextures : ViewMode.CeilingTextures;
+			if(view != ViewMode.Normal && view != surfaceview) return;
+
+			selected = true;
+			mode.AddSelectedObject(this);
 		}
 
 		protected static void SwapTriangleVertices(WorldVertex[] verts)
@@ -719,26 +719,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			if(General.Interface.IsActiveWindow)
 			{
-				List<Sector> sectors = mode.GetSelectedSectors();
-				updatelist = new HashSet<BaseVisualSector>();
-
-				foreach(Sector s in sectors) 
-				{
-					if(mode.VisualSectorExists(s)) 
-						updatelist.Add((BaseVisualSector)mode.GetVisualSector(s));
-				}
+				editedsectors = mode.GetSelectedSectors();
 
 				DialogResult result = DialogResult.Cancel;
 				try
 				{
 					General.Interface.OnEditFormValuesChanged += Interface_OnEditFormValuesChanged;
-					result = General.Interface.ShowEditSectors(sectors);
+					result = General.Interface.ShowEditSectors(editedsectors);
 				}
 				finally
 				{
 					General.Interface.OnEditFormValuesChanged -= Interface_OnEditFormValuesChanged;
-					updatelist.Clear();
-					updatelist = null;
+					editedsectors = null;
 				}
 
 				if(result == DialogResult.OK) mode.RebuildElementData();
@@ -747,8 +739,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void Interface_OnEditFormValuesChanged(object sender, EventArgs e)
 		{
-			if (updatelist == null) return;
-			foreach(BaseVisualSector vs in updatelist) vs.UpdateSectorGeometry(true);
+			if(editedsectors == null) return;
+			foreach(Sector sector in editedsectors)
+			{
+				if(mode.VisualSectorExists(sector))
+					mode.GetBaseVisualSector(sector).UpdateSectorGeometry(true);
+				else
+					mode.GetSectorDataEx(sector)?.Reset(true);
+			}
 			mode.RefreshChangedGeometryImmediately();
 		}
 

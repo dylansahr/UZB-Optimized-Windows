@@ -18,6 +18,7 @@
 
 using System;
 using System.Globalization;
+using System.Collections.Generic;
 using System.Drawing;
 using CodeImp.DoomBuilder.Data;
 using Configuration = CodeImp.DoomBuilder.IO.Configuration;
@@ -129,6 +130,38 @@ namespace CodeImp.DoomBuilder.Rendering
 		public PixelColor Highlight3D { get { return colors[HIGHLIGHT3D]; } internal set { colors[HIGHLIGHT3D] = value; } }
 		public PixelColor Selection3D { get { return colors[SELECTION3D]; } internal set { colors[SELECTION3D] = value; } }
 		
+		private static readonly PixelColor[] lightScriptPreset = CreateScriptPreset(false);
+		private static readonly PixelColor[] darkScriptPreset = CreateScriptPreset(true);
+
+		internal IReadOnlyList<PixelColor> ScriptPalette => General.Settings.ScriptColorsFollowTheme
+			? GetScriptPreset(Windows.EditorAppearance.IsDark) : colors;
+
+		internal static IReadOnlyList<PixelColor> GetScriptPreset(bool dark) => dark ? darkScriptPreset : lightScriptPreset;
+
+		private static PixelColor[] CreateScriptPreset(bool dark)
+		{
+			var palette = new PixelColor[NUM_COLORS];
+			palette[SCRIPTBACKGROUND] = dark ? new PixelColor(255, 34, 40, 42) : PixelColor.FromInt(-1);
+			palette[LINENUMBERS] = dark ? new PixelColor(255, 63, 78, 73) : PixelColor.FromInt(-13921873);
+			palette[PLAINTEXT] = dark ? new PixelColor(255, 241, 242, 243) : PixelColor.FromInt(-16777216);
+			palette[COMMENTS] = dark ? new PixelColor(255, 102, 116, 123) : PixelColor.FromInt(-16744448);
+			palette[KEYWORDS] = dark ? new PixelColor(255, 103, 140, 177) : PixelColor.FromInt(-16741493);
+			palette[PROPERTIES] = dark ? PixelColor.FromColor(Color.LightSkyBlue) : PixelColor.FromInt(-16752191);
+			palette[LITERALS] = dark ? new PixelColor(255, 255, 205, 34) : PixelColor.FromInt(-16776999);
+			palette[CONSTANTS] = dark ? new PixelColor(255, 147, 199, 99) : PixelColor.FromInt(-8372160);
+			palette[STRINGS] = dark ? new PixelColor(255, 236, 118, 0) : PixelColor.FromInt(-8388608);
+			palette[INCLUDES] = dark ? new PixelColor(255, 160, 130, 189) : PixelColor.FromInt(-9868951);
+			palette[SCRIPTINDICATOR] = dark ? new PixelColor(255, 211, 209, 85) : PixelColor.FromInt(-16711936);
+			palette[SCRIPTBRACEHIGHLIGHT] = dark ? new PixelColor(255, 135, 211, 85) : PixelColor.FromInt(-16711681);
+			palette[SCRIPTBADBRACEHIGHLIGHT] = dark ? new PixelColor(255, 150, 58, 70) : PixelColor.FromInt(-65536);
+			palette[SCRIPTWHITESPACE] = dark ? new PixelColor(255, 241, 242, 243) : PixelColor.FromInt(-8355712);
+			palette[SCRIPTFOLDFORE] = dark ? new PixelColor(255, 37, 92, 111) : PixelColor.FromColor(SystemColors.ControlDark);
+			palette[SCRIPTFOLDBACK] = dark ? new PixelColor(255, 41, 49, 52) : PixelColor.FromColor(SystemColors.ControlLightLight);
+			palette[SCRIPTSELECTIONFORE] = PixelColor.FromInt(-1);
+			palette[SCRIPTSELECTIONBACK] = dark ? new PixelColor(255, 71, 71, 71) : PixelColor.FromInt(-13395457);
+			return palette;
+		}
+
 		public PixelColor ScriptBackground { get { return colors[SCRIPTBACKGROUND]; } internal set { colors[SCRIPTBACKGROUND] = value; } }
 		public PixelColor ScriptIndicator { get { return colors[SCRIPTINDICATOR]; } internal set { colors[SCRIPTINDICATOR] = value; } }
 		public PixelColor ScriptBraceHighlight { get { return colors[SCRIPTBRACEHIGHLIGHT]; } internal set { colors[SCRIPTBRACEHIGHLIGHT] = value; } }

@@ -108,8 +108,8 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			if (Parent is MainForm mf)
 			{
-				commandsearch.Text = string.Empty;
-				FillCommandList(withrecent: true);
+				if(commandsearch.TextLength == 0) FillCommandList(withrecent: true);
+				else commandsearch.Clear();
 				HighlightSelectedItem();
 
 				commandlist.Columns[0].Width = -1;
@@ -249,29 +249,21 @@ namespace CodeImp.DoomBuilder.Controls
 		}
 
 		/// <summary>
-		/// Adds an action to the command list, either in the "usable" or "unsuable" group.
+		/// Creates a command row in its recent, usable, or unavailable group.
 		/// </summary>
 		/// <param name="action">The action to add</param>
-		private void AddActionToList(Actions.Action action, bool isrecent = false)
+		private ListViewItem CreateCommandItem(Actions.Action action, int group)
 		{
-			string actiontitle = action.Title;
-			string catname = string.Empty;
-			bool isbound = action.BeginBound || action.EndBound;
-
-			if (General.Actions.Categories.ContainsKey(action.Category))
-				catname = General.Actions.Categories[action.Category];
-
-			ListViewItem item = commandlist.Items.Add(action.Name, actiontitle, 0);
-
-			item.Tag = action;
-
-			if (isrecent)
-				item.Group = commandlist.Groups[GROUP_RECENT];
-			else
-				item.Group = commandlist.Groups[isbound ? GROUP_USABLE : GROUP_UNUSABLE];
-
-			item.SubItems.Add(catname);
+			General.Actions.Categories.TryGetValue(action.Category, out string category);
+			var item = new ListViewItem(action.Title, 0)
+			{
+				Name = action.Name,
+				Tag = action,
+				Group = commandlist.Groups[group]
+			};
+			item.SubItems.Add(category ?? string.Empty);
 			item.SubItems.Add(Actions.Action.GetShortcutKeyDesc(action.ShortcutKey));
+			return item;
 		}
 
 		/// <summary>
@@ -320,11 +312,16 @@ namespace CodeImp.DoomBuilder.Controls
 				noresults.Visible = false;
 				commandlist.Visible = true;
 
-				if (withrecent)
-					foreach (Actions.Action a in recentactions) if (a != null) AddActionToList(a, true);
+				var items = new List<ListViewItem>(usableactions.Count + unusableactions.Count + recentactions.Count);
+				if(withrecent)
+					foreach(Actions.Action a in recentactions)
+						if(a != null) items.Add(CreateCommandItem(a, GROUP_RECENT));
 
-				foreach (Actions.Action a in usableactions.OrderBy(o => o.Title)) AddActionToList(a);
-				foreach (Actions.Action a in unusableactions.OrderBy(o => o.Title)) AddActionToList(a);
+				foreach(Actions.Action a in usableactions.OrderBy(o => o.Title))
+					items.Add(CreateCommandItem(a, GROUP_USABLE));
+				foreach(Actions.Action a in unusableactions.OrderBy(o => o.Title))
+					items.Add(CreateCommandItem(a, GROUP_UNUSABLE));
+				commandlist.Items.AddRange(items.ToArray());
 				
 				int numitems = commandlist.Items.Count > MAX_ITEMS ? MAX_ITEMS : commandlist.Items.Count;
 

@@ -181,8 +181,15 @@ namespace CodeImp.DoomBuilder.Editing
 		
 		public virtual bool OnUndoBegin() { return true; }
 		public virtual bool OnRedoBegin() { return true; }
-		public virtual void OnUndoEnd() { General.Map.Renderer2D.UpdateExtraFloorFlag(); }
-		public virtual void OnRedoEnd() { General.Map.Renderer2D.UpdateExtraFloorFlag(); }
+		public virtual void OnUndoEnd()
+		{
+			if(!General.Map.UndoRedo.WallPropertiesOnly) General.Map.Renderer2D.UpdateExtraFloorFlag();
+		}
+
+		public virtual void OnRedoEnd()
+		{
+			if(!General.Map.UndoRedo.WallPropertiesOnly) General.Map.Renderer2D.UpdateExtraFloorFlag();
+		}
 		
 		public virtual void OnMouseClick(MouseEventArgs e) { }
 		public virtual void OnMouseDoubleClick(MouseEventArgs e) { }

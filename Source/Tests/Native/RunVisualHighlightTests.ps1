@@ -14,16 +14,28 @@ try {
     & $compiler /nologo /platform:x64 "/out:$testExe" "/r:$work/Builder.exe" /r:System.Drawing.dll /r:System.Windows.Forms.dll (Join-Path $PSScriptRoot 'VisualHighlightIntegration.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Could not compile the Visual Mode highlight tests.' }
     Copy-Item -LiteralPath (Join-Path $work 'Builder.exe.config') -Destination ($testExe + '.config')
-    $testProcess = Start-Process -FilePath $testExe -WindowStyle Hidden -PassThru
-    if (!$testProcess.WaitForExit(45000)) {
-        $testProcess.Kill()
-        $testProcess.WaitForExit()
-        throw 'The Visual Mode highlight tests timed out.'
-    }
-    $report = Get-Content -LiteralPath (Join-Path $work 'highlight-report.txt')
-    Write-Output $report
-    if ($report[-1] -ne 'DONE 37 checks' -or $report -match '^FAIL ') {
-        throw 'The Visual Mode highlight tests failed.'
+    $cases = @(
+        @{ Name = 'Visual Mode highlight'; Count = 37 },
+        @{ Name = 'Visual Mode selection sync'; Count = 11; Arguments = 'selection-sync' },
+        @{ Name = 'Dark startup theme switch'; Count = 4; Arguments = 'theme-switch' }
+    )
+    foreach ($case in $cases) {
+        $start = @{ FilePath = $testExe; WindowStyle = 'Hidden'; PassThru = $true }
+        if ($case.Arguments) { $start.ArgumentList = $case.Arguments }
+        $testProcess = Start-Process @start
+        if (!$testProcess.WaitForExit(45000)) {
+            $testProcess.Kill()
+            $testProcess.WaitForExit()
+            throw "$($case.Name) tests timed out."
+        }
+        $report = Get-Content -LiteralPath (Join-Path $work 'highlight-report.txt')
+        Write-Output $report
+        if ($case.Arguments -eq 'theme-switch' -and $report -contains 'SKIP Dark theme is unavailable while Windows High Contrast is enabled.') {
+            continue
+        }
+        if ($report[-1] -ne "DONE $($case.Count) checks" -or $report -match '^FAIL ') {
+            throw "$($case.Name) tests failed."
+        }
     }
 }
 finally {

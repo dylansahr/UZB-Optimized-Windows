@@ -22,6 +22,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Actions;
+using CodeImp.DoomBuilder.Controls;
 using System.Globalization;
 using System.IO;
 using CodeImp.DoomBuilder.Rendering;
@@ -60,9 +61,33 @@ namespace CodeImp.DoomBuilder.Windows
 
 		#region ================== Constructor
 
+		private const int FOLLOW_INTERFACE_THEME = 3;
+		private readonly Dictionary<int, ColorControl> scriptcolors;
+
 		public PreferencesForm()
 		{
 			InitializeComponent();
+			scriptcolors = new Dictionary<int, ColorControl>
+			{
+				{ ColorCollection.SCRIPTBACKGROUND, colorscriptbackground },
+				{ ColorCollection.LINENUMBERS, colorlinenumbers },
+				{ ColorCollection.PLAINTEXT, colorplaintext },
+				{ ColorCollection.COMMENTS, colorcomments },
+				{ ColorCollection.KEYWORDS, colorkeywords },
+				{ ColorCollection.PROPERTIES, colorproperties },
+				{ ColorCollection.LITERALS, colorliterals },
+				{ ColorCollection.CONSTANTS, colorconstants },
+				{ ColorCollection.STRINGS, colorstrings },
+				{ ColorCollection.INCLUDES, colorincludes },
+				{ ColorCollection.SCRIPTSELECTIONFORE, colorselectionfore },
+				{ ColorCollection.SCRIPTSELECTIONBACK, colorselectionback },
+				{ ColorCollection.SCRIPTINDICATOR, colorindicator },
+				{ ColorCollection.SCRIPTBRACEHIGHLIGHT, colorbrace },
+				{ ColorCollection.SCRIPTBADBRACEHIGHLIGHT, colorbracebad },
+				{ ColorCollection.SCRIPTWHITESPACE, colorwhitespace },
+				{ ColorCollection.SCRIPTFOLDFORE, colorfoldfore },
+				{ ColorCollection.SCRIPTFOLDBACK, colorfoldback }
+			};
 			
 			imagebrightness.Value = General.Settings.ImageBrightness;
 			doublesidedalpha.Value = General.Clamp((int)Math.Round((1.0f - General.Settings.DoubleSidedAlpha) * 10.0f), doublesidedalpha.Minimum, doublesidedalpha.Maximum);
@@ -229,27 +254,8 @@ namespace CodeImp.DoomBuilder.Windows
 			colorguidelines.Color = General.Colors.Guideline;
 			color3dFloors.Color = General.Colors.ThreeDFloor;
 
-			colorscriptbackground.Color = General.Colors.ScriptBackground;
-			colorlinenumbers.Color = General.Colors.LineNumbers;
-			colorplaintext.Color = General.Colors.PlainText;
-			colorcomments.Color = General.Colors.Comments;
-			colorkeywords.Color = General.Colors.Keywords;
-			colorproperties.Color = General.Colors.Properties;
-			colorliterals.Color = General.Colors.Literals;
-			colorconstants.Color = General.Colors.Constants;
-			colorstrings.Color = General.Colors.Strings;
-			colorincludes.Color = General.Colors.Includes;
-			colorselectionfore.Color = General.Colors.ScriptSelectionForeColor;
-			colorselectionback.Color = General.Colors.ScriptSelectionBackColor;
-			colorindicator.Color = General.Colors.ScriptIndicator;
-			colorbrace.Color = General.Colors.ScriptBraceHighlight;
-			colorbracebad.Color = General.Colors.ScriptBadBraceHighlight;
-			colorwhitespace.Color = General.Colors.ScriptWhitespace;
-			colorfoldfore.Color = General.Colors.ScriptFoldForeColor;
-			colorfoldback.Color = General.Colors.ScriptFoldBackColor;
-
-			scriptcolorpresets.SelectedIndex = 0;
-
+			scriptcolorpresets.SelectedIndex = General.Settings.ScriptColorsFollowTheme ? FOLLOW_INTERFACE_THEME : 0;
+			ApplyScriptColorPreset();
 			blackbrowsers.Checked = General.Settings.BlackBrowsers;
 			classicbilinear.Checked = General.Settings.ClassicBilinear;
 			visualbilinear.Checked = General.Settings.VisualBilinear;
@@ -284,9 +290,24 @@ namespace CodeImp.DoomBuilder.Windows
 			controller = new PreferencesController(this) { AllowAddTab = true };
 			General.Plugins.OnShowPreferences(controller);
 			controller.AllowAddTab = false;
+			string lastTab = General.Settings.ReadSetting("windows.preferencesform.selectedtab", string.Empty);
+			if(lastTab.Length != 0)
+			{
+				TabPage previousTab = tabs.TabPages.Cast<TabPage>().FirstOrDefault(page => TabKey(page) == lastTab);
+				if(previousTab != null) tabs.SelectedTab = previousTab;
+			}
 			this.ResumeLayout(true);
 			
 			allowapplycontrol = true;
+		}
+
+		private static string TabKey(TabPage page) => string.IsNullOrEmpty(page.Name) ? page.Text : page.Name;
+
+		protected override void OnFormClosed(FormClosedEventArgs e)
+		{
+			if(tabs.SelectedTab != null)
+				General.Settings.WriteSetting("windows.preferencesform.selectedtab", TabKey(tabs.SelectedTab));
+			base.OnFormClosed(e);
 		}
 
 		#endregion
@@ -385,25 +406,9 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Colors.Grid = colorgrid.Color;
 			General.Colors.Grid64 = colorgrid64.Color;
 
-			General.Colors.ScriptBackground = colorscriptbackground.Color;
-			General.Colors.LineNumbers = colorlinenumbers.Color;
-			General.Colors.PlainText = colorplaintext.Color;
-			General.Colors.Comments = colorcomments.Color;
-			General.Colors.Keywords = colorkeywords.Color;
-			General.Colors.Properties = colorproperties.Color;
-			General.Colors.Literals = colorliterals.Color;
-			General.Colors.Constants = colorconstants.Color;
-			General.Colors.Strings = colorstrings.Color;
-			General.Colors.Includes = colorincludes.Color;
-			General.Colors.ScriptSelectionForeColor = colorselectionfore.Color;
-			General.Colors.ScriptSelectionBackColor = colorselectionback.Color;
-			General.Colors.ScriptIndicator = colorindicator.Color;
-			General.Colors.ScriptBraceHighlight = colorbrace.Color;
-			General.Colors.ScriptBadBraceHighlight = colorbracebad.Color;
-			General.Colors.ScriptWhitespace = colorwhitespace.Color;
-			General.Colors.ScriptFoldForeColor = colorfoldfore.Color;
-			General.Colors.ScriptFoldBackColor = colorfoldback.Color;
-			
+			General.Settings.ScriptColorsFollowTheme = scriptcolorpresets.SelectedIndex == FOLLOW_INTERFACE_THEME;
+			if(!General.Settings.ScriptColorsFollowTheme)
+				foreach(var entry in scriptcolors) General.Colors.Colors[entry.Key] = entry.Value.Color;
 			General.Colors.ModelWireframe = colorMD3.Color;
 			General.Colors.InfoLine = colorInfo.Color;
 			General.Colors.Guideline = colorguidelines.Color;
@@ -1097,73 +1102,31 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void scriptcolorpresets_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			if(!allowapplycontrol) return;
+			if(allowapplycontrol) ApplyScriptColorPreset();
+		}
+
+		internal override void RefreshThemeColors()
+		{
+			if(scriptcolorpresets.SelectedIndex == FOLLOW_INTERFACE_THEME) ApplyScriptColorPreset();
+		}
+
+		private void ApplyScriptColorPreset()
+		{
+			bool followsTheme = scriptcolorpresets.SelectedIndex == FOLLOW_INTERFACE_THEME;
+			IReadOnlyList<PixelColor> palette;
 			switch(scriptcolorpresets.SelectedIndex)
 			{
-				case 0:
-					colorscriptbackground.Color = General.Colors.ScriptBackground;
-					colorlinenumbers.Color = General.Colors.LineNumbers;
-					colorplaintext.Color = General.Colors.PlainText;
-					colorcomments.Color = General.Colors.Comments;
-					colorkeywords.Color = General.Colors.Keywords;
-					colorproperties.Color = General.Colors.Properties;
-					colorliterals.Color = General.Colors.Literals;
-					colorconstants.Color = General.Colors.Constants;
-					colorstrings.Color = General.Colors.Strings;
-					colorincludes.Color = General.Colors.Includes;
-					colorindicator.Color = General.Colors.ScriptIndicator;
-					colorbrace.Color = General.Colors.ScriptBraceHighlight;
-					colorbracebad.Color = General.Colors.ScriptBadBraceHighlight;
-					colorwhitespace.Color = General.Colors.ScriptWhitespace;
-					colorfoldfore.Color = General.Colors.ScriptFoldForeColor;
-					colorfoldback.Color = General.Colors.ScriptFoldBackColor;
-					colorselectionfore.Color = General.Colors.ScriptSelectionForeColor;
-					colorselectionback.Color = General.Colors.ScriptSelectionBackColor;
-					break;
-
-				case 1:
-					colorscriptbackground.Color = PixelColor.FromInt(-1);
-					colorlinenumbers.Color = PixelColor.FromInt(-13921873);
-					colorplaintext.Color = PixelColor.FromInt(-16777216);
-					colorcomments.Color = PixelColor.FromInt(-16744448);
-					colorkeywords.Color = PixelColor.FromInt(-16741493);
-					colorproperties.Color = PixelColor.FromInt(-16752191);
-					colorliterals.Color = PixelColor.FromInt(-16776999);
-					colorconstants.Color = PixelColor.FromInt(-8372160);
-					colorstrings.Color = PixelColor.FromInt(-8388608);
-					colorincludes.Color = PixelColor.FromInt(-9868951);
-					colorindicator.Color = PixelColor.FromInt(-16711936);
-					colorbrace.Color = PixelColor.FromInt(-16711681);
-					colorbracebad.Color = PixelColor.FromInt(-65536);
-					colorwhitespace.Color = PixelColor.FromInt(-8355712);
-					colorfoldfore.Color = PixelColor.FromColor(SystemColors.ControlDark);
-					colorfoldback.Color = PixelColor.FromColor(SystemColors.ControlLightLight);
-					colorselectionfore.Color = PixelColor.FromInt(-1);
-					colorselectionback.Color = PixelColor.FromInt(-13395457);
-					break;
-
-				case 2:
-					colorscriptbackground.Color = new PixelColor(255, 34, 40, 42);
-					colorlinenumbers.Color = new PixelColor(255, 63, 78, 73);
-					colorplaintext.Color = new PixelColor(255, 241, 242, 243);
-					colorcomments.Color = new PixelColor(255, 102, 116, 123);
-					colorkeywords.Color = new PixelColor(255, 103, 140, 177);
-					colorproperties.Color = PixelColor.FromColor(Color.LightSkyBlue);
-					colorliterals.Color = new PixelColor(255, 255, 205, 34);
-					colorconstants.Color = new PixelColor(255, 147, 199, 99);
-					colorstrings.Color = new PixelColor(255, 236, 118, 0);
-					colorincludes.Color = new PixelColor(255, 160, 130, 189);
-					colorindicator.Color = new PixelColor(255, 211, 209, 85);
-					colorbrace.Color = new PixelColor(255, 135, 211, 85);
-					colorbracebad.Color = new PixelColor(255, 150, 58, 70);
-					colorwhitespace.Color = new PixelColor(255, 241, 242, 243);
-					colorfoldfore.Color = new PixelColor(255, 37, 92, 111);
-					colorfoldback.Color = new PixelColor(255, 41, 49, 52);
-					colorselectionfore.Color = new PixelColor(255, 255, 255, 255);
-					colorselectionback.Color = new PixelColor(255, 71, 71, 71);
-					break;
+				case 1: palette = ColorCollection.GetScriptPreset(false); break;
+				case 2: palette = ColorCollection.GetScriptPreset(true); break;
+				case FOLLOW_INTERFACE_THEME: palette = ColorCollection.GetScriptPreset(EditorAppearance.IsDark); break;
+				default: palette = General.Colors.Colors; break;
 			}
 
+			foreach(var entry in scriptcolors)
+			{
+				entry.Value.Color = palette[entry.Key];
+				entry.Value.Enabled = !followsTheme;
+			}
 			scriptedit.ScriptBackground = colorscriptbackground.Color.ToColor();
 			scriptedit.LineNumbers = colorlinenumbers.Color.ToColor();
 			scriptedit.PlainText = colorplaintext.Color.ToColor();

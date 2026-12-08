@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Config;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
@@ -98,16 +99,17 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private void list_DrawItem(object sender, DrawItemEventArgs e)
 		{
-			Brush displaybrush = SystemBrushes.WindowText;
-			Brush backbrush = SystemBrushes.Window;
+			bool dark = EditorAppearance.IsDark;
+			Color foreground = dark ? EditorAppearance.Text : SystemColors.WindowText;
+			Color background = dark ? EditorAppearance.Field : SystemColors.Window;
+			Color inactive = dark ? EditorAppearance.MutedText : SystemColors.GrayText;
 			string displayname = string.Empty;
 
 			if(!this.DesignMode)
 			{
 				if(e.Index < 0)
 				{
-					displaybrush = new SolidBrush(SystemColors.GrayText);
-					backbrush = new SolidBrush(SystemColors.Window);
+					foreground = inactive;
 
 					int intnumber;
 					int.TryParse(number.Text, out intnumber);
@@ -128,16 +130,7 @@ namespace CodeImp.DoomBuilder.Controls
 					INumberedTitle item = (INumberedTitle)list.Items[e.Index];
 					displayname = item.Title.Trim();
 
-					if(item.Index == 0)
-					{
-						displaybrush = new SolidBrush(SystemColors.GrayText);
-						backbrush = new SolidBrush(SystemColors.Window);
-					}
-					else
-					{
-						displaybrush = new SolidBrush(list.ForeColor);
-						backbrush = new SolidBrush(SystemColors.Window);
-					}
+					foreground = item.Index == 0 ? inactive : list.ForeColor;
 				}
 				else
 				{
@@ -146,25 +139,18 @@ namespace CodeImp.DoomBuilder.Controls
 
 					if((e.State & DrawItemState.Focus) != 0)
 					{
-						displaybrush = new SolidBrush(SystemColors.HighlightText);
-						backbrush = new SolidBrush(SystemColors.Highlight);
+						foreground = dark ? EditorAppearance.Text : SystemColors.HighlightText;
+						background = dark ? EditorAppearance.Selection : SystemColors.Highlight;
 					}
 					else
 					{
-						displaybrush = new SolidBrush(list.ForeColor);
-						backbrush = new SolidBrush(SystemColors.Window);
+						foreground = list.ForeColor;
 					}
 				}
 			}
 
-			e.Graphics.FillRectangle(backbrush, e.Bounds);
-			e.Graphics.DrawString(displayname, list.Font, displaybrush, e.Bounds.X, e.Bounds.Y);
-
-			if(!this.DesignMode)
-			{
-				backbrush.Dispose();
-				displaybrush.Dispose();
-			}
+			using(var brush = new SolidBrush(background)) e.Graphics.FillRectangle(brush, e.Bounds);
+			using(var brush = new SolidBrush(foreground)) e.Graphics.DrawString(displayname, list.Font, brush, e.Bounds.X, e.Bounds.Y);
 		}
 
 		private void list_DropDownClosed(object sender, EventArgs e)

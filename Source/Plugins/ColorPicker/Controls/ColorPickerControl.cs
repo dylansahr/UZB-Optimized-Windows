@@ -76,8 +76,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 		private void UpdateColorInfo(ColorHandler.RGB RGB) 
 		{
 			this.RGB = RGB;
-			btnOK.BackColor = ColorHandler.RGBtoColor(RGB);
-			btnOK.ForeColor = (RGB.Red < 180 && RGB.Green < 180) ? Color.White : Color.Black;
+			btnOK.PreviewColor = ColorHandler.RGBtoColor(RGB);
 
 			switch(cbColorInfo.SelectedItem.ToString()) 
 			{
@@ -115,8 +114,7 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls
 
 		private void UpdateCancelButton(ColorHandler.RGB RGB) 
 		{
-			btnCancel.BackColor = ColorHandler.RGBtoColor(RGB);
-			btnCancel.ForeColor = (RGB.Red < 180 && RGB.Green < 180) ? Color.White : Color.Black;
+			btnCancel.PreviewColor = ColorHandler.RGBtoColor(RGB);
 		}
 
 		private static void RefreshNudValue(NumericUpDown nud, int value) 

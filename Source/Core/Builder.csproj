@@ -392,6 +392,7 @@
     <Compile Include="Data\ImageDataFormat.cs" />
     <Compile Include="Data\DataReader.cs" />
     <Compile Include="Data\DataLocationList.cs" />
+    <Compile Include="Data\SRB2ResourceLocator.cs" />
     <Compile Include="Data\DataManager.cs" />
     <Compile Include="Data\WADReader.cs" />
     <Compile Include="IO\UniversalCollection.cs" />
@@ -431,17 +432,20 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Windows\BatchMapCheckWorker.cs" />
+    <Compile Include="Controls\ThemedProgressBar.cs" />
     <Compile Include="Windows\BatchUdmfConvertForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Windows\BatchNodebuildSafety.cs" />
     <Compile Include="Windows\BatchNodebuildPackage.cs" />
     <Compile Include="Windows\BatchMapSources.cs" />
+    <Compile Include="Windows\TestPresetResourcesForm.cs" />
     <Compile Include="Windows\MapFileCleanup.cs" />
     <Compile Include="Windows\RecentFoldersForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="IO\MapPackageSession.cs" />
+    <Compile Include="IO\SettingsBackup.cs" />
     <Compile Include="Windows\BatchNodebuildForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -481,6 +485,7 @@
     <Compile Include="Controls\ButtonsNumericTextbox.Designer.cs">
       <DependentUpon>ButtonsNumericTextbox.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\ColorPreviewButton.cs" />
     <Compile Include="Controls\ColorControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -1137,6 +1142,7 @@
     <Compile Include="General\MurmurHash2.cs" />
     <Compile Include="General\SavePurpose.cs" />
     <Compile Include="General\UpdateChecker.cs" />
+    <Compile Include="General\FileIntegrityCatalog.cs" />
     <Compile Include="General\WorkshopUpdateRelease.cs" />
     <Compile Include="Geometry\CurveTools.cs" />
     <Compile Include="Geometry\InterpolationTools.cs" />
@@ -1316,6 +1322,11 @@
     </Compile>
     <Compile Include="Windows\StatusInfo.cs" />
     <Compile Include="Windows\TanColorTable.cs" />
+    <Compile Include="Windows\DarkControlChrome.cs" />
+    <Compile Include="Windows\ThemedColorDialog.cs" />
+    <Compile Include="Windows\ThemedMessageBox.cs" />
+    <Compile Include="Windows\FileIntegrityForm.cs" />
+    <Compile Include="Windows\EditorAppearance.cs" />
     <Compile Include="Windows\ThingBrowserForm.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -22,6 +22,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Actions;
+using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Editing;
 using CodeImp.DoomBuilder.IO;
@@ -121,6 +122,11 @@ namespace CodeImp.DoomBuilder
 
 		public string ConvertParameters(string parameters, int skill, bool shortpaths, bool linuxpaths)
 		{
+			return ConvertParameters(parameters, skill, shortpaths, linuxpaths, General.Map.ConfigSettings);
+		}
+
+		internal string ConvertParameters(string parameters, int skill, bool shortpaths, bool linuxpaths, ConfigurationInfo settings)
+		{
 			string outp = parameters;
 			DataLocation iwadloc;
 			string p_wp = "", p_wf = "";
@@ -149,7 +155,7 @@ namespace CodeImp.DoomBuilder
 				}
 			}
 			
-			DataLocationList locations = DataLocationList.Combined(General.Map.ConfigSettings.Resources, General.Map.Options.Resources);
+			DataLocationList locations = settings.GetMapResources(General.Map.Options.Resources, includeDetected: false);
 
 			if(!string.IsNullOrEmpty(General.Map.FilePathName))
 			{
@@ -308,26 +314,26 @@ namespace CodeImp.DoomBuilder
 		public void TestAtSkill(int skill, bool testfromcurrentposition)
 		{
 			if(!ValidateSRB2VertexSlopesBeforeTest()) return;
-			if(!General.Editing.Mode.OnMapTestBegin(testfromcurrentposition)) return;
-			
-			Cursor oldcursor = Cursor.Current;
 
-			if(string.IsNullOrEmpty(General.Map.ConfigSettings.TestProgram) || !File.Exists(General.Map.ConfigSettings.TestProgram))
+			string testprogram = General.Map.ConfigSettings.TestProgram;
+			string gamefolder = General.Map.Config.SupportsSeparateTestGameFolder
+				? General.Map.ConfigSettings.TestGameFolder.Trim()
+				: string.Empty;
+			string launcherror = GetTestLaunchError(testprogram, gamefolder);
+			if(launcherror != null)
 			{
-				string message;
-				if(General.Map.ConfigSettings.TestProgram == "")
-					message = "Your test program is not set for the current game configuration";
-				else
-					message = "Current test program has invalid path";
-				
 				Cursor.Current = Cursors.Default;
-				DialogResult result = General.ShowWarningMessage(message + ". Would you like to set up your test program now?", MessageBoxButtons.YesNo);
+				DialogResult result = General.ShowWarningMessage(launcherror + "\n\nWould you like to open the Testing settings now?", MessageBoxButtons.YesNo);
 				if(result == DialogResult.Yes)
 				{
 					General.MainWindow.ShowConfigurationPage(2);
 				}
 				return;
 			}
+
+			if(!General.Editing.Mode.OnMapTestBegin(testfromcurrentposition)) return;
+
+			Cursor oldcursor = Cursor.Current;
 
 			if(!General.Map.ConfigSettings.CustomParameters)
 			{
@@ -369,25 +375,18 @@ namespace CodeImp.DoomBuilder
 						if (!string.IsNullOrWhiteSpace(General.Map.ConfigSettings.TestAdditionalParameters))
 							args += " " + General.Map.ConfigSettings.TestAdditionalParameters;
 
-						ProcessStartInfo processinfo = new ProcessStartInfo();
-						processinfo.Arguments = args;
-						processinfo.FileName = General.Map.ConfigSettings.TestProgram;
-						processinfo.CreateNoWindow = false;
-						processinfo.ErrorDialog = false;
-						processinfo.UseShellExecute = true;
-						processinfo.WindowStyle = ProcessWindowStyle.Normal;
-						processinfo.WorkingDirectory = Path.GetDirectoryName(processinfo.FileName);
-
+						ProcessStartInfo processinfo = CreateTestProcessStartInfo(testprogram, args, gamefolder);
 						General.WriteLogLine("Running test program: " + processinfo.FileName);
+						General.WriteLogLine("Working directory: " + processinfo.WorkingDirectory);
 						General.WriteLogLine("Program parameters:  " + processinfo.Arguments);
 						General.MainWindow.DisplayStatus(StatusType.Info, "Launching " + processinfo.FileName + "...");
 
 						try
 						{
 							Process process = Process.Start(processinfo);
-							process.EnableRaisingEvents = true;
-							process.Exited += ProcessOnExited;
 							processes.Add(process, tempwad);
+							process.Exited += ProcessOnExited;
+							process.EnableRaisingEvents = true;
 							Cursor.Current = oldcursor;
 						}
 						catch (Exception e)
@@ -396,7 +395,7 @@ namespace CodeImp.DoomBuilder
 
 							if (e is System.ComponentModel.Win32Exception w32e)
 							{
-								additionaltext = string.Format(additionalexceptiontext.TryGetValue(w32e.NativeErrorCode, out var tmp) ? ("\n\n" + tmp) : string.Empty, General.Map.ConfigSettings.TestProgram);
+								additionaltext = string.Format(additionalexceptiontext.TryGetValue(w32e.NativeErrorCode, out var tmp) ? ("\n\n" + tmp) : string.Empty, testprogram);
 							}
 
 							General.ShowErrorMessage("Unable to start the test program, " + e.GetType().Name + ": " + e.Message + additionaltext, MessageBoxButtons.OK);
@@ -411,6 +410,43 @@ namespace CodeImp.DoomBuilder
 			}
 			General.Plugins.OnMapSaveEnd(SavePurpose.Testing);
 			General.Editing.Mode.OnMapTestEnd(testfromcurrentposition);
+		}
+
+		private static string GetTestLaunchError(string testprogram, string gamefolder)
+		{
+			if(string.IsNullOrEmpty(testprogram)) return "Choose a test program for the current game configuration.";
+			if(!File.Exists(testprogram)) return "The test program could not be found.";
+			if(string.IsNullOrEmpty(gamefolder)) return null;
+			if(!string.Equals(Path.GetExtension(testprogram), ".exe", StringComparison.OrdinalIgnoreCase))
+				return "Choose an SRB2 executable (.exe) to use with a separate game folder.";
+			if(!Directory.Exists(gamefolder)) return "The selected SRB2 game folder could not be found.";
+
+			foreach(string filename in new[] { "srb2.pk3", "zones.pk3", "characters.pk3", "config.cfg" })
+			{
+				if(!File.Exists(Path.Combine(gamefolder, filename)))
+					return "The selected SRB2 game folder is missing " + filename + ". Choose the folder you normally play from.";
+			}
+
+			return null;
+		}
+
+		private static ProcessStartInfo CreateTestProcessStartInfo(string testprogram, string arguments, string gamefolder)
+		{
+			var processinfo = new ProcessStartInfo(testprogram, arguments)
+			{
+				WorkingDirectory = Path.GetDirectoryName(testprogram),
+				UseShellExecute = true
+			};
+
+			if(gamefolder.Length > 0)
+			{
+				processinfo.FileName = Path.GetFullPath(testprogram);
+				processinfo.WorkingDirectory = Path.GetFullPath(gamefolder);
+				processinfo.UseShellExecute = false;
+				processinfo.EnvironmentVariables["SRB2WADDIR"] = processinfo.WorkingDirectory;
+			}
+
+			return processinfo;
 		}
 
 		private static bool ValidateSRB2VertexSlopesBeforeTest()

@@ -19,6 +19,7 @@
 using System;
 using System.Windows.Forms;
 using System.IO;
+using System.Linq;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Config;
 using System.Collections.Generic;
@@ -71,6 +72,7 @@ namespace CodeImp.DoomBuilder.Windows
 					checkingloader.Visible = false;
                 }
 				_ischeckingrequiredarchives = value;
+				findsrb2.Enabled = !value;
             }
         }
 
@@ -116,6 +118,12 @@ namespace CodeImp.DoomBuilder.Windows
 			notfortesting.Checked = res.notfortesting;
 
             this.startPath = startPath;
+		}
+
+		protected override void OnLoad(EventArgs e)
+		{
+			findsrb2.Visible = GameConfiguration?.AutoLoadsSRB2Resources == true;
+			base.OnLoad(e);
 		}
 
         protected override void OnClosing(CancelEventArgs e)
@@ -276,37 +284,31 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
-		private List<string> RunCheckRequiredArchives()
+		private async void StartRequiredArchivesCheck(bool excludeFromTesting = false)
         {
-			CancellationTokenSource dummySource = new CancellationTokenSource();
-			List<string> output = CheckRequiredArchives(GameConfiguration, ToDataLocation(), dummySource.Token);
-			dummySource.Dispose();
-			return output;
-        }
-
-		private async void StartRequiredArchivesCheck()
-        {
+			DataLocation location = ToDataLocation();
 			IsCheckingRequiredArchives = true;
 
 			try
 			{
-				requiredarchives = await Task.Run(() => RunCheckRequiredArchives());
+				requiredarchives = await Task.Run(() => CheckRequiredArchives(GameConfiguration, location, CancellationToken.None));
 			}
 			catch
             {
 				requiredarchives = new List<string>();
             }
 
-			ApplyDefaultRequiredArchivesSetting();
+			ApplyDefaultRequiredArchivesSetting(excludeFromTesting);
 
 			IsCheckingRequiredArchives = false;
         }
 
-		private void ApplyDefaultRequiredArchivesSetting()
+		private void ApplyDefaultRequiredArchivesSetting(bool excludeFromTesting)
         {
 			dir_textures.Checked = false;
 			dir_flats.Checked = false;
-			notfortesting.Checked = false;
+			notfortesting.Checked = excludeFromTesting;
+			if(GameConfiguration == null) return;
 			foreach (var arc in GameConfiguration.RequiredArchives)
             {
 				if (requiredarchives.Contains(arc.ID) && arc.ExcludeFromTesting)
@@ -452,6 +454,38 @@ namespace CodeImp.DoomBuilder.Windows
 				pk3location.Text = pk3filedialog.FileName;
 				StartRequiredArchivesCheck();
 			}
+		}
+
+		private void findsrb2_Click(object sender, EventArgs e)
+		{
+			ConfigurationInfo info = General.Configs.FirstOrDefault(config => config.Name == GameConfiguration.Name);
+			string path = SRB2ResourceLocator.IsBaseArchive(pk3location.Text) ? pk3location.Text :
+				SRB2ResourceLocator.Find(info?.TestGameFolder, info?.TestProgram, startPath);
+			if(path == null)
+			{
+				using(var browse = new OpenFileDialog
+				{
+					Title = "Locate srb2.pk3",
+					Filter = "SRB2 base archive (srb2.pk3)|srb2.pk3",
+					FileName = SRB2ResourceLocator.ArchiveName,
+					InitialDirectory = Directory.Exists(startPath) ? startPath : string.Empty,
+					CheckFileExists = true
+				})
+				{
+					if(browse.ShowDialog(this) != DialogResult.OK) return;
+					path = browse.FileName;
+				}
+				if(!SRB2ResourceLocator.IsBaseArchive(path))
+				{
+					ThemedMessageBox.Show(this, "Choose a valid srb2.pk3 from your SRB2 installation.", Text,
+						MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					return;
+				}
+			}
+
+			pk3location.Text = path;
+			notfortesting.Checked = true;
+			StartRequiredArchivesCheck(excludeFromTesting: true);
 		}
 
 		private void pk3_link_Click(object sender, LinkLabelLinkClickedEventArgs e)

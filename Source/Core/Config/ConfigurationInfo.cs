@@ -23,6 +23,7 @@ using System.Globalization;
 using CodeImp.DoomBuilder.IO;
 using CodeImp.DoomBuilder.Data;
 using System.IO;
+using System.Linq;
 using CodeImp.DoomBuilder.Editing;
 using System.Collections.Specialized;
 using CodeImp.DoomBuilder.GZBuilder.Data;
@@ -86,6 +87,7 @@ namespace CodeImp.DoomBuilder.Config
 
 		public string TestProgramName { get { return testEngines[currentEngineIndex].TestProgramName; } internal set { testEngines[currentEngineIndex].TestProgramName = value; } }
 		public string TestProgram { get { return testEngines[currentEngineIndex].TestProgram; } internal set { testEngines[currentEngineIndex].TestProgram = value; } }
+		public string TestGameFolder { get { return testEngines[currentEngineIndex].TestGameFolder; } internal set { testEngines[currentEngineIndex].TestGameFolder = value; } }
 		public string TestParameters { get { return testEngines[currentEngineIndex].TestParameters; } internal set { testEngines[currentEngineIndex].TestParameters = value; } }
 		public bool TestShortPaths { get { return testEngines[currentEngineIndex].TestShortPaths; } internal set { testEngines[currentEngineIndex].TestShortPaths = value; } }
 		public bool TestLinuxPaths { get { return testEngines[currentEngineIndex].TestLinuxPaths; } internal set { testEngines[currentEngineIndex].TestLinuxPaths = value; } }
@@ -93,6 +95,7 @@ namespace CodeImp.DoomBuilder.Config
 		public string TestAdditionalParameters { get { return testEngines[currentEngineIndex].AdditionalParameters; } internal set { testEngines[currentEngineIndex].AdditionalParameters = value; } }
 		public bool CustomParameters { get { return testEngines[currentEngineIndex].CustomParameters; } internal set { testEngines[currentEngineIndex].CustomParameters = value; } }
 		public List<EngineInfo> TestEngines { get { return testEngines; } internal set { testEngines = value; } }
+		internal EngineInfo ActiveTestEngine { get { return testEngines[currentEngineIndex]; } }
 		public int CurrentEngineIndex { get { return currentEngineIndex; } internal set { currentEngineIndex = value; } }
 		public LinedefColorPreset[] LinedefColorPresets { get { return linedefColorPresets; } internal set { linedefColorPresets = value; } }
 
@@ -147,6 +150,9 @@ namespace CodeImp.DoomBuilder.Config
 					string path = "configurations." + settingskey + ".engines." + de.Key;
 					EngineInfo info = new EngineInfo();
 					info.TestProgram = General.Settings.ReadSetting(path + ".testprogram", "");
+					info.TestGameFolder = General.Settings.ReadSetting(path + ".testgamefolder", "");
+					info.IncludeSharedResources = General.Settings.ReadSetting(path + ".includesharedresources", true);
+					info.Resources = new DataLocationList(General.Settings.Config, path + ".resources");
 					info.TestProgramName = General.Settings.ReadSetting(path + ".testprogramname", EngineInfo.DEFAULT_ENGINE_NAME);
 					info.TestParameters = General.Settings.ReadSetting(path + ".testparameters", "");
 					info.TestShortPaths = General.Settings.ReadSetting(path + ".testshortpaths", false);
@@ -234,15 +240,53 @@ namespace CodeImp.DoomBuilder.Config
 			return new DataLocationList(resources);
 		}
 
+		internal DataLocationList GetPresetResources(IEnumerable<DataLocation> mapResources = null)
+		{
+			EngineInfo preset = ActiveTestEngine;
+			DataLocationList result = preset.IncludeSharedResources
+				? DataLocationList.Combined(resources, preset.Resources)
+				: new DataLocationList(preset.Resources);
+
+			if(config.ReadSetting("autoloadsrb2resources", false))
+			{
+				if(mapResources != null && mapResources.Any(SRB2ResourceLocator.IsBaseResource))
+					result.RemoveAll(SRB2ResourceLocator.IsBaseResource);
+				else if(preset.IncludeSharedResources && preset.Resources.Any(SRB2ResourceLocator.IsBaseResource))
+					result.RemoveAll(resource => SRB2ResourceLocator.IsBaseResource(resource) && !preset.Resources.Contains(resource));
+			}
+
+			return result;
+		}
+
+		internal DataLocation? GetDetectedSRB2Resource(IEnumerable<DataLocation> mapResources = null)
+		{
+			if(!config.ReadSetting("autoloadsrb2resources", false)
+				|| (mapResources != null && mapResources.Any(SRB2ResourceLocator.IsBaseResource))
+				|| GetPresetResources().Any(SRB2ResourceLocator.IsBaseResource)) return null;
+
+			string path = SRB2ResourceLocator.Find(TestGameFolder, TestProgram);
+			if(path == null) return null;
+
+			return new DataLocation(DataLocation.RESOURCE_PK3, path, false, false, true, new List<string>());
+		}
+
+		internal DataLocationList GetMapResources(DataLocationList mapResources, bool includeDetected = true)
+		{
+			var result = DataLocationList.Combined(GetPresetResources(mapResources), mapResources);
+			DataLocation? detected = includeDetected ? GetDetectedSRB2Resource(mapResources) : null;
+			if(detected.HasValue) result.Insert(0, detected.Value);
+			return result;
+		}
+
 		public int CompareTo(ConfigurationInfo other)
 		{
 			return String.Compare(name, other.name, StringComparison.Ordinal);
 		}
 
-		internal void SaveSettings()
+		internal void SaveSettings(bool includeDefaults = false)
 		{
 			General.Settings.WriteSetting("configurations." + settingskey + ".enabled", enabled);
-			if(!changed) return;
+			if(!changed && !includeDefaults) return;
 			
 			General.Settings.WriteSetting("configurations." + settingskey + ".nodebuildersave", nodebuildersave);
 			General.Settings.WriteSetting("configurations." + settingskey + ".nodebuildertest", nodebuildertest);
@@ -292,6 +336,9 @@ namespace CodeImp.DoomBuilder.Config
 				IDictionary rlinfo = new ListDictionary();
 				rlinfo.Add("testprogramname", testEngines[i].TestProgramName);
 				rlinfo.Add("testprogram", testEngines[i].TestProgram);
+				rlinfo.Add("testgamefolder", testEngines[i].TestGameFolder);
+				rlinfo.Add("includesharedresources", testEngines[i].IncludeSharedResources);
+				rlinfo.Add("resources", testEngines[i].Resources.ToConfig());
 				rlinfo.Add("testparameters", testEngines[i].TestParameters);
 				rlinfo.Add("testshortpaths", testEngines[i].TestShortPaths);
 				rlinfo.Add("testlinuxpaths", testEngines[i].TestLinuxPaths);

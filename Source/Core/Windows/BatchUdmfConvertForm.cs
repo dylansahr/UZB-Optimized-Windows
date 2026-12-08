@@ -6,6 +6,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using CodeImp.DoomBuilder.Controls;
+using MessageBox = CodeImp.DoomBuilder.Windows.ThemedMessageBox;
 using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.IO;
@@ -67,13 +69,14 @@ namespace CodeImp.DoomBuilder.Windows
 			ButtonFor(toolbar, "SRB2 Executable...", (s, e) => ChooseGame());
 			layout.Controls.Add(toolbar, 0, 1);
 
-			maps = new ListView { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, FullRowSelect = true, ShowItemToolTips = true };
+			maps = new OptimizedListView { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, FullRowSelect = true, ShowItemToolTips = true };
 			maps.Columns.Add("Map", 90);
 			maps.Columns.Add("Source", 310);
 			maps.Columns.Add("Result", 325);
 			maps.ItemCheck += (s, e) =>
 			{
-				if(e.NewValue == CheckState.Checked && maps.Items[e.Index].Tag is BatchNodebuildMap map
+				if(conversion != null) e.NewValue = e.CurrentValue;
+				else if(e.NewValue == CheckState.Checked && maps.Items[e.Index].Tag is BatchNodebuildMap map
 					&& !SRB2UdmfConverter.CanConvert(map)) e.NewValue = CheckState.Unchecked;
 			};
 			maps.ItemChecked += (s, e) => { if(!discovering) UpdateButtons(); };
@@ -329,7 +332,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private void UpdateButtons()
 		{
 			bool busy = discovering || conversion != null;
-			toolbar.Enabled = maps.Enabled = close.Enabled = !busy;
+			toolbar.Enabled = close.Enabled = !busy;
 			clearlist.Enabled = !busy && maps.Items.Count > 0;
 			var selection = maps.CheckedItems.Cast<ListViewItem>().Select(item => (BatchNodebuildMap)item.Tag).ToArray();
 			int packages = selection.Count(map => map.ArchiveEntry != null);

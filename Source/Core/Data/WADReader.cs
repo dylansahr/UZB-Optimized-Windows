@@ -38,8 +38,9 @@ namespace CodeImp.DoomBuilder.Data
 
 		private const int TX_WORLDPANNING = 0x8000;
 
-		private static readonly Regex sprite6 = new Regex(@"(\S{4}[A-Za-z\[\]\\]{1}[0-8]{1})");
-		private static readonly Regex sprite8 = new Regex(@"(\S{4}[A-Za-z\[\]\\]{1}[0-8]{1}[A-Za-z\[\]\\]{1}[0-8]{1})");
+		private const string spriteFrameAndRotation = @"[A-Za-z0-9!@\[\]\\][0-9A-Ga-g]";
+		private static readonly Regex sprite6 = new Regex(@"^\S{4}" + spriteFrameAndRotation + "$");
+		private static readonly Regex sprite8 = new Regex(@"^\S{4}" + spriteFrameAndRotation + spriteFrameAndRotation + "$");
 
 		private static readonly Regex voxel = new Regex(@"^\S{4}(([A-Za-z][0-9]){0,2}|[A-Za-z]{0,1})$");
 

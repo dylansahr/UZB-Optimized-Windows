@@ -10,7 +10,7 @@ using System.Threading;
 
 namespace CodeImp.DoomBuilder.Windows
 {
-	public partial class ExceptionDialog : Form
+	public partial class ExceptionDialog : ThemedForm
 	{
 		private const string CRASH_DUMP_FILE = "UZBCrash.txt";
 

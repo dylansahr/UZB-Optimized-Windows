@@ -182,6 +182,12 @@ namespace CodeImp.DoomBuilder.Controls
 			UpdateInterface(true);
 		}
 		
+		internal void RefreshScriptColors()
+		{
+			foreach(TabPage page in tabs.TabPages)
+				if(page is ScriptDocumentTab tab) tab.Editor.RefreshScriptColors();
+		}
+
 		public void ApplySettings()
 		{
 			errorlist.Columns[0].Width = General.Settings.ReadSetting("scriptspanel.errorscolumn0width", errorlist.Columns[0].Width);

@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
@@ -176,7 +177,12 @@ namespace CodeImp.DoomBuilder.Controls
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            g.Clear(backTabColor);
+            bool dark = EditorAppearance.IsDark;
+            Color tabBackground = dark ? EditorAppearance.Surface : backTabColor;
+            Color tabBorder = dark ? EditorAppearance.Border : borderColor;
+            Color normalText = dark ? EditorAppearance.DarkText(textColor) : textColor;
+            Color selectedText = dark ? EditorAppearance.Text : selectedTextColor;
+            g.Clear(tabBackground);
 
             int highlightedtabindex = GetPointedTabIndex();
             for(var i = 0; i < TabCount; i++)
@@ -201,10 +207,13 @@ namespace CodeImp.DoomBuilder.Controls
                 if(i == SelectedIndex || i == highlightedtabindex)
                 {
                     var tabbgrect = new Rectangle(tabrect.X, tabrect.Y - 2, tabrect.Width, tabrect.Height + 2);
-                    using(var bgbrush = new SolidBrush(i == SelectedIndex ? activeColor : highlightColor))
+                    Color background = i == SelectedIndex
+                        ? (dark ? EditorAppearance.Selection : activeColor)
+                        : (dark ? EditorAppearance.Hover : highlightColor);
+                    using(var bgbrush = new SolidBrush(background))
                         g.FillRectangle(bgbrush, tabbgrect);
 
-                    using(var textbrush = new SolidBrush(selectedTextColor))
+                    using(var textbrush = new SolidBrush(selectedText))
                     {
                         g.DrawString(TabPages[i].Text, Font, textbrush, TextSize, centersringformat);
 
@@ -213,11 +222,11 @@ namespace CodeImp.DoomBuilder.Controls
                             var bgrect = GetCloseButtonRect(tabrect);
                             if(closebuttonmouseoverindex == i)
                             {
-                                using(var bgbrush = new SolidBrush(Color.FromArgb(96, selectedTextColor)))
+                                using(var bgbrush = new SolidBrush(Color.FromArgb(96, selectedText)))
                                     g.FillRectangle(bgbrush, bgrect);
                             }
 
-                            using(var closepen = new Pen(selectedTextColor, 1f))
+                            using(var closepen = new Pen(selectedText, 1f))
                             {
                                 const int offset = 4;
                                 int tlx = bgrect.X + offset;
@@ -233,7 +242,7 @@ namespace CodeImp.DoomBuilder.Controls
                 }
                 else
                 {
-                    using(var textbrush = new SolidBrush(textColor))
+                    using(var textbrush = new SolidBrush(normalText))
                     {
                         g.DrawString(TabPages[i].Text, Font, textbrush, TextSize, centersringformat);
                     }
@@ -245,10 +254,10 @@ namespace CodeImp.DoomBuilder.Controls
                 }
             }
 
-            using(var backtabbrush = new SolidBrush(backTabColor))
+            using(var backtabbrush = new SolidBrush(tabBackground))
                 g.FillRectangle(backtabbrush, new Rectangle(0, ItemSize.Height, Width, Height - ItemSize.Height));
 
-            using(var borderpen = new Pen(borderColor, 2))
+            using(var borderpen = new Pen(tabBorder, 2))
 				g.DrawRectangle(borderpen, new Rectangle(0, ItemSize.Height, Width, Height - ItemSize.Height));
 
 			using(var linepen = new Pen(activeColor, 2))

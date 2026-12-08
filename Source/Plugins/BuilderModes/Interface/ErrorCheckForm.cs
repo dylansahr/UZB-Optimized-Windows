@@ -93,40 +93,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			InitializeComponent();
 			
-			Type[] checkertypes = BuilderPlug.Me.FindClasses(typeof(ErrorChecker));
-			foreach(Type t in checkertypes)
+			foreach(var option in ErrorChecker.Options)
 			{
-				object[] attr = t.GetCustomAttributes(typeof(ErrorCheckerAttribute), true);
-				if(attr.Length > 0)
+				Type t = option.Key;
+				try
 				{
-					ErrorChecker checker;
-
-					try
-					{
-						checker = (ErrorChecker)Assembly.GetExecutingAssembly().CreateInstance(t.FullName, false, BindingFlags.Default, null, null, CultureInfo.CurrentCulture, new object[0]);
-					}
-					catch(TargetInvocationException ex)
-					{
-						Exception actual = ex.InnerException ?? ex;
-						General.ErrorLogger.Add(ErrorType.Error, "Failed to create class instance \"" + t.Name + "\"");
-						General.WriteLogLine(actual.GetType().Name + ": " + actual.Message);
-						continue;
-					}
-					catch(Exception ex)
-					{
-						General.ErrorLogger.Add(ErrorType.Error, "Failed to create class instance \"" + t.Name + "\"");
-						General.WriteLogLine(ex.GetType().Name + ": " + ex.Message);
-						continue;
-					}
-
+					var checker = (ErrorChecker)Activator.CreateInstance(t);
 					if(checker.SkipCheck) continue;
-					
-					ErrorCheckerAttribute checkerattr = (attr[0] as ErrorCheckerAttribute);
-
-					string checkclassname = t.Name.ToLowerInvariant();
-					CheckBox c = checks.Add(checkerattr.DisplayName, t);
-					c.Checked = General.Settings.ReadPluginSetting("errorchecks." + checkclassname, checkerattr.DefaultChecked);
 				}
+				catch(Exception ex)
+				{
+					Exception actual = ex.GetBaseException();
+					General.ErrorLogger.Add(ErrorType.Error, "Failed to create class instance \"" + t.Name + "\"");
+					General.WriteLogLine(actual.GetType().Name + ": " + actual.Message);
+					continue;
+				}
+				CheckBox c = checks.Add(option.Value.DisplayName, t);
+				c.Checked = ErrorChecker.IsEnabled(t);
+				c.CheckedChanged += (sender, e) => ErrorChecker.SetEnabled(t, c.Checked);
 			}
 			checks.Sort();
 
@@ -148,6 +132,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.MaximumSize = this.Size;
 			
 			base.Show(owner);
+		}
+
+		internal void ReloadCheckOptions()
+		{
+			foreach(CheckBox check in checks.Checkboxes)
+				check.Checked = ErrorChecker.IsEnabled((Type)check.Tag);
 		}
 		
 		#endregion
@@ -389,14 +379,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				blockmap.Dispose();
 				blockmap = null;
 				blockmapversion = -1;
-			}
-
-			foreach(CheckBox c in checks.Checkboxes)
-			{
-				Type t = c.Tag as Type;
-
-				if (t != null)
-					General.Settings.WritePluginSetting("errorchecks." + t.Name.ToLowerInvariant(), c.Checked);
 			}
 
 			this.Hide();

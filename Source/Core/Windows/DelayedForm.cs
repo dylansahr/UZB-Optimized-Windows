@@ -28,12 +28,13 @@ using Action = CodeImp.DoomBuilder.Actions.Action;
 
 namespace CodeImp.DoomBuilder.Windows
 {
-	public class DelayedForm : Form
+	public class DelayedForm : ThemedForm
 	{
 		protected readonly string configname;
 
-		private Size windowsize = Size.Empty;
-		private Point windowlocation = Point.Empty;
+		protected override bool PaintBeforeShowing => !(this is MainForm) &&
+			TopLevel && (base.PaintBeforeShowing || Opacity < 1.0);
+		protected override double OpacityAfterPaint => 1.0;
 		
 		protected DelayedForm()
 		{
@@ -58,18 +59,13 @@ namespace CodeImp.DoomBuilder.Windows
 			
 			this.SuspendLayout();
 
-			if(this.MaximizeBox)
-			{
-				this.WindowState = (FormWindowState)General.Settings.ReadSetting("windows." + configname + ".windowstate", (int)FormWindowState.Normal);
-			}
-
 			if(this.FormBorderStyle == FormBorderStyle.Sizable || this.FormBorderStyle == FormBorderStyle.SizableToolWindow)
 			{
 				this.Size = new Size(General.Settings.ReadSetting("windows." + configname + ".sizewidth", this.Size.Width),
 									 General.Settings.ReadSetting("windows." + configname + ".sizeheight", this.Size.Height));
 			}
 
-			Point validlocation = Point.Empty;
+			Point? validlocation = null;
 			Point location = new Point(General.Settings.ReadSetting("windows." + configname + ".positionx", int.MaxValue),
 									   General.Settings.ReadSetting("windows." + configname + ".positiony", int.MaxValue));
 
@@ -80,23 +76,27 @@ namespace CodeImp.DoomBuilder.Windows
 				if(SystemInformation.VirtualScreen.IntersectsWith(bounds)) validlocation = location;
 			}
 
-			if(validlocation == Point.Empty && !(this is MainForm))
+			if(!validlocation.HasValue && !(this is MainForm))
 			{
 				validlocation = new Point(General.MainWindow.Location.X + General.MainWindow.Width / 2 - this.Width / 2,
 										  General.MainWindow.Location.Y + General.MainWindow.Height / 2 - this.Height / 2);
 			}
 
-			if(validlocation == Point.Empty)
+			if(!validlocation.HasValue)
 			{
 				this.StartPosition = FormStartPosition.CenterParent;
 			}
 			else
 			{
 				this.StartPosition = FormStartPosition.Manual;
-				this.Location = validlocation;
+				this.Location = validlocation.Value;
 			}
 
-			if(this.Opacity < 1.0) this.Opacity = 1.0;
+			if(this.MaximizeBox)
+			{
+				int state = General.Settings.ReadSetting("windows." + configname + ".windowstate", (int)FormWindowState.Normal);
+				this.WindowState = state == (int)FormWindowState.Maximized ? FormWindowState.Maximized : FormWindowState.Normal;
+			}
 
 			this.ResumeLayout();
 		}
@@ -106,46 +106,29 @@ namespace CodeImp.DoomBuilder.Windows
 			if(e.Cancel) return;
 			
 			base.OnClosing(e);
-
-			if(this.MaximizeBox)
-			{
-				int windowstate;
-				if(this.WindowState != FormWindowState.Minimized)
-					windowstate = (int)this.WindowState;
-				else
-					windowstate = (int)FormWindowState.Normal;
-
-				General.Settings.WriteSetting("windows." + configname + ".windowstate", windowstate);
-			}
-
-			if(this.FormBorderStyle == FormBorderStyle.Sizable || this.FormBorderStyle == FormBorderStyle.SizableToolWindow)
-			{
-				Size size = ((windowsize.IsEmpty && this.WindowState == FormWindowState.Normal) ? this.Size : windowsize);
-				if(!size.IsEmpty)
-				{
-					General.Settings.WriteSetting("windows." + configname + ".sizewidth", size.Width);
-					General.Settings.WriteSetting("windows." + configname + ".sizeheight", size.Height);
-				}
-			}
-
-			Point location = ((windowlocation.IsEmpty && this.WindowState == FormWindowState.Normal) ? this.Location : windowlocation);
-			if(!location.IsEmpty)
-			{
-				General.Settings.WriteSetting("windows." + configname + ".positionx", location.X);
-				General.Settings.WriteSetting("windows." + configname + ".positiony", location.Y);
-			}
+			if(!e.Cancel) SaveWindowPlacement();
 		}
 
-		protected override void OnResizeEnd(EventArgs e)
+		internal void SaveWindowPlacement()
 		{
-			if(this.WindowState == FormWindowState.Normal)
+			string setting = "windows." + configname;
+			if(this.MaximizeBox)
 			{
-				if(this.FormBorderStyle == FormBorderStyle.Sizable || this.FormBorderStyle == FormBorderStyle.SizableToolWindow)
-					windowsize = this.Size;
-				windowlocation = this.Location;
+				FormWindowState state = this.WindowState == FormWindowState.Maximized ? FormWindowState.Maximized : FormWindowState.Normal;
+				General.Settings.WriteSetting(setting + ".windowstate", (int)state);
 			}
 
-			base.OnResizeEnd(e);
+			Rectangle bounds = this.WindowState == FormWindowState.Normal ? this.Bounds : this.RestoreBounds;
+			if(bounds.Width <= 0 || bounds.Height <= 0) return;
+			
+			if(this.FormBorderStyle == FormBorderStyle.Sizable || this.FormBorderStyle == FormBorderStyle.SizableToolWindow)
+			{
+				General.Settings.WriteSetting(setting + ".sizewidth", bounds.Width);
+				General.Settings.WriteSetting(setting + ".sizeheight", bounds.Height);
+			}
+
+			General.Settings.WriteSetting(setting + ".positionx", bounds.X);
+			General.Settings.WriteSetting(setting + ".positiony", bounds.Y);
 		}
 
 		private void OnKeyUp(object sender, KeyEventArgs e)

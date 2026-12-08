@@ -90,6 +90,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.initialoptions = options;
 			datalocations.StartPath = filepathname;
 			datalocations.IsMapControl = true;
+			datalocations.OnContentChanged += UpdateDetectedResource;
 		}
 
 		private GameConfiguration GetGameConfiguration()
@@ -195,7 +196,7 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					if(info.Enabled && info.Resources.Count > 0 && MatchConfiguration(info.Configuration))
+					if(info.Enabled && info.GetPresetResources().Count > 0 && MatchConfiguration(info.Configuration))
 					{
 						index = config.Items.IndexOf(info);
 
@@ -209,7 +210,7 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					if(!info.Enabled && info.Resources.Count > 0 && MatchConfiguration(info.Configuration))
+					if(!info.Enabled && info.GetPresetResources().Count > 0 && MatchConfiguration(info.Configuration))
 					{
 						index = config.Items.IndexOf(info);
 
@@ -223,7 +224,7 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					if(info.Enabled && info.Resources.Count == 0 && MatchConfiguration(info.Configuration))
+					if(info.Enabled && info.GetPresetResources().Count == 0 && MatchConfiguration(info.Configuration))
 					{
 						index = config.Items.IndexOf(info);
 
@@ -237,7 +238,7 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				foreach(ConfigurationInfo info in General.Configs)
 				{
-					if(!info.Enabled && info.Resources.Count == 0 && MatchConfiguration(info.Configuration))
+					if(!info.Enabled && info.GetPresetResources().Count == 0 && MatchConfiguration(info.Configuration))
 					{
 						index = config.Items.IndexOf(info);
 
@@ -383,8 +384,19 @@ namespace CodeImp.DoomBuilder.Windows
 				scriptcompiler.SelectedIndex = -1;
 				scriptcompilerlabel.Enabled = false;
 			}
-			datalocations.FixedResourceLocationList(ci.Resources);
+			datalocations.FixedResourceLocationList(ci.GetPresetResources(datalocations.GetResources()));
+			UpdateDetectedResource();
 			longtexturenames.Checked = (longtexturenames.Enabled && options != null && options.UseLongTextureNames);
+		}
+
+		private void UpdateDetectedResource()
+		{
+			var info = config.SelectedItem as ConfigurationInfo;
+			if(info == null) return;
+
+			DataLocationList mapResources = datalocations.GetResources();
+			datalocations.UpdateFixedResourceLocationList(info.GetPresetResources(mapResources));
+			datalocations.SetDetectedSRB2Resource(info.GetDetectedSRB2Resource(mapResources));
 		}
 
 		private static List<string> FindMapNames(Configuration cfg, List<string> lumpnames)
@@ -462,7 +474,8 @@ namespace CodeImp.DoomBuilder.Windows
 			if(!configinfo.ValidateMapName(mapname.ToUpperInvariant()))
 				return RejectMapOptions("Selected map name conflicts with a lump name defined for current map format.\nPlease rename the map and try again.", mapslist, interactive);
 			
-			if((!mapsource.IsIWAD) && (locations.Count == 0) && (configinfo.Resources.Count == 0))
+			if(!mapsource.IsIWAD && locations.Count == 0 && configinfo.GetPresetResources().Count == 0
+				&& !configinfo.GetDetectedSRB2Resource().HasValue)
 			{
 				if(!interactive || MessageBox.Show(this, "You are about to load a map without selecting any resources. Textures, flats and " +
 										 "sprites may not be shown correctly or may not show up at all. Do you want to continue?", Application.ProductName,
@@ -510,11 +523,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.Close();
 		}
 
-		private void OpenMapOptionsForm_Shown(object sender, EventArgs e)
+		protected override void OnLoad(EventArgs e)
 		{
-			this.Update();
+			base.OnLoad(e);
 			PrepareSettings();
-			if(!IsDisposed && DialogResult != DialogResult.Cancel) this.Opacity = 1;
 		}
 
 		private void PrepareSettings()

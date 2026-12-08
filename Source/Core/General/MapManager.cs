@@ -370,7 +370,7 @@ namespace CodeImp.DoomBuilder
 
 			General.WriteLogLine("Loading data resources...");
 			data = new DataManager();
-			data.Load(configinfo.Resources, options.Resources);
+			data.Load(options.Resources);
 
 			options.ApplyGridSettings();
 			map.UpdateConfiguration();
@@ -507,7 +507,7 @@ namespace CodeImp.DoomBuilder
 			General.MainWindow.DisplayLoadingProgress("Loading textures and game resources...");
 			data = new DataManager(analysisOnly);
 			DataLocation maplocation = new DataLocation(DataLocation.RESOURCE_WAD, filepathname, options.StrictPatches, false, false, null);
-			data.Load(configinfo.Resources, options.Resources, maplocation);
+			data.Load(options.Resources, maplocation);
 			General.WriteLogLine("Map load timing: resources " + (maploadwatch.ElapsedMilliseconds - resourcesstart) + " ms");
 			long finalizestart = maploadwatch.ElapsedMilliseconds;
 			General.MainWindow.DisplayLoadingProgress("Finalizing map geometry and editor state...");
@@ -2421,11 +2421,11 @@ namespace CodeImp.DoomBuilder
 			if(!string.IsNullOrEmpty(filepathname)) 
 			{
 				DataLocation maplocation = new DataLocation(DataLocation.RESOURCE_WAD, filepathname, options.StrictPatches, false, false, null);
-				data.Load(configinfo.Resources, options.Resources, maplocation);
+				data.Load(options.Resources, maplocation);
 			}
 			else 
 			{
-				data.Load(configinfo.Resources, options.Resources);
+				data.Load(options.Resources);
 			}
 
 			map.UpdateConfiguration();

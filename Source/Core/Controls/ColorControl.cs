@@ -19,11 +19,14 @@
 using System;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Rendering;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
 namespace CodeImp.DoomBuilder.Controls
 {
+	internal sealed class ColorSwatch : Panel { }
+
 	public partial class ColorControl : UserControl
 	{
 		public event EventHandler ColorChanged;
@@ -40,7 +43,7 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			dialog.Color = panel.BackColor;
 			dialog.CustomColors = General.Settings.ColorDialogCustomColors;
-			if(dialog.ShowDialog(this.ParentForm) == DialogResult.OK)
+			if(ThemedColorDialog.Show(dialog, ParentForm) == DialogResult.OK)
 			{
 				panel.BackColor = dialog.Color;
 				General.Settings.ColorDialogCustomColors = dialog.CustomColors;

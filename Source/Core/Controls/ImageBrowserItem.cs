@@ -35,6 +35,7 @@ namespace CodeImp.DoomBuilder.Controls
         private static Pen selection, frame_used, frame_unused;
         private static StringBuilder size_builder;
         private static Font pixelSizeFont;
+        private static readonly Brush darkPreviewBackground = new SolidBrush(Windows.EditorAppearance.Field);
 
 		private static readonly Font messageBoxFont = SystemFonts.MessageBoxFont;
 		private static readonly int messageBoxFontHeight = messageBoxFont.Height;
@@ -86,10 +87,11 @@ namespace CodeImp.DoomBuilder.Controls
             {
                 size_builder = new StringBuilder(11);
             }
-            if (General.Settings.BlackBrowsers)
+            bool blackBackground = General.Settings.BlackBrowsers;
+            if (Windows.EditorAppearance.IsDark || blackBackground)
             {
-                bgcolor = Color.Black;
-                bgbrush = Brushes.Black;
+                bgcolor = blackBackground ? Color.Black : Windows.EditorAppearance.Field;
+                bgbrush = blackBackground ? Brushes.Black : darkPreviewBackground;
                 fgbrush_used = Brushes.Orange;
                 fgbrush_unused = Brushes.White;
 

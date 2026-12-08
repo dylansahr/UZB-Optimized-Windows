@@ -36,7 +36,6 @@ namespace CodeImp.DoomBuilder.Windows
 			System.Windows.Forms.Label executordelaylabel;
 			System.Windows.Forms.Label labelRepeatcntFront;
 			System.Windows.Forms.Label labelRepeatcntBack;
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LinedefEditFormSRB2));
 			this.labelrenderstyle = new System.Windows.Forms.Label();
 			this.labelLightFront = new System.Windows.Forms.Label();
 			this.cancel = new System.Windows.Forms.Button();
@@ -1247,10 +1246,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.fieldslist.TypeColumnVisible = true;
 			this.fieldslist.TypeColumnWidth = 100;
 			this.fieldslist.ValueColumnVisible = true;
-			this.imagelist.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imagelist.ImageStream")));
+			this.imagelist.ColorDepth = System.Windows.Forms.ColorDepth.Depth32Bit;
 			this.imagelist.TransparentColor = System.Drawing.Color.Transparent;
-			this.imagelist.Images.SetKeyName(0, "Check.png");
-			this.imagelist.Images.SetKeyName(1, "SearchClear.png");
+			this.imagelist.Images.Add("Check.png", global::CodeImp.DoomBuilder.Properties.Resources.Check);
+			this.imagelist.Images.Add("SearchClear.png", global::CodeImp.DoomBuilder.Properties.Resources.SearchClear);
 			this.AcceptButton = this.apply;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

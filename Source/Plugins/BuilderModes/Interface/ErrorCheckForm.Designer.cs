@@ -47,7 +47,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.resultinfo = new System.Windows.Forms.Label();
 			this.resultinfo.AutoSize = true;
 			this.fix1 = new System.Windows.Forms.Button();
-			this.progress = new System.Windows.Forms.ProgressBar();
+			this.progress = new CodeImp.DoomBuilder.Controls.ThemedProgressBar();
 			this.closebutton = new System.Windows.Forms.Button();
 			this.toggleall = new System.Windows.Forms.CheckBox();
 			this.resultcontextmenustrip.SuspendLayout();
@@ -244,7 +244,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private System.Windows.Forms.Button buttoncheck;
 		private System.Windows.Forms.ListBox results;
 		private System.Windows.Forms.Panel resultspanel;
-		private System.Windows.Forms.ProgressBar progress;
+		private CodeImp.DoomBuilder.Controls.ThemedProgressBar progress;
 		private System.Windows.Forms.Button fix3;
 		private System.Windows.Forms.Button fix2;
 		private System.Windows.Forms.Label resultinfo;

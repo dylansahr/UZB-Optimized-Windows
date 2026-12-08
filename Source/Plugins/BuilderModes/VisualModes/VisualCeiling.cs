@@ -65,7 +65,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			geometrytype = VisualGeometryType.CEILING;
 			partname = "ceiling";
-			performautoselection = mode.UseSelectionFromClassicMode && vs != null && vs.Sector.Selected && (General.Map.ViewMode == ViewMode.CeilingTextures || General.Map.ViewMode == ViewMode.Normal);
 			
 			GC.SuppressFinalize(this);
 		}

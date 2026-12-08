@@ -131,6 +131,9 @@ namespace CodeImp.DoomBuilder.Plugins
 		/// <summary>Runs this plugin's enabled checks on the saved map loaded by the batch worker.</summary>
 		public virtual int OnBatchMapCheck(Action<string, string> reportIssue, Action<string, string> reportFailure) { return 0; }
 
+		/// <summary>Shows the options for this plugin's batch map checks and returns whether it handled the request.</summary>
+		public virtual bool OnShowBatchMapCheckOptions(IWin32Window owner) { return false; }
+
 		/// <summary>
 		/// Occurs after a map is opened.
 		/// </summary>

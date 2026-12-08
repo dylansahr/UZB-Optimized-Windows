@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using CodeImp.DoomBuilder.Controls;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Properties;
 
@@ -18,12 +19,13 @@ namespace CodeImp.DoomBuilder.Windows
 		private readonly ListBox issues;
 		private readonly TextBox details;
 		private readonly Label status;
-		private readonly ProgressBar progress;
+		private readonly ThemedProgressBar progress;
 		private readonly Button add;
 		private readonly Button remove;
 		private readonly Button clearlist;
 		private readonly Button checkall;
 		private readonly Button uncheckall;
+		private readonly Button choosechecks;
 		private readonly Button start;
 		private readonly Button cancel;
 		private readonly Button close;
@@ -69,6 +71,7 @@ namespace CodeImp.DoomBuilder.Windows
 			clearlist = AddButton(toolbar, "Clear List", (s, e) => ClearList());
 			checkall = AddButton(toolbar, "Check all", (s, e) => CheckMaps(true));
 			uncheckall = AddButton(toolbar, "Uncheck all", (s, e) => CheckMaps(false));
+			choosechecks = AddButton(toolbar, "&Choose Checks...", (s, e) => ChooseChecks());
 
 			var split = new SplitContainer
 			{
@@ -77,7 +80,7 @@ namespace CodeImp.DoomBuilder.Windows
 			};
 			layout.Controls.Add(split, 0, 2);
 
-			maps = new ListView
+			maps = new OptimizedListView
 			{
 				Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true,
 				FullRowSelect = true, HideSelection = false, ShowItemToolTips = true
@@ -108,9 +111,9 @@ namespace CodeImp.DoomBuilder.Windows
 			results.Controls.Add(details, 0, 1);
 			split.Panel2.Controls.Add(results);
 
-			status = new Label { AutoSize = true, Text = ReadyStatus };
+			status = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Text = ReadyStatus };
 			layout.Controls.Add(status, 0, 3);
-			progress = new ProgressBar { Dock = DockStyle.Fill, Height = 17, Margin = new Padding(3, 4, 3, 4) };
+			progress = new ThemedProgressBar { Dock = DockStyle.Fill, Height = 17, Margin = new Padding(3, 4, 3, 4) };
 			layout.Controls.Add(progress, 0, 4);
 
 			var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
@@ -197,6 +200,16 @@ namespace CodeImp.DoomBuilder.Windows
 			finally { maps.EndUpdate(); }
 		}
 
+		private void ChooseChecks()
+		{
+			if(worker.IsBusy || discovering) return;
+			foreach(var plugin in General.Plugins.Plugins)
+				if(plugin.Plug.OnShowBatchMapCheckOptions(this)) return;
+
+			ThemedMessageBox.Show(this, "Map Analysis options are unavailable.", WindowTitle,
+				MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+
 		private void StartCheck()
 		{
 			if(worker.IsBusy || discovering || maps.CheckedItems.Count == 0) return;
@@ -212,11 +225,16 @@ namespace CodeImp.DoomBuilder.Windows
 				return;
 			}
 
-			foreach(ListViewItem item in runningitems)
+			maps.BeginUpdate();
+			try
 			{
-				item.SubItems[2].Tag = null;
-				item.SubItems[2].Text = "Waiting";
+				foreach(ListViewItem item in runningitems)
+				{
+					item.SubItems[2].Tag = null;
+					item.SubItems[2].Text = "Waiting";
+				}
 			}
+			finally { maps.EndUpdate(); }
 			progress.Maximum = runningitems.Count;
 			progress.Value = 0;
 			status.Text = "Starting Map Analysis...";
@@ -227,8 +245,21 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void WorkerProgressChanged(object sender, ProgressChangedEventArgs e)
 		{
-			ApplyReport(runningitems[e.ProgressPercentage], (BatchMapCheckReport)e.UserState);
-			progress.Value++;
+			var reports = (List<(int Index, BatchMapCheckReport Report)>)e.UserState;
+			bool selectedChanged = false;
+			maps.BeginUpdate();
+			try
+			{
+				foreach(var completed in reports)
+				{
+					ListViewItem item = runningitems[completed.Index];
+					ApplyReport(item, completed.Report);
+					selectedChanged |= item.Selected;
+				}
+			}
+			finally { maps.EndUpdate(); }
+			if(selectedChanged) ShowResults();
+			progress.Value += reports.Count;
 			if(!worker.CancellationPending)
 				status.Text = string.Format("Checked {0} of {1} maps.", progress.Value, progress.Maximum);
 		}
@@ -240,23 +271,31 @@ namespace CodeImp.DoomBuilder.Windows
 			int issuesfound = 0;
 			int flaggedmaps = 0;
 			int incomplete = 0;
-			foreach(ListViewItem item in runningitems)
+			bool selectedChanged = false;
+			maps.BeginUpdate();
+			try
 			{
-				var report = item.SubItems[2].Tag as BatchMapCheckReport;
-				if(report == null)
+				foreach(ListViewItem item in runningitems)
 				{
-					report = new BatchMapCheckReport
+					var report = item.SubItems[2].Tag as BatchMapCheckReport;
+					if(report == null)
 					{
-						Canceled = outcome.Canceled,
-						Error = outcome.Canceled ? null : outcome.Error ?? "The analysis process stopped."
-					};
-					ApplyReport(item, report);
+						report = new BatchMapCheckReport
+						{
+							Canceled = outcome.Canceled,
+							Error = outcome.Canceled ? null : outcome.Error ?? "The analysis process stopped."
+						};
+						ApplyReport(item, report);
+						selectedChanged |= item.Selected;
+					}
+					if(report.Complete) completed++;
+					else incomplete++;
+					if(report.Issues.Count != 0) flaggedmaps++;
+					issuesfound += report.Issues.Count;
 				}
-				if(report.Complete) completed++;
-				else incomplete++;
-				if(report.Issues.Count != 0) flaggedmaps++;
-				issuesfound += report.Issues.Count;
 			}
+			finally { maps.EndUpdate(); }
+			if(selectedChanged) ShowResults();
 			status.Text = string.Format("{0}{1} of {2} checked. {3} issues across {4} maps."
 				+ (incomplete > 0 ? " {5} incomplete." : ""),
 				outcome.Canceled ? "Canceled. " : "", completed, runningitems.Count, issuesfound, flaggedmaps, incomplete);
@@ -264,11 +303,10 @@ namespace CodeImp.DoomBuilder.Windows
 			UpdateButtons();
 		}
 
-		private void ApplyReport(ListViewItem item, BatchMapCheckReport report)
+		private static void ApplyReport(ListViewItem item, BatchMapCheckReport report)
 		{
 			item.SubItems[2].Tag = report;
 			item.SubItems[2].Text = report.Status;
-			if(item.Selected) ShowResults();
 		}
 
 		private void ShowResults()
@@ -321,6 +359,7 @@ namespace CodeImp.DoomBuilder.Windows
 			remove.Enabled = idle && maps.SelectedItems.Count > 0;
 			clearlist.Enabled = idle && maps.Items.Count > 0;
 			checkall.Enabled = uncheckall.Enabled = idle && maps.Items.Count > 0;
+			choosechecks.Enabled = idle;
 			start.Enabled = idle && maps.CheckedItems.Count > 0;
 			cancel.Enabled = worker.IsBusy && !worker.CancellationPending;
 			close.Enabled = idle;

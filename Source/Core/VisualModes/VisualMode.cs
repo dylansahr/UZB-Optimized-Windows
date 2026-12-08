@@ -393,7 +393,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		public override bool OnUndoBegin()
 		{
 			renderer.SetCrosshairBusy(true);
-			General.Interface.RedrawDisplay();
 			return base.OnUndoBegin();
 		}
 
@@ -407,7 +406,6 @@ namespace CodeImp.DoomBuilder.VisualModes
 		public override bool OnRedoBegin()
 		{
 			renderer.SetCrosshairBusy(true);
-			General.Interface.RedrawDisplay();
 			return base.OnRedoBegin();
 		}
 
@@ -946,6 +944,8 @@ namespace CodeImp.DoomBuilder.VisualModes
 			}
 		}
 
+		protected virtual void PrepareVisibleSectorGeometry(VisualSector sector) { }
+
 		private void ProcessSidedefCulling(Sidedef sd)
 		{
 			if (sd.LastProcessed == lastProcessed)
@@ -963,6 +963,7 @@ namespace CodeImp.DoomBuilder.VisualModes
                 if (sd.Sector.LastProcessed != lastProcessed)
                 {
                     sd.Sector.LastProcessed = lastProcessed;
+                    PrepareVisibleSectorGeometry(vs);
                     visiblesectors.Add(vs);
                     visiblegeometry.AddRange(vs.FixedGeometry);
                 }
@@ -1621,6 +1622,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 						if(sd.Sector.LastProcessed != lastProcessed)
 						{
 							sd.Sector.LastProcessed = lastProcessed;
+							PrepareVisibleSectorGeometry(vs);
 							skyboxvisiblegeometry.AddRange(vs.FixedGeometry);
 						}
 

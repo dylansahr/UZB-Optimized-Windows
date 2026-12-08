@@ -82,7 +82,7 @@ namespace CodeImp.DoomBuilder.Windows
 		}
 	}
 
-	internal sealed class RecentFoldersForm : Form
+	internal sealed class RecentFoldersForm : ThemedForm
 	{
 		private readonly RecentFolderHistory history;
 		private readonly ListView folders;
@@ -114,6 +114,7 @@ namespace CodeImp.DoomBuilder.Windows
 			ShowInTaskbar = false;
 			MinimizeBox = false;
 			MaximizeBox = false;
+			SuppressWindowTransitions = true;
 			this.history = history;
 			this.initialFolder = initialFolder;
 			this.browseTitle = browseTitle;
@@ -131,7 +132,7 @@ namespace CodeImp.DoomBuilder.Windows
 			var icons = new ImageList { ColorDepth = ColorDepth.Depth32Bit };
 			icons.Images.Add(Properties.Resources.Folder);
 			Disposed += (s, e) => icons.Dispose();
-			folders = new ListView
+			folders = new OptimizedListView
 			{
 				AccessibleName = "Recent Folders",
 				Dock = DockStyle.Fill,
@@ -222,7 +223,7 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private async void AcceptFolder(string folder)
 		{
-			if(folder == null) return;
+			if(folder == null || scanning != null) return;
 			if(!Directory.Exists(folder))
 			{
 				MessageBox.Show(this, "This folder is unavailable. Choose another folder.",
@@ -305,7 +306,8 @@ namespace CodeImp.DoomBuilder.Windows
 		private void UpdateButtons()
 		{
 			bool idle = scanning == null;
-			folders.Enabled = historyButtons.Enabled = idle;
+			// Windows paints the disabled list background in the light theme. Only lock the actions.
+			historyButtons.Enabled = idle;
 			forget.Enabled = select.Enabled = idle && HighlightedFolder != null;
 			clear.Enabled = idle && history.Folders.Count > 0;
 		}

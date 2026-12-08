@@ -30,6 +30,7 @@ using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Plugins;
 using CodeImp.DoomBuilder.Rendering;
 using CodeImp.DoomBuilder.Types;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
@@ -44,6 +45,8 @@ namespace CodeImp.DoomBuilder.Config
 		#region ================== Variables
 
 		private Configuration cfg;
+		internal InterfaceTheme Theme { get; set; }
+		internal bool ScriptColorsFollowTheme { get; set; }
 		
 		private bool blackbrowsers;
 		private int visualfov;
@@ -138,6 +141,7 @@ namespace CodeImp.DoomBuilder.Config
 		private string lastUsedMapFolder;
 		private bool gzMarkExtraFloors;
 		private bool enhancedrenderingeffects = true;
+		private bool showsrb2invisiblefofpreviews = true;
 		private int srb2invisiblefofalpha = 64;
 		private int maxRecentFiles;
 		private bool autoClearSideTextures;
@@ -278,6 +282,7 @@ namespace CodeImp.DoomBuilder.Config
 		public string LastUsedMapFolder { get { return lastUsedMapFolder; } internal set { lastUsedMapFolder = value; } }
 		public bool GZMarkExtraFloors { get { return gzMarkExtraFloors; } internal set { gzMarkExtraFloors = value; } }
 		public bool EnhancedRenderingEffects { get { return enhancedrenderingeffects; } set { enhancedrenderingeffects = value; } }
+		public bool ShowSRB2InvisibleFOFPreviews { get { return showsrb2invisiblefofpreviews; } set { showsrb2invisiblefofpreviews = value; } }
 		public int SRB2InvisibleFOFAlpha { get { return srb2invisiblefofalpha; } set { srb2invisiblefofalpha = General.Clamp(value, 0, 255); } }
 		public int MaxRecentFiles { get { return maxRecentFiles; } internal set { maxRecentFiles = General.Clamp(value, 8, 25); } }
 		public bool AutoClearSidedefTextures { get { return autoClearSideTextures; } internal set { autoClearSideTextures = value; } }
@@ -334,6 +339,9 @@ namespace CodeImp.DoomBuilder.Config
 			if(Read(cfgfilepathname, defaultfilepathname, legacyfilepathname))
 			{
 				blackbrowsers = cfg.ReadSetting("blackbrowsers", true);
+				string theme = cfg.ReadSetting("interfacetheme", nameof(InterfaceTheme.System));
+				if(Enum.TryParse(theme, true, out InterfaceTheme selection) && Enum.IsDefined(typeof(InterfaceTheme), selection))
+					Theme = selection;
 				visualfov = cfg.ReadSetting("visualfov", 90);
 				visualmousesensx = cfg.ReadSetting("visualmousesensx", 40f);
 				visualmousesensy = cfg.ReadSetting("visualmousesensy", 40f);
@@ -359,6 +367,10 @@ namespace CodeImp.DoomBuilder.Config
 				showerrorswindow = cfg.ReadSetting("showerrorswindow", true);
 				animatevisualselection = cfg.ReadSetting("animatevisualselection", true);
 				previousversion = cfg.ReadSetting("currentversion", 0);
+				// Restore the default shortcut for unbound entries from Preview 178 through 194, which lacked the action.
+				const string invisiblefofshortcut = "shortcuts.builder_togglesrb2invisiblefof";
+				if(previousversion >= 1004262 && previousversion <= 1004278 && cfg.ReadSetting(invisiblefofshortcut, -1) == 0)
+					cfg.DeleteSetting(invisiblefofshortcut);
 				dockersposition = cfg.ReadSetting("dockersposition", 1);
 				collapsedockers = cfg.ReadSetting("collapsedockers", false);
 				dockerswidth = cfg.ReadSetting("dockerswidth", 300);
@@ -394,6 +406,7 @@ namespace CodeImp.DoomBuilder.Config
 				scriptfontname = cfg.ReadSetting("scriptfontname", "Courier New");
 				scriptfontsize = cfg.ReadSetting("scriptfontsize", 10);
 				scriptfontbold = cfg.ReadSetting("scriptfontbold", false);
+				ScriptColorsFollowTheme = cfg.ReadSetting("scriptcolorsfollowtheme", false);
 				scriptontop = cfg.ReadSetting("scriptontop", true);
 				scriptautoindent = cfg.ReadSetting("scriptautoindent", true);
 				scriptallmanstyle = cfg.ReadSetting("scriptallmanstyle", false);
@@ -438,6 +451,7 @@ namespace CodeImp.DoomBuilder.Config
 				alwaysShowVertices = cfg.ReadSetting("alwaysshowvertices", true);
 				flatShadeVertices = cfg.ReadSetting("flatshadevertices", false);
 
+				showsrb2invisiblefofpreviews = cfg.ReadSetting("showsrb2invisiblefofpreviews", true);
 				srb2invisiblefofalpha = General.Clamp(cfg.ReadSetting("srb2invisiblefofalpha", 64), 0, 255);
 				srb2rendernights = cfg.ReadSetting("srb2rendernights", true);
 				srb2renderpolyobjects = cfg.ReadSetting("srb2renderpolyobjects", true);
@@ -480,9 +494,17 @@ namespace CodeImp.DoomBuilder.Config
 
 		internal void Save(string filepathname)
 		{
+			WriteSettings();
+			General.WriteLogLine("Saving program configuration to \"" + filepathname + "\"...");
+			cfg.SaveConfiguration(filepathname);
+		}
+
+		internal void WriteSettings()
+		{
 			Version v = General.ThisAssembly.GetName().Version;
 			
 			cfg.WriteSetting("blackbrowsers", blackbrowsers);
+			cfg.WriteSetting("interfacetheme", Theme.ToString());
 			cfg.WriteSetting("visualfov", visualfov);
 			cfg.WriteSetting("visualmousesensx", visualmousesensx);
 			cfg.WriteSetting("visualmousesensy", visualmousesensy);
@@ -540,6 +562,7 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("scriptfontname", scriptfontname);
 			cfg.WriteSetting("scriptfontsize", scriptfontsize);
 			cfg.WriteSetting("scriptfontbold", scriptfontbold);
+			cfg.WriteSetting("scriptcolorsfollowtheme", ScriptColorsFollowTheme);
 			cfg.WriteSetting("scriptontop", scriptontop);
 			cfg.WriteSetting("scriptusetabs", scriptusetabs);
 			cfg.WriteSetting("scripttabwidth", scripttabwidth);
@@ -586,6 +609,7 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("alwaysshowvertices", alwaysShowVertices);
 			cfg.WriteSetting("flatshadevertices", flatShadeVertices);
 
+			cfg.WriteSetting("showsrb2invisiblefofpreviews", showsrb2invisiblefofpreviews);
 			cfg.WriteSetting("srb2invisiblefofalpha", srb2invisiblefofalpha);
 			cfg.WriteSetting("srb2rendernights", srb2rendernights);
 			cfg.WriteSetting("srb2renderzoomtubes", srb2renderzoomtubes);
@@ -604,9 +628,6 @@ namespace CodeImp.DoomBuilder.Config
 			cfg.WriteSetting("autosave", autosave);
 			cfg.WriteSetting("autosavecount", autosavecount);
 			cfg.WriteSetting("autosaveinterval", autosaveinterval);
-
-			General.WriteLogLine("Saving program configuration to \"" + filepathname + "\"...");
-			cfg.SaveConfiguration(filepathname);
 		}
 		
 		private bool Read(string cfgfilepathname, string defaultfilepathname, string legacyfilepathname)

@@ -20,6 +20,7 @@ using System;
 using System.Globalization;
 using System.Windows.Forms;
 using System.Drawing;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
@@ -54,14 +55,16 @@ namespace CodeImp.DoomBuilder.Types
 
 		public override void Browse(IWin32Window parent)
 		{
-			ColorDialog dialog = new ColorDialog();
-			dialog.AllowFullOpen = true;
-			dialog.AnyColor = true;
-			dialog.Color = Color.FromArgb((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
-			dialog.FullOpen = true;
-			if(dialog.ShowDialog(parent) == DialogResult.OK)
+			using(var dialog = new ColorDialog
 			{
-				value = dialog.Color.ToArgb() & 0x00FFFFFF;
+				AllowFullOpen = true,
+				AnyColor = true,
+				FullOpen = true,
+				Color = Color.FromArgb((value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff)
+			})
+			{
+				if(ThemedColorDialog.Show(dialog, parent) == DialogResult.OK)
+					value = dialog.Color.ToArgb() & 0x00ffffff;
 			}
 		}
 

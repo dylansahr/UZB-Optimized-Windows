@@ -41,6 +41,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
         internal PixelColor ColorSprites;
 		
 		private readonly Dictionary<Sector, bool> updatesectors;
+		private HashSet<Sector> foftexturetargets;
 		
 		private readonly SectorLevel floor;
 		private readonly SectorLevel floorbase;
@@ -70,6 +71,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public SectorLevel Ceiling { get { return ceiling; } }
 		public BaseVisualMode Mode { get { return mode; } }
 		public Dictionary<Sector, bool> UpdateAlso { get { return updatesectors; } }
+		internal IEnumerable<Sector> FofTextureTargets { get { return foftexturetargets; } }
 		
 		#endregion
 		
@@ -107,6 +109,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			Effect3DFloor e = new Effect3DFloor(this, sourcelinedef);
 			extrafloors.Add(e);
 			AddEffect(e);
+			SectorData source = mode.GetSectorData(sourcelinedef.Front.Sector);
+			if(source.foftexturetargets == null) source.foftexturetargets = new HashSet<Sector>();
+			source.foftexturetargets.Add(Sector);
 
 			foreach(Sidedef sd in this.Sector.Sidedefs)
 			{

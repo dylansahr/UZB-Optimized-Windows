@@ -71,6 +71,7 @@ namespace CodeImp.DoomBuilder.Controls
 		private readonly int deleteactionkey;
 		private readonly Dictionary<string, CancellationTokenSource> loadingrequiredarchives;
 		private readonly List<Warning> warnings;
+		private ListViewItem detectedSRB2Item;
 
 		#endregion
 
@@ -373,6 +374,29 @@ namespace CodeImp.DoomBuilder.Controls
 			return 6;
         }
 		
+		internal void SetDetectedSRB2Resource(DataLocation? resource)
+		{
+			if(detectedSRB2Item != null)
+			{
+				if(resource.HasValue && detectedSRB2Item.ListView == resourceitems
+					&& ((DataLocation)detectedSRB2Item.Tag).Equals(resource.Value)) return;
+
+				detectedSRB2Item.Remove();
+				detectedSRB2Item = null;
+			}
+
+			if(!resource.HasValue) return;
+
+			DataLocation detected = resource.Value;
+			detectedSRB2Item = new ListViewItem("Detected " + detected.location, GetIconIndex(detected.type, true))
+			{
+				Tag = detected,
+				ForeColor = SystemColors.GrayText,
+				ToolTipText = detected.location
+			};
+			resourceitems.Items.Insert(0, detectedSRB2Item);
+		}
+
 		public void FixedResourceLocationList(DataLocationList list)
 		{
 			resourceitems.BeginUpdate();
@@ -413,6 +437,26 @@ namespace CodeImp.DoomBuilder.Controls
 				UpdateWarnings();
 		}
 
+		internal void UpdateFixedResourceLocationList(DataLocationList list)
+		{
+			DataLocationList editable = GetResources();
+			list = new DataLocationList(list.FindAll(resource => !editable.Contains(resource)));
+
+			int index = 0;
+			foreach(ListViewItem item in resourceitems.Items)
+			{
+				if(item == detectedSRB2Item || item.ForeColor == SystemColors.WindowText) continue;
+				if(index >= list.Count || !list[index].Equals((DataLocation)item.Tag))
+				{
+					FixedResourceLocationList(list);
+					return;
+				}
+				index++;
+			}
+
+			if(index != list.Count) FixedResourceLocationList(list);
+		}
+
 		public void EditResourceLocationList(DataLocationList list)
 		{
 			resourceitems.BeginUpdate();
@@ -446,6 +490,9 @@ namespace CodeImp.DoomBuilder.Controls
 
 		private bool AddItem(DataLocation rl)
 		{
+			if(detectedSRB2Item != null && ((DataLocation)detectedSRB2Item.Tag).Equals(rl))
+				SetDetectedSRB2Resource(null);
+
 			foreach(ListViewItem item in resourceitems.Items)
 				if(((DataLocation)item.Tag).location == rl.location) return false;
 

@@ -73,7 +73,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private static HashSet<BaseVisualSector> updatelist;
 		private static HashSet<Sidedef> updatesides;
 		private static int updatestructuresignature;
-		private bool performautoselection;
 
 		protected int undoticket;
 		
@@ -96,7 +95,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			this.deltaz = new Vector3D(0.0f, 0.0f, 1.0f);
 			this.deltaxy = (sd.Line.End.Position - sd.Line.Start.Position) * sd.Line.LengthInv;
 			if(!sd.IsFront) this.deltaxy = -this.deltaxy;
-			this.performautoselection = (mode.UseSelectionFromClassicMode && sd.Line.Selected);
 		}
 		
 		#endregion
@@ -123,24 +121,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public override void PerformAutoSelection()
 		{
-			if(!performautoselection) return;
-			if(Triangles > 0)
-			{
-				dragstartanglexy = mode.PickingDir.GetAngleXY();
-				dragstartanglez = mode.PickingDir.GetAngleZ();
-				dragorigin = pickintersect;
+			if(selected || Triangles <= 0 || !mode.UseSelectionFromClassicMode || !Sidedef.Line.Selected) return;
 
-				Point texoffset = GetTextureOffset();
-				startoffsetx = texoffset.X;
-				startoffsety = texoffset.Y;
-				prevoffsetx = texoffset.X;
-				prevoffsety = texoffset.Y;
+			dragstartanglexy = mode.PickingDir.GetAngleXY();
+			dragstartanglez = mode.PickingDir.GetAngleZ();
+			dragorigin = pickintersect;
 
-				this.selected = true;
-				mode.AddSelectedObject(this);
-			}
+			Point texoffset = GetTextureOffset();
+			startoffsetx = texoffset.X;
+			startoffsety = texoffset.Y;
+			prevoffsetx = texoffset.X;
+			prevoffsety = texoffset.Y;
 
-			performautoselection = false;
+			selected = true;
+			mode.AddSelectedObject(this);
 		}
 
 		protected byte SetLinedefRenderstyle(bool solidasmask)
@@ -909,9 +903,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			mode.CreateUndo("Delete texture");
 			mode.SetActionResult("Deleted a texture.");
 			SetTexture("-");
-
-			SectorData sd = mode.GetSectorDataEx(Sector.Sector);
-			if(sd != null) sd.Reset(true);
 		}
 		
 		public virtual void OnProcess(long deltatime)
@@ -1414,6 +1405,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						lowerPeggingHint = "Use the Lower Unpegged shortcut while aiming at an individual FOF side.";
 				}
 				updatestructuresignature = GetLinedefStructureSignature(linedefs);
+				long editVersion = General.Map.ChangeVersion;
 
 				bool selectfront = target == null || target.IsFront;
 
@@ -1428,19 +1420,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				{
 					mode.StopRealtimeInterfaceUpdate(SelectionType.Linedefs);
 					General.Interface.OnEditFormValuesChanged -= Interface_OnEditFormValuesChanged;
+					mode.ClearFOFRenderPreview();
 				}
 
 				try
 				{
-					bool structurechanged = (GetLinedefStructureSignature(linedefs) != updatestructuresignature);
-					if(result == DialogResult.OK && structurechanged)
+					if(result != DialogResult.OK && editVersion == General.Map.ChangeVersion) return;
+					if(result == DialogResult.OK && GetLinedefStructureSignature(linedefs) != updatestructuresignature)
 					{
 						mode.RebuildElementData();
 						foreach(BaseVisualSector vs in updatelist) vs.UpdateSectorGeometry(false);
 					}
 					else
 					{
-						mode.UpdateAlignedSidedefs(updatesides, true);
+						mode.UpdateAlignedSidedefs(updatesides, true, false);
 					}
 				}
 				finally
@@ -1455,11 +1448,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		private void Interface_OnEditFormValuesChanged(object sender, EventArgs e)
 		{
-			if(updatesides == null) return;
+			if(updatesides == null || e is FOFRenderPreviewEventArgs) return;
 			ILinedefEditForm linedefform = sender as ILinedefEditForm;
-			if(linedefform != null && linedefform.InvisibleFOFPreviewAlphaChanged) return;
+			if(linedefform != null && (linedefform.InvisibleFOFPreviewAlphaChanged
+				|| (sender is Form form && form.DialogResult == DialogResult.OK))) return;
 			mode.UpdateAlignedSidedefsRealtime(updatesides);
-			mode.ShowTargetInfo();
 		}
 
 		private static int GetLinedefStructureSignature(IEnumerable<Linedef> linedefs)
@@ -1476,6 +1469,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					linehash = linehash * 31 + line.Activate;
 					linehash = linehash * 31 + (line.Front != null ? line.Front.Index : -1);
 					linehash = linehash * 31 + (line.Back != null ? line.Back.Index : -1);
+					linehash = linehash * 31 + (line.Front?.Sector?.Index ?? -1);
+					linehash = linehash * 31 + (line.Back?.Sector?.Index ?? -1);
 
 					foreach(int arg in line.Args) linehash = linehash * 31 + arg;
 					foreach(int tag in line.Tags) linehash = linehash * 31 + tag;

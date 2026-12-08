@@ -22,6 +22,7 @@ using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
@@ -77,7 +78,6 @@ namespace CodeImp.DoomBuilder.Controls
 		private void DrawTab(Graphics graphics, int index)
 		{
 			Rectangle bounds = this.GetTabRect(index);
-			VisualStyleRenderer renderer;
 			bool selected = (index == this.SelectedIndex);
 
 			switch(this.Alignment)
@@ -98,11 +98,6 @@ namespace CodeImp.DoomBuilder.Controls
 			if(selected)
 			{
 				bounds.Height += 2;
-				renderer = new VisualStyleRenderer(VisualStyleElement.Tab.TabItem.Pressed);
-			}
-			else
-			{
-				renderer = new VisualStyleRenderer(index == highlighttab ? VisualStyleElement.Tab.TabItem.Hot : VisualStyleElement.Tab.TabItem.Normal);
 			}
 
 			Bitmap drawimage = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppArgb);
@@ -117,8 +112,19 @@ namespace CodeImp.DoomBuilder.Controls
 					g.FillRectangle(SystemBrushes.Highlight, bgbounds);
 					g.DrawString(this.TabPages[index].Text, this.Font, SystemBrushes.ControlLightLight, new RectangleF(bgbounds.Location, bounds.Size), stringformat);
 				}
+				else if(EditorAppearance.IsDark)
+				{
+					Color background = selected ? EditorAppearance.Selection
+						: index == highlighttab ? EditorAppearance.Hover : EditorAppearance.Surface;
+					using(var brush = new SolidBrush(background))
+						g.FillRectangle(brush, bgbounds);
+					using(var brush = new SolidBrush(EditorAppearance.Text))
+						g.DrawString(this.TabPages[index].Text, this.Font, brush, new RectangleF(bgbounds.Location, bounds.Size), stringformat);
+				}
 				else
 				{
+					var renderer = new VisualStyleRenderer(selected ? VisualStyleElement.Tab.TabItem.Pressed
+						: index == highlighttab ? VisualStyleElement.Tab.TabItem.Hot : VisualStyleElement.Tab.TabItem.Normal);
 					renderer.DrawBackground(g, bgbounds);
 					g.DrawString(this.TabPages[index].Text, this.Font, SystemBrushes.ControlText, new RectangleF(bgbounds.Location, bounds.Size), stringformat);
 				}
@@ -161,6 +167,7 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			if(VisualStyleInformation.IsSupportedByOS && VisualStyleInformation.IsEnabledByUser)
 			{
+				if(EditorAppearance.IsDark) e.Graphics.Clear(EditorAppearance.Surface);
 				for(int i = 0; i < this.TabPages.Count; i++)
 				{
 					if(i == this.SelectedIndex) continue;

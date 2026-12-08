@@ -109,58 +109,40 @@ namespace CodeImp.DoomBuilder.Windows
 				tabs.TabPages.Remove(tabgeneralized);
 			}
 
-            actions.DrawMode = TreeViewDrawMode.OwnerDrawText;
-            actions.DrawNode += Actions_DrawNode;
+			actions.DrawMode = TreeViewDrawMode.OwnerDrawText;
+			actions.DrawNode += Actions_DrawNode;
 		}
 
-        private void Actions_DrawNode(object sender, DrawTreeNodeEventArgs e)
-        {
-            Rectangle nodeRect = Rectangle.FromLTRB(e.Bounds.Left + 1, e.Bounds.Top, e.Bounds.Right + 1, e.Bounds.Bottom);
-            Rectangle nodeTextRect = Rectangle.FromLTRB(nodeRect.Left, nodeRect.Top + 1, nodeRect.Right, nodeRect.Bottom);
-            string nodeText = e.Node.Text;
-            string[] parts = nodeText.Split(new char[] { '\t' }, 2);
+		private void Actions_DrawNode(object sender, DrawTreeNodeEventArgs e)
+		{
+			var tree = (TreeView)sender;
+			Font font = e.Node.NodeFont ?? tree.Font;
+			string[] parts = e.Node.Text.Split(new[] { '\t' }, 2);
+			bool hasActionNumber = parts.Length == 2;
+			int numberWidth = hasActionNumber
+				? (int)e.Graphics.MeasureString(new string('9', actionidmaxdigits) + " ", font).Width : 0;
+			int width = numberWidth + (int)e.Graphics.MeasureString(parts[parts.Length - 1], font).Width;
+			var bounds = new Rectangle(e.Bounds.Left + 1, e.Bounds.Top, width, e.Bounds.Height);
+			var textBounds = new Rectangle(bounds.Left, bounds.Top + 1, bounds.Width, bounds.Height - 1);
 
-            Font nodeFont = e.Node.NodeFont;
-            if (nodeFont == null) nodeFont = ((TreeView)sender).Font;
-
-            int wd = (int)e.Graphics.MeasureString(parts[parts.Length - 1], nodeFont).Width;
-            nodeRect.Width = wd;
-
-			string pad = " ".PadLeft(actionidmaxdigits+1, '9');
-            SizeF tagSize = e.Graphics.MeasureString(pad, nodeFont);
-            if (parts.Length == 2)
-                nodeRect.Width += (int)tagSize.Width;
-
-            Brush fgBrush = null;
-            if ((e.State & TreeNodeStates.Selected) != 0)
-            {
-                e.Graphics.FillRectangle(SystemBrushes.Highlight, nodeRect);
-                fgBrush = SystemBrushes.HighlightText;
-            }
-            else
-            {
-                e.Graphics.FillRectangle(SystemBrushes.Window, nodeRect);
-                fgBrush = SystemBrushes.WindowText;
-            }
-
-            StringFormat nodeStringFmt = new StringFormat
-                {
-                    FormatFlags = StringFormatFlags.NoWrap,
-                    Trimming = StringTrimming.None
-                };
-
-            if (parts.Length == 2)
-            {
-                e.Graphics.DrawString(parts[0], nodeFont, fgBrush, nodeTextRect, nodeStringFmt);
-                nodeTextRect.X += (int)tagSize.Width;
-                e.Graphics.DrawString(parts[1], nodeFont, fgBrush, nodeTextRect, nodeStringFmt);
-            }
-            else
-            {
-                e.Graphics.DrawString(parts[0], nodeFont, fgBrush, nodeTextRect, nodeStringFmt);
-            }
-
-        }
+			bool selected = (e.State & TreeNodeStates.Selected) != 0;
+			Color background = selected
+				? (EditorAppearance.IsDark ? EditorAppearance.Selection : SystemColors.Highlight) : tree.BackColor;
+			Color foreground = selected
+				? (EditorAppearance.IsDark ? EditorAppearance.Text : SystemColors.HighlightText) : tree.ForeColor;
+			using(var fill = new SolidBrush(background))
+			using(var text = new SolidBrush(foreground))
+			using(var format = new StringFormat { FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.None })
+			{
+				e.Graphics.FillRectangle(fill, bounds);
+				if(hasActionNumber)
+				{
+					e.Graphics.DrawString(parts[0], font, text, textBounds, format);
+					textBounds.X += numberWidth;
+				}
+				e.Graphics.DrawString(parts[parts.Length - 1], font, text, textBounds, format);
+			}
+		}
 
         public static int BrowseAction(IWin32Window owner, int action) { return BrowseAction(owner, action, false); }
 		public static int BrowseAction(IWin32Window owner, int action, bool addanyaction)

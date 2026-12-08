@@ -38,6 +38,13 @@ namespace CodeImp.DoomBuilder.Config
 		public string Sprite;
 		public long SpriteLongName;
 		public bool Mirror;
+
+		internal static int GetSixteenAngleIndex(double angle)
+		{
+			int sector = (int)(General.ClampAngle(angle + 11.25) / 22.5);
+			// The eight extra rotations sit between the original eight in angular order.
+			return sector / 2 + (sector & 1) * 8;
+		}
 	}
 	
 	public class ThingTypeInfo : INumberedTitle, IComparable<ThingTypeInfo>
@@ -732,160 +739,94 @@ namespace CodeImp.DoomBuilder.Config
 				}
 			}
 
-			List<string> spritenames;
-			if(!spriteframes.TryGetValue(sourcename, out spritenames)) return false;
-			string sourcesprite = string.Empty;
+			if(!spriteframes.TryGetValue(sourcename, out List<string> spritenames)) return false;
 
-			foreach(string s in spritenames)
+			const string rotationnames = "0123456789ABCDEFG";
+			SpriteFrameInfo[] frames = null;
+			SpriteFrameInfo single = default;
+			bool singlefirst = false;
+			int defined = 0;
+			int rotationcount = 8;
+
+			foreach(string name in spritenames)
 			{
-				if(s[4] == sourceframe || (s.Length == 8 && s[6] == sourceframe))
+				for(int pair = 4; pair < name.Length; pair += 2)
 				{
-					sourcesprite = s;
-					break;
-				}
-			}
-
-			if(string.IsNullOrEmpty(sourcesprite)) return false;
-
-			string anglestr = sourcesprite.Substring(5, 1);
-			int sourceangle;
-			if(!int.TryParse(anglestr, NumberStyles.Integer, CultureInfo.InvariantCulture, out sourceangle))
-			{
-				General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ". Unable to get sprite angle from sprite \"" + sourcesprite + "\"");
-				return false;
-			}
-
-			if(sourceangle < 0 || sourceangle > 8)
-			{
-				General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ", sprite \"" + sourcesprite + "\". Sprite angle must be in [0..8] range");
-				return false;
-			}
-
-			if(sourceangle == 0)
-			{
-				if(sprite.Length < 6)
-				{
-					sprite = sourcesprite;
-
-					spriteframe = new[] { new SpriteFrameInfo { Sprite = sprite, SpriteLongName = Lump.MakeLongName(sprite, true), 
-																Mirror = (sprite.Length == 8 && sprite[6] == sourceframe) } };
-				}
-				
-				return false;
-			}
-			
-			string[] frames = new string[8];
-			bool[] mirror = new bool[8];
-			int processedcount = 0;
-
-			foreach(string s in spritenames)
-			{
-				char targetframe = s[4];
-				if(targetframe == sourceframe)
-				{
-					int targetangle;
-					anglestr = s.Substring(5, 1);
-					if(!int.TryParse(anglestr, NumberStyles.Integer, CultureInfo.InvariantCulture, out targetangle))
+					if(name[pair] != sourceframe) continue;
+					char rotationname = char.ToUpperInvariant(name[pair + 1]);
+					int rotation = rotationnames.IndexOf(rotationname);
+					if(rotation < 0)
 					{
-						General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ". Unable to get sprite angle from sprite \"" + s + "\"");
+						General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index
+							+ ". Invalid rotation " + rotationname + " in sprite \"" + name + "\".");
 						return false;
 					}
 
-					if(targetangle == 0)
+					if(rotation == 0)
 					{
-						General.ErrorLogger.Add(ErrorType.Warning, "Warning: actor \"" + title + "\":" + index + ", sprite \"" + sourcename + "\", frame " + targetframe + " has both rotated and non-rotated versions");
+						if(single.Sprite == null)
+						{
+							single = new SpriteFrameInfo { Sprite = name, SpriteLongName = Lump.MakeLongName(name), Mirror = pair == 6 };
+							singlefirst = defined == 0;
+						}
 						continue;
 					}
 
-					if(targetangle < 1 || targetangle > 8)
-					{
-						General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ", sprite \"" + s + "\". Expected sprite angle in [1..8] range");
-						return false;
-					}
-
-					if(!string.IsNullOrEmpty(frames[targetangle - 1]))
-					{
-						General.ErrorLogger.Add(ErrorType.Warning, "Warning in actor \"" + title + "\":" + index 
-							+ ". Sprite \"" + sourcename + "\", frame " + targetframe + ", angle " + targetangle 
-							+ " is double-defined in sprites \"" + frames[targetangle - 1] + "\" and \"" + s + "\"");
-					}
-					else
-					{
-						frames[targetangle - 1] = s;
-						processedcount++;
-					}
-				}
-
-				if(s.Length == 6) continue;
-
-				targetframe = s[6];
-				if(targetframe == sourceframe)
-				{
-					int targetangle;
-					anglestr = s.Substring(7, 1);
-					if(!int.TryParse(anglestr, NumberStyles.Integer, CultureInfo.InvariantCulture, out targetangle))
-					{
-						General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ". Unable to get sprite angle from sprite \"" + s + "\"");
-						return false;
-					}
-
-					if(targetangle == 0)
-					{
-						General.ErrorLogger.Add(ErrorType.Warning, "Warning: actor \"" + title + "\":" + index + ", sprite \"" + sourcename + "\", frame " + targetframe + " has both rotated and non-rotated versions");
-						continue;
-					}
-
-					if(targetangle < 1 || targetangle > 8)
-					{
-						General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ", sprite \"" + s + "\". Expected sprite angle in [1..8] range");
-						return false;
-					}
-
-					if(!string.IsNullOrEmpty(frames[targetangle - 1]))
+					if(frames == null) frames = new SpriteFrameInfo[16];
+					if(frames[rotation - 1].Sprite != null)
 					{
 						General.ErrorLogger.Add(ErrorType.Warning, "Warning in actor \"" + title + "\":" + index
-							+ ". Sprite \"" + sourcename + "\", frame " + targetframe + ", angle " + targetangle
-							+ " is double-defined in sprites \"" + frames[targetangle - 1] + "\" and \"" + s + "\"");
+							+ ". Sprite \"" + sourcename + "\", frame " + sourceframe + ", angle " + rotationname
+							+ " is double-defined in sprites \"" + frames[rotation - 1].Sprite + "\" and \"" + name + "\"");
+						continue;
 					}
-					else
-					{
-						frames[targetangle - 1] = s;
-						mirror[targetangle - 1] = true;
-						processedcount++;
-					}
-				}
 
-				if(processedcount == 8) break;
+					frames[rotation - 1] = new SpriteFrameInfo { Sprite = name, SpriteLongName = Lump.MakeLongName(name), Mirror = pair == 6 };
+					defined++;
+					if(rotation > 8) rotationcount = 16;
+				}
 			}
 
-			if(processedcount != 8)
+			if(defined < 16 && (defined == 0 || singlefirst))
 			{
-				List<string> missingangles = new List<string>();
-				for(int i = 0; i < frames.Length; i++)
+				if(single.Sprite != null && sprite.Length < 6)
 				{
-					if(string.IsNullOrEmpty(frames[i]))
-						missingangles.Add((i + 1).ToString());
+					sprite = single.Sprite;
+					spriteframe = new[] { single };
 				}
-
-				string ma = string.Join(", ", missingangles.ToArray());
-				if(missingangles.Count > 2)
-				{
-					int pos = ma.LastIndexOf(",", StringComparison.Ordinal);
-					if(pos != -1) ma = ma.Remove(pos, 1).Insert(pos, " and");
-				}
-
-				General.ErrorLogger.Add(ErrorType.Error, "Error in actor \"" + title + "\":" + index + ". Sprite rotations " + ma + " for sprite " + sourcename + ", frame " + sourceframe + " are missing");
 				return false;
 			}
 
-			spriteframe = new SpriteFrameInfo[frames.Length];
-			for(int i = 0; i < frames.Length; i++)
+			if(single.Sprite != null)
+				General.ErrorLogger.Add(ErrorType.Warning, "Warning: actor \"" + title + "\":" + index
+					+ ", sprite \"" + sourcename + "\", frame " + sourceframe + " has both rotated and non-rotated versions");
+
+			if(defined != rotationcount)
 			{
-				spriteframe[i] = new SpriteFrameInfo { Sprite = frames[i], SpriteLongName = Lump.MakeLongName(frames[i]), Mirror = mirror[i] };
+				var missingangles = new List<char>();
+				bool missingclassic = false;
+				for(int i = 0; i < rotationcount; i++)
+				{
+					if(frames[i].Sprite != null) continue;
+					missingangles.Add(rotationnames[i + 1]);
+					missingclassic |= i < 8;
+				}
+
+				string message = "Actor \"" + title + "\":" + index + ". Sprite rotations "
+					+ string.Join(", ", missingangles) + " for sprite " + sourcename + ", frame " + sourceframe + " are missing.";
+				if(missingclassic)
+				{
+					General.ErrorLogger.Add(ErrorType.Error, message);
+					return false;
+				}
+
+				General.ErrorLogger.Add(ErrorType.Warning, message + " Showing the 8 complete rotations.");
+				rotationcount = 8;
 			}
 
+			if(rotationcount == 8) Array.Resize(ref frames, 8);
+			spriteframe = frames;
 			sprite = spriteframe[1].Sprite;
-
 			return false;
 		}
 

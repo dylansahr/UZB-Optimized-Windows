@@ -48,7 +48,7 @@ namespace CodeImp.DoomBuilder
 			return TryGetInstallation(out _);
 		}
 
-		private static bool TryGetInstallation(out bool allusers)
+		internal static bool TryGetInstallation(out bool allusers)
 		{
 			allusers = false;
 			if(!Environment.Is64BitProcess) return false;
@@ -106,7 +106,7 @@ namespace CodeImp.DoomBuilder
 					if(window.IsDisposed) return;
 					if(release == null)
 					{
-						if(manual) MessageBox.Show(window, "No update's avaiable", "UZB updates",
+						if(manual) ThemedMessageBox.Show(window, "No update's avaiable", "UZB updates",
 							MessageBoxButtons.OK, MessageBoxIcon.Information);
 						return;
 					}
@@ -172,7 +172,7 @@ namespace CodeImp.DoomBuilder
 			{
 				General.WriteLogLine("UZB update check or download failed: " + ex.Message);
 				if(!window.IsDisposed && (manual || requesteddownload))
-					MessageBox.Show(window, "UZB couldn't complete the update. You can retry from Help > Check for updates or visit SRB2 Workshop.",
+					ThemedMessageBox.Show(window, "UZB couldn't complete the update. You can retry from Help > Check for updates or visit SRB2 Workshop.",
 						"UZB updates", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
 			finally

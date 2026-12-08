@@ -6,6 +6,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Remoting.Messaging;
 using System.Runtime.Remoting.Proxies;
 using System.Text;
@@ -281,6 +282,50 @@ internal static class VisualHighlightIntegration
         General.Editing.ChangeMode("VerticesMode");
     }
 
+    private static void CheckSelectionSync()
+    {
+        General.Editing.ChangeMode("VerticesMode");
+        object modeInfo = General.Editing.GetType().GetMethod("GetEditModeInfo", Members, null, new[] { typeof(string) }, null)
+            .Invoke(General.Editing, new object[] { "BaseVisualMode" });
+        var toggle = modeInfo.GetType().GetMethod("UserSwitchToMode", Members);
+        toggle.Invoke(modeInfo, null);
+        var mode = (VisualMode)General.Editing.Mode;
+        var plugin = mode.GetType().Assembly.GetType("CodeImp.DoomBuilder.BuilderModes.BuilderPlug", true);
+        var plug = plugin.GetProperty("Me", Members).GetValue(null, null);
+        plug.GetType().GetProperty("SyncSelection").SetValue(plug, true, null);
+
+        Linedef divider = General.Map.Map.Linedefs.Single(line => line.Index == 14);
+        Sector slope = divider.Front.Sector;
+        VisualSector cached = mode.GetVisualSector(slope);
+        var floor = (VisualGeometry)Get(cached, "floor");
+        var ceiling = (VisualGeometry)Get(cached, "ceiling");
+        cached.PrepareSidedefGeometry(divider.Front);
+        VisualGeometry wall = cached.GetSidedefGeometry(divider.Front).Single(g => g.GeometryType == VisualGeometryType.WALL_MIDDLE);
+        Check(HasSlopedFloor(mode, slope), "The fixture has a line-aligned floor slope");
+
+        long version = General.Map.ChangeVersion;
+        var renderer = General.Map.Renderer2D;
+        var setView = renderer.GetType().GetMethod("SetViewMode", Members);
+        toggle.Invoke(modeInfo, null);
+        foreach(ViewMode view in new[] { ViewMode.Normal, ViewMode.CeilingTextures, ViewMode.FloorTextures })
+        {
+            General.Map.Map.ClearAllSelected();
+            setView.Invoke(renderer, new object[] { view });
+            slope.Selected = true;
+            divider.Selected = true;
+            toggle.Invoke(modeInfo, null);
+
+            Check(ReferenceEquals(mode, General.Editing.Mode) && ReferenceEquals(cached, mode.GetVisualSector(slope))
+                && HasSlopedFloor(mode, slope), "Visual Mode reuses the selected sloped sector from " + view);
+            Check(floor.Selected == (view == ViewMode.Normal || view == ViewMode.FloorTextures)
+                && ceiling.Selected == (view == ViewMode.Normal || view == ViewMode.CeilingTextures),
+                "Floor and ceiling selections follow the Classic view " + view);
+            Check(wall.Selected, "Linedef selection reaches the cached wall in " + view);
+            toggle.Invoke(modeInfo, null);
+        }
+        Check(General.Map.ChangeVersion == version, "Synchronizing selections leaves the map geometry unchanged");
+    }
+
     private static void Run()
     {
         General.Map.Data.GetTextureImage("PICKTEX").LoadImageNow(false);
@@ -371,12 +416,47 @@ internal static class VisualHighlightIntegration
         CheckSaveAsWithCachedVisualMode(mode);
     }
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
+    private static void CheckThemeSwitch()
+    {
+        const int mouseMove = 0x0200;
+        var appearance = typeof(General).Assembly.GetType("CodeImp.DoomBuilder.Windows.EditorAppearance", true);
+        var isDark = appearance.GetProperty("IsDark", Members);
+        var display = General.Interface.Display;
+        IntPtr canvas = display.Handle;
+        Check((bool)isDark.GetValue(null, null), "The editor creates its viewport with Dark selected at startup");
+
+        int moves = 0;
+        display.MouseMove += (sender, args) => moves++;
+        SendMessage(canvas, mouseMove, IntPtr.Zero, new IntPtr(120 | (80 << 16)));
+        Check(moves == 1, "The Dark startup viewport receives mouse movement");
+
+        var view = (ToolStripMenuItem)Get(General.Interface, "menuview");
+        var theme = (ToolStripMenuItem)view.DropDownItems["menutheme"];
+        theme.DropDownItems.Cast<ToolStripMenuItem>().Single(item => item.Text == "Light").PerformClick();
+        Application.DoEvents();
+        Check(!(bool)isDark.GetValue(null, null), "The menu applies Light");
+
+        int before = moves;
+        SendMessage(canvas, mouseMove, IntPtr.Zero, new IntPtr(215 | (100 << 16)));
+        Check(display.Handle == canvas && moves == before + 1,
+            "The same viewport still delivers mouse movement to Pan View after switching to Light");
+    }
+
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         File.WriteAllText(Report, "");
         try
         {
+            bool checkThemeSwitch = args.Contains("theme-switch");
+            if(checkThemeSwitch && SystemInformation.HighContrast)
+            {
+                Log("SKIP Dark theme is unavailable while Windows High Contrast is enabled.");
+                return;
+            }
             var configPath = Path.Combine(Root, "UZBuilder.default.cfg");
             var settings = new Configuration(configPath, true);
             settings.WriteSetting("discord.enabled", false);
@@ -386,6 +466,7 @@ internal static class VisualHighlightIntegration
             settings.WriteSetting("viewdistance", 16384f);
             settings.WriteSetting("visualmodevsync", false);
             settings.WriteSetting("usehighlight", true);
+            if(checkThemeSwitch) settings.WriteSetting("interfacetheme", "Dark");
             settings.SaveConfiguration(configPath);
 
             var timer = new Timer { Interval = 250 };
@@ -395,7 +476,9 @@ internal static class VisualHighlightIntegration
                 timer.Stop();
                 try
                 {
-                    Run();
+                    if(checkThemeSwitch) CheckThemeSwitch();
+                    else if(args.Contains("selection-sync")) CheckSelectionSync();
+                    else Run();
                     Log("DONE " + checks + " checks");
                 }
                 catch(Exception ex) { Log(ex.ToString()); }
@@ -404,9 +487,10 @@ internal static class VisualHighlightIntegration
             EventHandler idle = null;
             idle = delegate { Application.Idle -= idle; timer.Start(); };
             Application.Idle += idle;
-            typeof(General).GetMethod("Main", Members).Invoke(null, new object[] {
-                new[] { "-portable", "-nosettings", "-delaywindow", "-map", "MAP01", "-cfg", "SRB2_22UDMF.cfg", MakeFixture() }
-            });
+            var startup = new List<string> { "-portable", "-nosettings", "-map", "MAP01", "-cfg", "SRB2_22UDMF.cfg" };
+            if(!checkThemeSwitch) startup.Add("-delaywindow");
+            startup.Add(MakeFixture());
+            typeof(General).GetMethod("Main", Members).Invoke(null, new object[] { startup.ToArray() });
         }
         catch(Exception ex) { Log(ex.ToString()); Process.GetCurrentProcess().Kill(); }
     }

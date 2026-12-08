@@ -82,6 +82,11 @@ namespace CodeImp.DoomBuilder.Data
 
 		internal void WriteToConfig(Configuration cfg, string path)
 		{
+			cfg.WriteSetting(path, ToConfig());
+		}
+
+		internal IDictionary ToConfig()
+		{
 			IDictionary resinfo = new ListDictionary();
 			for(int i = 0; i < this.Count; i++)
 			{
@@ -97,7 +102,20 @@ namespace CodeImp.DoomBuilder.Data
 				resinfo.Add("resource" + i.ToString(CultureInfo.InvariantCulture), rlinfo);
 			}
 			
-			cfg.WriteSetting(path, resinfo);
+			return resinfo;
+		}
+
+		internal bool MatchesResources(DataLocationList other)
+		{
+			if(Count != other.Count) return false;
+			for(int i = 0; i < Count; i++)
+			{
+				DataLocation first = this[i];
+				DataLocation second = other[i];
+				if(!first.Equals(second) || first.type != second.type || first.option1 != second.option1
+					|| first.option2 != second.option2 || first.notfortesting != second.notfortesting) return false;
+			}
+			return true;
 		}
 
 		public bool IsValid()

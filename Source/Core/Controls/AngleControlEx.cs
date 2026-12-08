@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Geometry;
+using CodeImp.DoomBuilder.Windows;
 
 #endregion
 
@@ -118,7 +119,16 @@ namespace CodeImp.DoomBuilder.Controls
 			SolidBrush fill;
 			Brush center;
 
-			if(this.Enabled) 
+			if(EditorAppearance.IsDark)
+			{
+				Color pointer = Enabled ? EditorAppearance.Text : EditorAppearance.MutedText;
+				outline = new Pen(EditorAppearance.Border, 2.0f);
+				fill = new SolidBrush(Enabled ? EditorAppearance.Field : EditorAppearance.Surface);
+				needle = new Pen(pointer);
+				center = new SolidBrush(pointer);
+				marks = new Pen(EditorAppearance.Border);
+			}
+			else if(this.Enabled)
 			{
 				outline = new Pen(outlineColor, 2.0f);
 				fill = new SolidBrush(fillColor);

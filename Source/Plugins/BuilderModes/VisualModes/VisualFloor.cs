@@ -65,7 +65,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			geometrytype = VisualGeometryType.FLOOR;
 			partname = "floor";
-			performautoselection = mode.UseSelectionFromClassicMode && vs != null && vs.Sector.Selected && (General.Map.ViewMode == ViewMode.FloorTextures || General.Map.ViewMode == ViewMode.Normal);
 			
 			GC.SuppressFinalize(this);
 		}

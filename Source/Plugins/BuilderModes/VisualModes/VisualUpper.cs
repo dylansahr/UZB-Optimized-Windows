@@ -207,11 +207,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			this.Sidedef.SetTextureHigh(texturename);
 			mode.RequestUsedTexturesUpdate();
-			this.Setup();
-
-			SectorData sd = mode.GetSectorData(Sidedef.Sector);
-			if(sd.ExtraFloors.Count > 0)
-				((BaseVisualSector)mode.GetVisualSector(Sidedef.Sector)).Rebuild();
+			mode.UpdateAlignedSidedefs(new[] { Sidedef }, true);
 		}
 
 		protected override void SetTextureOffsetX(int x)

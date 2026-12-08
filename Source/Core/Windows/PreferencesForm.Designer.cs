@@ -1834,10 +1834,11 @@ namespace CodeImp.DoomBuilder.Windows
 			this.scriptcolorpresets.Items.AddRange(new object[] {
             "Use current settings",
             "Light theme",
-            "Dark theme"});
+            "Dark theme",
+            "Follow UZB theme"});
 			this.scriptcolorpresets.Location = new System.Drawing.Point(61, 18);
 			this.scriptcolorpresets.Name = "scriptcolorpresets";
-			this.scriptcolorpresets.Size = new System.Drawing.Size(122, 21);
+			this.scriptcolorpresets.Size = new System.Drawing.Size(148, 21);
 			this.scriptcolorpresets.TabIndex = 0;
 			this.scriptcolorpresets.SelectedIndexChanged += new System.EventHandler(this.scriptcolorpresets_SelectedIndexChanged);
 			this.colorfoldback.BackColor = System.Drawing.Color.Transparent;

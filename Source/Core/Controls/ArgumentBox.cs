@@ -166,7 +166,20 @@ namespace CodeImp.DoomBuilder.Controls
 				else if(e.Delta > 0)
 					scrollbuttons.Value -= 1;
 			}
-			else
+			else if(typehandler?.IsEnumerable == true && !combobox.DroppedDown && e.Delta != 0 &&
+				e is HandledMouseEventArgs handled)
+			{
+				PopulateOptions();
+				if(combobox.Items.Count == 0 || CheckIsRelative()) return;
+				handled.Handled = true;
+				int index = combobox.FindStringExact(combobox.Text);
+				int steps = Math.Max(1, Math.Abs(e.Delta) / SystemInformation.MouseWheelScrollDelta);
+				int next = Math.Max(0, Math.Min(combobox.Items.Count - 1, index - Math.Sign(e.Delta) * steps));
+				if(next == index) return;
+				forcevalidate = true;
+				combobox.Text = combobox.Items[next].ToString();
+			}
+			else if(typehandler?.IsEnumerable == true)
 			{
 				forcevalidate = true;
 			}

@@ -46,6 +46,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private Dictionary<Sidedef, VisualSidedefParts> sides;
 		
 		private bool changed;
+		private long scriptgeometryversion;
 		
 		private bool isupdating;
 
@@ -160,6 +161,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			mode.UpdateVisualThingsInSector(this.Sector, true);
 		}
 		
+		internal void RefreshAfterScript()
+		{
+			if(scriptgeometryversion != mode.ScriptGeometryVersion) Rebuild();
+		}
+
 		public void Rebuild()
 		{
 			long rebuildstart = Clock.CurrentTime;
@@ -262,6 +268,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			
 			changed = false;
+			scriptgeometryversion = mode.ScriptGeometryVersion;
 
 			long total = Clock.CurrentTime - rebuildstart;
 			if(total >= 50)
@@ -329,16 +336,22 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(vm.Setup()) base.AddGeometry(vm);
 				sides.Add(sd, new VisualSidedefParts(vm));
 			}
+			mode.CompleteSidedefRefresh(sd);
 		}
 
 		public override bool SidedefGeometryReady(Sidedef sd)
 		{
-			return sides != null && sd != null && sides.ContainsKey(sd);
+			return sides != null && sd != null && sides.ContainsKey(sd) && !mode.HasPendingSidedefRefresh(sd);
 		}
 
 		public override void PrepareSidedefGeometry(Sidedef sd)
 		{
 			if(IsDisposed || sd == null || sd.IsDisposed || sd.Sector != Sector || SidedefGeometryReady(sd)) return;
+			if(sides.ContainsKey(sd))
+			{
+				RefreshSidedefGeometry(sd);
+				return;
+			}
 
 			long start = Clock.CurrentTime;
 			SectorData data = GetSectorData();

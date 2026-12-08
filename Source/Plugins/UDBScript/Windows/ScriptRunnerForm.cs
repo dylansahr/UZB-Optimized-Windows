@@ -282,6 +282,8 @@ namespace CodeImp.DoomBuilder.UDBScript
 			RunScript(cancellationtokensource.Token);
 		}
 
+		protected override bool PaintBeforeShowing => false;
+
 		protected override void OnLoad(EventArgs e)
 		{
 			base.OnLoad(e);

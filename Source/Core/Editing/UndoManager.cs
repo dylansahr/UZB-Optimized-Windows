@@ -91,6 +91,7 @@ namespace CodeImp.DoomBuilder.Editing
 		private bool isrecordingcommand;
 		private MapElement propsrecorded;
 		private bool geometrychanged;
+		private bool wallpropertiesonly;
 		private bool populationchanged;
 		
 		private volatile bool dobackgroundwork;
@@ -146,6 +147,8 @@ namespace CodeImp.DoomBuilder.Editing
 		/// After undo or redo, this returns if things were added/removed. This does not include thing property changes.
 		/// </summary>
 		public bool PopulationChanged { get { return populationchanged; } }
+
+		public bool WallPropertiesOnly { get { return wallpropertiesonly; } }
 		
 		#endregion
 
@@ -289,14 +292,14 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 		
-		private void StartRecording(string description)
+		private void StartRecording(string description, int ticket)
 		{
 			stream = new MemoryStream(STREAM_CAPACITY);
 			ss = new SerializerStream(stream);
 			ss.Begin();
 			commandswritten = 0;
 			propsrecorded = null;
-			snapshot = new UndoSnapshot(description, stream, ticketid);
+			snapshot = new UndoSnapshot(description, stream, ticket);
 		}
 
 		private void FinishRecording()
@@ -348,7 +351,10 @@ namespace CodeImp.DoomBuilder.Editing
 
 					long beginpos = pstream.Position;
 					byte cmd; ds.rByte(out cmd);
-					switch((StreamCodes)cmd)
+					StreamCodes code = (StreamCodes)cmd;
+					if(code != StreamCodes.PrpSidedef && code != StreamCodes.PrpLinedef)
+						wallpropertiesonly = false;
+					switch(code)
 					{
 						case StreamCodes.AddVertex: PlayAddVertex(ds); break;
 						case StreamCodes.RemVertex: PlayRemVertex(ds); break;
@@ -475,7 +481,7 @@ namespace CodeImp.DoomBuilder.Editing
 					}
 				}
 
-				StartRecording(description);
+				StartRecording(description, ticketid);
 				isundosnapshot = false;
 
 				ClearRedos();
@@ -530,6 +536,7 @@ namespace CodeImp.DoomBuilder.Editing
 
 						geometrychanged = false;
 						populationchanged = false;
+						wallpropertiesonly = true;
 						General.Map.Map.ClearAllMarks(false);
 						General.Map.Map.BeginAddRemove();
 							
@@ -580,7 +587,7 @@ namespace CodeImp.DoomBuilder.Editing
 							if((levels == 1) && showmessage)
 								General.Interface.DisplayStatus(StatusType.Action, u.Description + " undone.");
 								
-							StartRecording(u.Description);
+							StartRecording(u.Description, u.TicketID);
 							isundosnapshot = true;
 								
 							lastgroupplugin = null;
@@ -601,8 +608,11 @@ namespace CodeImp.DoomBuilder.Editing
 						General.Map.Map.ClearAllSelected();
 							
 						General.Map.Map.UpdateMarked(geometrychanged);
-						foreach(Thing t in General.Map.Map.Things) if(t.Marked) t.UpdateConfiguration();
-						General.Map.ThingsFilter.Update();
+						if(!wallpropertiesonly)
+						{
+							foreach(Thing t in General.Map.Map.Things) if(t.Marked) t.UpdateConfiguration();
+							General.Map.ThingsFilter.Update();
+						}
 						General.Map.IsChanged = true;
 						General.Map.Data.UpdateUsedTextures();
 						General.MainWindow.RefreshInfo();
@@ -644,6 +654,7 @@ namespace CodeImp.DoomBuilder.Editing
 						{
 							geometrychanged = false;
 							populationchanged = false;
+							wallpropertiesonly = true;
 							General.Map.Map.ClearAllMarks(false);
 							General.Map.Map.BeginAddRemove();
 							
@@ -694,7 +705,7 @@ namespace CodeImp.DoomBuilder.Editing
 								if(levels == 1)
 									General.Interface.DisplayStatus(StatusType.Action, r.Description + " redone.");
 
-								StartRecording(r.Description);
+								StartRecording(r.Description, r.TicketID);
 								isundosnapshot = false;
 								
 								lastgroupplugin = null;
@@ -715,8 +726,11 @@ namespace CodeImp.DoomBuilder.Editing
 							General.Map.Map.ClearAllSelected();
 
 							General.Map.Map.UpdateMarked(geometrychanged);
-							foreach(Thing t in General.Map.Map.Things) if(t.Marked) t.UpdateConfiguration();
-							General.Map.ThingsFilter.Update();
+							if(!wallpropertiesonly)
+							{
+								foreach(Thing t in General.Map.Map.Things) if(t.Marked) t.UpdateConfiguration();
+								General.Map.ThingsFilter.Update();
+							}
 							General.Map.IsChanged = true;
 							General.Map.Data.UpdateUsedTextures();
 							General.MainWindow.RefreshInfo();
@@ -856,11 +870,12 @@ namespace CodeImp.DoomBuilder.Editing
 			}
 		}
 
-		private static void PlayPrpLinedef(DeserializerStream ds)
+		private void PlayPrpLinedef(DeserializerStream ds)
 		{
 			int index; ds.rInt(out index);
 			Linedef l = General.Map.Map.GetLinedefByIndex(index);
-			l.ReadWrite(ds);
+			if(wallpropertiesonly) wallpropertiesonly = l.ReadUndoProperties(ds);
+			else l.ReadWrite(ds);
 			l.Marked = true;
 		}
 

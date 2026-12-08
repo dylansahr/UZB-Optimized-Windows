@@ -20,6 +20,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -245,6 +246,8 @@ namespace CodeImp.DoomBuilder.Config
 		public int Start3DModeThingType { get { return start3dmodethingtype; } }
 		public int LinedefActivationsFilter { get { return linedefactivationsfilter; } }
 		public string TestParameters { get { return testparameters; } }
+		internal bool SupportsSeparateTestGameFolder { get; }
+		internal bool AutoLoadsSRB2Resources { get; }
 		public bool TestShortPaths { get { return testshortpaths; } }
 		public bool TestLinuxPaths { get; internal set; }
 		public string MakeDoorTrack { get { return makedoortrack; } }
@@ -448,6 +451,8 @@ namespace CodeImp.DoomBuilder.Config
 			start3dmodethingtype = cfg.ReadSetting("start3dmode", 0);
 			linedefactivationsfilter = cfg.ReadSetting("linedefactivationsfilter", 0);
 			testparameters = cfg.ReadSetting("testparameters", "");
+			SupportsSeparateTestGameFolder = Path.DirectorySeparatorChar == '\\' && cfg.ReadSetting("testseparategamefolder", false);
+			AutoLoadsSRB2Resources = cfg.ReadSetting("autoloadsrb2resources", false);
 			testshortpaths = cfg.ReadSetting("testshortpaths", false);
 			testlinuxpaths = cfg.ReadSetting("testlinuxpaths", false);
 			makedoortrack = cfg.ReadSetting("makedoortrack", "-");

@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Geometry;
@@ -235,6 +236,37 @@ namespace CodeImp.DoomBuilder.Map
 			for(int i = 0; i < args.Length; i++) s.rwInt(ref args[i]);
 
 			if(!s.IsWriting) UpdateColorPreset();
+		}
+
+		internal bool ReadUndoProperties(DeserializerStream stream)
+		{
+			Dictionary<string, bool> previousflags = flags;
+			UniFields previousfields = Fields;
+			List<int> previoustags = tags;
+			int[] previousargs = (int[])args.Clone();
+			int previousaction = action;
+			int previousactivate = activate;
+
+			ReadWrite(stream);
+
+			if(action != previousaction || activate != previousactivate || !tags.SequenceEqual(previoustags)
+				|| !args.SequenceEqual(previousargs) || Fields.Count != previousfields.Count)
+				return false;
+			foreach(KeyValuePair<string, UniValue> field in previousfields)
+			{
+				if(!Fields.TryGetValue(field.Key, out UniValue value)
+					|| value.Type != field.Value.Type || !Equals(value.Value, field.Value.Value))
+					return false;
+			}
+
+			string upper = General.Map.Config.UpperUnpeggedFlag;
+			string lower = General.Map.Config.LowerUnpeggedFlag;
+			foreach(string flag in previousflags.Keys.Concat(flags.Keys))
+			{
+				if(flag == upper || flag == lower) continue;
+				if((previousflags.TryGetValue(flag, out bool wasSet) && wasSet) != IsFlagSet(flag)) return false;
+			}
+			return true;
 		}
 
 		public void SetStartVertex(Vertex v)

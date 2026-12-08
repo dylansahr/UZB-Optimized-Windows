@@ -51,7 +51,11 @@ namespace CodeImp.DoomBuilder.Windows
 				if(picker.ShowDialog(owner) != DialogResult.OK) return;
 			}
 
-			using(Form batch = createBatch(initial)) batch.ShowDialog(owner);
+			using(Form batch = createBatch(initial))
+			{
+				if(batch is ThemedForm themed) themed.SuppressWindowTransitions = true;
+				batch.ShowDialog(owner);
+			}
 		}
 
 		internal static string[] ChooseSources(Form owner, string title)
@@ -272,7 +276,8 @@ namespace CodeImp.DoomBuilder.Windows
 			bool IsSameFile(string location) => !string.IsNullOrEmpty(location)
 				&& string.Equals(Path.GetFullPath(location), path, StringComparison.OrdinalIgnoreCase);
 			return IsSameFile(map.FilePathName)
-				|| map.Options.Resources.Concat(map.ConfigSettings.Resources).Any(resource => IsSameFile(resource.location));
+				|| map.Data?.Containers?.Any(reader => IsSameFile(reader.Location.location)) == true
+				|| map.Options.Resources.Concat(map.ConfigSettings.GetPresetResources()).Any(resource => IsSameFile(resource.location));
 		}
 
 		internal static void ShowDiscoveryMessages(Form owner, List<string> messages)

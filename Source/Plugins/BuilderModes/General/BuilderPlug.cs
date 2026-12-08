@@ -606,17 +606,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public override int OnBatchMapCheck(System.Action<string, string> reportIssue, System.Action<string, string> reportFailure)
 		{
 			var checkers = new List<ErrorChecker>();
-			foreach(Type type in FindClasses(typeof(ErrorChecker)))
+			foreach(var option in ErrorChecker.Options)
 			{
-				var attribute = (ErrorCheckerAttribute)Attribute.GetCustomAttribute(type, typeof(ErrorCheckerAttribute), true);
-				if(attribute == null || !General.Settings.ReadPluginSetting("errorchecks." + type.Name.ToLowerInvariant(), attribute.DefaultChecked))
-					continue;
+				if(!ErrorChecker.IsEnabled(option.Key)) continue;
 				try
 				{
-					var checker = (ErrorChecker)Activator.CreateInstance(type);
+					var checker = (ErrorChecker)Activator.CreateInstance(option.Key);
 					if(!checker.SkipCheck) checkers.Add(checker);
 				}
-				catch(Exception ex) { reportFailure(attribute.DisplayName, ex.GetBaseException().Message); }
+				catch(Exception ex) { reportFailure(option.Value.DisplayName, ex.GetBaseException().Message); }
 			}
 
 			if(checkers.Count == 0) return 0;
@@ -647,6 +645,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				if(failures[i] != null) reportFailure(checkers[i].GetType().Name, failures[i]);
 			}
 			return checkers.Count;
+		}
+
+		public override bool OnShowBatchMapCheckOptions(IWin32Window owner)
+		{
+			using(var options = new MapAnalysisOptionsForm())
+			{
+				if(options.ShowDialog(owner) == DialogResult.OK)
+				{
+					options.SaveChecks();
+					errorcheckform?.ReloadCheckOptions();
+				}
+			}
+			return true;
 		}
 
 		public override void OnMapCloseBegin()

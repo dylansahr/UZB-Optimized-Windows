@@ -338,7 +338,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			this.Sidedef.SetTextureMid(texturename);
 			mode.RequestUsedTexturesUpdate();
-			this.Setup();
+			mode.UpdateAlignedSidedefs(new[] { Sidedef }, true);
 		}
 
 		protected override void SetTextureOffsetX(int x)

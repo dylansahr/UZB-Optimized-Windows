@@ -116,8 +116,11 @@ internal static class FOFAlignmentAudit
         object[] floors = new object[3], walls = new object[3];
         object mode = Raw(Type("BaseVisualMode")); Set(mode, "singleselection", true); Set(mode, "undocreated", true);
         Set(mode, "selectedobjects", Activator.CreateInstance(typeof(List<>).MakeGenericType(Type("IVisualEventReceiver"))));
+        Set(mode, "pendingalignedsidedefs", new Queue<Sidedef>());
+        Set(mode, "pendingalignedsidedefset", new HashSet<Sidedef>());
         IDictionary sectorData = (IDictionary)Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(typeof(Sector), Type("SectorData")));
         object visual = Raw(Type("BaseVisualSector")); Set(visual, "sector", outside);
+        Set(visual, "mode", mode);
         IDictionary parts = (IDictionary)Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(typeof(Sidedef), Type("VisualSidedefParts")));
         Set(visual, "sides", parts);
         Set(mode, "allsectors", new Dictionary<Sector, VisualSector> { { outside, (VisualSector)visual } });
@@ -139,7 +142,13 @@ internal static class FOFAlignmentAudit
         }
         object targetData = Raw(Type("SectorData")); IList extra = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(Type("Effect3DFloor")));
         foreach(object floor in floors) extra.Add(floor); Set(targetData, "extrafloors", extra);
-        sectorData.Add(target, targetData); object sourceData=Raw(Type("SectorData")); Set(sourceData,"updatesectors",new Dictionary<Sector,bool> { { target,true } }); Set(sourceData,"extrafloors",Activator.CreateInstance(typeof(List<>).MakeGenericType(Type("Effect3DFloor")))); sectorData.Add(controlSector,sourceData); Set(mode, "sectordata", sectorData);
+        sectorData.Add(target, targetData);
+        object sourceData = Raw(Type("SectorData"));
+        Set(sourceData, "updatesectors", new Dictionary<Sector, bool>());
+        Set(sourceData, "foftexturetargets", new HashSet<Sector> { target });
+        Set(sourceData, "extrafloors", Activator.CreateInstance(typeof(List<>).MakeGenericType(Type("Effect3DFloor"))));
+        sectorData.Add(controlSector, sourceData);
+        Set(mode, "sectordata", sectorData);
         Set(map, "sectors", new[] { outside, target, controlSector }); Set(map, "numsectors", 3);
         Set(map, "sidedefs", new[] { sides[0], sides[1], sides[2], controls[0], controls[1], controls[2] }); Set(map, "numsidedefs", 6);
         return new Fixture { Mode = mode, Texture = texture, Sides = sides, Controls = controls, Walls = walls };
@@ -216,11 +225,11 @@ internal static class FOFAlignmentAudit
         Set(manager, "visualcamera", Raw(typeof(VisualCamera)));
         MethodInfo update = Type("BaseVisualMode").GetMethod("UpdateAlignedSidedefs", BindingFlags.Instance | BindingFlags.NonPublic);
         UniFields.SetFloat(fixture.Controls[0].Fields, "offsetx_mid", 0.0);
-        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false });
+        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false, false });
         Check(((VisualGeometry)fixture.Walls[0]).Vertices[0].u == original,
             "The real control-to-target refresh queue immediately restores FOF UVs after an undo value is restored");
         UniFields.SetFloat(fixture.Controls[0].Fields, "offsetx_mid", 32.0);
-        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false });
+        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false, false });
         Check(((VisualGeometry)fixture.Walls[0]).Vertices[0].u == aligned
             && ((ICollection)Get(fixture.Mode, "pendingalignedsidedefs")).Count == 0,
             "Redo values reach the rendered FOF through the same completed wall queue without rebuilding sector planes");
@@ -229,15 +238,26 @@ internal static class FOFAlignmentAudit
         MethodInfo end=Type("BaseVisualMode").GetMethod("EndTextureEditBatch",BindingFlags.Instance|BindingFlags.NonPublic);
         begin.Invoke(fixture.Mode,null);
         UniFields.SetFloat(fixture.Controls[0].Fields, "offsetx_mid", 64);
-        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false });
+        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false, false });
         UniFields.SetFloat(fixture.Controls[0].Fields, "offsetx_mid", 96);
-        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false });
+        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false, false });
         Check(((VisualGeometry)fixture.Walls[0]).Vertices[0].u == aligned && ((HashSet<Sidedef>)Get(fixture.Mode, "batchedtexturesides")).Count == 1,
             "Changes to the shared offset coalesce before geometry refresh");
-        end.Invoke(fixture.Mode,null);
+        end.Invoke(fixture.Mode, new object[] { false });
         float finalOffset = ((VisualGeometry)fixture.Walls[0]).Vertices[0].u;
         Check(Math.Abs(finalOffset - original - 0.75) < 0.00001 && ((HashSet<Sidedef>)Get(fixture.Mode, "batchedtexturesides")).Count == 0,
             "The completed texture batch immediately renders the final shared UV value");
+        Set(fixture.Mode, "refreshingundo", true);
+        UniFields.SetFloat(fixture.Controls[0].Fields, "offsetx_mid", 0.0);
+        update.Invoke(fixture.Mode, new object[] { new[] { fixture.Controls[0] }, false, false });
+        var visualSector = (VisualSector)visual;
+        Check(!visualSector.SidedefGeometryReady(fixture.Sides[0])
+            && ((VisualGeometry)fixture.Walls[0]).Vertices[0].u == finalOffset,
+            "An offscreen FOF with a pending undo refresh is marked for rebuilding");
+        visualSector.PrepareSidedefGeometry(fixture.Sides[0]);
+        Check(visualSector.SidedefGeometryReady(fixture.Sides[0])
+            && ((VisualGeometry)fixture.Walls[0]).Vertices[0].u == original,
+            "Entering view restores the FOF before drawing it without waiting for the queue");
     }
     [STAThread] public static int Main(string[] args)
     {
@@ -394,7 +414,7 @@ internal static class FOFAlignmentAudit
             HashSet<Sidedef> targets = (HashSet<Sidedef>)dependencies.Invoke(separate.Mode, new object[] { new[] { separate.Controls[1] } });
             Check(targets.Contains(separate.Controls[1]) && targets.Contains(separate.Sides[0])
                 && targets.Contains(separate.Sides[1]) && targets.Contains(separate.Sides[2]),
-                "Control-offset undo/redo refresh includes the real FOF boundary walls");
+                "Control-offset undo/redo refresh includes FOF boundary walls before the control sector's effects update");
             HashSet<Sidedef> normal = (HashSet<Sidedef>)dependencies.Invoke(separate.Mode, new object[] { new[] { separate.Sides[1] } });
             Check(normal.Count == 2 && normal.Contains(separate.Sides[1]),
                 "An unrelated normal-wall offset edit does not refresh every FOF sector");

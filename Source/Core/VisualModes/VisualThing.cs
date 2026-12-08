@@ -775,10 +775,16 @@ namespace CodeImp.DoomBuilder.VisualModes
 
 		internal void UpdateSpriteFrame()
 		{
-			if(textures.Length != 8)
+			if(textures.Length != 8 && textures.Length != 16)
+			{
 				spriteframe = 0;
-			else
-				spriteframe = (General.ClampAngle((int)Angle2D.RadToDeg((General.Map.VisualCamera.Position - thing.Position).GetAngleXY()) - thing.AngleDoom + 292)) / 45;
+				return;
+			}
+
+			double angle = Angle2D.RadToDeg((General.Map.VisualCamera.Position - thing.Position).GetAngleXY());
+			spriteframe = textures.Length == 16
+				? SpriteFrameInfo.GetSixteenAngleIndex(angle - thing.AngleDoom + 270)
+				: General.ClampAngle((int)angle - thing.AngleDoom + 292) / 45;
 		}
 		
 		/// <summary>

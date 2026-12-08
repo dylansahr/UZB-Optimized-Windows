@@ -66,6 +66,7 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			get
 			{
+				if(!ContainsFocus) return false;
 				Control ac = FindActiveControl();
 				
 				return (ac is TextBox) || (ac is RichTextBox) || (ac is NumericUpDown) || (ac is ComboBox);
@@ -133,10 +134,8 @@ namespace CodeImp.DoomBuilder.Controls
 			expandedtab = tabs.SelectedIndex;
 			expandedwidth = this.Width;
 			tabs.SelectedIndex = -1;
-			General.MainWindow.LockUpdate();
-			if(rightalign) this.Left = this.Right - GetCollapsedWidth();
-			this.Width = GetCollapsedWidth();
-			General.MainWindow.UnlockUpdate();
+			int width = GetCollapsedWidth();
+			SetBounds(rightalign ? Right - width : Left, Top, width, Height, BoundsSpecified.X | BoundsSpecified.Width);
 			this.Invalidate(true);
 			controlledselection = false;
 			
@@ -153,10 +152,7 @@ namespace CodeImp.DoomBuilder.Controls
 			splitter.Enabled = true;
 			splitter.BackColor = Color.Transparent;
 			splitter.Width = (int)(4.0f * (this.CurrentAutoScaleDimensions.Width / this.AutoScaleDimensions.Width));
-			General.MainWindow.LockUpdate();
-			if(rightalign) this.Left = this.Right - expandedwidth;
-			this.Width = expandedwidth;
-			General.MainWindow.UnlockUpdate();
+			SetBounds(rightalign ? Right - expandedwidth : Left, Top, expandedwidth, Height, BoundsSpecified.X | BoundsSpecified.Width);
 			tabs.SelectedIndex = expandedtab;
 			tabs.Invalidate(true);
 			controlledselection = false;

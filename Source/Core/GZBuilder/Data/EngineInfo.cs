@@ -3,6 +3,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using CodeImp.DoomBuilder.Data;
 
 #endregion
 
@@ -35,8 +36,30 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 
 		#region ================== Properties
 
-		public string TestProgramName { get { return testprogramname; } set { testprogramname = value; CheckProgramName(); } }
-		public string TestProgram { get { return testprogram; } set { testprogram = value; CheckProgramName(); } }
+		public string TestProgramName
+		{
+			get { return testprogramname; }
+			set
+			{
+				testprogramname = string.IsNullOrWhiteSpace(value) ? DEFAULT_ENGINE_NAME : value;
+				CheckProgramName();
+			}
+		}
+		public string TestProgram
+		{
+			get { return testprogram; }
+			set
+			{
+				if(testprogram == value) return;
+				testprogram = value;
+				CheckProgramName();
+				icon?.Dispose();
+				icon = null;
+			}
+		}
+		public string TestGameFolder { get; internal set; } = string.Empty;
+		internal DataLocationList Resources { get; set; } = new DataLocationList();
+		internal bool IncludeSharedResources { get; set; } = true;
 		public Bitmap TestProgramIcon { get { if(icon == null) UpdateIcon(); return icon; } }
 		public string AdditionalParameters { get { return additionalparameters; } internal set { additionalparameters = value; } }
 
@@ -53,14 +76,15 @@ namespace CodeImp.DoomBuilder.GZBuilder.Data
 		{
 			testprogramname = other.TestProgramName;
 			testprogram = other.testprogram;
+			TestGameFolder = other.TestGameFolder;
+			Resources = new DataLocationList(other.Resources);
+			IncludeSharedResources = other.IncludeSharedResources;
 			TestParameters = other.TestParameters;
 			CustomParameters = other.CustomParameters;
 			TestSkill = other.TestSkill;
 			TestShortPaths = other.TestShortPaths;
 			TestLinuxPaths = other.TestLinuxPaths;
 			additionalparameters = other.AdditionalParameters;
-
-			UpdateIcon();
 		}
 
 		public void Dispose()

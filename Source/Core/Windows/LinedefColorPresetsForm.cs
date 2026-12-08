@@ -14,7 +14,7 @@ using CodeImp.DoomBuilder.Rendering;
 
 namespace CodeImp.DoomBuilder.Windows
 {
-	public partial class LinedefColorPresetsForm : Form
+	public partial class LinedefColorPresetsForm : ThemedForm
 	{
 		#region ================== Structs
 

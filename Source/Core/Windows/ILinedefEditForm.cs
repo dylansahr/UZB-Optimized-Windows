@@ -21,4 +21,16 @@ namespace CodeImp.DoomBuilder.Windows
 		DialogResult ShowDialog(IWin32Window owner);
 		void Dispose();
 	}
+
+	public sealed class FOFRenderPreviewEventArgs : EventArgs
+	{
+		public IReadOnlyDictionary<Linedef, int[]> Arguments { get; }
+		public bool HideWaterPlanes { get; }
+
+		internal FOFRenderPreviewEventArgs(IReadOnlyDictionary<Linedef, int[]> arguments, bool hideWaterPlanes)
+		{
+			Arguments = arguments;
+			HideWaterPlanes = hideWaterPlanes;
+		}
+	}
 }

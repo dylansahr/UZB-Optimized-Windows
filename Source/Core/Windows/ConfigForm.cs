@@ -51,6 +51,9 @@ namespace CodeImp.DoomBuilder.Windows
 			ListViewItem lvi;
 			
 			InitializeComponent();
+			tabs.SelectedIndexChanged += (sender, args) => {
+				if(tabs.SelectedTab == tabresources) UpdateDetectedResource();
+			};
 			this.initialformheight = Height;
 			General.ApplyMonoListViewFix(listtextures);
 
@@ -97,12 +100,12 @@ namespace CodeImp.DoomBuilder.Windows
 
 				preventchanges = true;
 
-				if(configinfo != null && !String.IsNullOrEmpty(cbEngineSelector.Text))
-					configinfo.TestProgramName = cbEngineSelector.Text;
-				
 				configinfo = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 				
 				gameconfig = new GameConfiguration(configinfo.Configuration);
+
+				labeltestgamefolder.Visible = testgamefolder.Visible = browsetestgamefolder.Visible =
+					testgamefolderhint.Visible = gameconfig.SupportsSeparateTestGameFolder;
 
 				configinfo.ApplyDefaults(gameconfig);
 
@@ -133,12 +136,7 @@ namespace CodeImp.DoomBuilder.Windows
 					}
 				}
 				
-				cbEngineSelector.Items.Clear();
-				foreach(EngineInfo info in configinfo.TestEngines)
-					cbEngineSelector.Items.Add(info.TestProgramName);
-
-				cbEngineSelector.SelectedIndex = configinfo.CurrentEngineIndex;
-				btnRemoveEngine.Enabled = configinfo.TestEngines.Count > 1;
+				ReloadPresetSelector();
 				
 				listtextures.Items.Clear();
 				foreach(DefinedTextureSet ts in configinfo.TextureSets)
@@ -154,6 +152,7 @@ namespace CodeImp.DoomBuilder.Windows
 				RefillStartModes();
 
 				preventchanges = false;
+				if(tabs.SelectedTab == tabresources) UpdateDetectedResource();
 			}
 		}
 		
@@ -167,7 +166,11 @@ namespace CodeImp.DoomBuilder.Windows
 				configdata.EditResourceLocationList(new DataLocationList());
 				nodebuildersave.SelectedIndex = -1;
 				nodebuildertest.SelectedIndex = -1;
+				cbEngineSelector.Items.Clear();
+				presetname.Clear();
 				testapplication.Text = "";
+				testgamefolder.Clear();
+				labeltestgamefolder.Visible = testgamefolder.Visible = browsetestgamefolder.Visible = testgamefolderhint.Visible = false;
 				testparameters.Text = "";
 				shortpaths.Checked = false;
 				linuxpaths.Checked = false;
@@ -193,7 +196,17 @@ namespace CodeImp.DoomBuilder.Windows
 			
 			configinfo.Resources.Clear();
 			configinfo.Resources.AddRange(configdata.GetResources());
-			if(!preventchanges) reloadresources = true;
+			if(!preventchanges)
+			{
+				configinfo.Changed = true;
+				reloadresources = true;
+				UpdateDetectedResource();
+			}
+		}
+
+		private void UpdateDetectedResource()
+		{
+			configdata.SetDetectedSRB2Resource(configinfo?.GetDetectedSRB2Resource());
 		}
 
 		private void nodebuildersave_SelectedIndexChanged(object sender, EventArgs e)
@@ -268,29 +281,64 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(preventchanges || configinfo == null) return;
 
+			bool unnamed = configinfo.TestProgramName == EngineInfo.DEFAULT_ENGINE_NAME;
 			configinfo.TestProgram = testapplication.Text;
-			
-			if(cbEngineSelector.SelectedIndex == -1 || string.IsNullOrEmpty(configinfo.TestProgram))
+			if(unnamed && !string.IsNullOrEmpty(configinfo.TestProgram))
 			{
-				ApplyTestEngineNameChange();
+				SetPresetName(GetDefaultPresetName(configinfo.TestProgram));
+				presetname.Text = configinfo.TestProgramName;
 			}
-			else
-			{
-				string enginename = Path.GetDirectoryName(configinfo.TestProgram);
-				if(!string.IsNullOrEmpty(enginename))
-				{
-					int pos = enginename.LastIndexOf(Path.DirectorySeparatorChar);
-					if(pos != -1) enginename = enginename.Substring(pos + 1);
-				}
-				else
-				{
-					enginename = Path.GetFileNameWithoutExtension(configinfo.TestProgram);
-				}
-				
-				configinfo.TestProgramName = enginename;
-				cbEngineSelector.Items[cbEngineSelector.SelectedIndex] = enginename;
-			}
+			configinfo.Changed = true;
+		}
 
+		private void presetname_TextChanged(object sender, EventArgs e)
+		{
+			if(preventchanges || configinfo == null || string.IsNullOrWhiteSpace(presetname.Text)) return;
+			SetPresetName(presetname.Text.Trim());
+		}
+
+		private void presetname_Leave(object sender, EventArgs e)
+		{
+			if(configinfo != null) presetname.Text = configinfo.TestProgramName;
+		}
+
+		private void SetPresetName(string name)
+		{
+			configinfo.TestProgramName = name;
+			configinfo.Changed = true;
+			int index = configinfo.CurrentEngineIndex;
+
+			bool wasPrevented = preventchanges;
+			preventchanges = true;
+			cbEngineSelector.Items[index] = configinfo.TestProgramName;
+			cbEngineSelector.SelectedIndex = index;
+			preventchanges = wasPrevented;
+		}
+
+		private static string GetDefaultPresetName(string program)
+		{
+			string name = Path.GetFileName(Path.GetDirectoryName(program));
+			return string.IsNullOrEmpty(name) ? Path.GetFileNameWithoutExtension(program) : name;
+		}
+
+		private void presetresources_Click(object sender, EventArgs e)
+		{
+			EngineInfo preset = configinfo.ActiveTestEngine;
+			using(var form = new TestPresetResourcesForm(gameconfig, preset))
+			{
+				if(form.ShowDialog(this) != DialogResult.OK) return;
+				preset.Resources = form.Resources;
+				preset.IncludeSharedResources = form.IncludeSharedResources;
+				configinfo.Changed = true;
+				CreateParametersExample();
+			}
+		}
+
+		private void testgamefolder_TextChanged(object sender, EventArgs e)
+		{
+			if(preventchanges || configinfo == null) return;
+
+			configinfo.TestGameFolder = testgamefolder.Text;
 			configinfo.Changed = true;
 		}
 
@@ -298,7 +346,6 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			if(preventchanges || configinfo == null) return;
 
-			configinfo = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			configinfo.TestParameters = testparameters.Text;
 			configinfo.Changed = true;
 
@@ -307,21 +354,10 @@ namespace CodeImp.DoomBuilder.Windows
 		
 		private void CreateParametersExample()
 		{
-			if(General.Map != null)
+			if(General.Map != null && configinfo != null)
 			{
-				int testskill = (configinfo != null ? configinfo.TestSkill : 0);
-				testresult.Text = General.Map.Launcher.ConvertParameters(testparameters.Text, testskill, shortpaths.Checked, linuxpaths.Checked);
-			}
-		}
-
-		private void ApplyTestEngineNameChange() 
-		{
-			int index = (int)cbEngineSelector.Tag;
-			if(index != -1 && cbEngineSelector.Text != cbEngineSelector.Items[index].ToString()) 
-			{
-				cbEngineSelector.Items[index] = cbEngineSelector.Text;
-				configinfo.TestProgramName = cbEngineSelector.Text;
-				configinfo.Changed = true;
+				testresult.Text = General.Map.Launcher.ConvertParameters(testparameters.Text, configinfo.TestSkill,
+					shortpaths.Checked, linuxpaths.Checked, configinfo);
 			}
 		}
 		
@@ -332,25 +368,30 @@ namespace CodeImp.DoomBuilder.Windows
 			for(int i = 0; i < listconfigs.Items.Count; i++)
 			{
 				ci = listconfigs.Items[i].Tag as ConfigurationInfo;
-				if(listconfigs.Items[i].Checked && !ci.Resources.IsValid())
-				{
-					MessageBox.Show(this, "At least one resource doesn't exist in \"" + ci.Name + "\" game configuration!", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-					tabs.SelectedTab = tabresources;
-					listconfigs.Focus();
-					listconfigs.Items[i].Selected = true;
-					return;
-				}
-			}
+				if(!listconfigs.Items[i].Checked || ci.GetPresetResources().IsValid()) continue;
 
-			if(configinfo != null) ApplyTestEngineNameChange();
+				listconfigs.Items[i].Selected = true;
+				tabs.SelectedTab = ci.ActiveTestEngine.Resources.IsValid() ? tabresources : tabtesting;
+				MessageBox.Show(this, "A resource for the testing preset \"" + ci.TestProgramName
+					+ "\" could not be found.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			for(int i = 0; i < listconfigs.Items.Count; i++) 
 			{
 				ci = listconfigs.Items[i].Tag as ConfigurationInfo;
 				ci.Enabled = listconfigs.Items[i].Checked;
 
-				General.Configs[i].Enabled = ci.Enabled;
-				if(ci.Changed) General.Configs[i].Apply(ci);
+				ConfigurationInfo saved = General.Configs[i];
+				saved.Enabled = ci.Enabled;
+				if(!ci.Changed) continue;
+
+				if(!reloadresources && General.Map != null && General.Map.ConfigSettings == saved)
+				{
+					DataLocationList mapResources = General.Map.Options.Resources;
+					reloadresources = !saved.GetMapResources(mapResources).MatchesResources(ci.GetMapResources(mapResources));
+				}
+				saved.Apply(ci);
 			}
 
 			General.SaveGameSettings();
@@ -379,13 +420,38 @@ namespace CodeImp.DoomBuilder.Windows
 			}
 		}
 
+		private void browsetestgamefolder_Click(object sender, EventArgs e)
+		{
+			string initialfolder = testgamefolder.Text.Trim();
+			if(!Directory.Exists(initialfolder) && File.Exists(testapplication.Text))
+				initialfolder = Path.GetDirectoryName(testapplication.Text);
+
+			var dialog = new Controls.FolderSelectDialog
+			{
+				Title = "Select the SRB2 game folder",
+				InitialDirectory = Directory.Exists(initialfolder) ? initialfolder : ""
+			};
+			if(dialog.ShowDialog(Handle))
+				testgamefolder.Text = dialog.FileName;
+		}
+
 		private void customparameters_CheckedChanged(object sender, EventArgs e)
 		{
-			if(configinfo == null) return;
+			if(preventchanges || configinfo == null) return;
 
 			configinfo.CustomParameters = customparameters.Checked;
+			if(customparameters.Checked)
+			{
+				configinfo.TestParameters = testparameters.Text;
+				configinfo.TestShortPaths = shortpaths.Checked;
+				configinfo.TestLinuxPaths = linuxpaths.Checked;
+			}
 			configinfo.Changed = true;
+			UpdateParameterControls();
+		}
 
+		private void UpdateParameterControls()
+		{
 			labelparameters.Visible = customparameters.Checked;
 			testparameters.Visible = customparameters.Checked;
 			shortpaths.Visible = customparameters.Checked;
@@ -403,11 +469,12 @@ namespace CodeImp.DoomBuilder.Windows
 				testresult.Visible = false;
 				noresultlabel.Visible = customparameters.Checked;
 			}
+			if(customparameters.Checked) CreateParametersExample();
 		}
 		
 		private void shortpaths_CheckedChanged(object sender, EventArgs e)
 		{
-			if(configinfo == null) return;
+			if(preventchanges || configinfo == null) return;
 			if (linuxpaths.Checked && shortpaths.Checked)
 			{
 				linuxpaths.Checked = false;
@@ -419,7 +486,7 @@ namespace CodeImp.DoomBuilder.Windows
 		}
         private void Linuxpaths_CheckedChanged(object sender, EventArgs e)
         {
-            if (configinfo == null) return;
+            if(preventchanges || configinfo == null) return;
 			if (linuxpaths.Checked && shortpaths.Checked)
 			{
 				shortpaths.Checked = false;
@@ -612,81 +679,71 @@ namespace CodeImp.DoomBuilder.Windows
 				catch(Exception) { }
 			}
 
-			if(testprogramdialog.ShowDialog() == DialogResult.OK)
+			if(testprogramdialog.ShowDialog(this) != DialogResult.OK) return;
+
+			if(configinfo.TestEngines.Count != 1 || configinfo.TestProgramName != EngineInfo.DEFAULT_ENGINE_NAME
+				|| !string.IsNullOrEmpty(configinfo.TestProgram))
 			{
-				preventchanges = true;
-
-				configinfo.TestEngines.RemoveAll(info => string.IsNullOrEmpty(info.TestProgram));
-
-				EngineInfo newInfo = new EngineInfo();
-				newInfo.TestSkill = (int)Math.Ceiling(gameconfig.Skills.Count / 2f);
-				configinfo.TestEngines.Add(newInfo);
-				configinfo.Changed = true;
-
-				cbEngineSelector.Items.Clear();
-				foreach(EngineInfo info in configinfo.TestEngines)
-					cbEngineSelector.Items.Add(info.TestProgramName);
-
-				cbEngineSelector.SelectedIndex = configinfo.TestEngines.Count - 1;
-				btnRemoveEngine.Enabled = (configinfo.TestEngines.Count > 1);
-
-				preventchanges = false;
-
-				testapplication.Text = testprogramdialog.FileName;
+				configinfo.TestEngines.Add(new EngineInfo { TestSkill = (int)Math.Ceiling(gameconfig.Skills.Count / 2f) });
+				configinfo.CurrentEngineIndex = configinfo.TestEngines.Count - 1;
 			}
+			configinfo.TestProgram = testprogramdialog.FileName;
+			configinfo.TestProgramName = GetDefaultPresetName(testprogramdialog.FileName);
+			configinfo.Changed = true;
+			ReloadPresetSelector();
 		}
 
 		private void btnRemoveEngine_Click(object sender, EventArgs e) 
 		{
-			preventchanges = true;
-			
-			int index = cbEngineSelector.SelectedIndex;
-			cbEngineSelector.SelectedIndex = -1;
+			if(configinfo.TestEngines.Count < 2) return;
+
+			int index = configinfo.CurrentEngineIndex;
+			configinfo.ActiveTestEngine.Dispose();
 			configinfo.TestEngines.RemoveAt(index);
+			configinfo.CurrentEngineIndex = Math.Min(index, configinfo.TestEngines.Count - 1);
 			configinfo.Changed = true;
-			
+			ReloadPresetSelector();
+		}
+
+		private void ReloadPresetSelector()
+		{
+			bool wasPrevented = preventchanges;
+			preventchanges = true;
+			cbEngineSelector.BeginUpdate();
 			cbEngineSelector.Items.Clear();
 			foreach(EngineInfo info in configinfo.TestEngines)
 				cbEngineSelector.Items.Add(info.TestProgramName);
 
-			if(index >= configinfo.TestEngines.Count)
-				index = configinfo.TestEngines.Count - 1;
-
-			cbEngineSelector.SelectedIndex = index;
-
-			if(configinfo.TestEngines.Count < 2)
-				btnRemoveEngine.Enabled = false;
-
-			preventchanges = false;
+			cbEngineSelector.SelectedIndex = configinfo.CurrentEngineIndex;
+			cbEngineSelector.EndUpdate();
+			btnRemoveEngine.Enabled = configinfo.TestEngines.Count > 1;
+			LoadPresetSettings();
+			preventchanges = wasPrevented;
 		}
 
 		private void cbEngineSelector_SelectedIndexChanged(object sender, EventArgs e) 
 		{
-			if(cbEngineSelector.SelectedIndex == -1) return;
+			if(preventchanges || configinfo == null || cbEngineSelector.SelectedIndex == -1) return;
 			
 			configinfo.CurrentEngineIndex = cbEngineSelector.SelectedIndex;
 			configinfo.Changed = true;
-			cbEngineSelector.Tag = cbEngineSelector.SelectedIndex;
-
-			if(!configinfo.CustomParameters)
-			{
-				configinfo.TestParameters = gameconfig.TestParameters;
-				configinfo.TestShortPaths = gameconfig.TestShortPaths;
-				configinfo.TestLinuxPaths = gameconfig.TestLinuxPaths;
-			}
-
-			configinfo.TestProgramName = cbEngineSelector.Text;
-			testapplication.Text = configinfo.TestProgram;
-			testparameters.Text = configinfo.TestParameters;
-			shortpaths.Checked = configinfo.TestShortPaths;
-			linuxpaths.Checked = configinfo.TestLinuxPaths;
-
-			customparameters.Checked = configinfo.CustomParameters;
+			LoadPresetSettings();
 		}
 
-		private void cbEngineSelector_DropDown(object sender, EventArgs e) 
+		private void LoadPresetSettings()
 		{
-			ApplyTestEngineNameChange();
+			bool wasPrevented = preventchanges;
+			preventchanges = true;
+			presetname.Text = configinfo.TestProgramName;
+			testapplication.Text = configinfo.TestProgram;
+			testgamefolder.Text = configinfo.TestGameFolder;
+			bool custom = configinfo.CustomParameters;
+			testparameters.Text = custom ? configinfo.TestParameters : gameconfig.TestParameters;
+			shortpaths.Checked = custom ? configinfo.TestShortPaths : gameconfig.TestShortPaths;
+			linuxpaths.Checked = custom ? configinfo.TestLinuxPaths : gameconfig.TestLinuxPaths;
+			customparameters.Checked = custom;
+			UpdateParameterControls();
+			preventchanges = wasPrevented;
 		}
 
 		private void ConfigForm_Shown(object sender, EventArgs e) 
@@ -906,7 +963,6 @@ namespace CodeImp.DoomBuilder.Windows
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			current.PasteFrom(configinfocopy);
 
-			cbEngineSelector.Text = string.Empty;
 			listconfigs_SelectedIndexChanged(listconfigs, EventArgs.Empty);
 			
 			if(General.Map != null && General.Map.ConfigSettings.Name == current.Name)
@@ -937,9 +993,8 @@ namespace CodeImp.DoomBuilder.Windows
 			ConfigurationInfo current = listconfigs.SelectedItems[0].Tag as ConfigurationInfo;
 			current.PasteTestEnginesFrom(configinfocopy);
 
-			cbEngineSelector.Text = string.Empty;
 			listconfigs_SelectedIndexChanged(listconfigs, EventArgs.Empty);
-			General.Interface.DisplayStatus(StatusType.Info, "Pasted engines list from \"" + configinfocopy.Name + "\"");
+			General.Interface.DisplayStatus(StatusType.Info, "Pasted testing presets from \"" + configinfocopy.Name + "\"");
 		}
 
 		private void pastecolorpresets_Click(object sender, EventArgs e) 

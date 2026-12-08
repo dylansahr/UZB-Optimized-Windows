@@ -55,8 +55,8 @@ namespace CodeImp.DoomBuilder.Controls
 			this.floorScaleLabel = new System.Windows.Forms.Label();
 			this.floorScaleLabel.AutoSize = true;
 			this.sectorinfo = new System.Windows.Forms.GroupBox();
-			this.panelFadeColor = new System.Windows.Forms.Panel();
-			this.panelLightColor = new System.Windows.Forms.Panel();
+			this.panelFadeColor = new ColorSwatch();
+			this.panelLightColor = new ColorSwatch();
 			this.labelFade = new System.Windows.Forms.Label();
 			this.labelFade.AutoSize = true;
 			this.labelLight = new System.Windows.Forms.Label();
@@ -509,7 +509,7 @@ namespace CodeImp.DoomBuilder.Controls
 			this.flags.Name = "flags";
 			this.flags.Scrollable = false;
 			this.flags.ShowGroups = false;
-			this.flags.Size = new System.Drawing.Size(443, 88);
+			this.flags.Size = new System.Drawing.Size(443, 78);
 			this.flags.TabIndex = 0;
 			this.flags.UseCompatibleStateImageBehavior = false;
 			this.flags.View = System.Windows.Forms.View.List;

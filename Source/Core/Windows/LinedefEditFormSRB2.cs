@@ -37,6 +37,8 @@ namespace CodeImp.DoomBuilder.Windows
 		private const int WaterFofAction = 120;
 		private const int CustomFofAction = 259;
 		private const int FofFlagsArgument = 3;
+		private const int FirstFofRenderArgument = 1;
+		private const int LastFofRenderArgument = 4;
 		public ICollection<Linedef> EditedLinedefs { get { return lines; } }
 		public bool InvisibleFOFPreviewAlphaChanged { get { return notifyinginvisiblefofpreviewalpha; } }
 		private readonly string lowerPeggingHint;
@@ -70,6 +72,8 @@ namespace CodeImp.DoomBuilder.Windows
 		private bool syncinginvisiblefofpreviewalpha;
 		private bool invisiblefofpreviewalphachanged;
 		private bool notifyinginvisiblefofpreviewalpha;
+		private bool updatingactionarguments;
+		private bool previewingfofarguments;
 
 		private struct LinedefProperties
 		{
@@ -267,6 +271,8 @@ namespace CodeImp.DoomBuilder.Windows
 			MouseDown += FinishArgumentEditing;
 			tabs.MouseDown += FinishArgumentEditing;
 			WatchPropertiesBackground(tabproperties);
+			for(int i = FirstFofRenderArgument; i <= LastFofRenderArgument; i++)
+				argscontrol.GetArgument(i).ValueChanged += (sender, args) => UpdateFOFRenderPreview();
 		}
 
 		#endregion
@@ -765,6 +771,35 @@ namespace CodeImp.DoomBuilder.Windows
 			syncinginvisiblefofpreviewalpha = false;
 		}
 
+		private void UpdateFOFRenderPreview()
+		{
+			if(preventchanges || updatingactionarguments || lines == null
+				|| !(General.Editing.Mode is VisualModes.VisualMode)) return;
+
+			var previews = new Dictionary<Linedef, int[]>();
+			int offset = 0;
+			foreach(Linedef line in lines)
+			{
+				if(IsSRB2FOFAction(line.Action) && (action.Empty || action.Value == line.Action))
+				{
+					int[] values = (int[])line.Args.Clone();
+					bool changed = waterPlanesHidden && line.Action == WaterFofAction;
+					for(int i = FirstFofRenderArgument; i <= LastFofRenderArgument; i++)
+					{
+						if(!General.Map.Config.LinedefActions[line.Action].Args[i].Used) continue;
+						values[i] = argscontrol.GetArgument(i).GetResult(line.Args[i], offset);
+						changed |= values[i] != line.Args[i];
+					}
+					if(changed) previews.Add(line, values);
+				}
+				offset++;
+			}
+
+			if(previews.Count == 0 && !previewingfofarguments) return;
+			previewingfofarguments = previews.Count > 0;
+			OnValuesChanged?.Invoke(this, new FOFRenderPreviewEventArgs(previews, waterPlanesHidden));
+		}
+
 		private bool BrowseWaterFlags()
 		{
 			if(action.Empty || displayedAction != WaterFofAction || !General.Map.UDMF
@@ -784,6 +819,7 @@ namespace CodeImp.DoomBuilder.Windows
 				{
 					waterPlanesHidden = hidePlanes.Checked;
 					if(dialog.Value != (current & mask)) argument.SetValue((current & ~mask) | dialog.Value);
+					else UpdateFOFRenderPreview();
 				}
 			}
 			return true;
@@ -925,8 +961,8 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Map.Data.UpdateUsedTextures();
 			
 			General.Map.IsChanged = true;
-			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			this.DialogResult = DialogResult.OK;
+			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			this.Close();
 		}
 
@@ -970,25 +1006,34 @@ namespace CodeImp.DoomBuilder.Windows
 			displayedAction = showaction;
 			waterPlanesHidden = false;
 
-			argscontrol.UpdateAction(showaction, preventchanges);
-
-			if(!preventchanges) 
+			updatingactionarguments = true;
+			try
 			{
+				argscontrol.UpdateAction(showaction, preventchanges);
 
-				if(tagsselector.TryGetFirstTag(out int targettag))
+				if(!preventchanges)
 				{
-					if(action.Value == 412)
-						argscontrol.SetFirstThingTagArgument(targettag);
-					else
-						argscontrol.SetFirstSectorTagArgumentIfEmpty(targettag);
-				}
 
-				argscontrol.UpdateScriptControls();
-				actionhelp.UpdateAction(showaction);
-				ResetNoActionArguments();
+					if(tagsselector.TryGetFirstTag(out int targettag))
+					{
+						if(action.Value == 412)
+							argscontrol.SetFirstThingTagArgument(targettag);
+						else
+							argscontrol.SetFirstSectorTagArgumentIfEmpty(targettag);
+					}
+
+					argscontrol.UpdateScriptControls();
+					actionhelp.UpdateAction(showaction);
+					ResetNoActionArguments();
+				}
+			}
+			finally
+			{
+				updatingactionarguments = false;
 			}
 
 			UpdateInvisibleFOFPreviewAlphaControl();
+			UpdateFOFRenderPreview();
 		}
 
 		private void tagsselector_OnValueChanged(object sender, EventArgs e)

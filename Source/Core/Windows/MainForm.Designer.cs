@@ -147,6 +147,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemopenconfigfolder = new System.Windows.Forms.ToolStripMenuItem();
 			this.itemhelpeditmode = new System.Windows.Forms.ToolStripMenuItem();
 			this.itemhelpcheckupdates = new System.Windows.Forms.ToolStripMenuItem();
+			this.itemhelpcheckintegrity = new System.Windows.Forms.ToolStripMenuItem();
 			this.seperatorhelpmanual = new System.Windows.Forms.ToolStripSeparator();
 			this.itemhelpissues = new System.Windows.Forms.ToolStripMenuItem();
 			this.itemhelpabout = new System.Windows.Forms.ToolStripMenuItem();
@@ -948,6 +949,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemhelpeditmode,
 			this.itemhelpissues,
 			this.itemhelpcheckupdates,
+			this.itemhelpcheckintegrity,
 			this.seperatorhelpmanual,
 			this.itemhelpabout});
 			this.menuhelp.Name = "menuhelp";
@@ -980,6 +982,10 @@ namespace CodeImp.DoomBuilder.Windows
 			this.itemhelpcheckupdates.Size = new System.Drawing.Size(232, 22);
 			this.itemhelpcheckupdates.Text = "&Check for updates...";
 			this.itemhelpcheckupdates.Click += new System.EventHandler(this.itemhelpcheckupdates_Click);
+			this.itemhelpcheckintegrity.Name = "itemhelpcheckintegrity";
+			this.itemhelpcheckintegrity.Size = new System.Drawing.Size(232, 22);
+			this.itemhelpcheckintegrity.Text = "Check File &Integrity...";
+			this.itemhelpcheckintegrity.Click += new System.EventHandler(this.itemhelpcheckintegrity_Click);
 			this.seperatorhelpmanual.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
 			this.seperatorhelpmanual.Name = "seperatorhelpmanual";
 			this.seperatorhelpmanual.Size = new System.Drawing.Size(229, 6);
@@ -1944,6 +1950,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.modestoolbar.AutoSize = false;
 			this.modestoolbar.ImageScalingSize = MainForm.ScaledIconSize;
 			this.modestoolbar.Dock = System.Windows.Forms.DockStyle.Left;
+			this.modestoolbar.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
 			this.modestoolbar.Location = new System.Drawing.Point(0, 49);
 			this.modestoolbar.Name = "modestoolbar";
 			this.modestoolbar.Padding = new System.Windows.Forms.Padding(2, 0, 2, 0);
@@ -1968,6 +1975,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.flowLayoutPanel.Size = new System.Drawing.Size(1012, 24);
 			this.flowLayoutPanel.TabIndex = 9;
 			this.modecontrolsloolbar.Dock = System.Windows.Forms.DockStyle.None;
+			this.modecontrolsloolbar.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
 			this.modecontrolsloolbar.Location = new System.Drawing.Point(328, 0);
 			this.modecontrolsloolbar.Name = "modecontrolsloolbar";
 			this.modecontrolsloolbar.Size = new System.Drawing.Size(43, 24);
@@ -2121,6 +2129,7 @@ namespace CodeImp.DoomBuilder.Windows
 		private System.Windows.Forms.ToolStripMenuItem itemhelpissues;
 		private System.Windows.Forms.ToolStripMenuItem itemhelpabout;
 		private System.Windows.Forms.ToolStripMenuItem itemhelpcheckupdates;
+		private System.Windows.Forms.ToolStripMenuItem itemhelpcheckintegrity;
 		private CodeImp.DoomBuilder.Controls.RenderTargetControl display;
 		private System.Windows.Forms.ToolStripMenuItem itemnorecent;
 		private System.Windows.Forms.ToolStripStatusLabel xposlabel;

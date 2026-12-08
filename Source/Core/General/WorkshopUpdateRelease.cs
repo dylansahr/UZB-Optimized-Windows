@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -21,7 +22,10 @@ namespace CodeImp.DoomBuilder
 
 		private const int MaxPageSize = 1024 * 1024;
 		private const long MaxInstallerSize = 512L * 1024 * 1024;
-		private static readonly Uri InstallerUrl = new Uri(Page, "download");
+		internal static readonly Uri InstallerUrl = new Uri(Page, "download");
+		private static readonly Regex HistoryRow = new Regex(
+			@"<tr\b[^>]*>\s*<td\b[^>]*>\s*[vV]?(?<version>\d+(?:\.\d+){1,3})(?:\s+Preview\s+(?<preview>\d+))?\s*</td>(?:(?!</tr>).)*?href\s*=\s*""/resources/fixed-ultimate-zone-builder\.675/version/(?<id>\d+)/download""",
+			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline, TimeSpan.FromSeconds(1));
 		private static readonly Regex StructuredData = new Regex(
 			@"<script\b[^>]*\btype\s*=\s*(?:""application/ld\+json""|'application/ld\+json')[^>]*>(?<json>.*?)</script\s*>",
 			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline, TimeSpan.FromSeconds(1));
@@ -100,7 +104,14 @@ namespace CodeImp.DoomBuilder
 
 		internal async Task<string> DownloadAsync(HttpClient client, string path, Version installed, CancellationToken cancel)
 		{
-			using(HttpResponseMessage response = await client.GetAsync(InstallerUrl, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false))
+			using(var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true))
+				await DownloadInstallerAsync(client, InstallerUrl, output, cancel).ConfigureAwait(false);
+			return GetVerifiedChecksum(path, installed);
+		}
+
+		internal static async Task DownloadInstallerAsync(HttpClient client, Uri source, Stream output, CancellationToken cancel)
+		{
+			using(HttpResponseMessage response = await client.GetAsync(source, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false))
 			{
 				if(response.StatusCode != HttpStatusCode.OK)
 					throw new IOException("The UZB installer could not be downloaded directly from SRB2 Workshop.");
@@ -111,14 +122,38 @@ namespace CodeImp.DoomBuilder
 					|| !string.Equals(name, InstallerName, StringComparison.OrdinalIgnoreCase))
 					throw new InvalidDataException("The Workshop download is not the UZB Windows installer.");
 
-				using(var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true))
+				await ReadContentAsync(response.Content, output, MaxInstallerSize, cancel).ConfigureAwait(false);
+				if(response.Content.Headers.ContentLength is long size && output.Length != size)
+					throw new InvalidDataException("The UZB installer download is incomplete.");
+			}
+		}
+
+		internal static async Task<List<Uri>> FindRepairInstallersAsync(HttpClient client, Version version, int preview,
+			CancellationToken cancel)
+		{
+			var result = new List<Uri>();
+			using(HttpResponseMessage response = await client.GetAsync(new Uri(Page, "history"),
+				HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false))
+			{
+				if(response.StatusCode != HttpStatusCode.OK || response.Content.Headers.ContentType?.MediaType != "text/html")
+					return result;
+				using(var bytes = new MemoryStream())
 				{
-					await ReadContentAsync(response.Content, output, MaxInstallerSize, cancel).ConfigureAwait(false);
-					if(response.Content.Headers.ContentLength is long size && output.Length != size)
-						throw new InvalidDataException("The UZB installer download is incomplete.");
+					await ReadContentAsync(response.Content, bytes, MaxPageSize, cancel).ConfigureAwait(false);
+					string history = Encoding.UTF8.GetString(bytes.GetBuffer(), 0, (int)bytes.Length);
+					foreach(Match row in HistoryRow.Matches(history))
+					{
+						if(!Version.TryParse(row.Groups["version"].Value, out Version listed) || listed.Major != version.Major ||
+							listed.Minor != version.Minor || Math.Max(0, listed.Build) != version.Build ||
+							(listed.Revision >= 0 && listed.Revision != version.Revision)) continue;
+						if(row.Groups["preview"].Success && row.Groups["preview"].Value != preview.ToString(System.Globalization.CultureInfo.InvariantCulture))
+							continue;
+						result.Add(new Uri(Page, "version/" + row.Groups["id"].Value + "/download"));
+						if(result.Count == 4) break;
+					}
 				}
 			}
-			return GetVerifiedChecksum(path, installed);
+			return result;
 		}
 
 		internal string GetVerifiedChecksum(string path, Version installed)

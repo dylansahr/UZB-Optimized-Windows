@@ -377,8 +377,8 @@ namespace CodeImp.DoomBuilder.Windows
 
 		public static string Browse(IWin32Window parent, string select, bool browseflats)
 		{
-			TextureBrowserForm browser = new TextureBrowserForm(select, browseflats);
-			return (browser.ShowDialog(parent) == DialogResult.OK ? browser.SelectedName : select);
+			using(var browser = new TextureBrowserForm(select, browseflats))
+				return browser.ShowDialog(parent) == DialogResult.OK ? browser.SelectedName : select;
 		}
 
 		private void browser_SelectedItemDoubleClicked(ImageBrowserItem item)

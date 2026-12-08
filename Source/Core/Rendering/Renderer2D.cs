@@ -68,6 +68,7 @@ namespace CodeImp.DoomBuilder.Rendering
 		private FlatVertex[] backimageverts;
 		
 		private VertexBuffer thingsvertices;
+		private readonly FlatVertex[] thingvertexdata = new FlatVertex[THING_BUFFER_SIZE * 6];
 		
 		private int vertexsize;
 		private RenderLayers renderlayer = RenderLayers.None;
@@ -946,7 +947,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
 		#region ================== Things
 
-		private bool CreateThingBoxVerts(Thing t, ref FlatVertex[] verts, ref List<Line3D> bboxes, Dictionary<Thing, Vector3D> thingsByPosition, int offset, PixelColor c, byte bboxalpha)
+		private bool CreateThingBoxVerts(Thing t, FlatVertex[] verts, List<Line3D> bboxes, Dictionary<Thing, Vector3D> thingsByPosition, int offset, PixelColor c, byte bboxalpha)
 		{
 			if(!General.Settings.FixedThingsScale && t.Size * scale < MINIMUM_THING_RADIUS) return false;
 
@@ -1026,7 +1027,7 @@ namespace CodeImp.DoomBuilder.Rendering
 			return true;
 		}
 
-		private void CreateThingArrowVerts(Thing t, ref FlatVertex[] verts, Vector3D screenpos, int offset) 
+		private void CreateThingArrowVerts(Thing t, FlatVertex[] verts, Vector3D screenpos, int offset) 
 		{
 			float arrowsize;
 			if(t.FixedSize && scale > 1.0f)
@@ -1084,7 +1085,7 @@ namespace CodeImp.DoomBuilder.Rendering
 			verts[offset].v = ub;
 		}
 
-		private static void CreateThingSpriteVerts(Vector2D screenpos, float width, float height, ref FlatVertex[] verts, int offset, int color, bool mirror)
+		private static void CreateThingSpriteVerts(Vector2D screenpos, float width, float height, FlatVertex[] verts, int offset, int color, bool mirror)
 		{
 			float ul = (mirror ? 1f : 0f);
 			float ur = (mirror ? 0f : 1f);
@@ -1118,7 +1119,7 @@ namespace CodeImp.DoomBuilder.Rendering
 			verts[offset].v = 1;
 		}
 
-		private void RenderSRB2CoronaSprites(Dictionary<Thing, Vector3D> thingsbyposition, float alpha)
+		private void RenderSRB2CoronaSprites(Dictionary<Thing, Vector3D> thingsbyposition, float alpha, FlatVertex[] verts)
 		{
 			if(thingsbyposition.Count == 0) return;
 
@@ -1137,7 +1138,6 @@ namespace CodeImp.DoomBuilder.Rendering
 			graphics.SetShader(ShaderName.things2d_sprite);
 			SetThings2DSettings(alpha * 0.4f);
 
-			FlatVertex[] verts = new FlatVertex[THING_BUFFER_SIZE * 6];
 			int buffercount = 0;
 			foreach(KeyValuePair<Thing, Vector3D> entry in thingsbyposition)
 			{
@@ -1147,7 +1147,7 @@ namespace CodeImp.DoomBuilder.Rendering
 				float coronascale = thing.SRB2CoronaScale * scale;
 				float halfwidth = corona.ScaledWidth * 0.5f * coronascale;
 				float halfheight = corona.ScaledHeight * 0.5f * coronascale;
-				CreateThingSpriteVerts(entry.Value, halfwidth, halfheight, ref verts, buffercount * 6, 0x00FFFFFF, false);
+				CreateThingSpriteVerts(entry.Value, halfwidth, halfheight, verts, buffercount * 6, 0x00FFFFFF, false);
 				buffercount++;
 
 				if(buffercount == THING_BUFFER_SIZE)
@@ -1187,7 +1187,7 @@ namespace CodeImp.DoomBuilder.Rendering
 				SetThings2DSettings(alpha);
 				
 				int locksize = (things.Count > THING_BUFFER_SIZE) ? THING_BUFFER_SIZE : things.Count;
-				FlatVertex[] verts = new FlatVertex[THING_BUFFER_SIZE * 6];
+				FlatVertex[] verts = thingvertexdata;
 				List<Line3D> bboxes = new List<Line3D>(locksize);
 
 				Dictionary<int, List<Thing>> thingsByType = new Dictionary<int, List<Thing>>();
@@ -1208,7 +1208,7 @@ namespace CodeImp.DoomBuilder.Rendering
 					
 					PixelColor tc = fixedcolor ? c : DetermineThingColor(t);
 					byte bboxalpha = (byte)(alpha * ((!fixedcolor && !t.Selected && isthingsmode) ? 128 : 255));
-					if(CreateThingBoxVerts(t, ref verts, ref bboxes, thingsByPosition, buffercount * 6, tc, bboxalpha))
+					if(CreateThingBoxVerts(t, verts, bboxes, thingsByPosition, buffercount * 6, tc, bboxalpha))
 					{
 						buffercount++;
 
@@ -1246,12 +1246,14 @@ namespace CodeImp.DoomBuilder.Rendering
 
 					if(info.Sprite.Length == 0) continue;
 
-					Dictionary<int, List<Thing>> thingsbyangle = new Dictionary<int, List<Thing>>(group.Value.Count);
-					if(info.SpriteFrame.Length == 8)
+					Dictionary<int, List<Thing>> thingsbyangle = new Dictionary<int, List<Thing>>(Math.Min(info.SpriteFrame.Length, group.Value.Count));
+					bool sixteenangles = info.SpriteFrame.Length == 16;
+					if(info.SpriteFrame.Length == 8 || sixteenangles)
 					{
 						foreach(Thing t in group.Value)
 						{
-							int spriteangle = General.ClampAngle(-t.AngleDoom + 270) / 45;
+							int angle = -t.AngleDoom + 270;
+							int spriteangle = sixteenangles ? SpriteFrameInfo.GetSixteenAngleIndex(angle) : General.ClampAngle(angle) / 45;
 
 							if(!thingsbyangle.ContainsKey(spriteangle)) thingsbyangle.Add(spriteangle, new List<Thing>());
 							thingsbyangle[spriteangle].Add(t);
@@ -1271,7 +1273,6 @@ namespace CodeImp.DoomBuilder.Rendering
 						graphics.SetTexture(sprite.Texture);
 
 						locksize = (framegroup.Value.Count > THING_BUFFER_SIZE) ? THING_BUFFER_SIZE : framegroup.Value.Count;
-						verts = new FlatVertex[THING_BUFFER_SIZE * 6];
 
 						buffercount = 0;
 						totalcount = 0;
@@ -1328,7 +1329,7 @@ namespace CodeImp.DoomBuilder.Rendering
 								continue;
 							}
 
-							CreateThingSpriteVerts(thingsByPosition[t], spritewidth, spriteheight, ref verts, buffercount * 6, (t.Selected ? selectionColor : 0xFFFFFF), sfi.Mirror);
+							CreateThingSpriteVerts(thingsByPosition[t], spritewidth, spriteheight, verts, buffercount * 6, (t.Selected ? selectionColor : 0xFFFFFF), sfi.Mirror);
 							buffercount++;
 							totalcount++;
 
@@ -1344,19 +1345,20 @@ namespace CodeImp.DoomBuilder.Rendering
 							}
 						}
 
-                        graphics.SetBufferSubdata(thingsvertices, verts, buffercount * 6);
-
-						if(buffercount > 0) graphics.Draw(PrimitiveType.TriangleList, 0, buffercount * 2);
+						if(buffercount > 0)
+						{
+							graphics.SetBufferSubdata(thingsvertices, verts, buffercount * 6);
+							graphics.Draw(PrimitiveType.TriangleList, 0, buffercount * 2);
+						}
 					}
 				}
 
-				RenderSRB2CoronaSprites(thingsByPosition, alpha);
+				RenderSRB2CoronaSprites(thingsByPosition, alpha, verts);
 
 				graphics.SetTexture(General.Map.Data.ThingTexture.Texture);
                 graphics.SetShader(ShaderName.things2d_thing);
 
 				locksize = (thingsByPosition.Count > THING_BUFFER_SIZE) ? THING_BUFFER_SIZE : thingsByPosition.Count;
-				verts = new FlatVertex[THING_BUFFER_SIZE * 6];
 
 				buffercount = 0;
 				totalcount = 0;
@@ -1365,7 +1367,7 @@ namespace CodeImp.DoomBuilder.Rendering
 				{
 					if(!group.Key.IsDirectional) continue;
 
-					CreateThingArrowVerts(group.Key, ref verts, group.Value, buffercount * 6);
+					CreateThingArrowVerts(group.Key, verts, group.Value, buffercount * 6);
 					buffercount++;
 					totalcount++;
 

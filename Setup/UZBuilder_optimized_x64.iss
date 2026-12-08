@@ -74,7 +74,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
+#ifdef IntegrityArchive
+Source: "{#IntegrityArchive}"; Flags: dontcopy noencryption nocompression solidbreak
+Source: "Builder.exe"; DestDir: "{app}"; Flags: ignoreversion nocompression solidbreak
+Source: "{tmp}\UZBFiles\*"; DestDir: "{app}"; ExternalSize: {#IntegrityArchiveSize}; Flags: external ignoreversion recursesubdirs
+#else
 Source: "*"; DestDir: "{app}"; Excludes: "*.pdb,UZBuilder.log,UZBCrash.txt,Updater.exe,Updater.ini,.gitignore,BuilderNative.exp,BuilderNative.lib,ScintillaNET.xml,ResourceIndexCache\*,Restore\*"; Flags: ignoreversion recursesubdirs
+#endif
 
 [Icons]
 Name: "{group}\Ultimate Zone Builder Optimized"; Filename: "{app}\Builder.exe"; WorkingDir: "{app}"; IconFilename: "{app}\UZB.ico"; AppUserModelID: "{#ProductAppUserModelId}"
@@ -150,6 +156,21 @@ procedure InitializeWizard();
 begin
   Dependency_AddDotNet47;
 end;
+
+#ifdef IntegrityArchive
+<event('PrepareToInstall')>
+function PrepareIntegrityPayload(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  try
+    if not FileExists(ExpandConstant('{tmp}\{#IntegrityArchiveName}')) then
+      ExtractTemporaryFile('{#IntegrityArchiveName}');
+    Extract7ZipArchive(ExpandConstant('{tmp}\{#IntegrityArchiveName}'), ExpandConstant('{tmp}\UZBFiles'), True, nil);
+  except
+    Result := GetExceptionMessage;
+  end;
+end;
+#endif
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin

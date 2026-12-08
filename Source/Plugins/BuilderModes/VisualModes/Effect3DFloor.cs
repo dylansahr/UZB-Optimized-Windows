@@ -58,6 +58,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		public bool MergeTranslucentSides { get { return mergetranslucentsides; } }
 		public bool RenderSides { get { return alpha > 0 && (rendersides || (previewinvisible && !water)); } }
 		public bool RenderPlanes { get { return alpha > 0 && (renderplanes || (previewinvisible && !water)); } }
+		internal bool UsesInvisiblePreview { get { return previewinvisible; } }
 		public bool Splat { get { return splat; } }
 		public bool IsWater { get { return water; } }
 		public bool BlocksPlayers { get { return blocksplayers; } }
@@ -123,64 +124,66 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			blocksfromabove = false;
 			blocksfrombelow = false;
 
+			int[] arguments = data.Mode.GetFOFRenderArguments(linedef, out bool hideWaterPlanes);
 			string actionid = General.Map.Config.LinedefActions[linedef.Action].Id.ToLowerInvariant();
 			bool exists = true;
 			switch (actionid)
 			{
 				case "srb2_fofsolid":
-					blocksplayers = (linedef.Args[4] & 4) == 0;
-					blocksfromabove = blocksplayers && (linedef.Args[4] & 1) == 0;
-					blocksfrombelow = blocksplayers && (linedef.Args[4] & 2) == 0;
+					blocksplayers = (arguments[4] & 4) == 0;
+					blocksfromabove = blocksplayers && (arguments[4] & 1) == 0;
+					blocksfrombelow = blocksplayers && (arguments[4] & 2) == 0;
 					mergetranslucentsides = true;
-					renderplanes = (linedef.Args[3] & 1) == 0;
-					rendersides = (linedef.Args[3] & 2) == 0;
-					splat = (linedef.Args[3] & 32) != 0;
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
-					renderinside = (linedef.Args[3] & 4) == 4;
-					renderadditive = linedef.Args[2] == 1;
+					renderplanes = (arguments[3] & 1) == 0;
+					rendersides = (arguments[3] & 2) == 0;
+					splat = (arguments[3] & 32) != 0;
+					alpha = General.Clamp(arguments[1], 0, 255);
+					renderinside = (arguments[3] & 4) == 4;
+					renderadditive = arguments[2] == 1;
 					break;
 				case "srb2_fofwater":
 					water = true;
-					rendersides = (linedef.Args[3] & 1) == 0;
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
+					renderplanes = !hideWaterPlanes;
+					rendersides = (arguments[3] & 1) == 0;
+					alpha = General.Clamp(arguments[1], 0, 255);
 					renderinside = true;
-					renderadditive = linedef.Args[2] == 1;
+					renderadditive = arguments[2] == 1;
 					break;
 				case "srb2_fofcrumbling":
-					blocksplayers = (linedef.Args[3] & 4) == 0;
-					blocksfromabove = blocksplayers && (linedef.Args[3] & 1) == 0;
-					blocksfrombelow = blocksplayers && (linedef.Args[3] & 2) == 0;
+					blocksplayers = (arguments[3] & 4) == 0;
+					blocksfromabove = blocksplayers && (arguments[3] & 1) == 0;
+					blocksfrombelow = blocksplayers && (arguments[3] & 2) == 0;
 					mergetranslucentsides = true;
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
-					renderinside = (linedef.Args[3] & 7) != 0;
-					renderadditive = linedef.Args[2] == 1;
+					alpha = General.Clamp(arguments[1], 0, 255);
+					renderinside = (arguments[3] & 7) != 0;
+					renderadditive = arguments[2] == 1;
 					break;
 				case "srb2_foflight":
 					alpha = 0;
-					ignorebottomheight = linedef.Args[1] == 1;
+					ignorebottomheight = arguments[1] == 1;
 					break;
 				case "srb2_fofintangibleinvisible":
 				case "srb2_foffog":
 					alpha = 0;
 					break;
 				case "srb2_fofintangible":
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
-					renderinside = (linedef.Args[3] & 4) != 4;
-					renderadditive = linedef.Args[2] == 1;
+					alpha = General.Clamp(arguments[1], 0, 255);
+					renderinside = (arguments[3] & 4) != 4;
+					renderadditive = arguments[2] == 1;
 					break;
 				case "srb2_fofbustable":
 					blocksplayers = blocksfromabove = blocksfrombelow = true;
 					mergetranslucentsides = true;
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
-					renderadditive = linedef.Args[2] == 1;
+					alpha = General.Clamp(arguments[1], 0, 255);
+					renderadditive = arguments[2] == 1;
 					break;
 				case "srb2_foflaser":
 					blocksplayers = blocksfromabove = blocksfrombelow = true;
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
-					renderadditive = linedef.Args[2] == 1;
+					alpha = General.Clamp(arguments[1], 0, 255);
+					renderadditive = arguments[2] == 1;
 					break;
 				case "srb2_fofcustom":
-					var fofFlags = (SRB2FofFlags)linedef.Args[3];
+					var fofFlags = (SRB2FofFlags)arguments[3];
 					exists = (fofFlags & SRB2FofFlags.Exists) != 0;
 					blocksplayers = exists && (fofFlags & SRB2FofFlags.BlockPlayer) != 0;
 					blocksfromabove = blocksplayers && (fofFlags & SRB2FofFlags.IntangibleFromAbove) == 0;
@@ -190,24 +193,24 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					water = exists && (fofFlags & SRB2FofFlags.Swimmable) != 0;
 					mergetranslucentsides = !water && (fofFlags & SRB2FofFlags.CutExtra) != 0;
 					splat = (fofFlags & SRB2FofFlags.Splat) != 0;
-					alpha = General.Clamp(linedef.Args[1], 0, 255);
+					alpha = General.Clamp(arguments[1], 0, 255);
 					renderinside = (fofFlags & SRB2FofFlags.BothPlanes) != 0;
-					renderadditive = linedef.Args[2] == 1;
+					renderadditive = arguments[2] == 1;
 					break;
 				case "sector_set3dfloor":
-					vavoomtype = linedef.Args[1] == (int)FloorTypes.VavoomStyle;
+					vavoomtype = arguments[1] == (int)FloorTypes.VavoomStyle;
 					blocksplayers = vavoomtype
-						|| (linedef.Args[1] & 3) == (int)FloorTypes.Solid;
+						|| (arguments[1] & 3) == (int)FloorTypes.Solid;
 					blocksfromabove = blocksfrombelow = blocksplayers;
-					mergetranslucentsides = vavoomtype || (linedef.Args[1] & 3) == (int)FloorTypes.Solid;
+					mergetranslucentsides = vavoomtype || (arguments[1] & 3) == (int)FloorTypes.Solid;
 					if (!vavoomtype)
 					{
-						renderadditive = (linedef.Args[2] & (int)Flags.RenderAdditive) == (int)Flags.RenderAdditive;
-						renderinside = ((((linedef.Args[1] & (int)FloorTypes.Swimmable) == (int)FloorTypes.Swimmable) && (linedef.Args[1] & (int)FloorTypes.NonSolid) != (int)FloorTypes.NonSolid))
-									  || ((linedef.Args[1] & (int)FloorTypes.RenderInside) == (int)FloorTypes.RenderInside);
-						ignorebottomheight = ((linedef.Args[2] & (int)Flags.IgnoreBottomHeight) == (int)Flags.IgnoreBottomHeight);
+						renderadditive = (arguments[2] & (int)Flags.RenderAdditive) == (int)Flags.RenderAdditive;
+						renderinside = ((((arguments[1] & (int)FloorTypes.Swimmable) == (int)FloorTypes.Swimmable) && (arguments[1] & (int)FloorTypes.NonSolid) != (int)FloorTypes.NonSolid))
+									  || ((arguments[1] & (int)FloorTypes.RenderInside) == (int)FloorTypes.RenderInside);
+						ignorebottomheight = ((arguments[2] & (int)Flags.IgnoreBottomHeight) == (int)Flags.IgnoreBottomHeight);
 				
-						alpha = General.Clamp(linedef.Args[3], 0, 255);
+						alpha = General.Clamp(arguments[3], 0, 255);
 					}
 					break;
 				case "srb2_fofsolidopaque":
@@ -217,11 +220,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 
 			bool invisiblemarioblock = actionid == "srb2_fofsolidopaque"
-				&& linedef.Action == 250 && linedef.Args[1] == 2;
+				&& linedef.Action == 250 && arguments[1] == 2;
 			if(invisiblemarioblock) alpha = 0;
 			previewinvisible = exists && alpha == 0
 				&& actionid.StartsWith("srb2_fof", StringComparison.Ordinal);
-			if(previewinvisible) alpha = linedef.GetSRB2InvisibleFOFPreviewAlpha();
+			if(previewinvisible && General.Settings.ShowSRB2InvisibleFOFPreviews)
+				alpha = linedef.GetSRB2InvisibleFOFPreviewAlpha();
 
 			if(floor == null)
 			{
@@ -286,16 +290,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			switch (actionid)
 			{
 				case "srb2_fofsolid":
-					disablelighting = (linedef.Args[3] & 16) == 16;
+					disablelighting = (arguments[3] & 16) == 16;
 					break;
 				case "srb2_fofwater":
-					restrictlighting = (linedef.Args[3] & 2) == 2;
+					restrictlighting = (arguments[3] & 2) == 2;
 					break;
 				case "srb2_fofcrumbling":
-					disablelighting = (linedef.Args[4] & 1) == 1;
+					disablelighting = (arguments[4] & 1) == 1;
 					break;
 				case "srb2_foflight":
-					restrictlighting = linedef.Args[1] == 0;
+					restrictlighting = arguments[1] == 0;
 					break;
 				case "srb2_foffog":
 				case "srb2_fofintangibleinvisible":
@@ -303,18 +307,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					disablelighting = true;
 					break;
 				case "srb2_fofintangible":
-					disablelighting = (linedef.Args[3] & 16) == 16;
+					disablelighting = (arguments[3] & 16) == 16;
 					break;
 				case "srb2_fofcustom":
-					disablelighting = ((SRB2FofFlags)linedef.Args[3] & SRB2FofFlags.NoShade) != 0;
-					restrictlighting = ((SRB2FofFlags)linedef.Args[3] & SRB2FofFlags.DoubleShadow) != 0;
+					disablelighting = ((SRB2FofFlags)arguments[3] & SRB2FofFlags.NoShade) != 0;
+					restrictlighting = ((SRB2FofFlags)arguments[3] & SRB2FofFlags.DoubleShadow) != 0;
 					break;
 				case "sector_set3dfloor":
 					if (!vavoomtype)
 					{
-						disablelighting = ((linedef.Args[2] & (int)Flags.DisableLighting) == (int)Flags.DisableLighting);
-						restrictlighting = ((linedef.Args[2] & (int)Flags.RestrictLighting) == (int)Flags.RestrictLighting);
-						floor.resetlighting = ((linedef.Args[2] & (int)Flags.ResetLighting) == (int)Flags.ResetLighting);
+						disablelighting = ((arguments[2] & (int)Flags.DisableLighting) == (int)Flags.DisableLighting);
+						restrictlighting = ((arguments[2] & (int)Flags.RestrictLighting) == (int)Flags.RestrictLighting);
+						floor.resetlighting = ((arguments[2] & (int)Flags.ResetLighting) == (int)Flags.ResetLighting);
 					}
 					sloped3dfloor = ((alpha < 255 || renderadditive) &&
 									 (Angle2D.RadToDeg(ceiling.plane.Normal.GetAngleZ()) != 270 ||

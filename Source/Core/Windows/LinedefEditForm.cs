@@ -397,8 +397,8 @@ namespace CodeImp.DoomBuilder.Windows
 			General.Map.Data.UpdateUsedTextures();
 			
 			General.Map.IsChanged = true;
-			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			this.DialogResult = DialogResult.OK;
+			if(OnValuesChanged != null)	OnValuesChanged(this, EventArgs.Empty);
 			this.Close();
 		}
 

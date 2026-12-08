@@ -287,9 +287,73 @@ namespace CodeImp.DoomBuilder.Controls
 			scriptedit.Lines[linenumber].MarkerAdd((int)ImageIndex.ScriptError);
 		}
 
+		private IReadOnlyList<PixelColor> appliedscriptpalette;
+
 		public void RefreshStyle()
 		{
 			SetupStyles(scriptconfig);
+		}
+
+		internal void RefreshScriptColors()
+		{
+			IReadOnlyList<PixelColor> palette = General.Colors.ScriptPalette;
+			if(stylelookup == null || ReferenceEquals(appliedscriptpalette, palette)) return;
+			ApplyScriptColors(palette, refreshDefaultStyles: true);
+		}
+
+		private void ApplyScriptColors(IReadOnlyList<PixelColor> palette, bool refreshDefaultStyles)
+		{
+			Color background = palette[ColorCollection.SCRIPTBACKGROUND].ToColor();
+			Color plain = palette[ColorCollection.PLAINTEXT].ToColor();
+			StyleCollection styles = scriptedit.Styles;
+			if(refreshDefaultStyles)
+			{
+				for(int i = 0; i < styles.Count; i++)
+				{
+					Style style = styles[i];
+					style.BackColor = background;
+					style.ForeColor = plain;
+				}
+			}
+
+			foreach(var entry in stylelookup)
+			{
+				int color;
+				switch(entry.Value)
+				{
+					case ScriptStyleType.Comment: color = ColorCollection.COMMENTS; break;
+					case ScriptStyleType.Constant: color = ColorCollection.CONSTANTS; break;
+					case ScriptStyleType.Keyword: color = ColorCollection.KEYWORDS; break;
+					case ScriptStyleType.LineNumber: color = ColorCollection.LINENUMBERS; break;
+					case ScriptStyleType.Literal: color = ColorCollection.LITERALS; break;
+					case ScriptStyleType.String: color = ColorCollection.STRINGS; break;
+					case ScriptStyleType.Include: color = ColorCollection.INCLUDES; break;
+					case ScriptStyleType.Property: color = ColorCollection.PROPERTIES; break;
+					default: continue;
+				}
+				styles[entry.Key].ForeColor = palette[color].ToColor();
+			}
+
+			styles[Style.LineNumber].ForeColor = palette[ColorCollection.LINENUMBERS].ToColor();
+			styles[Style.BraceLight].BackColor = palette[ColorCollection.SCRIPTBRACEHIGHLIGHT].ToColor();
+			styles[Style.BraceBad].BackColor = palette[ColorCollection.SCRIPTBADBRACEHIGHLIGHT].ToColor();
+			scriptedit.CaretForeColor = palette[ColorCollection.SCRIPTBACKGROUND].Inverse().ToColor();
+			scriptedit.SetWhitespaceForeColor(true, palette[ColorCollection.SCRIPTWHITESPACE].ToColor());
+			scriptedit.SetSelectionForeColor(true, palette[ColorCollection.SCRIPTSELECTIONFORE].ToColor());
+			scriptedit.SetSelectionBackColor(true, palette[ColorCollection.SCRIPTSELECTIONBACK].ToColor());
+			scriptedit.Indicators[HIGHLIGHT_INDICATOR].ForeColor = palette[ColorCollection.SCRIPTINDICATOR].ToColor();
+
+			Color foldbackground = palette[ColorCollection.SCRIPTFOLDBACK].ToColor();
+			Color foldforeground = palette[ColorCollection.SCRIPTFOLDFORE].ToColor();
+			scriptedit.SetFoldMarginColor(true, foldbackground);
+			scriptedit.SetFoldMarginHighlightColor(true, foldbackground);
+			for(int i = 25; i < 32; i++)
+			{
+				scriptedit.Markers[i].SetForeColor(foldbackground);
+				scriptedit.Markers[i].SetBackColor(foldforeground);
+			}
+
+			appliedscriptpalette = palette;
 		}
 
 		public void SetupStyles(ScriptConfiguration config)
@@ -340,10 +404,10 @@ namespace CodeImp.DoomBuilder.Controls
 			scriptedit.Styles[Style.Default].Italic = false;
 			scriptedit.Styles[Style.Default].Underline = false;
 			scriptedit.Styles[Style.Default].Case = StyleCase.Mixed;
-			scriptedit.Styles[Style.Default].ForeColor = General.Colors.PlainText.ToColor();
-			scriptedit.Styles[Style.Default].BackColor = General.Colors.ScriptBackground.ToColor();
+			IReadOnlyList<PixelColor> palette = General.Colors.ScriptPalette;
+			scriptedit.Styles[Style.Default].ForeColor = palette[ColorCollection.PLAINTEXT].ToColor();
+			scriptedit.Styles[Style.Default].BackColor = palette[ColorCollection.SCRIPTBACKGROUND].ToColor();
 			scriptedit.CaretPeriod = SystemInformation.CaretBlinkTime;
-			scriptedit.CaretForeColor = General.Colors.ScriptBackground.Inverse().ToColor();
 			
 			scriptedit.UseTabs = General.Settings.ScriptUseTabs;
 			scriptedit.TabWidth = General.Settings.ScriptTabWidth;
@@ -357,23 +421,6 @@ namespace CodeImp.DoomBuilder.Controls
 			scriptedit.Styles[Style.Default].Italic = this.Font.Italic;
 			scriptedit.Styles[Style.Default].Underline = this.Font.Underline;
 
-			scriptedit.Styles[Style.LineNumber].BackColor = General.Colors.ScriptBackground.ToColor();
-			scriptedit.SetFoldMarginColor(true, General.Colors.ScriptFoldBackColor.ToColor());
-			scriptedit.SetFoldMarginHighlightColor(true, General.Colors.ScriptFoldBackColor.ToColor());
-			for(int i = 25; i < 32; i++)
-			{
-				scriptedit.Markers[i].SetForeColor(General.Colors.ScriptFoldBackColor.ToColor());
-				scriptedit.Markers[i].SetBackColor(General.Colors.ScriptFoldForeColor.ToColor());
-			}
- 
-			scriptedit.Styles[Style.BraceLight].BackColor = General.Colors.ScriptBraceHighlight.ToColor();
-			scriptedit.Styles[Style.BraceBad].BackColor = General.Colors.ScriptBadBraceHighlight.ToColor();
-
-			scriptedit.SetWhitespaceForeColor(true, General.Colors.ScriptWhitespace.ToColor());
-
-			scriptedit.SetSelectionForeColor(true, General.Colors.ScriptSelectionForeColor.ToColor());
-			scriptedit.SetSelectionBackColor(true, General.Colors.ScriptSelectionBackColor.ToColor());
-
 			for(int i = 0; i < 9; i++) scriptedit.SetKeywords(i, null);
 			
 			IDictionary dic = lexercfg.ReadSetting(lexername, new Hashtable());
@@ -383,27 +430,10 @@ namespace CodeImp.DoomBuilder.Controls
 				if(int.TryParse(de.Key.ToString(), out stylenum))
 				{
 					stylelookup.Add(stylenum, (ScriptStyleType)(int)de.Value);
-					
-					int colorindex;
-					ScriptStyleType type = (ScriptStyleType)(int)de.Value;
-					switch(type)
-					{
-						case ScriptStyleType.PlainText: colorindex = ColorCollection.PLAINTEXT; break;
-						case ScriptStyleType.Comment: colorindex = ColorCollection.COMMENTS; break;
-						case ScriptStyleType.Constant: colorindex = ColorCollection.CONSTANTS; break;
-						case ScriptStyleType.Keyword: colorindex = ColorCollection.KEYWORDS; break;
-						case ScriptStyleType.LineNumber: colorindex = ColorCollection.LINENUMBERS; break;
-						case ScriptStyleType.Literal: colorindex = ColorCollection.LITERALS; break;
-						case ScriptStyleType.String: colorindex = ColorCollection.STRINGS; break;
-						case ScriptStyleType.Include: colorindex = ColorCollection.INCLUDES; break;
-						case ScriptStyleType.Property: colorindex = ColorCollection.PROPERTIES; break;
-						default: colorindex = ColorCollection.PLAINTEXT; break;
-					}
-
-					scriptedit.Styles[stylenum].ForeColor = General.Colors.Colors[colorindex].ToColor();
 				}
 			}
 
+			ApplyScriptColors(palette, refreshDefaultStyles: false);
 			handler.SetKeywords(lexercfg, lexername);
 
 			if(General.Settings.ScriptShowFolding && (scriptconfig.Lexer == Lexer.Cpp || (int)scriptconfig.Lexer == 35))
@@ -777,7 +807,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].Style = IndicatorStyle.RoundBox;
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].Under = true;
-			scriptedit.Indicators[HIGHLIGHT_INDICATOR].ForeColor = General.Colors.ScriptIndicator.ToColor();
+			scriptedit.Indicators[HIGHLIGHT_INDICATOR].ForeColor = General.Colors.ScriptPalette[ColorCollection.SCRIPTINDICATOR].ToColor();
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].OutlineAlpha = 50;
 			scriptedit.Indicators[HIGHLIGHT_INDICATOR].Alpha = 30;
 

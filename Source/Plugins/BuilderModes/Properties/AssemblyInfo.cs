@@ -15,5 +15,5 @@ using System.Resources;
 
 [assembly: Guid("30d96659-77e7-4921-a52f-a854c1a36b7d")]
 
-[assembly: AssemblyVersion("1.0.0.4264")]
+[assembly: AssemblyVersion("1.0.0.4289")]
 [assembly: NeutralResourcesLanguageAttribute("en")]

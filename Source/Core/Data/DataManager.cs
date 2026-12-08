@@ -311,19 +311,17 @@ namespace CodeImp.DoomBuilder.Data
 
 		#region ================== Loading / Unloading
 
-		internal void Load(DataLocationList configlist, DataLocationList maplist, DataLocation maplocation)
+		internal void Load(DataLocationList maplist, DataLocation maplocation)
 		{
-			DataLocationList configlistcopy = new DataLocationList(configlist);
 			DataLocationList maplistcopy = new DataLocationList(maplist);
 
-			configlistcopy.Remove(maplocation);
 			maplistcopy.Remove(maplocation);
 			maplistcopy.Add(maplocation);
 
-			Load(configlistcopy, maplistcopy);
+			Load(maplistcopy);
 		}
 
-		internal void Load(DataLocationList configlist, DataLocationList maplist)
+		internal void Load(DataLocationList maplist)
 		{
 			Stopwatch loadwatch = Stopwatch.StartNew();
 			Dictionary<long, ImageData> texturesonly = new Dictionary<long, ImageData>();
@@ -378,7 +376,7 @@ namespace CodeImp.DoomBuilder.Data
 			resourcetextures = new List<ResourceTextureSet>();
 			
 			General.MainWindow.DisplayLoadingProgress("Opening resource containers...");
-			DataLocationList locations = DataLocationList.Combined(configlist, maplist);
+			DataLocationList locations = General.Map.ConfigSettings.GetMapResources(maplist);
 			string prevofficialiwad = string.Empty;
 			foreach(DataLocation dl in locations)
 			{

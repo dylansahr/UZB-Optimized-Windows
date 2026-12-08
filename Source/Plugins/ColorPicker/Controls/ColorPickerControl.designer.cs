@@ -25,8 +25,8 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls {
 
 
 		private void InitializeComponent() {
-			this.btnCancel = new System.Windows.Forms.Button();
-			this.btnOK = new System.Windows.Forms.Button();
+			this.btnCancel = new ColorPreviewButton();
+			this.btnOK = new ColorPreviewButton();
 			this.Label3 = new System.Windows.Forms.Label();
 			this.Label3.AutoSize = true;
 			this.nudRed = new System.Windows.Forms.NumericUpDown();
@@ -47,7 +47,6 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls {
 			this.pRGB.SuspendLayout();
 			this.SuspendLayout();
 			this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-			this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
 			this.btnCancel.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.btnCancel.Location = new System.Drawing.Point(214, 44);
 			this.btnCancel.Name = "btnCancel";
@@ -55,17 +54,13 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls {
 			this.btnCancel.TabIndex = 54;
 			this.btnCancel.Text = "Cancel";
 			this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
-			this.btnOK.BackColor = System.Drawing.SystemColors.Control;
 			this.btnOK.DialogResult = System.Windows.Forms.DialogResult.OK;
-			this.btnOK.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
 			this.btnOK.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnOK.ForeColor = System.Drawing.SystemColors.ControlText;
 			this.btnOK.Location = new System.Drawing.Point(214, 3);
 			this.btnOK.Name = "btnOK";
 			this.btnOK.Size = new System.Drawing.Size(94, 42);
 			this.btnOK.TabIndex = 53;
 			this.btnOK.Text = "OK";
-			this.btnOK.UseVisualStyleBackColor = true;
 			this.btnOK.Click += new System.EventHandler(this.btnOK_Click);
 			this.Label3.Location = new System.Drawing.Point(3, 48);
 			this.Label3.Name = "Label3";
@@ -176,8 +171,8 @@ namespace CodeImp.DoomBuilder.ColorPicker.Controls {
 
 		#endregion
 
-		internal System.Windows.Forms.Button btnCancel;
-		internal System.Windows.Forms.Button btnOK;
+		internal ColorPreviewButton btnCancel;
+		internal ColorPreviewButton btnOK;
 		internal System.Windows.Forms.Label Label3;
 		internal System.Windows.Forms.NumericUpDown nudRed;
 		internal System.Windows.Forms.Panel pnlColor;

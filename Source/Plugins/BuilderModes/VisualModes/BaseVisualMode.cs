@@ -95,11 +95,13 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private readonly HashSet<Vertex> rendervisualvertexset;
 		private long rendervisualverticesversion = -1;
 		private bool slopehandlesdirty;
+		private HashSet<Sector> invalidatedvisualthingsectors;
 		private readonly Queue<Sidedef> pendingalignedsidedefs;
 		private readonly HashSet<Sidedef> pendingalignedsidedefset;
 		private bool alignmentrefreshactive;
 		private long alignmentrefreshstart;
 		private bool texturealignmentundoredo;
+		private bool refreshingundo;
 		private int textureeditbatchdepth;
 		private bool usedtexturesupdatepending;
 		private readonly HashSet<Sidedef> batchedtexturesides = new HashSet<Sidedef>();
@@ -138,6 +140,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		private Dictionary<Thing, ThingData> thingdata;
 		private Dictionary<Vertex, VertexData> vertexdata;
 		private long elementdatamapversion;
+		private bool showinvisiblefofpreviews;
+		private FOFRenderPreviewEventArgs fofrenderpreview;
+		internal long ScriptGeometryVersion { get; private set; }
 		private long textureeditbaseversion = -1;
 		private readonly HashSet<Sector> vertexoffseteffectsectors;
 		private MouseEventArgs lockedmousemoveargs;
@@ -966,59 +971,75 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			skyboxselectorvisible = false;
 		}
 
-		private void RefreshInvisibleFOFPreview(IEnumerable<Linedef> controllines)
+		internal int[] GetFOFRenderArguments(Linedef linedef, out bool hideWaterPlanes)
 		{
-			if(controllines == null || sectordata == null || allsectors == null) return;
+			hideWaterPlanes = false;
+			if(fofrenderpreview == null || !fofrenderpreview.Arguments.TryGetValue(linedef, out int[] arguments))
+				return linedef.Args;
 
-			ResetChangedVisualSurfaces();
-			List<VisualSector> rebuiltsectors = RebuildFOFSectorsForControlLines(controllines);
-			if(rebuiltsectors.Count > 0)
-			{
-				RefreshVisibleSectorGeometry(rebuiltsectors);
-				InvalidatePickTarget(true);
-				ShowTargetInfo();
-				General.Interface.RedrawDisplay();
-			}
+			hideWaterPlanes = fofrenderpreview.HideWaterPlanes;
+			return arguments;
 		}
 
-		private List<VisualSector> RebuildFOFSectorsForControlLines(IEnumerable<Linedef> controllines)
+		internal void ClearFOFRenderPreview()
 		{
-			List<VisualSector> rebuiltsectors = new List<VisualSector>();
-			if(controllines == null || sectordata == null || allsectors == null) return rebuiltsectors;
+			SetFOFRenderPreview(null, false);
+		}
+
+		private void SetFOFRenderPreview(FOFRenderPreviewEventArgs preview, bool redraw)
+		{
+			if(preview == null && fofrenderpreview == null) return;
+
+			var changed = new HashSet<Linedef>();
+			if(fofrenderpreview != null) changed.UnionWith(fofrenderpreview.Arguments.Keys);
+			if(preview != null) changed.UnionWith(preview.Arguments.Keys);
+			fofrenderpreview = preview;
+			RefreshFOFPreview(floor => changed.Contains(floor.Linedef), redraw);
+		}
+
+		private void RefreshInvisibleFOFPreview(IEnumerable<Linedef> controllines)
+		{
+			if(controllines == null) return;
 
 			HashSet<Linedef> controls = new HashSet<Linedef>(controllines.Where(line =>
 				line != null && !line.IsDisposed));
-			if(controls.Count == 0) return rebuiltsectors;
+			if(controls.Count > 0)
+				RefreshFOFPreview(floor => controls.Contains(floor.Linedef), true);
+		}
 
-			List<KeyValuePair<Sector, SectorData>> datasnapshot = sectordata.ToList();
-			Dictionary<Sector, SectorData> affectedtargets = new Dictionary<Sector, SectorData>();
-			foreach(KeyValuePair<Sector, SectorData> pair in datasnapshot)
+		private void ApplyInvisibleFOFPreviewVisibility(bool redraw)
+		{
+			bool show = General.Settings.ShowSRB2InvisibleFOFPreviews;
+			if(showinvisiblefofpreviews == show) return;
+			showinvisiblefofpreviews = show;
+
+			RefreshFOFPreview(floor => floor.UsesInvisiblePreview && !floor.Linedef.IsDisposed
+				&& floor.Linedef.GetSRB2InvisibleFOFPreviewAlpha() > 0, redraw);
+		}
+
+		private void RefreshFOFPreview(Func<Effect3DFloor, bool> affectsfloor, bool redraw)
+		{
+			if(sectordata == null || allsectors == null) return;
+
+			List<Sector> affectedtargets = new List<Sector>();
+			foreach(KeyValuePair<Sector, SectorData> pair in sectordata)
 			{
 				if(pair.Key == null || pair.Key.IsDisposed || pair.Value == null) continue;
-				bool affected = false;
 				foreach(Effect3DFloor floor in pair.Value.ExtraFloors)
 				{
-					if(controls.Contains(floor.Linedef))
-					{
-						affected = true;
-						break;
-					}
+					if(!affectsfloor(floor)) continue;
+					affectedtargets.Add(pair.Key);
+					break;
 				}
-
-				if(affected) affectedtargets[pair.Key] = pair.Value;
 			}
 
-			if(affectedtargets.Count == 0) return rebuiltsectors;
+			if(affectedtargets.Count == 0) return;
+			ResetChangedVisualSurfaces();
+			foreach(Sector targetsector in affectedtargets)
+				sectordata[targetsector].UpdateForced();
 
-			foreach(KeyValuePair<Sector, SectorData> pair in affectedtargets)
-			{
-				SectorData currentdata;
-				if(sectordata.TryGetValue(pair.Key, out currentdata) && currentdata != null)
-					currentdata.UpdateForced();
-			}
-
-			HashSet<Sector> affectedvisualsectors = new HashSet<Sector>(affectedtargets.Keys);
-			foreach(Sector targetsector in affectedtargets.Keys)
+			HashSet<Sector> affectedvisualsectors = new HashSet<Sector>(affectedtargets);
+			foreach(Sector targetsector in affectedtargets)
 			{
 				foreach(Sidedef side in targetsector.Sidedefs)
 				{
@@ -1028,6 +1049,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
+			List<VisualSector> rebuiltsectors = new List<VisualSector>();
 			foreach(Sector affectedsector in affectedvisualsectors)
 			{
 				VisualSector visualsector;
@@ -1042,7 +1064,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 			}
 
-			return rebuiltsectors;
+			if(rebuiltsectors.Count == 0) return;
+
+			RefreshVisibleSectorGeometry(rebuiltsectors);
+			hasskyboxframe = false;
+			InvalidatePickTarget(redraw);
+			if(redraw)
+			{
+				ShowTargetInfo();
+				General.Interface.RedrawDisplay();
+			}
 		}
 
 		private void SkyboxPreviewSelectorOnSelectedIndexChanged(object sender, EventArgs e)
@@ -1390,8 +1421,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		internal void RefreshChangedGeometryImmediately()
 		{
 			UpdateChangedObjects();
-			DoCulling();
-			PickTargetUnlocked();
+			hasskyboxframe = false;
 			ResetChangedVisualSurfaces();
 			General.Interface.RedrawDisplay();
 		}
@@ -1399,6 +1429,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		internal void UpdateVisualThingsInSector(Sector sector, bool rebuild)
 		{
 			if(sector == null || sector.IsDisposed) return;
+			if(!rebuild && invalidatedvisualthingsectors != null && !invalidatedvisualthingsectors.Add(sector)) return;
 
 			foreach(KeyValuePair<Thing, VisualThing> pair in allthings)
 			{
@@ -1539,10 +1570,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected override VisualSector CreateVisualSector(Sector s)
 		{
-			EnsureVertexOffsetEffect(s);
-			BaseVisualSector vs = new BaseVisualSector(this, s);
-			allsectors.Add(s, vs);
-			return vs;
+			return CreateBaseVisualSector(s);
 		}
 
 		internal VisualSlope CreateVisualSlopeHandle(SectorLevel level, Sidedef sd, bool up)
@@ -2337,6 +2365,20 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		
 		internal void RebuildElementData()
 		{
+			invalidatedvisualthingsectors = new HashSet<Sector>();
+			try
+			{
+				RebuildElementDataCore();
+			}
+			finally
+			{
+				invalidatedvisualthingsectors = null;
+			}
+		}
+
+		private void RebuildElementDataCore()
+		{
+			showinvisiblefofpreviews = General.Settings.ShowSRB2InvisibleFOFPreviews;
 			springtrajectorymapversion = -1;
 			HashSet<Sector> effectsectors = null;
 			List<Linedef>[] slopelinedefpass = new List<Linedef>[] { new List<Linedef>(), new List<Linedef>() };
@@ -2713,6 +2755,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 				}
 			}
+			// Slope evaluation can change which sector a thing belongs to.
+			invalidatedvisualthingsectors = null;
 			foreach(SectorData data in slopedata)
 				if(!data.Updated) data.Update();
 
@@ -2873,6 +2917,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					UpdateChangedObjects();
 				}
 			}
+			else
+			{
+				ApplyInvisibleFOFPreviewVisibility(false);
+			}
 			RefreshSkyboxObjects();
 			long effectsready = engagewatch.ElapsedMilliseconds;
 
@@ -2880,7 +2928,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			{
 				foreach (Sector s in General.Map.Map.GetSelectedSectors(true))
 				{
-					BaseVisualSector bvs = CreateBaseVisualSector(s);
+					BaseVisualSector bvs = GetBaseVisualSector(s);
 					bvs.Ceiling.PerformAutoSelection();
 					bvs.Floor.PerformAutoSelection();
 				}
@@ -2894,10 +2942,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					{
 						if (sd != null)
 						{
-							if (!allsectors.ContainsKey(sd.Sector))
-								CreateBaseVisualSector(sd.Sector);
-
-							BaseVisualSector selectedsector = (BaseVisualSector)allsectors[sd.Sector];
+							BaseVisualSector selectedsector = GetBaseVisualSector(sd.Sector);
 							selectedsector.PrepareSidedefGeometry(sd);
 							VisualSidedefParts vsp = selectedsector.GetSidedefParts(sd);
 							vsp.upper?.PerformAutoSelection();
@@ -3339,7 +3384,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						if(side.Other != null) QueuePartialReloadSector(pending, queued, side.Other.Sector, false);
 				}
 
-				if(!processed.Add(sector) || sectordata == null) continue;
+				if(!includeneighbours || !processed.Add(sector) || sectordata == null) continue;
 				SectorData data;
 				if(!sectordata.TryGetValue(sector, out data)) continue;
 				foreach(KeyValuePair<Sector, bool> update in data.UpdateAlso)
@@ -3372,11 +3417,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			base.PreparePartialReloadResources();
 			RefreshSkyboxObjects();
-
-			pendingalignedsidedefs.Clear();
-			pendingalignedsidedefset.Clear();
-			alignmentrefreshactive = false;
-
 			RebuildElementData();
 		}
 
@@ -3400,6 +3440,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		protected override void ResourcesReloadedPartial()
 		{
+			if(refreshingundo && General.Map.UndoRedo.WallPropertiesOnly)
+			{
+				List<Sidedef> sides = General.Map.Map.GetMarkedSidedefs(true);
+				foreach(Linedef line in General.Map.Map.GetMarkedLinedefs(true))
+				{
+					sides.Add(line.Front);
+					sides.Add(line.Back);
+				}
+				UpdateAlignedSidedefs(sides, true);
+				return;
+			}
+
 			List<Sidedef> markedtexturesides = null;
 			List<Sector> markedtexturesectors = null;
 			if(texturealignmentundoredo && !General.Map.UndoRedo.GeometryChanged
@@ -3651,6 +3703,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public override bool OnUndoBegin()
 		{
+			refreshingundo = true;
 			textureeditbaseversion = General.Map.ChangeVersion;
 			texturealignmentundoredo = IsTextureAlignmentSnapshot(General.Map.UndoRedo.NextUndo);
 			CaptureUndoRefreshPriority();
@@ -3659,6 +3712,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 		public override bool OnRedoBegin()
 		{
+			refreshingundo = true;
 			textureeditbaseversion = General.Map.ChangeVersion;
 			texturealignmentundoredo = IsTextureAlignmentSnapshot(General.Map.UndoRedo.NextRedo);
 			CaptureUndoRefreshPriority();
@@ -3677,6 +3731,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			bool rebuiltimmediate = false;
 			Sector priority = undorefreshprioritysector;
 			undorefreshprioritysector = null;
+			if(General.Map.UndoRedo.WallPropertiesOnly)
+			{
+				PickTarget();
+				return;
+			}
 
 			if(RebuildPendingRetainedSector(priority)) rebuiltimmediate = true;
 
@@ -3696,7 +3755,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				DoCulling();
 
 			PickTarget();
-			General.Interface.RedrawDisplay();
 		}
 
 		private bool RebuildPendingRetainedSector(Sector sector)
@@ -3759,6 +3817,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			finally
 			{
 				texturealignmentundoredo = false;
+				refreshingundo = false;
 			}
 
 			lastundogroup = UndoGroup.None;
@@ -3775,23 +3834,25 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			finally
 			{
 				texturealignmentundoredo = false;
+				refreshingundo = false;
 			}
+		}
+
+		protected override void PrepareVisibleSectorGeometry(VisualSector sector)
+		{
+			BaseVisualSector visualsector = sector as BaseVisualSector;
+			if(visualsector != null) visualsector.RefreshAfterScript();
 		}
 
 		public override void OnScriptRunEnd()
 		{
+			ScriptGeometryVersion++;
+			// Scripts can move geometry without setting the undo/redo playback flags.
+			if(!General.Map.UndoRedo.GeometryChanged && !General.Map.UndoRedo.PopulationChanged)
+				FillBlockMap();
+
 			base.OnScriptRunEnd();
-
-			FillBlockMap();
-
-			if (sectordata != null && sectordata.Count > 0) RebuildElementData();
-
-			foreach (VisualSector sector in visiblesectors)
-			{
-				BaseVisualSector vs = (BaseVisualSector)sector;
-				if (vs != null) vs.Rebuild();
-			}
-
+			InvalidatePickTarget(false);
 			RebuildSelectedObjectsList();
 		}
 
@@ -3799,7 +3860,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 		{
 			if(allsectors == null) return;
 
+			if(e is FOFRenderPreviewEventArgs preview)
+			{
+				SetFOFRenderPreview(preview, true);
+				return;
+			}
+
 			ILinedefEditForm linedefform = sender as ILinedefEditForm;
+			if(linedefform != null && sender is Form form && form.DialogResult == DialogResult.OK) return;
 			if(linedefform != null && linedefform.InvisibleFOFPreviewAlphaChanged)
 			{
 				RefreshInvisibleFOFPreview(linedefform.EditedLinedefs);
@@ -5698,7 +5766,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						i.OnChangeTextureOffset(ox, oy, true);
 				}
 			}
-			finally { EndTextureEditBatch(); }
+			finally { EndTextureEditBatch(redraw: false); }
 			PostAction();
 		}
 
@@ -6274,7 +6342,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			finally
 			{
-				EndTextureEditBatch();
+				EndTextureEditBatch(redraw: false);
 			}
 			PostAction();
 
@@ -6487,6 +6555,12 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 
 			PostAction();
+		}
+
+		[BeginAction("togglesrb2invisiblefof", BaseAction = true)]
+		public void ToggleSRB2InvisibleFOFs()
+		{
+			ApplyInvisibleFOFPreviewVisibility(true);
 		}
 
 		[BeginAction("gztoggleenhancedrendering", BaseAction = true)]
@@ -7337,7 +7411,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			textureeditbatchdepth++;
 		}
 
-		private void EndTextureEditBatch()
+		private void EndTextureEditBatch(bool redraw = true)
 		{
 			if(textureeditbatchdepth == 0) return;
 
@@ -7353,7 +7427,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				bool priority = batchedtexturepriority;
 				batchedtexturesides.Clear();
 				batchedtexturepriority = false;
-				UpdateAlignedSidedefs(sides, priority);
+				UpdateAlignedSidedefs(sides, priority, redraw);
 			}
 		}
 
@@ -7377,8 +7451,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			foreach(Sector source in sourcesectors)
 			{
 				SectorData sourcedata;
-				if(sectordata.TryGetValue(source, out sourcedata) && sourcedata != null && sourcedata.UpdateAlso != null)
-					dependentsectors.UnionWith(sourcedata.UpdateAlso.Keys);
+				if(sectordata.TryGetValue(source, out sourcedata) && sourcedata.FofTextureTargets != null)
+					dependentsectors.UnionWith(sourcedata.FofTextureTargets);
 			}
 			foreach(Sector dependent in dependentsectors)
 			{
@@ -7417,7 +7491,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			textureeditbaseversion = current;
 		}
 
-		internal void UpdateAlignedSidedefs(IEnumerable<Sidedef> changes, bool prioritizeVisible = false)
+		internal void UpdateAlignedSidedefs(IEnumerable<Sidedef> changes, bool prioritizeVisible = false, bool redraw = true)
 		{
 			if(textureeditbatchdepth > 0)
 			{
@@ -7433,9 +7507,11 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 			if(prioritizeVisible && candidates.Count > 0)
 			{
+				Vector2D camera = General.Map.VisualCamera.Position;
 				foreach(Sidedef sd in new List<Sidedef>(candidates))
 				{
 					if(!IsLineVisible(sd.Line) || !VisualSectorExists(sd.Sector)) continue;
+					if((sd.Line.SideOfLine(camera) < 0.0) != sd.IsFront) continue;
 					BaseVisualSector vs = GetBaseVisualSector(sd.Sector);
 					if(!visiblesectors.Contains(vs)) continue;
 					vs.RefreshSidedefGeometry(sd);
@@ -7456,14 +7532,15 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					+ " Visual Mode sidedef refreshes after texture alignment");
 			}
 
-			if(pendingalignedsidedefs.Count <= 96)
+			if(!refreshingundo && pendingalignedsidedefs.Count <= 96)
 				while(pendingalignedsidedefs.Count > 0) ProcessPendingAlignedSidedefs();
 
 			if(refreshed > 0)
 			{
 				InvalidatePickTarget(true);
-				General.Interface.RedrawDisplay();
+				if(redraw && !refreshingundo) General.Interface.RedrawDisplay();
 			}
+			else if(queued > 0) InvalidateSkyboxVisibility();
 		}
 
 		internal void UpdateAlignedSidedefsRealtime(IEnumerable<Sidedef> changes)
@@ -7473,12 +7550,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(candidates.Count == 0) return;
 
 			HashSet<VisualSector> refreshedsectors = new HashSet<VisualSector>();
-			bool visiblechanged = false;
 			foreach(Sidedef sd in candidates)
 			{
-				if(!IsLineVisible(sd.Line)) continue;
-				visiblechanged = true;
-				if(!VisualSectorExists(sd.Sector)) continue;
+				if(!IsLineVisible(sd.Line) || !VisualSectorExists(sd.Sector)) continue;
 				BaseVisualSector vs = GetBaseVisualSector(sd.Sector);
 				if(!visiblesectors.Contains(vs)) continue;
 				vs.RefreshSidedefGeometry(sd);
@@ -7486,11 +7560,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			}
 			RefreshVisibleSectorGeometry(refreshedsectors);
 
-			if(visiblechanged)
-			{
-				InvalidatePickTarget(true);
-				General.Interface.RedrawDisplay();
-			}
+			if(refreshedsectors.Count > 0) InvalidatePickTarget(true);
 		}
 
 		internal void UpdateChangedFlatSurfaces(IEnumerable<Sector> changes)
@@ -7561,6 +7631,16 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(!vs.SidedefGeometryReady(sd) || !pendingalignedsidedefset.Add(sd)) return 0;
 			pendingalignedsidedefs.Enqueue(sd);
 			return 1;
+		}
+
+		internal bool HasPendingSidedefRefresh(Sidedef side)
+		{
+			return pendingalignedsidedefset.Contains(side);
+		}
+
+		internal void CompleteSidedefRefresh(Sidedef side)
+		{
+			pendingalignedsidedefset.Remove(side);
 		}
 
 		private void ClearPendingRetainedVisuals()
@@ -7650,7 +7730,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				&& (refreshed == 0 || Clock.CurrentTime - start < ALIGNMENT_REFRESH_BUDGET_MS))
 			{
 				Sidedef sd = pendingalignedsidedefs.Dequeue();
-				pendingalignedsidedefset.Remove(sd);
+				if(!pendingalignedsidedefset.Remove(sd)) continue;
 				if(sd == null || sd.IsDisposed || !VisualSectorExists(sd.Sector)) continue;
 
 				BaseVisualSector vs = GetBaseVisualSector(sd.Sector);
