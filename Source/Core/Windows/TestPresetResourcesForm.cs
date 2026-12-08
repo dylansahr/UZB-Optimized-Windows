@@ -40,7 +40,7 @@ namespace CodeImp.DoomBuilder.Windows
 			};
 			layout.Controls.Add(includeShared, 0, 0);
 
-			resources = new ResourceListEditor { Dock = DockStyle.Fill, GameConfiguration = configuration, StartPath = preset.TestGameFolder };
+			resources = new ResourceListEditor { Dock = DockStyle.Fill, GameConfiguration = configuration, TestPreset = preset };
 			layout.Controls.Add(resources, 0, 1);
 
 			var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, AutoSize = true };

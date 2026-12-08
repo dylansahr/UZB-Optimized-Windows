@@ -90,7 +90,7 @@ namespace CodeImp.DoomBuilder.Windows
 			this.initialoptions = options;
 			datalocations.StartPath = filepathname;
 			datalocations.IsMapControl = true;
-			datalocations.OnContentChanged += UpdateDetectedResource;
+			datalocations.OnContentChanged += UpdateFixedResources;
 		}
 
 		private GameConfiguration GetGameConfiguration()
@@ -330,6 +330,7 @@ namespace CodeImp.DoomBuilder.Windows
 			string selectedname = (mapslist.SelectedItems.Count > 0 ? mapslist.SelectedItems[0].Text : options != null ? options.CurrentName : "");
 			string selectedentry = selectedpackageentry;
 			ConfigurationInfo ci = (config.SelectedItem as ConfigurationInfo);
+			datalocations.TestPreset = ci.ActiveTestEngine;
 			Configuration cfg = ci.Configuration;
 
 			var items = new List<ListViewItem>();
@@ -385,18 +386,16 @@ namespace CodeImp.DoomBuilder.Windows
 				scriptcompilerlabel.Enabled = false;
 			}
 			datalocations.FixedResourceLocationList(ci.GetPresetResources(datalocations.GetResources()));
-			UpdateDetectedResource();
 			longtexturenames.Checked = (longtexturenames.Enabled && options != null && options.UseLongTextureNames);
 		}
 
-		private void UpdateDetectedResource()
+		private void UpdateFixedResources()
 		{
 			var info = config.SelectedItem as ConfigurationInfo;
 			if(info == null) return;
 
 			DataLocationList mapResources = datalocations.GetResources();
 			datalocations.UpdateFixedResourceLocationList(info.GetPresetResources(mapResources));
-			datalocations.SetDetectedSRB2Resource(info.GetDetectedSRB2Resource(mapResources));
 		}
 
 		private static List<string> FindMapNames(Configuration cfg, List<string> lumpnames)
@@ -474,8 +473,7 @@ namespace CodeImp.DoomBuilder.Windows
 			if(!configinfo.ValidateMapName(mapname.ToUpperInvariant()))
 				return RejectMapOptions("Selected map name conflicts with a lump name defined for current map format.\nPlease rename the map and try again.", mapslist, interactive);
 			
-			if(!mapsource.IsIWAD && locations.Count == 0 && configinfo.GetPresetResources().Count == 0
-				&& !configinfo.GetDetectedSRB2Resource().HasValue)
+			if(!mapsource.IsIWAD && locations.Count == 0 && configinfo.GetPresetResources().Count == 0)
 			{
 				if(!interactive || MessageBox.Show(this, "You are about to load a map without selecting any resources. Textures, flats and " +
 										 "sprites may not be shown correctly or may not show up at all. Do you want to continue?", Application.ProductName,

@@ -155,7 +155,7 @@ namespace CodeImp.DoomBuilder
 				}
 			}
 			
-			DataLocationList locations = settings.GetMapResources(General.Map.Options.Resources, includeDetected: false);
+			DataLocationList locations = settings.GetMapResources(General.Map.Options.Resources);
 
 			if(!string.IsNullOrEmpty(General.Map.FilePathName))
 			{

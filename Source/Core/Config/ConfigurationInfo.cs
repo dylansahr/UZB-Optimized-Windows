@@ -247,7 +247,7 @@ namespace CodeImp.DoomBuilder.Config
 				? DataLocationList.Combined(resources, preset.Resources)
 				: new DataLocationList(preset.Resources);
 
-			if(config.ReadSetting("autoloadsrb2resources", false))
+			if(SRB2ResourceLocator.IsSupported(config))
 			{
 				if(mapResources != null && mapResources.Any(SRB2ResourceLocator.IsBaseResource))
 					result.RemoveAll(SRB2ResourceLocator.IsBaseResource);
@@ -258,24 +258,9 @@ namespace CodeImp.DoomBuilder.Config
 			return result;
 		}
 
-		internal DataLocation? GetDetectedSRB2Resource(IEnumerable<DataLocation> mapResources = null)
+		internal DataLocationList GetMapResources(DataLocationList mapResources)
 		{
-			if(!config.ReadSetting("autoloadsrb2resources", false)
-				|| (mapResources != null && mapResources.Any(SRB2ResourceLocator.IsBaseResource))
-				|| GetPresetResources().Any(SRB2ResourceLocator.IsBaseResource)) return null;
-
-			string path = SRB2ResourceLocator.Find(TestGameFolder, TestProgram);
-			if(path == null) return null;
-
-			return new DataLocation(DataLocation.RESOURCE_PK3, path, false, false, true, new List<string>());
-		}
-
-		internal DataLocationList GetMapResources(DataLocationList mapResources, bool includeDetected = true)
-		{
-			var result = DataLocationList.Combined(GetPresetResources(mapResources), mapResources);
-			DataLocation? detected = includeDetected ? GetDetectedSRB2Resource(mapResources) : null;
-			if(detected.HasValue) result.Insert(0, detected.Value);
-			return result;
+			return DataLocationList.Combined(GetPresetResources(mapResources), mapResources);
 		}
 
 		public int CompareTo(ConfigurationInfo other)

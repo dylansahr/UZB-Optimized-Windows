@@ -51,9 +51,6 @@ namespace CodeImp.DoomBuilder.Windows
 			ListViewItem lvi;
 			
 			InitializeComponent();
-			tabs.SelectedIndexChanged += (sender, args) => {
-				if(tabs.SelectedTab == tabresources) UpdateDetectedResource();
-			};
 			this.initialformheight = Height;
 			General.ApplyMonoListViewFix(listtextures);
 
@@ -152,7 +149,6 @@ namespace CodeImp.DoomBuilder.Windows
 				RefillStartModes();
 
 				preventchanges = false;
-				if(tabs.SelectedTab == tabresources) UpdateDetectedResource();
 			}
 		}
 		
@@ -162,6 +158,8 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				gameconfig = null;
 				configinfo = null;
+				configdata.GameConfiguration = null;
+				configdata.TestPreset = null;
 				configdata.FixedResourceLocationList(new DataLocationList());
 				configdata.EditResourceLocationList(new DataLocationList());
 				nodebuildersave.SelectedIndex = -1;
@@ -200,13 +198,7 @@ namespace CodeImp.DoomBuilder.Windows
 			{
 				configinfo.Changed = true;
 				reloadresources = true;
-				UpdateDetectedResource();
 			}
-		}
-
-		private void UpdateDetectedResource()
-		{
-			configdata.SetDetectedSRB2Resource(configinfo?.GetDetectedSRB2Resource());
 		}
 
 		private void nodebuildersave_SelectedIndexChanged(object sender, EventArgs e)
@@ -734,6 +726,7 @@ namespace CodeImp.DoomBuilder.Windows
 		{
 			bool wasPrevented = preventchanges;
 			preventchanges = true;
+			configdata.TestPreset = configinfo.ActiveTestEngine;
 			presetname.Text = configinfo.TestProgramName;
 			testapplication.Text = configinfo.TestProgram;
 			testgamefolder.Text = configinfo.TestGameFolder;

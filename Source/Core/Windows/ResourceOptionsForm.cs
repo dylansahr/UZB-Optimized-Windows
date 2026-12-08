@@ -19,9 +19,9 @@
 using System;
 using System.Windows.Forms;
 using System.IO;
-using System.Linq;
 using CodeImp.DoomBuilder.Data;
 using CodeImp.DoomBuilder.Config;
+using CodeImp.DoomBuilder.GZBuilder.Data;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
@@ -41,6 +41,7 @@ namespace CodeImp.DoomBuilder.Windows
 
         public DataLocation ResourceLocation { get { return res; } }
 		public GameConfiguration GameConfiguration { get; set; }
+		internal EngineInfo TestPreset { get; set; }
 
 		private bool _ischeckingrequiredarchives = false;
 		private bool IsCheckingRequiredArchives
@@ -122,7 +123,7 @@ namespace CodeImp.DoomBuilder.Windows
 
 		protected override void OnLoad(EventArgs e)
 		{
-			findsrb2.Visible = GameConfiguration?.AutoLoadsSRB2Resources == true;
+			findsrb2.Visible = GameConfiguration?.SupportsSRB2ResourceFinder == true;
 			base.OnLoad(e);
 		}
 
@@ -458,34 +459,38 @@ namespace CodeImp.DoomBuilder.Windows
 
 		private void findsrb2_Click(object sender, EventArgs e)
 		{
-			ConfigurationInfo info = General.Configs.FirstOrDefault(config => config.Name == GameConfiguration.Name);
 			string path = SRB2ResourceLocator.IsBaseArchive(pk3location.Text) ? pk3location.Text :
-				SRB2ResourceLocator.Find(info?.TestGameFolder, info?.TestProgram, startPath);
-			if(path == null)
-			{
-				using(var browse = new OpenFileDialog
-				{
-					Title = "Locate srb2.pk3",
-					Filter = "SRB2 base archive (srb2.pk3)|srb2.pk3",
-					FileName = SRB2ResourceLocator.ArchiveName,
-					InitialDirectory = Directory.Exists(startPath) ? startPath : string.Empty,
-					CheckFileExists = true
-				})
-				{
-					if(browse.ShowDialog(this) != DialogResult.OK) return;
-					path = browse.FileName;
-				}
-				if(!SRB2ResourceLocator.IsBaseArchive(path))
-				{
-					ThemedMessageBox.Show(this, "Choose a valid srb2.pk3 from your SRB2 installation.", Text,
-						MessageBoxButtons.OK, MessageBoxIcon.Warning);
-					return;
-				}
-			}
+				FindSRB2Archive(this, TestPreset, startPath);
+			if(path == null) return;
 
 			pk3location.Text = path;
 			notfortesting.Checked = true;
 			StartRequiredArchivesCheck(excludeFromTesting: true);
+		}
+
+		internal static string FindSRB2Archive(Form owner, EngineInfo preset, string startPath)
+		{
+			string folder = File.Exists(startPath) ? Path.GetDirectoryName(startPath) : startPath;
+			string path = SRB2ResourceLocator.Find(preset?.TestGameFolder, preset?.TestProgram, folder);
+			if(path != null) return path;
+
+			using(var browse = new OpenFileDialog
+			{
+				Title = "Locate srb2.pk3",
+				Filter = "SRB2 base archive (srb2.pk3)|srb2.pk3",
+				FileName = SRB2ResourceLocator.ArchiveName,
+				InitialDirectory = Directory.Exists(folder) ? folder : string.Empty,
+				CheckFileExists = true
+			})
+			{
+				if(browse.ShowDialog(owner) != DialogResult.OK) return null;
+				path = browse.FileName;
+			}
+
+			if(SRB2ResourceLocator.IsBaseArchive(path)) return path;
+			ThemedMessageBox.Show(owner, "Choose a valid srb2.pk3 from your SRB2 installation.", "Find srb2.pk3",
+				MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			return null;
 		}
 
 		private void pk3_link_Click(object sender, LinkLabelLinkClickedEventArgs e)

@@ -25,6 +25,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Config;
 using CodeImp.DoomBuilder.Data;
+using CodeImp.DoomBuilder.GZBuilder.Data;
 using CodeImp.DoomBuilder.Windows;
 
 #endregion
@@ -71,14 +72,27 @@ namespace CodeImp.DoomBuilder.Controls
 		private readonly int deleteactionkey;
 		private readonly Dictionary<string, CancellationTokenSource> loadingrequiredarchives;
 		private readonly List<Warning> warnings;
-		private ListViewItem detectedSRB2Item;
+		private GameConfiguration gameconfiguration;
 
 		#endregion
 
 		#region ================== Properties
 
 		public Point DialogOffset { get { return dialogoffset; } set { dialogoffset = value; } }
-		public GameConfiguration GameConfiguration { get; set; }
+		internal EngineInfo TestPreset { get; set; }
+		public GameConfiguration GameConfiguration
+		{
+			get { return gameconfiguration; }
+			set
+			{
+				bool previouslySupported = gameconfiguration?.SupportsSRB2ResourceFinder == true;
+				gameconfiguration = value;
+				bool supportsFinder = gameconfiguration?.SupportsSRB2ResourceFinder == true;
+				if(previouslySupported == supportsFinder) return;
+				findsrb2.Visible = supportsFinder;
+				HandleResize(this, EventArgs.Empty);
+			}
+		}
 
 		#endregion
 
@@ -134,14 +148,10 @@ namespace CodeImp.DoomBuilder.Controls
 			}
 		}
 
-		private List<string> RunCheckRequiredArchives(DataLocation loc, CancellationToken token)
-		{
-			return ResourceOptionsForm.CheckRequiredArchives(GameConfiguration, loc, token);
-		}
-
 		private async void StartRequiredArchivesCheck(string location)
 		{
-			if (GameConfiguration == null) return;
+			GameConfiguration configuration = GameConfiguration;
+			if (configuration == null) return;
 
 			DataLocation loc = new DataLocation();
 			bool found = false;
@@ -168,25 +178,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 			try
 			{
-				loc.requiredarchives = await Task.Run(() => RunCheckRequiredArchives(loc, cancellation.Token));
-				
-				if (loc.type == DataLocation.RESOURCE_DIRECTORY)
-					loc.option1 = loc.option2 = false;
-				foreach (var arc in GameConfiguration.RequiredArchives)
-				{
-					if (loc.requiredarchives.Contains(arc.ID) && arc.ExcludeFromTesting)
-						loc.notfortesting = true;
-				}
-
-				foreach (ListViewItem item in resourceitems.Items)
-				{
-					if (((DataLocation)item.Tag).location == location)
-					{
-						item.Tag = loc;
-						if (OnContentChanged != null) OnContentChanged();
-						break;
-					}
-				}
+				loc.requiredarchives = await Task.Run(() => ResourceOptionsForm.CheckRequiredArchives(configuration, loc, cancellation.Token));
 			}
 			catch (Exception e)
 			{
@@ -196,13 +188,26 @@ namespace CodeImp.DoomBuilder.Controls
 
 			cancellation.Dispose();
 
-			if (loadingrequiredarchives.ContainsKey(location) && loadingrequiredarchives[location] == cancellation)
+			if(!loadingrequiredarchives.TryGetValue(location, out var current) || current != cancellation) return;
+			loadingrequiredarchives.Remove(location);
+			if(IsDisposed) return;
+
+			if(loc.type == DataLocation.RESOURCE_DIRECTORY) loc.option1 = loc.option2 = false;
+			foreach(var archive in configuration.RequiredArchives)
 			{
-				General.WriteLogLine(string.Format("Resource check completed for: {0} (Match = {1}, RequiredArchives = {2})", location, loadingrequiredarchives[location] == cancellation, string.Join(",", loc.requiredarchives)));
-				loadingrequiredarchives.Remove(location);
-				RefreshLoading();
+				if(loc.requiredarchives.Contains(archive.ID) && archive.ExcludeFromTesting)
+					loc.notfortesting = true;
+			}
+			foreach(ListViewItem item in resourceitems.Items)
+			{
+				if(((DataLocation)item.Tag).location != location) continue;
+				item.Tag = loc;
+				OnContentChanged?.Invoke();
+				break;
 			}
 
+			General.WriteLogLine("Resource check completed for: " + location + " (RequiredArchives = " + string.Join(",", loc.requiredarchives) + ")");
+			RefreshLoading();
 			if (loadingrequiredarchives.Count == 0)
 				UpdateWarnings();
 		}
@@ -374,29 +379,6 @@ namespace CodeImp.DoomBuilder.Controls
 			return 6;
         }
 		
-		internal void SetDetectedSRB2Resource(DataLocation? resource)
-		{
-			if(detectedSRB2Item != null)
-			{
-				if(resource.HasValue && detectedSRB2Item.ListView == resourceitems
-					&& ((DataLocation)detectedSRB2Item.Tag).Equals(resource.Value)) return;
-
-				detectedSRB2Item.Remove();
-				detectedSRB2Item = null;
-			}
-
-			if(!resource.HasValue) return;
-
-			DataLocation detected = resource.Value;
-			detectedSRB2Item = new ListViewItem("Detected " + detected.location, GetIconIndex(detected.type, true))
-			{
-				Tag = detected,
-				ForeColor = SystemColors.GrayText,
-				ToolTipText = detected.location
-			};
-			resourceitems.Items.Insert(0, detectedSRB2Item);
-		}
-
 		public void FixedResourceLocationList(DataLocationList list)
 		{
 			resourceitems.BeginUpdate();
@@ -445,7 +427,7 @@ namespace CodeImp.DoomBuilder.Controls
 			int index = 0;
 			foreach(ListViewItem item in resourceitems.Items)
 			{
-				if(item == detectedSRB2Item || item.ForeColor == SystemColors.WindowText) continue;
+				if(item.ForeColor == SystemColors.WindowText) continue;
 				if(index >= list.Count || !list[index].Equals((DataLocation)item.Tag))
 				{
 					FixedResourceLocationList(list);
@@ -488,26 +470,33 @@ namespace CodeImp.DoomBuilder.Controls
 		}
 
 
-		private bool AddItem(DataLocation rl)
+		private bool AddItem(DataLocation rl, bool beforeEditableResources = false)
 		{
-			if(detectedSRB2Item != null && ((DataLocation)detectedSRB2Item.Tag).Equals(rl))
-				SetDetectedSRB2Resource(null);
-
+			int index = resourceitems.Items.Count;
 			foreach(ListViewItem item in resourceitems.Items)
+			{
 				if(((DataLocation)item.Tag).location == rl.location) return false;
+				if(beforeEditableResources && item.ForeColor == SystemColors.WindowText)
+					index = Math.Min(index, item.Index);
+			}
 
 			resourceitems.BeginUpdate();
 
-			int index = resourceitems.Items.Count;
-			resourceitems.Items.Add(new ListViewItem(rl.location));
-			resourceitems.Items[index].Tag = rl;
-			resourceitems.Items[index].ImageIndex = IsLoading(rl.location) ? GetLoaderIndex() : GetIconIndex(rl.type, false);
-			
-			resourceitems.Items[index].ForeColor = SystemColors.WindowText;
-
-			resourceitems.Items[index].BackColor = (rl.IsValid() ? resourceitems.BackColor : Color.MistyRose);
-
+			var entry = new ListViewItem(rl.location, IsLoading(rl.location) ? GetLoaderIndex() : GetIconIndex(rl.type, false))
+			{
+				Tag = rl,
+				ForeColor = SystemColors.WindowText,
+				BackColor = rl.IsValid() ? resourceitems.BackColor : Color.MistyRose
+			};
+			resourceitems.Items.Insert(index, entry);
 			resourceitems.EndUpdate();
+
+			if(beforeEditableResources)
+			{
+				resourceitems.SelectedItems.Clear();
+				entry.Selected = true;
+				entry.EnsureVisible();
+			}
 
 			if (rl.requiredarchives == null)
 				StartRequiredArchivesCheck(rl.location);
@@ -529,6 +518,7 @@ namespace CodeImp.DoomBuilder.Controls
 		{
 			ResourceOptionsForm resoptions = new ResourceOptionsForm(new DataLocation(), "Add Resource", StartPath);
 			resoptions.GameConfiguration = GameConfiguration;
+			resoptions.TestPreset = TestPreset;
 			resoptions.StartPosition = FormStartPosition.Manual;
 			Rectangle startposition = new Rectangle(dialogoffset.X, dialogoffset.Y, 1, 1);
 			startposition = this.RectangleToScreen(startposition);
@@ -553,6 +543,29 @@ namespace CodeImp.DoomBuilder.Controls
 			if(OnContentChanged != null) OnContentChanged();
 		}
 
+		private void findsrb2_Click(object sender, EventArgs e)
+		{
+			foreach(ListViewItem item in resourceitems.Items)
+			{
+				if(!SRB2ResourceLocator.IsBaseResource((DataLocation)item.Tag)) continue;
+				if(item.ForeColor == SystemColors.WindowText)
+				{
+					resourceitems.SelectedItems.Clear();
+					item.Selected = true;
+				}
+				item.EnsureVisible();
+				return;
+			}
+
+			string path = ResourceOptionsForm.FindSRB2Archive(FindForm(), TestPreset, StartPath);
+			if(path == null) return;
+
+			var resource = new DataLocation(DataLocation.RESOURCE_PK3, path, false, false, true, null);
+			if(!AddItem(resource, beforeEditableResources: true)) return;
+			if(loadingrequiredarchives.Count == 0) UpdateWarnings();
+			OnContentChanged?.Invoke();
+		}
+
 		private void editresource_Click(object sender, EventArgs e)
 		{
 			if(resourceitems.SelectedItems.Count == 1)
@@ -561,6 +574,7 @@ namespace CodeImp.DoomBuilder.Controls
 
 				ResourceOptionsForm resoptions = new ResourceOptionsForm((DataLocation)selecteditem.Tag, "Resource Options", StartPath);
 				resoptions.GameConfiguration = GameConfiguration;
+				resoptions.TestPreset = TestPreset;
 				resoptions.StartPosition = FormStartPosition.Manual;
 				Rectangle startposition = new Rectangle(dialogoffset.X, dialogoffset.Y, 1, 1);
 				startposition = this.RectangleToScreen(startposition);
@@ -776,7 +790,10 @@ namespace CodeImp.DoomBuilder.Controls
 
 			foreach(ListViewItem item in resourceitems.SelectedItems) 
 			{
-				if(item.ForeColor == SystemColors.WindowText) resourceitems.Items.Remove(item);
+				if(item.ForeColor != SystemColors.WindowText) continue;
+				string location = ((DataLocation)item.Tag).location;
+				if(IsLoading(location)) CancelLoading(location);
+				resourceitems.Items.Remove(item);
 			}
 
 			ResizeColumnHeader();
@@ -855,18 +872,15 @@ namespace CodeImp.DoomBuilder.Controls
 			resourceitems.Left = 0;
 			resourceitems.Height = this.Height - addresource.Height - addresource.Margin.Top - addresource.Margin.Bottom - resourceitems.Top;
 
-			addresource.Top = resourceitems.Bottom + addresource.Margin.Top;
-			editresource.Top = addresource.Top;
-			deleteresources.Top = addresource.Top;
-
-			int buttonwidth = (this.Width - addresource.Margin.Left * 2) / 3;
-			addresource.Width = buttonwidth;
-			editresource.Width = buttonwidth;
-			deleteresources.Width = buttonwidth;
-
-			addresource.Left = 0;
-			editresource.Left = addresource.Right + addresource.Margin.Left;
-			deleteresources.Left = editresource.Right + addresource.Margin.Left;
+			bool showfinder = GameConfiguration?.SupportsSRB2ResourceFinder == true;
+			int gap = addresource.Margin.Left;
+			int buttoncount = showfinder ? 4 : 3;
+			int buttonwidth = (Width - gap * (buttoncount - 1)) / buttoncount;
+			int top = resourceitems.Bottom + addresource.Margin.Top;
+			addresource.SetBounds(0, top, buttonwidth, addresource.Height);
+			if(showfinder) findsrb2.SetBounds(addresource.Right + gap, top, buttonwidth, addresource.Height);
+			editresource.SetBounds((showfinder ? findsrb2.Right : addresource.Right) + gap, top, buttonwidth, editresource.Height);
+			deleteresources.SetBounds(editresource.Right + gap, top, buttonwidth, deleteresources.Height);
 		}
 
 		#endregion

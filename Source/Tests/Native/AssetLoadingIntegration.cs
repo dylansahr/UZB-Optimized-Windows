@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Diagnostics;
 using System.Drawing;
@@ -19,6 +20,7 @@ static class AssetLoadingIntegration
     const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Report = Path.Combine(Root, "asset-load-report.txt");
+    static readonly string BaseArchive = Path.Combine(Root, "fixture", "srb2.pk3");
     static bool expectFixed;
     static int passed;
     static object Get(object item, string name) { return item.GetType().GetField(name,Flags).GetValue(item); }
@@ -62,6 +64,7 @@ static class AssetLoadingIntegration
     }
     static void Run() {
         Pump();
+        if(expectFixed) TestOptInBaseArchive();
         var data=General.Map.Data;
         using(var image=new CountingImage("DUPTEST")) {
             Call(data,"QueueLoadImage",image);AwaitWorker(image,1);
@@ -121,6 +124,39 @@ static class AssetLoadingIntegration
         }
         TestPendingGeometry();BenchmarkGeometry();
         Log("DONE "+passed+" checks");
+    }
+
+    static void TestOptInBaseArchive()
+    {
+        var containers = (System.Collections.IEnumerable)typeof(DataManager).GetProperty("Containers", Flags).GetValue(General.Map.Data, null);
+        Check(!containers.Cast<object>().Any(reader =>
+            ((DataLocation)reader.GetType().GetProperty("Location", Flags).GetValue(reader, null)).location == BaseArchive),
+            "A discoverable SRB2 base archive is not loaded at startup");
+
+        Type configType = typeof(General).Assembly.GetType("CodeImp.DoomBuilder.Windows.ConfigForm", true);
+        using(var config = (Form)Activator.CreateInstance(configType))
+        {
+            config.Show((Form)Window);
+            var resourceEditor = (Control)Get(config, "configdata");
+            var find = (Button)Get(resourceEditor, "findsrb2");
+            var remove = (Button)Get(resourceEditor, "deleteresources");
+            Check(find.Visible && ((ListView)Get(resourceEditor, "resourceitems")).Items.Count == 0,
+                "Game Configurations offers Find srb2.pk3 with an empty resource list");
+
+            find.PerformClick();
+            var resources = (DataLocationList)Call(resourceEditor, "GetResources");
+            Check(resources.Count == 1 && resources[0].location == BaseArchive && resources[0].notfortesting && remove.Enabled,
+                "Find adds a removable base archive excluded from testing");
+            find.PerformClick();
+            Check(((DataLocationList)Call(resourceEditor, "GetResources")).Count == 1,
+                "Finding an already-added base archive leaves a single entry");
+            remove.PerformClick();
+            Check(((ListView)Get(resourceEditor, "resourceitems")).Items.Count == 0,
+                "Removing the archive keeps the resource list empty");
+            find.PerformClick();
+            Check(((DataLocationList)Call(resourceEditor, "GetResources")).Count == 1,
+                "The archive can be added again immediately after removal");
+        }
     }
     sealed class TestGeometry : VisualGeometry {
         internal TestGeometry(VisualSector sector):base(sector){}
@@ -196,6 +232,16 @@ static class AssetLoadingIntegration
     }
     [STAThread]static void Main(string[] args) {
         expectFixed=args.Contains("--expect-fixed");File.WriteAllText(Report,"");
+        if(expectFixed)
+        {
+            using(var file = File.Create(BaseArchive))
+            using(var archive = new ZipArchive(file, ZipArchiveMode.Create))
+            {
+                using(var palette = archive.CreateEntry("PLAYPAL").Open()) palette.Write(new byte[768], 0, 768);
+                using(var colormap = archive.CreateEntry("COLORMAP").Open()) colormap.Write(new byte[8704], 0, 8704);
+            }
+            Environment.SetEnvironmentVariable("SRB2WADDIR", Path.GetDirectoryName(BaseArchive));
+        }
         var settings=new Configuration(Path.Combine(Root,"UZBuilder.default.cfg"),true);
         settings.WriteSetting("discord.enabled",false);
         settings.WriteSetting("discord.applicationid","");

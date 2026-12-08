@@ -38,6 +38,7 @@ namespace CodeImp.DoomBuilder.Controls
             this.editresource = new System.Windows.Forms.Button();
             this.deleteresources = new System.Windows.Forms.Button();
             this.addresource = new System.Windows.Forms.Button();
+            this.findsrb2 = new System.Windows.Forms.Button();
             this.copypastemenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.copyresources = new System.Windows.Forms.ToolStripMenuItem();
             this.cutresources = new System.Windows.Forms.ToolStripMenuItem();
@@ -56,8 +57,8 @@ namespace CodeImp.DoomBuilder.Controls
             this.editresource.Location = new System.Drawing.Point(122, 140);
             this.editresource.Name = "editresource";
             this.editresource.Size = new System.Drawing.Size(136, 24);
-            this.editresource.TabIndex = 0;
-            this.editresource.Text = "Resource options...";
+            this.editresource.TabIndex = 3;
+            this.editresource.Text = "Options...";
             this.editresource.UseVisualStyleBackColor = true;
             this.editresource.Click += new System.EventHandler(this.editresource_Click);
             this.deleteresources.Anchor = System.Windows.Forms.AnchorStyles.None;
@@ -65,7 +66,7 @@ namespace CodeImp.DoomBuilder.Controls
             this.deleteresources.Location = new System.Drawing.Point(259, 140);
             this.deleteresources.Name = "deleteresources";
             this.deleteresources.Size = new System.Drawing.Size(88, 24);
-            this.deleteresources.TabIndex = 0;
+            this.deleteresources.TabIndex = 4;
             this.deleteresources.Text = "Remove";
             this.deleteresources.UseVisualStyleBackColor = true;
             this.deleteresources.Click += new System.EventHandler(this.deleteresources_Click);
@@ -73,10 +74,19 @@ namespace CodeImp.DoomBuilder.Controls
             this.addresource.Location = new System.Drawing.Point(3, 140);
             this.addresource.Name = "addresource";
             this.addresource.Size = new System.Drawing.Size(118, 24);
-            this.addresource.TabIndex = 0;
+            this.addresource.TabIndex = 1;
             this.addresource.Text = "Add resource...";
             this.addresource.UseVisualStyleBackColor = true;
             this.addresource.Click += new System.EventHandler(this.addresource_Click);
+            this.findsrb2.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.findsrb2.Location = new System.Drawing.Point(91, 140);
+            this.findsrb2.Name = "findsrb2";
+            this.findsrb2.Size = new System.Drawing.Size(87, 24);
+            this.findsrb2.TabIndex = 2;
+            this.findsrb2.Text = "Find srb2.pk3...";
+            this.findsrb2.UseVisualStyleBackColor = true;
+            this.findsrb2.Visible = false;
+            this.findsrb2.Click += new System.EventHandler(this.findsrb2_Click);
             this.copypastemenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.copyresources,
             this.cutresources,
@@ -161,6 +171,7 @@ namespace CodeImp.DoomBuilder.Controls
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.Controls.Add(this.resourceitems);
             this.Controls.Add(this.addresource);
+            this.Controls.Add(this.findsrb2);
             this.Controls.Add(this.editresource);
             this.Controls.Add(this.deleteresources);
             this.Name = "ResourceListEditor";
@@ -175,6 +186,7 @@ namespace CodeImp.DoomBuilder.Controls
 		private System.Windows.Forms.Button deleteresources;
 		private System.Windows.Forms.Button editresource;
 		private System.Windows.Forms.Button addresource;
+		private System.Windows.Forms.Button findsrb2;
 		private CodeImp.DoomBuilder.Controls.ResourceListView resourceitems;
 		private System.Windows.Forms.ColumnHeader column;
 		private System.Windows.Forms.ImageList images;

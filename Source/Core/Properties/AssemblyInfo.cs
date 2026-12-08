@@ -17,7 +17,7 @@ using System.Runtime.InteropServices;
 
 [assembly: Guid("767cd97a-8b1f-42b3-9086-a5ab9cdbe4ab")]
 
-[assembly: AssemblyVersion("1.7.0.4289")]
-[assembly: AssemblyInformationalVersion("1.7.0")]
+[assembly: AssemblyVersion("1.7.1.4291")]
+[assembly: AssemblyInformationalVersion("1.7.1")]
 [assembly: NeutralResourcesLanguageAttribute("en")]
 [assembly: InternalsVisibleTo("Builder.Tests")]

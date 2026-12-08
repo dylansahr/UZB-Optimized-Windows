@@ -247,7 +247,7 @@ namespace CodeImp.DoomBuilder.Config
 		public int LinedefActivationsFilter { get { return linedefactivationsfilter; } }
 		public string TestParameters { get { return testparameters; } }
 		internal bool SupportsSeparateTestGameFolder { get; }
-		internal bool AutoLoadsSRB2Resources { get; }
+		internal bool SupportsSRB2ResourceFinder { get; }
 		public bool TestShortPaths { get { return testshortpaths; } }
 		public bool TestLinuxPaths { get; internal set; }
 		public string MakeDoorTrack { get { return makedoortrack; } }
@@ -452,7 +452,7 @@ namespace CodeImp.DoomBuilder.Config
 			linedefactivationsfilter = cfg.ReadSetting("linedefactivationsfilter", 0);
 			testparameters = cfg.ReadSetting("testparameters", "");
 			SupportsSeparateTestGameFolder = Path.DirectorySeparatorChar == '\\' && cfg.ReadSetting("testseparategamefolder", false);
-			AutoLoadsSRB2Resources = cfg.ReadSetting("autoloadsrb2resources", false);
+			SupportsSRB2ResourceFinder = SRB2ResourceLocator.IsSupported(cfg);
 			testshortpaths = cfg.ReadSetting("testshortpaths", false);
 			testlinuxpaths = cfg.ReadSetting("testlinuxpaths", false);
 			makedoortrack = cfg.ReadSetting("makedoortrack", "-");

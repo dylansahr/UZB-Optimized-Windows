@@ -16,13 +16,13 @@ try {
     & $fixtureTool --fixture (Join-Path $work 'fixture') | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the disposable map.' }
     $output = Join-Path $work 'AssetLoadingIntegration.exe'
-    & $compiler /nologo /platform:x64 "/out:$output" "/r:$work/Builder.exe" /r:System.Drawing.dll /r:System.Windows.Forms.dll (Join-Path $PSScriptRoot 'AssetLoadingIntegration.cs')
+    & $compiler /nologo /platform:x64 "/out:$output" "/r:$work/Builder.exe" /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll (Join-Path $PSScriptRoot 'AssetLoadingIntegration.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Could not compile the asset loading tests.' }
     Copy-Item -LiteralPath (Join-Path $work 'Builder.exe.config') -Destination ($output + '.config')
     Start-Process -FilePath $output -ArgumentList '--expect-fixed' -WindowStyle Hidden -Wait
     $report = Get-Content -LiteralPath (Join-Path $work 'asset-load-report.txt') -Raw
     Write-Output $report
-    if ($report -notmatch '(?m)^DONE 24 checks\r?$' -or $report -match '(?m)^FAIL ') {
+    if ($report -notmatch '(?m)^DONE 30 checks\r?$' -or $report -match '(?m)^FAIL ') {
         throw 'Asset loading/render regression failed.'
     }
 }

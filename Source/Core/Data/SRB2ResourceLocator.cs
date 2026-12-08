@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Security;
+using CodeImp.DoomBuilder.IO;
 using Microsoft.Win32;
 
 namespace CodeImp.DoomBuilder.Data
@@ -16,6 +17,11 @@ namespace CodeImp.DoomBuilder.Data
 
 		private static readonly ConcurrentDictionary<string, (long Length, DateTime Modified, bool IsBaseArchive)> archiveChecks =
 			new ConcurrentDictionary<string, (long, DateTime, bool)>(StringComparer.OrdinalIgnoreCase);
+
+		internal static bool IsSupported(Configuration config)
+		{
+			return config.ReadSetting("srb2resourcefinder", config.ReadSetting("autoloadsrb2resources", false));
+		}
 
 		internal static bool IsBaseResource(DataLocation location)
 		{
